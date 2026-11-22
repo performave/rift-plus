@@ -472,3 +472,68 @@ fn a_window_away_follows_its_desktop_to_a_new_id() {
         );
     }
 }
+
+/// Cmd+H orders the app's windows out before its app actor reports them
+/// minimised, and an arrange in between finds tiles the window server is not
+/// drawing on a shown desktop: ghosts, set aside by the ghost rule. Whichever
+/// comes back first, the minimise or the order-in, the windows end in their
+/// own slots, each waiting for the other.
+#[test]
+fn a_hidden_app_taken_for_ghosts_first_comes_back_to_its_slots() {
+    use crate::sys::window_server::{set_visible_spaces_override, set_window_ordered_in_override};
+    for mode in [LayoutMode::Bsp, LayoutMode::Traditional, LayoutMode::Stack] {
+        for order_in_first in [false, true] {
+            let mut scene = Scene::new(mode);
+            let before = scene.layout();
+            set_visible_spaces_override(Some(vec![home().get()]));
+            for wid in hidden_app() {
+                let wsid = scene.wsid(wid);
+                set_window_ordered_in_override(wsid, Some(false));
+                scene.reactor.handle_event(Event::WindowServerHidden(wsid));
+            }
+            scene.reactor.arrange_test(false, None);
+            for wid in hidden_app() {
+                assert!(
+                    scene.reactor.state.windows.is_held_as_ghost(wid),
+                    "{mode:?}: precondition, {wid:?} was taken for a ghost"
+                );
+                scene.reactor.handle_event(Event::WindowMinimized(wid));
+            }
+            scene.settle();
+
+            let unhide = |scene: &mut Scene| {
+                for wid in hidden_app() {
+                    let wsid = scene.wsid(wid);
+                    set_window_ordered_in_override(wsid, Some(true));
+                    scene.reactor.handle_event(Event::WindowServerUnhidden(wsid));
+                }
+            };
+            let unminimise = |scene: &mut Scene| {
+                for wid in hidden_app() {
+                    scene.reactor.handle_event(Event::WindowDeminiaturized(wid));
+                }
+            };
+            if order_in_first {
+                unhide(&mut scene);
+                unminimise(&mut scene);
+            } else {
+                unminimise(&mut scene);
+                assert!(
+                    scene.layout().iter().all(|(wid, _)| !hidden_app().contains(wid)),
+                    "{mode:?}: a window still ordered out gets no tile yet"
+                );
+                unhide(&mut scene);
+            }
+            scene.settle();
+            for wid in hidden_app() {
+                set_window_ordered_in_override(scene.wsid(wid), None);
+            }
+            set_visible_spaces_override(None);
+            assert_eq!(
+                scene.layout(),
+                before,
+                "{mode:?}, order-in first: {order_in_first}: back in their own slots"
+            );
+        }
+    }
+}
