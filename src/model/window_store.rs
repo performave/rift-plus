@@ -1,13 +1,21 @@
 use rift_protocol::WindowClaimFlags;
+use serde::{Deserialize, Serialize};
+use serde_with::serde_as;
 
 use crate::actor::app::WindowId;
 use crate::common::collections::{HashMap, HashSet};
 use crate::model::VirtualWorkspaceId;
 use crate::model::reactor::WindowState;
+use crate::sys::geometry::CGRectDef;
 use crate::sys::screen::SpaceId;
 use crate::sys::window_server::{WindowServerId, WindowServerInfo};
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+// Everything here derives serde for one reader: a trace's `Windows` header
+// carries the whole store, so a recording started mid-session replays from
+// the reactor's own state rather than from what the launches can rebuild
+// (TR-05). The maps go as lists of pairs, since JSON keys are strings.
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WindowVisibility {
     #[default]
     Unknown,
@@ -16,16 +24,18 @@ pub enum WindowVisibility {
     Minimized,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TransferStatus {
     Pending,
     Deferred,
     Unavailable,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[serde_as]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct PendingWindowTransfer {
     pub generation: u64,
+    #[serde_as(as = "Option<CGRectDef>")]
     pub requested_frame: Option<objc2_core_foundation::CGRect>,
     pub requested_space: SpaceId,
     pub(crate) last_revision: Option<u64>,
@@ -35,7 +45,7 @@ pub struct PendingWindowTransfer {
 }
 
 /// The complete reactor-owned state for one AX window identity.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct WindowRecord {
     state: Option<WindowState>,
     window_server_id: Option<WindowServerId>,
@@ -61,7 +71,7 @@ pub struct WindowRecord {
 }
 
 /// The Mach client port (session) holding external claims.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ClaimOwner(pub u32);
 
 /// Temporary exclusion of a tracked window from Rift management.
@@ -69,7 +79,7 @@ pub struct ClaimOwner(pub u32);
 /// The claim holds the window's workspace assignment outside the workspace
 /// index, so enumeration, hiding, rebuilds and projection never see a claimed
 /// window while native identity, visibility and fullscreen tracking continue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WindowClaim {
     pub owner: ClaimOwner,
     pub flags: WindowClaimFlags,
@@ -84,9 +94,11 @@ impl WindowClaim {
 
 /// Only retained while display projection differs from the user's geometry.
 /// Lives with the window identity, never in the persisted layout.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 struct FloatingDisplayGeometry {
+    #[serde(with = "CGRectDef")]
     intended: objc2_core_foundation::CGRect,
+    #[serde(with = "CGRectDef")]
     viewport: objc2_core_foundation::CGRect,
 }
 
@@ -103,7 +115,7 @@ impl WindowRecord {
     pub fn pending_transfer(&self) -> Option<PendingWindowTransfer> { self.pending_transfer }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum NativeFullscreenTransition {
     EnterRequested,
     Suspended,
@@ -112,7 +124,7 @@ pub enum NativeFullscreenTransition {
     ExitObserved(Option<SpaceId>),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeFullscreenRecord {
     pub original_window_id: WindowId,
     pub current_window_id: WindowId,
@@ -132,7 +144,7 @@ pub struct PendingNativeFullscreenRecord {
     pub transition: NativeFullscreenTransition,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 struct PendingNativeFullscreenState {
     pid: i32,
     last_known_user_space: Option<SpaceId>,
@@ -140,7 +152,7 @@ struct PendingNativeFullscreenState {
     transition: NativeFullscreenTransition,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 struct WindowServerRecord {
     window_id: Option<WindowId>,
     visible: bool,
@@ -168,17 +180,26 @@ impl WindowServerRecord {
 /// assignment index here avoids the old class of bugs where a window could be
 /// present in multiple workspace-owned sets after sleep/wake or same-space
 /// workspace moves, which then leaked into queries and layout recovery.
-#[derive(Debug, Default)]
+#[serde_as]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct WindowStore {
     topology_revision: u64,
     operation_generation: u64,
+    #[serde_as(as = "Vec<(_, _)>")]
     windows: HashMap<WindowId, WindowRecord>,
+    #[serde_as(as = "Vec<(_, _)>")]
     app_windows: HashMap<i32, HashSet<WindowId>>,
+    #[serde_as(as = "Vec<(_, _)>")]
     window_servers: HashMap<WindowServerId, WindowServerRecord>,
+    #[serde_as(as = "Vec<(_, _)>")]
     workspace_windows: HashMap<VirtualWorkspaceId, HashSet<WindowId>>,
+    #[serde_as(as = "Vec<(_, _)>")]
     native_fullscreen_records_by_original_window: HashMap<WindowId, NativeFullscreenRecord>,
+    #[serde_as(as = "Vec<(_, _)>")]
     native_fullscreen_original_window_by_current_window: HashMap<WindowId, WindowId>,
+    #[serde_as(as = "Vec<(_, _)>")]
     native_fullscreen_original_window_by_window_server: HashMap<WindowServerId, WindowId>,
+    #[serde_as(as = "Vec<(_, _)>")]
     claims: HashMap<ClaimOwner, Vec<WindowId>>,
     /// Windows whose cached frame is not to be trusted, so the next arrange
     /// writes them rather than deciding they are already in place. Only a

@@ -60,10 +60,6 @@ fn a_command_not_ported_yet_says_which_port_brings_it_back() {
             "sync port 5",
         ),
         (Command::Layout(LayoutCommand::DestroyWorkspace), "sync port 5"),
-        (
-            Command::Reactor(ReactorCommand::RecordTrace { path: None }),
-            "sync port 4",
-        ),
         (Command::Reactor(ReactorCommand::SwitchToSpace(1)), "sync port 9"),
         (
             Command::Reactor(ReactorCommand::MoveWindowToSpace { index: 1, follow: false }),
@@ -125,6 +121,25 @@ fn a_command_dropped_while_the_displays_change_says_so() {
         .handle_ipc_command(Command::Layout(LayoutCommand::ToggleOrientation))
         .expect_err("the command was dropped");
     assert!(error.contains("finish changing the displays"), "{error:?}");
+}
+
+/// Nor did a trace recording that could not be started: the file is made
+/// before anything is recorded, and a path that cannot be written answers
+/// that instead of panicking the reactor.
+#[test]
+fn a_trace_that_cannot_be_written_says_so() {
+    let mut reactor = test_reactor();
+    let error = reactor
+        .handle_ipc_command(Command::Reactor(ReactorCommand::RecordTrace {
+            path: Some("/nonexistent/rift.trace".into()),
+        }))
+        .expect_err("there is no such directory");
+    assert!(error.contains("could not record a trace"), "{error:?}");
+    assert_eq!(
+        reactor.handle_ipc_command(Command::Reactor(ReactorCommand::RecordTrace { path: None })),
+        Ok(()),
+        "stopping when nothing records is not an error"
+    );
 }
 
 /// A flight-recorder dump that could not be written did nothing either.

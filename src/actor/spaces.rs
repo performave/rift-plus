@@ -109,7 +109,10 @@ struct DisplayTopologyState {
 }
 
 /// Forwarded read-only space/display snapshot consumed by the reactor.
-#[derive(Debug, Default, Clone)]
+///
+/// Serializable because a trace records every snapshot the reactor is sent
+/// (TR-03): a replay has no spaces actor of its own.
+#[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ForwardedSpaceState {
     pub revision: u64,
     pub authoritative: bool,
@@ -126,8 +129,37 @@ pub struct ForwardedSpaceState {
     pub space_remaps: Vec<(SpaceId, SpaceId)>,
     pub display_set_changed: bool,
     pub should_force_refresh_layout: bool,
+    #[serde(with = "resized_spaces_serde")]
     pub resized_spaces: Vec<(SpaceId, CGSize)>,
     pub active_window_spaces: HashMap<WindowServerId, SpaceId>,
+}
+
+/// `CGSize` has no serde of its own; a resize is written as the fork's traces
+/// always wrote it, `[space, width, height]`.
+mod resized_spaces_serde {
+    use objc2_core_foundation::CGSize;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use crate::sys::screen::SpaceId;
+
+    pub fn serialize<S: Serializer>(
+        value: &[(SpaceId, CGSize)],
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        let plain: Vec<(SpaceId, f64, f64)> =
+            value.iter().map(|(space, size)| (*space, size.width, size.height)).collect();
+        plain.serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Vec<(SpaceId, CGSize)>, D::Error> {
+        let plain = Vec::<(SpaceId, f64, f64)>::deserialize(deserializer)?;
+        Ok(plain
+            .into_iter()
+            .map(|(space, width, height)| (space, CGSize::new(width, height)))
+            .collect())
+    }
 }
 
 impl ForwardedSpaceState {

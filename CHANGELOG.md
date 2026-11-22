@@ -79,6 +79,9 @@ From this fork:
 - **Settings can bind a key to dumping the flight recorder.** The shortcut
   editor offers "Dump flight recorder to file", the same dump as `rift
   execute trace dump <path>`.
+- **Settings can bind a key to recording a trace.** The shortcut editor offers
+  "Record a trace to file", the same as `rift execute trace start <path>`;
+  the same binding without a path stops it, as `trace stop` does.
 - **A layout file rift cannot read is kept, not overwritten.** Rift saves the
   layout every minute, so a `~/.rift/layout.ron` it failed to load at startup
   was replaced by a fresh layout a minute later, and whatever it held was
@@ -189,6 +192,17 @@ From this fork:
   0.5.3-plus.1. The release profile stripped them all along, a setting
   inherited from upstream, so a crash report from a Homebrew install could
   not name a single function of rift's. The download is about a tenth larger.
+- **A recorded trace replays the apps' window inventories as rift received
+  them.** A trace now records the inventory requests rift had in flight when
+  it began, so the replay asks each app with the token rift asked with. It
+  used to take a recorded inventory only when its own request count happened
+  to match rift's, and drop the rest as unsolicited.
+- **Replaying a trace no longer carries out the file commands it recorded.**
+  A trace that caught the layout heartbeat or a save replayed it, writing the
+  replay's layout to whatever path the recording machine had used, a
+  `~/.rift/layout.ron` included; two of the traces every `cargo test` replays
+  hold one. Saves, dumps, restores and `save_and_exit` are now counted and
+  left out.
 - **Upstream's fixes from 0.6.0 to 0.8.6 come with the merge**, among them
   crashes on a keyboard layout change and on promoting a window to master,
   bsp trees that held a window twice, focus lost after closing a window or
@@ -212,8 +226,6 @@ when its part lands.
 - **This fork's focus and admission fixes** from its 0.5.10 releases,
   mouse-follows-focus among them, and taking on an app that restarted itself
   (under Fixed).
-- **Recording a trace** (`execute trace start`) and replaying recorded
-  traces. `execute trace dump` works.
 - **Saving from the Settings window** (see Added).
 
 ### Declined from upstream

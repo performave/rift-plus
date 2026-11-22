@@ -3,9 +3,11 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use dashmap::DashMap;
 use objc2_core_foundation::CGRect;
+use serde::{Deserialize, Serialize};
 
 use crate::actor::reactor::transaction_manager::TransactionId;
 use crate::sys::geometry::SameAs;
+use crate::sys::trace::{Rect, rect_from, rect_to};
 use crate::sys::window_server::WindowServerId;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -133,6 +135,63 @@ impl WindowTxStore {
         }
     }
 
+    /// Every window's last transaction and write state, and the sequence the
+    /// next id comes from, for a trace header: a replay must issue the ids
+    /// live issued, or it discards the frame reports live accepted.
+    pub fn snapshot(&self) -> TxSnapshot {
+        let mut entries: Vec<TxSnapshotEntry> = self
+            .0
+            .records
+            .iter()
+            .map(|entry| {
+                let (target, observed, failed) = match entry.value().write {
+                    FrameWrite::Idle => (None, None, false),
+                    FrameWrite::Pending(target) => (Some(rect_to(target)), None, false),
+                    FrameWrite::Failed => (None, None, true),
+                    FrameWrite::Settled { target, observed } => {
+                        (Some(rect_to(target)), Some(rect_to(observed)), false)
+                    }
+                };
+                TxSnapshotEntry {
+                    window: *entry.key(),
+                    txid: entry.value().txid,
+                    target,
+                    observed,
+                    failed,
+                }
+            })
+            .collect();
+        entries.sort_by_key(|entry| entry.window.as_u32());
+        TxSnapshot {
+            sequence: Some(self.0.sequence.load(Ordering::Relaxed)),
+            entries,
+        }
+    }
+
+    /// Puts back what `snapshot` took, in place of whatever the store holds.
+    /// A header written before the ids came from one sequence has none, and
+    /// the sequence then resumes past every id it restores, so no write of
+    /// the replay's reuses one.
+    pub fn restore(&self, snapshot: &TxSnapshot) {
+        self.0.records.clear();
+        for entry in &snapshot.entries {
+            let write = match (entry.target, entry.observed, entry.failed) {
+                (_, _, true) => FrameWrite::Failed,
+                (Some(target), Some(observed), false) => FrameWrite::Settled {
+                    target: rect_from(target),
+                    observed: rect_from(observed),
+                },
+                (Some(target), None, false) => FrameWrite::Pending(rect_from(target)),
+                (None, _, false) => FrameWrite::Idle,
+            };
+            self.0.records.insert(entry.window, TxRecord { txid: entry.txid, write });
+        }
+        let sequence = snapshot.sequence.unwrap_or_else(|| {
+            snapshot.entries.iter().map(|entry| entry.txid.get()).max().unwrap_or(0)
+        });
+        self.0.sequence.store(sequence, Ordering::Relaxed);
+    }
+
     #[cfg(test)]
     fn next_txid(&self, id: WindowServerId) -> TransactionId { self.begin(id, None) }
 
@@ -145,6 +204,33 @@ impl WindowTxStore {
     pub fn last_txid(&self, id: &WindowServerId) -> TransactionId {
         self.get(id).map(|record| record.txid).unwrap_or_default()
     }
+}
+
+/// The transaction store in a trace header (TR-05).
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct TxSnapshot {
+    /// The sequence the next id is drawn from. `None` in the headers this fork
+    /// wrote before the merge, when ids were counted per window; those headers
+    /// are a bare list of entries.
+    #[serde(default)]
+    pub sequence: Option<u32>,
+    pub entries: Vec<TxSnapshotEntry>,
+}
+
+/// One window's transaction state in a trace header. `window`, `txid` and
+/// `target` are the fields the fork's headers always had.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct TxSnapshotEntry {
+    pub window: WindowServerId,
+    pub txid: TransactionId,
+    /// The frame of the last write: pending, or settled at `observed`.
+    pub target: Option<Rect>,
+    /// Where the app said the window ended up, once it answered the write.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed: Option<Rect>,
+    /// The app reported that it could not apply the write.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub failed: bool,
 }
 
 #[cfg(test)]

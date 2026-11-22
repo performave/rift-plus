@@ -205,9 +205,14 @@ pub enum ReactorCommand {
     Debug,
     /// Start (`Some(path)`) or stop (`None`) recording a trace of everything
     /// the reactor sees — events and the system's answers — for offline
-    /// replay. See `sys::trace`. Skipped from Settings until the trace
-    /// replay is ported (sync port 4).
-    #[command(skip)]
+    /// replay. See `sys::trace`. Settings offers the start, with an empty
+    /// path to fill in like `SaveLayout`'s; the same binding without a path
+    /// stops it.
+    #[command(
+        label = "Record a trace to file",
+        order = 57,
+        sample = "Self::RecordTrace { path: Some(std::path::PathBuf::new()) }"
+    )]
     RecordTrace { path: Option<PathBuf> },
     /// Dump the always-on flight recorder — the last minutes of everything
     /// the reactor saw and every thread did — to a file, retroactively. No

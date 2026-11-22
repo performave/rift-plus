@@ -71,12 +71,6 @@ pub(super) fn not_ported(command: &Command) -> Option<&'static str> {
             "`workspace destroy` is not ported onto the merged layout engine yet (sync port 5), \
              so it did nothing"
         }
-        // TODO(sync port 4): recording comes back with the trace replay,
-        // which reads the fork's events and headers.
-        Command::Reactor(ReactorCommand::RecordTrace { .. }) => {
-            "trace recording is not ported onto the merged reactor yet (sync port 4), so it did \
-             nothing; `rift execute trace dump <path>` works meanwhile"
-        }
         // TODO(sync port 9): the scripting addition's callers and the
         // display record.
         Command::Reactor(ReactorCommand::SwitchToSpace(_)) => {

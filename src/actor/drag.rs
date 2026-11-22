@@ -26,8 +26,10 @@ pub enum MouseButton {
     Right,
 }
 
-#[derive(Debug, Clone, Copy)]
+/// Serializable so a trace records the pointer of a drag (TR-03).
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct DragMotion {
+    #[serde(with = "crate::sys::geometry::CGPointDef")]
     pub point: CGPoint,
 }
 

@@ -1742,13 +1742,13 @@ destroying desktops do not.
 <a id="tr-05"></a>
 **TR-05 · `trace start` / `trace stop` record a replayable trace: the config (as JSON), the engine snapshot, the window store and the transaction state, then every event, every out-of-band answer and every frame written. `cargo test` replays everything in `tests/traces/` against five invariants: no write to a window the user is dragging, no empty frame, one tree per window, no window bounced between displays by rift on its own, and floats moved only on a command or to finish a drop. Replay is open-loop, and stops judging at the first divergence.**
 - Fixed: `3646b88`, `17d5f41` (`RIFT_REPLAY_WATCH=<idx>`), and `53cfe9e` (the harness confined to tests); memory `rift-trace-harness-open-loop`.
-- Coverage: unit:replay::recorded_traces_replay_cleanly over the seven fixtures (abuse, clamshell, the two seam_drops traces, user_altdrag2, user_float, xdrag3). Every drag fixture diverges within seconds, so each one proves only its first drop.
+- Coverage: unit:replay::recorded_traces_replay_cleanly over the seven fixtures (abuse, clamshell, the two seam_drops traces, user_altdrag2, user_float, xdrag3). Every drag fixture diverges within seconds, so each one proves only its first drop. unit:replay::a_trace_started_mid_session_replays_from_the_reactors_own_state records a trace mid-session on the merged build and replays it with no divergence (the header written against the reactor's store, the store, transaction and inventory headers, the launches at the windows' frames).
 - Merge risk: reactor rewrite. A rewritten reactor diverges at its first write, so the fixtures must be recorded again.
 
 <a id="tr-06"></a>
 **TR-06 · Old traces keep loading. New fields carry serde defaults (`last` on drag reports), a missing inventory token is filled in from the replayed reactor, and mouse state is answered through `trace::observe`, which is why upstream's direct HID read was declined.**
 - Fixed: `bab1168`, `36ce2e0`, `a7b5469`.
-- Coverage: unit:replay::recorded_traces_replay_cleanly.
+- Coverage: unit:replay::recorded_traces_replay_cleanly; harness:trace-golden, whose 19 traces were all recorded by the fork and all load on the merged build through `replay.rs`'s `LegacyReader` (docs/tracing.md, "Traces from before the merge").
 - Merge risk: input.rs, reactor rewrite.
 
 <a id="tr-07"></a>

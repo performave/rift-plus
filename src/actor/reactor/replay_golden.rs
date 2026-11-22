@@ -32,7 +32,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{
-    DESERIALIZE_THREAD_HANDLE, ReplayReport, ReplayWrite, legacy_windows_discovered, replay_trace,
+    DESERIALIZE_THREAD_HANDLE, LegacyReader, ReplayReport, ReplayWrite, read_config,
+    read_transactions_header, read_windows_header, replay_trace,
 };
 use crate::actor::app::AppThreadHandle;
 use crate::actor::reactor::Event;
@@ -77,6 +78,10 @@ struct Golden {
     misses: Vec<String>,
     drifts: usize,
     final_windows: Vec<String>,
+    /// What the replay left out on purpose (`ReplayReport::skipped`): events
+    /// and headers this build has no equivalent for, and commands that act
+    /// outside the reactor.
+    skipped: BTreeMap<String, usize>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -279,7 +284,7 @@ fn fnv64(bytes: &[u8]) -> String {
 /// `Ev`, `Sys` and `Out` line and each legacy RON event, skipping blank
 /// lines, `Act` notes and the window-store and transaction headers.
 fn line_times(text: &str) -> Vec<u64> {
-    let skipped = ["Windows ", "Transactions ", "Act "];
+    let skipped = ["Windows ", "Transactions ", "Inventory ", "Act "];
     let mut times = Vec::new();
     for line in text.lines().skip(2) {
         if line.trim().is_empty() || skipped.iter().any(|prefix| line.starts_with(prefix)) {
@@ -377,6 +382,7 @@ fn golden_from(golden: &mut Golden, text: &str, report: &ReplayReport, norm: &No
         windows[1..].sort();
     }
     golden.final_windows = windows;
+    golden.skipped = report.skipped.clone();
 }
 
 /// Where the replay parted from the recording, from `ReplayReport::diverged`,
@@ -524,13 +530,16 @@ fn readable(line: &str) -> Result<(), Unreadable> {
         return Err(Unreadable::Fatal(reason.to_string()));
     }
     let drop = |kind: &'static str| move |error: String| Unreadable::Drop(kind, error);
+    // Read the way the replay reads them: the fork's window store, which the
+    // merged one does not read, is a documented skip there, not damage.
     if let Some(rest) = line.strip_prefix("Windows ") {
-        return reads::<crate::model::window_store::WindowStore>(rest)
-            .map_err(drop("window-store header"));
+        return read_windows_header(rest).map(|_| ()).map_err(drop("window-store header"));
     }
     if let Some(rest) = line.strip_prefix("Transactions ") {
-        return reads::<Vec<crate::model::tx_store::TxSnapshotEntry>>(rest)
-            .map_err(drop("transactions header"));
+        return read_transactions_header(rest).map(|_| ()).map_err(drop("transactions header"));
+    }
+    if let Some(rest) = line.strip_prefix("Inventory ") {
+        return reads::<Value>(rest).map_err(drop("inventory header"));
     }
     if let Some(rest) = line.strip_prefix("Out ") {
         return reads::<OutLine>(rest).map_err(drop("Out"));
@@ -559,167 +568,20 @@ fn reads<T: serde::de::DeserializeOwned>(json: &str) -> Result<(), String> {
     serde_json::from_str::<T>(json).map(|_| ()).map_err(|error| error.to_string())
 }
 
-/// Whether an event reads any of the ways `read_trace_with_handle` tries.
-fn event_reads(json: &str) -> Result<(), String> {
-    let error = match serde_json::from_str::<Event>(json) {
-        Ok(_) => return Ok(()),
-        Err(error) => error,
-    };
-    if legacy_windows_discovered(json).is_some() || ron::de::from_str::<Event>(json).is_ok() {
-        return Ok(());
-    }
-    let head: String = json.chars().take(120).collect();
-    Err(format!("{error}: {head}"))
-}
+/// Whether an event reads any of the ways `read_trace_with_handle` tries:
+/// as this build's, as one the fork recorded (`LegacyReader`, which maps it
+/// or skips it on purpose), or as the oldest traces' RON.
+fn event_reads(json: &str) -> Result<(), String> { LegacyReader::default().read(json).map(|_| ()) }
 
-/// The config header made loadable, or `Ok(None)` when it loads as it is.
+/// The config header made loadable, or `Ok(None)` when it loads as it is:
+/// the reader's own mending (`read_config`), written back out for the
+/// rewritten trace.
 fn lenient_config(line: &str, notes: &mut Vec<String>) -> Result<Option<String>, String> {
-    let strict = match serde_json::from_str::<Config>(line) {
-        Ok(_) => return Ok(None),
-        Err(error) => error.to_string(),
-    };
-    if ron::de::from_str::<Config>(line).is_ok() {
+    if serde_json::from_str::<Config>(line).is_ok() || ron::de::from_str::<Config>(line).is_ok() {
         return Ok(None);
     }
-    let recorded: Value = serde_json::from_str(line)
-        .map_err(|error| format!("{strict}; and it is not JSON: {error}"))?;
-    let defaults = serde_json::to_value(Config::default()).map_err(|error| error.to_string())?;
-    let mut changes = Vec::new();
-    let mut merged = merge(&defaults, &recorded, "", &mut changes);
-    let mut error = match parse_config(&merged) {
-        Ok(config) => return finish_config(&config, &strict, changes, notes),
-        Err(error) => error,
-    };
-    // Recorded values back to this build's default, one at a time: a value
-    // whose type changed (a key binding to a command this build no longer
-    // has) is not something a merge of keys can mend. Fields are read in the
-    // order they are written, so a replacement that moves the error further
-    // into the text has mended the value it was stuck on.
-    let mut leaves = Vec::new();
-    differing_leaves(&defaults, &merged, "", &mut leaves);
-    for _ in 0..16 {
-        let mut progress = None;
-        for path in &leaves {
-            let mut candidate = merged.clone();
-            set_path(&mut candidate, path, lookup(&defaults, path).cloned());
-            match parse_config(&candidate) {
-                Ok(config) => {
-                    changes.push(format!("{path} does not read here; replaced by the default"));
-                    return finish_config(&config, &strict, changes, notes);
-                }
-                Err(next) if next.0 > error.0 => {
-                    progress = Some((path.clone(), candidate, next));
-                    break;
-                }
-                Err(_) => {}
-            }
-        }
-        let Some((path, candidate, next)) = progress else {
-            break;
-        };
-        changes.push(format!("{path} does not read here; replaced by the default"));
-        merged = candidate;
-        error = next;
-    }
-    Err(format!("{strict}; even leniently: {}", error.1))
-}
-
-/// A config from its JSON value, or where in the text and why it fails.
-fn parse_config(value: &Value) -> Result<Config, (usize, String)> {
-    let text = value.to_string();
-    let parsed = serde_json::from_str::<Config>(&text);
-    parsed.map_err(|error| (error.column(), error.to_string()))
-}
-
-fn finish_config(
-    config: &Config,
-    strict: &str,
-    changes: Vec<String>,
-    notes: &mut Vec<String>,
-) -> Result<Option<String>, String> {
-    notes.push(format!("config does not read strictly: {strict}"));
-    notes.extend(changes.into_iter().map(|change| format!("config: {change}")));
-    serde_json::to_string(config).map(Some).map_err(|error| error.to_string())
-}
-
-fn join(path: &str, key: &str) -> String {
-    if path.is_empty() {
-        key.to_string()
-    } else {
-        format!("{path}.{key}")
-    }
-}
-
-/// `recorded` laid over `defaults`: the recording's value wherever this build
-/// has the key, this build's default wherever it does not, and nothing this
-/// build does not know. An object is merged key by key only when it reads as
-/// the same struct on both sides (some key in common); an empty default is a
-/// free-form map and an object sharing no key is another enum variant, and
-/// both are taken as recorded.
-fn merge(defaults: &Value, recorded: &Value, path: &str, changes: &mut Vec<String>) -> Value {
-    let (Value::Object(defaults), Value::Object(recorded)) = (defaults, recorded) else {
-        return recorded.clone();
-    };
-    if defaults.is_empty() || !defaults.keys().any(|key| recorded.contains_key(key)) {
-        return Value::Object(recorded.clone());
-    }
-    let mut merged = serde_json::Map::new();
-    for (key, default) in defaults {
-        let at = join(path, key);
-        let value = match recorded.get(key) {
-            Some(value) => merge(default, value, &at, changes),
-            None => {
-                changes.push(format!("{at} missing; this build's default {default}"));
-                default.clone()
-            }
-        };
-        merged.insert(key.clone(), value);
-    }
-    for (key, value) in recorded {
-        if !defaults.contains_key(key) {
-            let at = join(path, key);
-            changes.push(format!("{at} unknown here; dropped (recorded {value})"));
-        }
-    }
-    Value::Object(merged)
-}
-
-/// Every path at which `value` differs from `defaults`, objects descended
-/// into, anything else a leaf.
-fn differing_leaves(defaults: &Value, value: &Value, path: &str, out: &mut Vec<String>) {
-    if let (Value::Object(defaults), Value::Object(value)) = (defaults, value) {
-        for (key, item) in value {
-            let at = join(path, key);
-            match defaults.get(key) {
-                Some(default) => differing_leaves(default, item, &at, out),
-                None => out.push(at),
-            }
-        }
-    } else if defaults != value {
-        out.push(path.to_string());
-    }
-}
-
-fn lookup<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
-    path.split('.').try_fold(value, |value, key| value.get(key))
-}
-
-fn lookup_mut<'a>(value: &'a mut Value, path: &str) -> Option<&'a mut Value> {
-    path.split('.').try_fold(value, |value, key| value.get_mut(key))
-}
-
-fn set_path(value: &mut Value, path: &str, replacement: Option<Value>) {
-    let (parent, key) = match path.rsplit_once('.') {
-        Some((parent, key)) => (lookup_mut(value, parent), key),
-        None => (Some(value), path),
-    };
-    let Some(Value::Object(parent)) = parent else {
-        return;
-    };
-    match replacement {
-        Some(replacement) => parent.insert(key.to_string(), replacement),
-        None => parent.remove(key),
-    };
+    let config = read_config(line, notes)?;
+    serde_json::to_string(&config).map(Some).map_err(|error| error.to_string())
 }
 
 /// Replays one trace for the report: strictly first, exactly as
@@ -738,9 +600,17 @@ fn run_one(file: &TraceFile, rev: &str, norm: &Normalizer) -> Golden {
     };
     let text = String::from_utf8_lossy(&bytes).into_owned();
     let (stage, strict_error) = match replay_guarded(&file.path) {
+        // The reader mends a config this build does not read as it is (every
+        // trace recorded before the merge), and says what it changed.
         Ok(report) => {
+            let status = if report.load_notes.is_empty() {
+                "strict"
+            } else {
+                "lenient"
+            };
             golden.load = Load {
-                status: "strict".to_string(),
+                status: status.to_string(),
+                notes: report.load_notes.clone(),
                 ..Load::default()
             };
             golden_from(&mut golden, &text, &report, norm);
@@ -831,6 +701,7 @@ fn to_json(golden: &Golden) -> String {
         ("misses", rows(&golden.misses)),
         ("drifts", one(&golden.drifts)),
         ("final_windows", rows(&golden.final_windows)),
+        ("skipped", one(&golden.skipped)),
     ];
     let body: Vec<String> = fields.iter().map(|(key, json)| format!("  {key:?}: {json}")).collect();
     format!("{{\n{}\n}}\n", body.join(",\n"))
@@ -848,8 +719,9 @@ fn summary(golden: &Golden) -> String {
         }
         None => format!("{writes} writes, never diverges"),
     };
+    let skipped: usize = golden.skipped.values().sum();
     format!(
-        "{} load, {} events, {divergence}, {} violations ({} after), {} unanswered",
+        "{} load, {} events, {divergence}, {} violations ({} after), {} unanswered, {skipped} skipped",
         golden.load.status,
         golden.events,
         golden.violations.len(),
@@ -924,6 +796,10 @@ fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> {
     if baseline.request_kinds != now.request_kinds {
         let text = format!("{:?} -> {:?}", baseline.request_kinds, now.request_kinds);
         out.push(finding(Severity::Note, "request-kinds", text));
+    }
+    if baseline.skipped != now.skipped {
+        let text = format!("{:?} -> {:?}", baseline.skipped, now.skipped);
+        out.push(finding(Severity::Note, "skipped-lines", text));
     }
     out
 }
@@ -1347,7 +1223,9 @@ fn selftest(files: &[TraceFile], rev: &str, norm: &Normalizer) -> Vec<String> {
         }
         let golden = run_one(file, rev, norm);
         let horizon = golden.divergence.as_ref().map_or(golden.writes.len(), |d| d.write);
-        if golden.load.status != "strict" || horizon == 0 {
+        // Lenient is as good as strict here: since the merge every recorded
+        // trace's config is mended.
+        if golden.load.status == "failed" || horizon == 0 {
             continue;
         }
         if diverging.is_none() && horizon < golden.writes.len() {

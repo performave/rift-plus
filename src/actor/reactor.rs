@@ -233,7 +233,7 @@ impl std::ops::Deref for ReactorHandle {
 
 use crate::model::server::RuntimeWindowData;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SpaceEventKind {
     User,
     Fullscreen,
@@ -265,9 +265,10 @@ pub enum Event {
         intent: OverviewDrop,
         reply: std::sync::mpsc::SyncSender<bool>,
     },
-    #[serde(skip)]
+    /// Recorded, not skipped (TR-03), like every window-server event below:
+    /// a replay has no spaces actor, and the snapshot is the only way it
+    /// learns the displays, the desktops and which of them are shown.
     SpaceStateChanged(ForwardedSpaceState),
-    #[serde(skip)]
     ActiveDisplayChanged {
         menu_bar_space: Option<SpaceId>,
         command_space: Option<SpaceId>,
@@ -301,7 +302,6 @@ pub enum Event {
     ApplicationMainWindowChanged(pid_t, Option<WindowId>, Quiet),
     /// Authoritative focus resolved from WindowServer's key-focus process and
     /// the z-ordered windows on the active native space.
-    #[serde(skip)]
     WindowServerFocusChanged(WindowId, SpaceId),
 
     WindowsDiscovered {
@@ -311,9 +311,7 @@ pub enum Event {
         new: Vec<(WindowId, WindowInfo)>,
         known_visible: Vec<WindowId>,
     },
-    #[serde(skip)]
     WindowInventoryRefreshRequested(pid_t),
-    #[serde(skip)]
     RaiseTargetsMissing {
         windows: Vec<WindowId>,
         sequence_id: u64,
@@ -326,23 +324,21 @@ pub enum Event {
     ),
     WindowDestroyed(WindowId),
     /// this event is only for the sls windowclosed event that provides a wsid
-    #[serde(skip)]
     WindowClosed(WindowServerId),
-    #[serde(skip)]
     WindowServerHidden(WindowServerId),
-    #[serde(skip)]
     WindowServerUnhidden(WindowServerId),
     /// The AXUIElement became invalid, but that is not proof that its native
     /// WindowServer window was destroyed. This commonly happens before macOS
     /// publishes sleep/session lifecycle notifications.
     WindowInvalidated(WindowId, WindowInvalidationSource),
-    #[serde(skip)]
+    /// Recorded, not skipped: a window's arrival on and departure from a space
+    /// is where native fullscreen is decided, and leaving these two out of the
+    /// flight recorder made every fullscreen bug invisible to a trace.
     WindowServerDestroyed(
         crate::sys::window_server::WindowServerId,
         SpaceId,
         SpaceEventKind,
     ),
-    #[serde(skip)]
     WindowServerAppeared(
         crate::sys::window_server::WindowServerId,
         SpaceId,
@@ -376,15 +372,15 @@ pub enum Event {
     DragMotionPending(crate::actor::drag::DragMotionPublisher),
     #[serde(skip)]
     Gesture(crate::actor::gesture::Lifecycle),
-    #[serde(skip)]
+    /// The drag events are recorded so a trace replays a drag: the pointer
+    /// is what decides where a drop lands.
     DragMotion(crate::actor::drag::DragMotion),
-    #[serde(skip)]
     ModifierMouseDown {
         button: crate::actor::drag::MouseButton,
+        #[serde(with = "crate::sys::geometry::CGPointDef")]
         point: CGPoint,
         action: crate::common::config::MouseAction,
     },
-    #[serde(skip)]
     DragCancel,
     /// Forwarded by the spaces actor after wake has been observed.
     ///
@@ -392,15 +388,13 @@ pub enum Event {
     /// The reactor resubscribes notifications and suppresses synthetic activation;
     /// topology authority arrives separately in revisioned observations.
     SystemWoke,
-    #[serde(skip)]
     SessionDidBecomeActive,
 
-    #[serde(skip)]
+    /// Recorded: until the next accepted snapshot the reactor writes no
+    /// frames, and a replay that never heard of the invalidation would.
     TopologyInvalidated(u64),
 
-    #[serde(skip)]
     MissionControlNativeEntered,
-    #[serde(skip)]
     MissionControlNativeExited,
 
     /// A raise request completed. Used by the raise manager to track when
@@ -2783,6 +2777,9 @@ impl Reactor {
                     }
                 }
                 return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::RecordTrace { path })) => {
+                return self.record_trace(path);
             }
             Event::Command(Command::Reactor(ReactorCommand::DumpTrace { path })) => {
                 let lines = crate::sys::trace::dump_ring(&path).map_err(|error| {

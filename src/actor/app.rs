@@ -1332,6 +1332,18 @@ impl State {
         window.frame_source = source;
         // Release reapplies this frame, including position-only viewport writes.
         window.last_animation_frame = Some((frame, authority.clone()));
+        // A trace's `Out` line, the frame as written, which a replay checks
+        // its own writes against (TR-05). A position-only write has a
+        // negative size.
+        crate::sys::trace::note_write(
+            wid.pid,
+            wid.idx.get(),
+            if set_size {
+                frame
+            } else {
+                CGRect::new(frame.origin, CGSize::new(-1.0, -1.0))
+            },
+        );
         write_interactive_frame(
             &AuthorizedFrameTarget {
                 target: &window.elem,
@@ -1540,6 +1552,11 @@ impl State {
                     window.last_seen_txid = txid;
                     window.frame_source = FrameSource::Ordinary;
                     let (elem, hint) = (window.elem.clone(), window.last_known_frame);
+                    // The trace's `Out` line for this write (TR-05).
+                    crate::sys::trace::note_write(wid.pid, wid.idx.get(), match mode {
+                        FrameMode::Full => desired,
+                        FrameMode::Position => CGRect::new(desired.origin, CGSize::new(-1.0, -1.0)),
+                    });
 
                     // The acknowledgment always carries geometry read back from AX.
                     let result = trace("set_frame", &elem, || {

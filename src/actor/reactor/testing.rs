@@ -645,6 +645,17 @@ impl Apps {
                 }
                 Request::SetWindowFrames(frames, txid, mode, _, _) => {
                     for (wid, frame) in frames {
+                        // As the app actor does, so a trace a test records
+                        // has the frames written live (`sys::trace::OutLine`).
+                        crate::sys::trace::note_write(
+                            wid.pid,
+                            wid.idx.get(),
+                            if mode == crate::actor::app::FrameMode::Position {
+                                CGRect::new(frame.origin, CGSize::new(-1.0, -1.0))
+                            } else {
+                                frame
+                            },
+                        );
                         let window = self.windows.entry(wid).or_default();
                         window.last_seen_txid = txid;
                         let old_frame = window.frame;
@@ -666,6 +677,15 @@ impl Apps {
                 }
                 Request::InteractiveFramesPending(frames) => {
                     frames.drain_with(|wid, frame, set_size, txid, _, _, _| {
+                        crate::sys::trace::note_write(
+                            wid.pid,
+                            wid.idx.get(),
+                            if set_size {
+                                frame
+                            } else {
+                                CGRect::new(frame.origin, CGSize::new(-1.0, -1.0))
+                            },
+                        );
                         let window = self.windows.entry(wid).or_default();
                         window.last_seen_txid = txid;
                         let old_frame = window.frame;

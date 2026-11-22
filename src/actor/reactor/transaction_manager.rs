@@ -12,6 +12,8 @@ pub struct TransactionId(u32);
 impl TransactionId {
     pub(crate) fn new(id: u32) -> Self { Self(id) }
 
+    pub(crate) fn get(self) -> u32 { self.0 }
+
     #[cfg(test)]
     pub fn next(self) -> Self { Self(self.0.wrapping_add(1)) }
 }

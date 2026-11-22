@@ -301,6 +301,15 @@ a converter:
   `replay.rs`'s state-change, divergence and violation messages, which the
   report parses.
 
+**Since sync port 4** (0.8.6-plus.1) the replay's own reader reads every one
+of these traces: the fork's events are mapped onto upstream's (or, for a
+modifier resize and a tile-edge drag, skipped and counted), the fork's window
+store is converted, its config read leniently, and the layout snapshot's
+float positions refreshed; `docs/tracing.md`, "Traces from before the merge",
+lists each. The report says so: `load` is `lenient` with the config's notes,
+and `skipped` counts what was left out. The loader below is what runs when
+that reader still refuses a line.
+
 **What the lenient loader does**, only when the strict load fails, so a trace
 this build reads is never rewritten:
 
@@ -392,18 +401,16 @@ directory is 220 KB.
 ## Known gaps
 
 - **Inventory tokens.** A recorded `WindowsDiscovered` carries live's request
-  counter and topology revision; the header does not carry the reactor's
-  inventory state, so the replay accepts one only when its own count happens
-  to agree, and otherwise discards it as unsolicited. Restarting rift before
-  a recording helps (`native-fullscreen` recorded without it parted at its
-  entry, with it only after the exit) but does not make the counts agree
-  everywhere: `display-attach-detach` still parts 0.7 s after the plug, where
-  live re-laid the tree on TextEdit's inventory (request 4, revision 2) and
-  the replay did not — most likely this. The fix is a header line for
-  `window_inventory_manager` (`next_request_id`, `topology_revision`,
-  `in_flight`), or giving each recorded inventory the replay's in-flight
-  token as `fill_legacy_inventory_token` already does for legacy traces. Both
-  change `replay.rs` beyond an addition, so neither is made here.
+  counter and topology revision, and the replay accepts one only when its own
+  token agrees. Since 0.8.6-plus.1 a recording's header has an `Inventory`
+  line (`next_request_id`, the requests `in_flight` and `pending`), the
+  replay seeds its reactor from it, and the tokens agree for as long as the
+  runs do. Every trace in this corpus predates the line: its inventories
+  still carry the fork's counter, which agrees with the merged reactor's only
+  by chance. Answering them with the replay's in-flight token instead, as
+  `fill_legacy_inventory_token` does for traces from before tokens, was tried
+  on the whole corpus and moved no divergence point, so it is not done; the
+  merged corpus will not need it.
 - **Native fullscreen.** `native-fullscreen` parts 0.5 s after the exit,
   where live wrote golden-1 a frame the replay did not; the entry, the
   untiling and the re-tiling are before it and trusted.

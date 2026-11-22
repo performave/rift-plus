@@ -13599,7 +13599,6 @@ fn a_saved_window_its_app_no_longer_reports_leaves_the_restored_stack() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// These two carried `#[serde(skip)]`, so the recorder dropped them and a trace
 /// could not show where a window went when it entered or left a space. Native
 /// fullscreen is decided here, so that was exactly the blind spot.

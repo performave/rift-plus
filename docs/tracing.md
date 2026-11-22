@@ -27,8 +27,9 @@ pauses while the machine sleeps). It carries:
 - `Out` — every frame rift wrote.
 - `Act` — what every *other* thread did: event-tap events it consumed and slow
   (>1 ms) callbacks, app-actor AX notifications with their latency, raises,
-  warps, and the named decisions of the display record (`record_members`,
-  `pass_done`, `display_churn_end`, …).
+  warps, and named decisions (`display_churn_end`, `native_tab`,
+  `modifier_drag_end`, and the display record's `record_members`, `pass_done`
+  and the rest once that is back, …).
 
 A dump is for reading, not replay: it has no state header. It is a ring, so a
 long churn can wrap it; slice it by timestamp, not by line index.
@@ -42,14 +43,26 @@ rift execute trace stop
 ```
 
 A trace starts with the config (JSON — RON cannot round-trip the flattened and
-untagged serde types the events use), the layout engine snapshot, the window
-store and the per-window transaction state, then synthetic events that bring a
-fresh reactor to the moment recording began. After that, `Ev`, `Sys` and `Out`
-lines as above.
+untagged serde types the events use), the layout engine snapshot (written
+against the reactor's own window store, so every tiled window keeps its
+leaf), then `Windows` (the window store), `Transactions` (each window's last
+frame write and the sequence the next id comes from) and `Inventory` (the
+window-inventory requests in flight and the counter, so the replay asks the
+apps with the tokens live asked with). Then synthetic events bring a fresh
+reactor to the moment recording began: the space snapshot, a launch for
+every app with its windows at the frames they have, which app is in front and
+which window has the window server's focus. After that, `Ev`, `Sys` and `Out`
+lines as above. `rift --record <path>` records from startup with the same
+header, empty.
 
 Drop the file into `tests/traces/` and every `cargo test` replays it
 (`recorded_traces_replay_cleanly`; `-- --nocapture` prints the report: the
-state trajectory, every write, and live-versus-replay writes).
+state trajectory, every write, and live-versus-replay writes). To read one
+trace from anywhere without adding it:
+
+```bash
+RIFT_REPLAY_TRACE=~/Downloads/name.trace cargo test --lib replay_one_trace -- --nocapture
+```
 
 ## What replay checks
 
@@ -80,6 +93,37 @@ fixed build, which should not diverge at all.
 Only the reactor thread is replayed. The app actors, the event tap and the
 window-notify thread reach it through events, which is enough for replay but
 means those threads' own behaviour is not re-run.
+
+A replay does not carry out a command that acts outside the reactor: a save
+or a dump (which would write the path the recording machine used, a
+`layout.ron` included), a restore (which reads a file the trace does not
+carry), `save_and_exit`, or the recording's own `trace stop`. Each is counted
+in the report's `skipped`.
+
+## Traces from before the merge
+
+Every trace recorded before 0.8.6-plus.1 was recorded by the fork's own
+reactor, whose events and headers differ from the merged one's in places. The
+reader (`LegacyReader` in `replay.rs`) translates them, so they all load:
+
+- the unit `MouseUp` is `MouseUp(Left)`; `MouseDragged` is `DragMotion`; a
+  modifier move is `ModifierMouseDown` and `DragMotion`s;
+  `WindowServerVisibilityChanged` is `WindowServerHidden`/`Unhidden`;
+- a fork space snapshot becomes upstream's, numbered by the rule upstream's
+  spaces actor uses for its revisions;
+- the fork's window store is converted to the merged one, and its frames
+  correct the synthetic launches, which carried each window's first-seen
+  frame;
+- the layout snapshot's floating positions are refreshed to where the floats
+  were, since the merged layout enforces them and the fork's went stale;
+- the fork's config is read leniently, every change a load note.
+
+A modifier resize and a tile-edge drag have no equivalent until the fork's
+resize drags are ported (sync port 8): they are skipped and counted, never a
+load failure. The replay also holds the synthetic prelude's space snapshot
+until the launches have run, so the restore of the header's layout adopts
+every window before the reactor first arranges, and puts the transaction
+store back to the header's once the prelude is over.
 
 Keep `tests/traces/` small: a scenario needs only its latest recording, since
 an older one's verdict covers less of it.
