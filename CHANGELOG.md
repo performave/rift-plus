@@ -207,7 +207,9 @@ Taken in by merging upstream v0.8.6, and left out inside the resolution:
   `test.yml`).
 - Upstream's release workflow (`250d9923`, `96dd46dc`, `22a69793`), which
   publishes to upstream's tap and docs; this fork's keeps its own signing
-  contract.
+  contract. Two of its ideas are taken: the two architectures build side by
+  side, in one cargo invocation rather than on a runner each, and each binary
+  is checked to hold both before it is signed.
 - Upstream's README edits (`dcaaaa8d`, `b391d560`, `0fc841ef`), which are
   about upstream's own README.
 

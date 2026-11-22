@@ -184,8 +184,16 @@ jobs:
           # No -C target-cpu=native: the runner's CPU is not the user's, and a
           # binary that traps on an unsupported instruction is worse than a
           # slightly slower one.
-          cargo build --release --locked --bins --target aarch64-apple-darwin
-          cargo build --release --locked --bins --target x86_64-apple-darwin
+          #
+          # Both architectures in one cargo invocation, so cargo builds them
+          # side by side. Most of a release build is the long single-threaded
+          # tail of rift-wm's own codegen and link, which left the runner's
+          # other cores idle while the targets were built one after the other.
+          # Upstream gets the same overlap with a runner per architecture
+          # (96dd46dc); one job keeps the build, the signature and the steps
+          # that choose it together, where the release checks can see them.
+          cargo build --release --locked --bins \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
 
           mkdir -p dist
           for bin in rift rift-cli; do
@@ -193,9 +201,15 @@ jobs:
               "target/aarch64-apple-darwin/release/${bin}" \
               "target/x86_64-apple-darwin/release/${bin}" \
               -output "dist/${bin}"
+            # The archive is called universal and the formula installs it on
+            # either kind of Mac, so each binary has to hold both slices
+            # (22a69793).
+            for arch in arm64 x86_64; do
+              lipo "dist/${bin}" -verify_arch "$arch"
+            done
           done
-          # Deliberately not stripped: the release profile keeps debuginfo so
-          # crash reports symbolicate.
+          # Not stripped: the release profile keeps the symbol table, so crash
+          # reports name rift's own functions.
 
       # Hardened runtime is safe here even though rift injects into Dock: the
       # loader and payload are written to /Library/ScriptingAdditions at

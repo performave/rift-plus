@@ -102,8 +102,10 @@ On a `v*` tag push, a `macos-26` runner:
    properly, so it fails here rather than shipping.
 3. **Imports** the signing certificate into a throwaway keychain. Skipped when
    the mode is `adhoc`.
-4. **Builds** `aarch64` and `x86_64`, and `lipo`s them universal. Not stripped —
-   the release profile keeps debuginfo so crash reports symbolicate.
+4. **Builds** `aarch64` and `x86_64` in one cargo invocation, so the two
+   targets build side by side, `lipo`s them universal and checks that each
+   binary holds both slices. Not stripped: the release profile keeps the
+   symbol table, so crash reports name rift's own functions.
 5. **Codesigns** both binaries with the hardened runtime. Under `signed` or
    `notarized` that uses the certificate and a secure timestamp. Under `adhoc`
    it is an ad-hoc signature with no timestamp.
@@ -157,6 +159,7 @@ not affect them.
 | "Cargo.lock says X, tag says Y" | the bump was not committed — `just bump <version>` again, then commit |
 | "CHANGELOG.md has no section" | release notes come from it; add the heading |
 | "still says Unreleased" (`just tag`) | the version's section is undated; put the release date in the heading |
+| `lipo ... -verify_arch` fails | one architecture's build left no slice; read the build step's log above it |
 | cert import fails | bad `APPLE_CERTIFICATE` base64 or wrong password — see [ci-setup.md](ci-setup.md) |
 | notarytool `Invalid` | binary not signed with `--options runtime` / `--timestamp`, or not a Developer ID cert |
 | tap not bumped | `HOMEBREW_TAP_TOKEN` missing; the workflow warns and skips. Edit `version` and `sha256` in the formula by hand |
