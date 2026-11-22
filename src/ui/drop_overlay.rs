@@ -73,6 +73,12 @@ pub struct DropOverlayWindow {
     asserted: Cell<bool>,
 }
 
+/// Whether this system can draw the glass overlay at all (UI-04): when it
+/// cannot, upstream's drag preview stands in for it (decision 9). The class
+/// is resolved by name, so the SDK rift links against does not matter. Tests
+/// say yes, so what they assert does not hang on the runner's macOS.
+pub fn glass_available() -> bool { cfg!(test) || AnyClass::get(c"NSGlassEffectView").is_some() }
+
 impl DropOverlayWindow {
     pub fn new(screen: CGRect, config: DropOverlayConfig, mtm: MainThreadMarker) -> Option<Self> {
         // NSGlassEffectView is macOS 26+, and it is the only thing in rift that

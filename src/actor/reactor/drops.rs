@@ -9,6 +9,7 @@ use super::Reactor;
 use crate::actor::app::{Request, WindowId};
 use crate::actor::drag::{DragCommit, DragKind};
 use crate::sys::geometry::CGRectExt;
+use crate::sys::screen::SpaceId;
 use crate::sys::window_server;
 
 /// A float dropped straddling the display seam, watched until it is seen to
@@ -419,11 +420,134 @@ impl Reactor {
     /// upkeep of the fork's drags.
     pub(super) fn after_drag_event(&mut self) {
         self.sync_drag_notification_silence();
+        self.sync_drop_overlay();
         self.assert_seam_finish();
         if !self.is_in_drag()
             && std::mem::take(&mut self.drag_manager.pointer_drags.inventories_owed)
         {
             self.request_window_inventories();
         }
+    }
+
+    /// Whether the fork's glass overlay draws the drop (decision 9): it is
+    /// on, its actor runs, and the system has `NSGlassEffectView` (UI-04).
+    fn glass_overlay(&self) -> bool {
+        self.config.settings.ui.drop_overlay.enabled
+            && self.communication_manager.drop_overlay_tx.is_some()
+            && crate::ui::drop_overlay::glass_available()
+    }
+
+    /// Whether the glass overlay is showing a drop.
+    #[cfg(test)]
+    pub(super) fn drop_overlay_shown(&self) -> bool {
+        self.drag_manager.pointer_drags.overlay.is_some()
+    }
+
+    /// Keeps the drop feedback in step with the drag, after every event
+    /// (UI-01, UI-02).
+    ///
+    /// The glass overlay shows exactly while a validated drop is pending:
+    /// every way a drag can end other than a drop -- a participant destroyed,
+    /// Mission Control opening, the window crossing to another desktop -- ends
+    /// it somewhere that knows nothing about the overlay, so reconciling here
+    /// means none of them can strand it on screen. It is aimed at the region
+    /// the drop will use, the whole target or the part of it the window will
+    /// occupy after a split, on the target's display, and re-aimed only when
+    /// that changes. Upstream's own preview stands in when the glass cannot
+    /// be shown; with both on, two would draw.
+    pub(super) fn sync_drop_overlay(&mut self) {
+        let glass = self.glass_overlay();
+        let drag_drop = self.config.settings.drag_drop;
+        let upstream_preview = drag_drop.enabled && drag_drop.preview && !glass;
+        if self.drag_manager.preview_enabled != upstream_preview {
+            self.drag_manager.preview_enabled = upstream_preview;
+            if upstream_preview {
+                self.drag_manager.sync_preview();
+            } else {
+                self.drag_manager.release_preview();
+            }
+        }
+        let aim =
+            glass
+                .then(|| self.drag_manager.actor.preview_target())
+                .flatten()
+                .and_then(|target| {
+                    let screen = self
+                        .space_state
+                        .screen_by_space(target.intent.space)
+                        .map(|screen| screen.frame)
+                        .or_else(|| {
+                            self.screen_for_point(target.preview_area.mid())
+                                .map(|screen| screen.frame)
+                        })?;
+                    Some((screen, target.preview_area))
+                });
+        if aim == self.drag_manager.pointer_drags.overlay {
+            return;
+        }
+        self.drag_manager.pointer_drags.overlay = aim;
+        let Some(tx) = &self.communication_manager.drop_overlay_tx else {
+            return;
+        };
+        tx.send(match aim {
+            Some((screen, region)) => crate::actor::drop_overlay::Event::Aim { screen, region },
+            None => crate::actor::drop_overlay::Event::Hide,
+        });
+    }
+
+    /// One flight-recorder line per release, in the fork's shape: the drag
+    /// session it ended, the drop it made and where the window was filed. A
+    /// release with no drag behind it says so too, which is the second,
+    /// empty line a drag-drop harness counts per release.
+    pub(super) fn note_drop(&self, commit: Option<&DragCommit>, final_space: Option<SpaceId>) {
+        if !crate::sys::trace::is_recording() {
+            return;
+        }
+        crate::sys::trace::act(
+            "drop",
+            &serde_json::json!({
+                "held": null,
+                "session": commit.map(|c| (
+                    c.source.window.idx.get(),
+                    c.source.origin_space,
+                    c.source.current_space,
+                    true,
+                )),
+                "pending_swap": commit.and_then(|c| {
+                    c.target.map(|t| (c.source.window.idx.get(), t.intent.window.idx.get()))
+                }),
+                "final_space": final_space,
+                "passes": u8::from(commit.is_some()),
+            }),
+        );
+    }
+
+    /// Flight-recorder note for a frame report the user may be dragging:
+    /// which path handled it and what rift believed about the window then.
+    /// Drags that silently produce no drop are invisible in the ring
+    /// otherwise.
+    pub(super) fn note_frame_change(
+        &self,
+        wid: WindowId,
+        mouse: Option<crate::sys::event::MouseState>,
+        branch: &str,
+    ) {
+        if !crate::sys::trace::is_recording()
+            || (mouse != Some(crate::sys::event::MouseState::Down) && !self.is_in_drag())
+        {
+            return;
+        }
+        crate::sys::trace::act(
+            "frame_change",
+            &serde_json::json!({
+                "wid": wid.idx.get(),
+                "branch": branch,
+                "mouse": mouse,
+                "assigned": self.assigned_space_for_window_id(wid),
+                "mission_control": self.is_mission_control_active(),
+                "kind": self.drag_manager.actor.kind().map(|kind| format!("{kind:?}")),
+                "in_drag": self.drag_manager.actor.source().map(|s| s.window.idx.get()),
+            }),
+        );
     }
 }

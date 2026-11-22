@@ -162,6 +162,16 @@ impl Reactor {
     /// frame the layout hands it moves nothing, and that is precisely the
     /// case the halo exists to speak for.
     pub(super) fn flash_halos_after_arrange(&mut self, changes: &mut Changes) {
+        // A drag holds the arrange back, so a toggle given meanwhile would
+        // flash on the frame the window is leaving; it flashes once the drag
+        // is over and the window placed.
+        if self.is_in_drag() {
+            if let Some(halo) = changes.post_arrange_halo.take() {
+                self.drag_manager.pointer_drags.halo = Some(halo);
+            }
+        } else if let Some(halo) = self.drag_manager.pointer_drags.halo.take() {
+            changes.post_arrange_halo.get_or_insert(halo);
+        }
         if let Some((window, tiled)) = changes.post_arrange_halo.take() {
             self.flash_tile_halo(window, tiled);
         }

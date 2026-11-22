@@ -2093,6 +2093,11 @@ impl Reactor {
                 if !self.is_in_drag() && effective_mouse_state != Some(MouseState::Down) {
                     self.note_window_size_seen(wid, new_frame.size);
                 }
+                self.note_frame_change(
+                    wid,
+                    effective_mouse_state,
+                    if needs_layout { "moved" } else { "settled" },
+                );
                 // Modifier drags get their real release from the input tap.
                 let infer_release = self.is_dragging_window(wid)
                     && self.drag_manager.actor.kind().is_some_and(|kind| {
@@ -3178,6 +3183,9 @@ impl Reactor {
         if let Some(tx) = &self.communication_manager.tile_halo_tx {
             tx.send(crate::actor::tile_halo::Event::ConfigUpdated(config.clone()));
         }
+        // The overlay's panels are rebuilt on any config change, so a drop
+        // still pending is aimed again at the next event.
+        self.drag_manager.pointer_drags.reset_overlay();
         if let Some(tx) = &self.communication_manager.drop_overlay_tx {
             tx.send(crate::actor::drop_overlay::Event::ConfigUpdated(config.clone()));
         }

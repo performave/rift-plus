@@ -56,8 +56,13 @@ impl Reactor {
     ) {
         let kind = self.drag_manager.actor.kind();
         let Some(commit) = self.drag_manager.actor.finish(button) else {
+            self.note_drop(None, None);
             return;
         };
+        self.note_drop(
+            Some(&commit),
+            commit.target.map(|target| target.intent.space).or(commit.source.current_space),
+        );
         if let Some(kind) = kind.filter(|kind| {
             matches!(
                 kind,

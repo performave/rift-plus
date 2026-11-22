@@ -44,6 +44,17 @@ pub(super) struct PointerDrags {
     pub(super) space_synced_at: Option<std::time::Instant>,
     /// An inventory of every app is owed for after the drag (DR-14).
     pub(super) inventories_owed: bool,
+    /// Where the glass overlay was last aimed, `(screen, region)`, while it
+    /// is up (UI-01, UI-02).
+    pub(super) overlay: Option<(CGRect, CGRect)>,
+    /// A float toggle's halo asked for while a drag held the arrange back,
+    /// flashed once the window has been placed.
+    pub(super) halo: Option<(WindowId, bool)>,
+}
+
+impl PointerDrags {
+    /// Forgets where the overlay was aimed, so the next sync aims it again.
+    pub(super) fn reset_overlay(&mut self) { self.overlay = None; }
 }
 
 impl Reactor {
