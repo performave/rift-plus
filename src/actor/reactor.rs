@@ -8,16 +8,15 @@ mod animation;
 mod changes;
 mod claims;
 mod desktop_match;
-// The fork's display record (docs/upstream-sync-plan.md, (b)) and the slot
-// snapshots upstream's participation replaces ((c)) wait on their ports.
+// The fork's display record (docs/upstream-sync-plan.md, (b)) waits on its
+// port.
 #[cfg(feature = "pending-port")]
 mod display_archive;
 #[cfg(feature = "pending-port")]
 mod display_record;
 mod events;
-#[cfg(feature = "pending-port")]
-mod fullscreen_slots;
 mod gesture;
+mod ghosts;
 pub(crate) use crate::layout_engine::WorkspaceDropRequest as OverviewDrop;
 mod ipc_reply;
 mod main_window;
@@ -491,6 +490,8 @@ pub struct Reactor {
     /// `dispatch`'s error for it, or what `fail_command` noted. Taken by
     /// `handle_ipc_command` for the reply (IC-02, see `ipc_reply`).
     command_error: Option<String>,
+    /// The ghost rule's memory (WL-10, `ghosts`).
+    ghosts: ghosts::Ghosts,
     #[cfg(test)]
     layout_calculations: Vec<SpaceId>,
     #[cfg(test)]
@@ -628,6 +629,7 @@ impl Reactor {
             viewport_gesture: None,
             presentations: HashMap::default(),
             command_error: None,
+            ghosts: Default::default(),
             #[cfg(test)]
             layout_calculations: Vec::new(),
             #[cfg(test)]
@@ -1822,6 +1824,11 @@ impl Reactor {
                 // independent of this native visibility evidence.
                 if let Some(pid) = self.state.windows.observe_native_visibility(wsid, visible) {
                     self.request_window_inventory(pid);
+                }
+                // A tile set aside because the window server stopped drawing
+                // it is the window's again once it is drawn (WL-10).
+                if visible {
+                    self.release_ordered_in_ghost(changes, wsid);
                 }
                 return Ok(());
             }
@@ -4487,6 +4494,7 @@ impl Reactor {
             active_spaces,
             focused_window,
         });
+        self.hold_ghost_tiles_of(changes, pid);
         changes.refresh_notifications = true;
     }
 
@@ -6136,6 +6144,21 @@ impl Reactor {
     }
 
     fn current_screen_center(&self) -> Option<CGPoint> {
+        // A display showing a native-fullscreen app has no desktop rift
+        // manages, so the command space cannot name it and lands on some other
+        // display instead: with Resolve fullscreen on the laptop, focus_display
+        // measured "right" from the Sidecar and found nothing there. The menu
+        // bar stays with the display that has keyboard focus, fullscreen or
+        // not.
+        if let Some(uuid) = crate::sys::screen::active_menu_bar_display_uuid()
+            && let Some(screen) = self
+                .space_state
+                .screens
+                .iter()
+                .find(|screen| screen.display_uuid == uuid && screen.space.is_none())
+        {
+            return Some(screen.frame.mid());
+        }
         if let Some(space) = self.raw_command_space() {
             if let Some(screen) = self.space_state.screen_by_space(space) {
                 return Some(screen.frame.mid());

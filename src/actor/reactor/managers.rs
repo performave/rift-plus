@@ -300,6 +300,8 @@ impl LayoutManager {
         if reactor.refreshes_blocked() || reactor.is_mission_control_active() {
             return false;
         }
+        // Whatever route put a ghost in a tree, it gets no frame (WL-10).
+        reactor.hold_ghost_tiles(changes);
         let publish_stacks = !reactor.communication_manager.event_broadcaster.is_closed();
         let tabs_enabled = reactor.config.settings.ui.stack_line.enabled;
         let collect_groups = publish_stacks

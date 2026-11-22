@@ -433,6 +433,7 @@ impl Reactor {
         else {
             let Some(space) = native else { return };
             self.state.windows.restore_window_from_native_fullscreen(window);
+            self.ghosts.note_fullscreen_return(window);
             self.reassign_window_to_authoritative_space(changes, window, space, false);
             return;
         };
@@ -445,6 +446,7 @@ impl Reactor {
         // Ownership is recovered before releasing suspension to the existing
         // placement/projection paths. History never confirms physical placement.
         self.state.windows.restore_window_from_native_fullscreen(window);
+        self.ghosts.note_fullscreen_return(window);
         let available = self.is_space_active(target);
         if native != Some(target) {
             self.request_window_transfer(changes, window, target, None);

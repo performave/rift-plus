@@ -161,6 +161,33 @@ impl Reactor {
                 });
             }
         } else {
+            // Apps implementing their own fullscreen (Firefox with
+            // full-screen-api.macos-native-full-screen=false, a game's
+            // borderless mode) resize their window over the screen with no
+            // mouse involved. An arrange now would put the tile straight back
+            // over the app's fullscreen, so the transition onto the screen is
+            // left alone; the way back off it is arranged like any other move,
+            // which snaps the window into its slot. Only the transition: a
+            // window already covering the screen and resized again is an
+            // ordinary move (FS-13). A window that covers the screen by growing
+            // moves both edges, so this is asked before any reading of the move
+            // as a whole (`fullscreen-across-churn`).
+            let covers = |frame: &CGRect| {
+                self.space_state.screens.iter().any(|screen| {
+                    let screen = screen.frame;
+                    frame.origin.x <= screen.origin.x + 1.0
+                        && frame.origin.y <= screen.origin.y + 1.0
+                        && frame.size.width >= screen.size.width - 2.0
+                        && frame.size.height >= screen.size.height - 2.0
+                })
+            };
+            if old_space == new_space && covers(&new_frame) && !covers(&old_frame) {
+                crate::sys::trace::act(
+                    "self_fullscreen_entered",
+                    &(wid.idx.get(), new_frame.size.width, new_frame.size.height),
+                );
+                return;
+            }
             for space in [assigned_space.or(old_space), new_space].into_iter().flatten() {
                 changes.arrange(Some(space), Presentation::Animated);
             }

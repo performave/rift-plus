@@ -12683,6 +12683,7 @@ fn display_refresh_reapplies_frames_when_macos_resized_windows_without_notificat
 
 mod claims;
 mod ipc_contract;
+mod slots;
 
 #[test]
 fn indexed_moves_reject_ambiguous_windows_and_prefer_the_command_space() {
@@ -13616,7 +13617,6 @@ fn window_server_space_events_survive_the_recorder() {
     }
 }
 
-#[cfg(feature = "pending-port")]
 /// Entering native fullscreen looks exactly like a close from the space the
 /// window left: it stops being ordered in there. The window server still knows
 /// it, though, and destroying it would drop its `WindowRecord` — `user_floating`
@@ -13634,9 +13634,14 @@ fn user_space_window_server_destroyed_keeps_window_the_window_server_still_knows
     reactor.state.windows.mark_window_visible(wsid);
     reactor.state.windows.set_user_floating(wid, false);
 
+    // The window server still knowing the window is its calling it a
+    // suitable window, stated here: synthetic id 23 can be a real desktop
+    // window of the machine running the tests.
+    crate::sys::window_server::set_window_suitability_override(wsid, Some(true));
     crate::sys::window_server::set_window_ordered_in_override(wsid, Some(false));
     window_server_destroyed(&mut reactor, wsid, space1, SpaceEventKind::User);
     crate::sys::window_server::set_window_ordered_in_override(wsid, None);
+    crate::sys::window_server::set_window_suitability_override(wsid, None);
 
     assert!(
         reactor.state.windows.contains_window(wid),
@@ -14211,31 +14216,28 @@ fn a_window_moved_as_a_whole_is_not_taken_for_a_resize() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A window growing to cover its screen is going fullscreen, even though both
 /// of its edges move and so it looks moved as a whole. Checked the other way
 /// round, the relocation branch put the tile back over the app's own
 /// fullscreen (`fullscreen-across-churn` in the VM).
 #[test]
 fn a_window_going_fullscreen_is_not_put_back_as_a_relocation() {
-    let (mut reactor, wid, _wsid, _space1, _space2, screen) = reactor_with_window_on_space1();
+    let (mut reactor, wid, _wsid, space1, _space2, screen) = reactor_with_window_on_space1();
     let tile = CGRect::new(CGPoint::new(725., 5.), CGSize::new(710., 890.));
     reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = tile;
+    reactor.layout_calculations.clear();
 
-    let _ = reactor
-        .dispatch_workflow(Event::WindowFrameChanged(
-            wid,
-            screen,
-            None,
-            Requested(false),
-            Some(MouseState::Up),
-        ))
-        .unwrap();
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        screen,
+        None,
+        Requested(false),
+        Some(MouseState::Up),
+    ));
 
-    assert_eq!(
-        reactor.drag_manager.skip_layout_for_window,
-        Some(wid),
-        "a window going fullscreen was queued to be put back into its tile"
+    assert!(
+        !reactor.layout_calculations.contains(&space1),
+        "a window going fullscreen was put back into its tile"
     );
 }
 
@@ -14439,23 +14441,22 @@ fn modifier_resize_moves_the_edges_the_press_landed_on() {
     assert_eq!(collapsed.max().x, 500., "the fixed edge is still fixed");
 }
 
-#[cfg(feature = "pending-port")]
 /// Self-fullscreen is a *transition* into or out of covering the screen, and
 /// only the transitions are kept out of the layout. Anything else is an
 /// ordinary resize, including resizing a window that already fills its screen.
 #[test]
 fn only_transitions_across_full_screen_are_kept_out_of_the_layout() {
-    let (mut reactor, wid, _wsid, _space1, _space2, frame) = reactor_with_window_on_space1();
-    let resize = |reactor: &mut Reactor, to: CGRect| {
-        reactor
-            .dispatch_workflow(Event::WindowFrameChanged(
-                wid,
-                to,
-                None,
-                Requested(false),
-                Some(MouseState::Up),
-            ))
-            .unwrap()
+    let (mut reactor, wid, _wsid, space1, _space2, frame) = reactor_with_window_on_space1();
+    let mut arranged_after = |reactor: &mut Reactor, to: CGRect| {
+        reactor.layout_calculations.clear();
+        reactor.handle_event(Event::WindowFrameChanged(
+            wid,
+            to,
+            None,
+            Requested(false),
+            Some(MouseState::Up),
+        ));
+        reactor.layout_calculations.contains(&space1)
     };
     let scaled = |factor: f64| {
         CGRect::new(
@@ -14465,25 +14466,28 @@ fn only_transitions_across_full_screen_are_kept_out_of_the_layout() {
     };
 
     // The fixture's window starts filling the screen, so shrinking it is the
-    // "leaving" transition: the stored layout is re-asserted rather than
-    // rebuilt from the restored frame.
-    let outcome = resize(&mut reactor, scaled(0.5));
-    assert!(!outcome.arrange.is_resize, "leaving full screen is not a resize");
-
-    // Neither frame covers, so this is just a resize.
-    let outcome = resize(&mut reactor, scaled(0.75));
-    assert!(outcome.arrange.is_resize, "an ordinary resize is still a resize");
-
-    // Growing back over the whole screen is the "entering" transition, which
-    // must not rewrite the split ratios around the window.
-    let outcome = resize(&mut reactor, frame);
+    // "leaving" transition: the stored layout is asserted again, which puts
+    // the window back in its slot.
     assert!(
-        !outcome.arrange.is_resize,
-        "self-fullscreen must not be folded into the layout"
+        arranged_after(&mut reactor, scaled(0.5)),
+        "leaving full screen puts the window back in its slot"
+    );
+
+    // Neither frame covers, so this is any other move of the window.
+    assert!(
+        arranged_after(&mut reactor, scaled(0.75)),
+        "an ordinary move is arranged as usual"
+    );
+
+    // Growing back over the whole screen is the "entering" transition: the
+    // app is making itself fullscreen, and the tile must not be put back
+    // over it.
+    assert!(
+        !arranged_after(&mut reactor, frame),
+        "self-fullscreen must be left alone"
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// The window server announces native fullscreen twice: the window leaves its
 /// own space, and it arrives on the fullscreen one. When the departure lands
 /// first the slot used to be read after the window had already left its tree,
@@ -14512,9 +14516,13 @@ fn fullscreen_exit_restores_the_slot_when_the_departure_is_seen_first() {
     let wsid = reactor.state.windows.window(left).unwrap().info.sys_id.unwrap();
 
     // Departure first, arrival second — the order that lost the slot.
+    // Still a window the window server knows, as it is in fullscreen: said
+    // here, since the synthetic id can be a real window of this machine.
+    crate::sys::window_server::set_window_suitability_override(wsid, Some(true));
     crate::sys::window_server::set_window_ordered_in_override(wsid, Some(false));
     window_server_destroyed(&mut reactor, wsid, user_space, SpaceEventKind::User);
     crate::sys::window_server::set_window_ordered_in_override(wsid, None);
+    crate::sys::window_server::set_window_suitability_override(wsid, None);
     window_server_appeared(&mut reactor, wsid, fullscreen_space, SpaceEventKind::Fullscreen);
 
     assert!(!has_window_in_layout(&mut reactor, user_space, frame, left));
@@ -14528,7 +14536,6 @@ fn fullscreen_exit_restores_the_slot_when_the_departure_is_seen_first() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A window back from fullscreen is written, not assumed to be in place.
 ///
 /// The arrange skips a window whose target matches its cached frame. That
@@ -14558,26 +14565,36 @@ fn a_window_back_from_fullscreen_is_written_even_if_the_cache_says_it_is_there()
     reactor.handle_event(space_state_event(vec![frame], vec![Some(user_space)]));
     make_active_app(&mut apps, &mut reactor, 1, make_windows(2), Some(left));
     let wsid = reactor.state.windows.window(left).unwrap().info.sys_id.unwrap();
+    let tile = test_layout(&mut reactor, user_space, frame)
+        .into_iter()
+        .find_map(|(window, tile)| (window == left).then_some(tile))
+        .expect("the window has a tile");
 
+    reactor.space_state.fullscreen_spaces.insert(fullscreen_space);
     window_server_appeared(&mut reactor, wsid, fullscreen_space, SpaceEventKind::Fullscreen);
     assert!(!has_window_in_layout(&mut reactor, user_space, frame, left));
+    apps.simulate_until_quiet(&mut reactor);
+    // macOS covers the display with the window, and the report of that is
+    // lost: the cache still says the tile.
+    reactor.state.windows.window_mut(left).unwrap().frame_monotonic = tile;
     let _ = apps.requests();
 
     window_server_appeared(&mut reactor, wsid, user_space, SpaceEventKind::User);
-
-    let wrote_on_exit = apps
-        .requests()
-        .iter()
-        .any(|request| matches!(request, Request::SetWindowFrame(w, ..) if *w == left));
+    reactor.space_state.fullscreen_spaces.remove(&fullscreen_space);
 
     assert!(
-        wrote_on_exit || reactor.state.windows.frame_needs_reasserting(left),
-        "the exit neither wrote the window nor marked its frame for rewriting, \
-         so whatever size macOS left it at is final"
+        frame_writes(&mut apps)
+            .iter()
+            .any(|(window, written)| *window == left && written.same_as(tile)),
+        "the exit did not write the window into its tile, so whatever size macOS left it at \
+         is final"
+    );
+    assert!(
+        !reactor.state.windows.frame_needs_reasserting(left),
+        "one write spends the mark, or every arrange would write the window"
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// The live sequence, as recorded off a YouTube video going fullscreen in Zen
 /// with the browser tiled left of an editor: the window leaves its user space,
 /// arrives on a fullscreen space, the display's active space *becomes* that
@@ -14593,7 +14610,6 @@ fn fullscreen_exit_across_an_active_fullscreen_space(mode: LayoutMode) {
     let mut reactor = Reactor::new_for_test(LayoutEngine::new(
         &crate::common::config::VirtualWorkspaceSettings::default(),
         &settings,
-        None,
     ));
 
     let frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
@@ -14617,9 +14633,13 @@ fn fullscreen_exit_across_an_active_fullscreen_space(mode: LayoutMode) {
 
     // Going fullscreen: the window leaves its space, lands on the fullscreen
     // one, and the display follows it there.
+    // Still a window the window server knows, as it is in fullscreen: said
+    // here, since the synthetic id can be a real window of this machine.
+    crate::sys::window_server::set_window_suitability_override(wsid, Some(true));
     crate::sys::window_server::set_window_ordered_in_override(wsid, Some(false));
     window_server_destroyed(&mut reactor, wsid, user_space, SpaceEventKind::User);
     crate::sys::window_server::set_window_ordered_in_override(wsid, None);
+    crate::sys::window_server::set_window_suitability_override(wsid, None);
     window_server_appeared(&mut reactor, wsid, fullscreen_space, SpaceEventKind::Fullscreen);
     assert!(!has_window_in_layout(&mut reactor, user_space, frame, left));
 
@@ -14643,26 +14663,25 @@ fn fullscreen_exit_across_an_active_fullscreen_space(mode: LayoutMode) {
     );
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn fullscreen_exit_across_an_active_fullscreen_space_traditional() {
     fullscreen_exit_across_an_active_fullscreen_space(LayoutMode::Traditional);
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn fullscreen_exit_across_an_active_fullscreen_space_bsp() {
     fullscreen_exit_across_an_active_fullscreen_space(LayoutMode::Bsp);
 }
 
-#[cfg(feature = "pending-port")]
 /// The same exit, with the window server's ordering-out mixed in — recorded
 /// off a YouTube video in Zen. The window is ordered out while it leaves the
 /// fullscreen space and only ordered back in *after* the display has reached
-/// the user space, so every path that runs on the arrival — the appearance,
-/// the space change, the discovery it triggers — finds the window hidden and
-/// leaves it out. The order-in is the last event that mentions the window,
-/// and it has to be the one that puts it back.
+/// the user space. On the fork every path that ran on the arrival found the
+/// window hidden and left it out, so the order-in had to put it back. Under
+/// participation its slot is held from the moment it is home, ordered out or
+/// not, and the ghost rule leaves a window back from fullscreen alone for the
+/// moment until the order-in, so its neighbours do not jump twice. Either way
+/// it must end where it was.
 #[test]
 fn fullscreen_exit_restores_the_slot_when_the_window_is_ordered_in_last() {
     let (mut apps, mut reactor) = test_context();
@@ -14686,9 +14705,13 @@ fn fullscreen_exit_restores_the_slot_when_the_window_is_ordered_in_last() {
 
     let wsid = reactor.state.windows.window(left).unwrap().info.sys_id.unwrap();
 
+    // Still a window the window server knows, as it is in fullscreen: said
+    // here, since the synthetic id can be a real window of this machine.
+    crate::sys::window_server::set_window_suitability_override(wsid, Some(true));
     crate::sys::window_server::set_window_ordered_in_override(wsid, Some(false));
     window_server_destroyed(&mut reactor, wsid, user_space, SpaceEventKind::User);
     crate::sys::window_server::set_window_ordered_in_override(wsid, None);
+    crate::sys::window_server::set_window_suitability_override(wsid, None);
     window_server_appeared(&mut reactor, wsid, fullscreen_space, SpaceEventKind::Fullscreen);
     assert!(!has_window_in_layout(&mut reactor, user_space, frame, left));
 
@@ -14706,7 +14729,7 @@ fn fullscreen_exit_restores_the_slot_when_the_window_is_ordered_in_last() {
     crate::sys::window_server::set_window_suitability_override(wsid, Some(true));
     crate::sys::window_server::set_window_ordered_in_override(wsid, Some(false));
     window_server_destroyed(&mut reactor, wsid, fullscreen_space, SpaceEventKind::Fullscreen);
-    reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, false));
+    reactor.handle_event(Event::WindowServerHidden(wsid));
     window_server_appeared(&mut reactor, wsid, user_space, SpaceEventKind::User);
     reactor.space_state.fullscreen_spaces.remove(&fullscreen_space);
     // The display's snapshot lists what is on screen, which is not yet the
@@ -14724,16 +14747,19 @@ fn fullscreen_exit_restores_the_slot_when_the_window_is_ordered_in_last() {
         reactor.state.windows.contains_window(left),
         "the window is not dead, only hidden"
     );
+    crate::sys::window_server::set_visible_spaces_override(Some(vec![user_space.get()]));
+    reactor.arrange_test(false, Some(user_space));
+    crate::sys::window_server::set_visible_spaces_override(None);
     assert!(
-        !has_window_in_layout(&mut reactor, user_space, frame, left),
-        "a window the window server still reports hidden must not be tiled yet"
+        has_window_in_layout(&mut reactor, user_space, frame, left),
+        "a window back from fullscreen keeps its slot while it waits to be ordered in"
     );
 
     // Then the window server orders it in.
     apps.windows.insert(left, hidden);
     crate::sys::window_server::set_window_ordered_in_override(wsid, None);
     crate::sys::window_server::set_window_suitability_override(wsid, None);
-    reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, true));
+    reactor.handle_event(Event::WindowServerUnhidden(wsid));
     apps.simulate_until_quiet(&mut reactor);
 
     assert_eq!(
@@ -14743,15 +14769,20 @@ fn fullscreen_exit_restores_the_slot_when_the_window_is_ordered_in_last() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// Switching desktops orders the arriving desktop's windows in before rift
 /// hears that the display changed, so the desktop being left still counts as
-/// active. A window tiled on the arriving desktop, with a slot left over from
-/// the other one, matched that slot, and the order-in replayed its old
-/// snapshot: recorded on the host, Chrome and its neighbour swapped tiles at
-/// every `switch_to_space`.
+/// active. On the fork a window tiled on the arriving desktop, with a slot
+/// left over from the other one, matched that slot, and the order-in replayed
+/// its old snapshot: recorded on the host, Chrome and its neighbour swapped
+/// tiles at every `switch_to_space` (FS-05). Under participation there is no
+/// snapshot to replay, and the order-in that brings a window back -- here one
+/// set aside as a ghost while its desktop was shown -- resumes it in its own
+/// tree, so no switch moves a tile.
 #[test]
 fn ordering_in_a_window_on_another_desktop_leaves_its_tiles_alone() {
+    use crate::sys::window_server::{
+        set_visible_spaces_override, set_window_ordered_in_override, set_window_spaces_override,
+    };
     let (mut apps, mut reactor) = test_context();
 
     let frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
@@ -14761,63 +14792,58 @@ fn ordering_in_a_window_on_another_desktop_leaves_its_tiles_alone() {
 
     reactor.handle_event(space_state_event(vec![frame], vec![Some(other)]));
     reactor.handle_event(space_state_event(vec![frame], vec![Some(home)]));
-    make_active_app(&mut apps, &mut reactor, 1, make_windows(2), Some(left));
+    make_active_app(&mut apps, &mut reactor, 1, make_windows(3), Some(left));
     let wsid = reactor.state.windows.window(left).unwrap().info.sys_id.unwrap();
-
-    // Leave a slot on the other desktop: the window passed through its tree,
-    // and came home by a path that never consulted the slot.
-    for event in [
-        LayoutEvent::WindowRemoved(left),
-        LayoutEvent::WindowAdded(other, left),
-    ] {
-        let _ = reactor
-            .layout_manager
-            .layout_engine
-            .handle_event(&mut reactor.state.windows, event);
-    }
-    reactor.record_fullscreen_slot(left);
-    for event in [
-        LayoutEvent::WindowRemoved(left),
-        LayoutEvent::WindowAdded(home, left),
-    ] {
-        let _ = reactor
-            .layout_manager
-            .layout_engine
-            .handle_event(&mut reactor.state.windows, event);
-    }
-    assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(
-        left, other
-    )]);
-
+    let before = test_layout(&mut reactor, home, frame);
     let order = |reactor: &Reactor| {
         reactor.layout_manager.layout_engine.windows_on_space_in_layout_order(home)
     };
-    let before = order(&reactor);
+    let tree_before = order(&reactor);
 
-    // On the other desktop, switch home: the window server orders the home
-    // desktop's windows in while rift still has the other one showing.
-    reactor.handle_event(space_state_event(vec![frame], vec![Some(other)]));
-    apps.simulate_until_quiet(&mut reactor);
-    crate::sys::window_server::set_window_spaces_override(wsid, Some(vec![home.get()]));
-    reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, true));
-    assert_eq!(
-        order(&reactor),
-        before,
-        "a window ordered in on its own desktop must not be moved into the slot's"
-    );
-    reactor.handle_event(space_state_event(vec![frame], vec![Some(home)]));
-    apps.simulate_until_quiet(&mut reactor);
-    crate::sys::window_server::set_window_spaces_override(wsid, None);
+    set_window_spaces_override(wsid, Some(vec![home.get()]));
+    for _ in 0..3 {
+        // Ordered out while its desktop is shown: set aside as a ghost.
+        set_window_ordered_in_override(wsid, Some(false));
+        set_visible_spaces_override(Some(vec![home.get()]));
+        reactor.arrange_test(false, None);
+        apps.simulate_until_quiet(&mut reactor);
+        assert!(!has_window_in_layout(&mut reactor, home, frame, left));
 
-    assert_eq!(
-        order(&reactor),
-        before,
-        "switching to a desktop must not rearrange its tiles"
-    );
-    assert!(
-        reactor.fullscreen_slots_awaiting_insertion().is_empty(),
-        "a slot for a desktop the window no longer lives on must be let go"
-    );
+        // Away to the other desktop: the home desktop's windows are ordered out.
+        set_visible_spaces_override(Some(vec![other.get()]));
+        reactor.handle_event(space_state_event(vec![frame], vec![Some(other)]));
+        apps.simulate_until_quiet(&mut reactor);
+
+        // Back home: the window server orders the home desktop's windows in
+        // while rift still has the other one showing.
+        set_window_ordered_in_override(wsid, Some(true));
+        reactor.handle_event(Event::WindowServerUnhidden(wsid));
+        assert_eq!(
+            order(&reactor),
+            tree_before,
+            "a window ordered in on its own desktop stays in its own tree"
+        );
+        assert!(
+            !reactor
+                .layout_manager
+                .layout_engine
+                .windows_on_space_in_layout_order(other)
+                .contains(&left),
+            "and gets no leaf on the desktop being left"
+        );
+        set_visible_spaces_override(Some(vec![home.get()]));
+        reactor.handle_event(space_state_event(vec![frame], vec![Some(home)]));
+        apps.simulate_until_quiet(&mut reactor);
+
+        assert_eq!(
+            test_layout(&mut reactor, home, frame),
+            before,
+            "switching to a desktop must not rearrange its tiles"
+        );
+    }
+    set_visible_spaces_override(None);
+    set_window_ordered_in_override(wsid, None);
+    set_window_spaces_override(wsid, None);
 }
 
 #[cfg(feature = "pending-port")]
@@ -16726,7 +16752,6 @@ fn a_stack_keeps_its_order_through_the_desktops_a_display_attach_walks_it_over()
     assert_eq!(after, before, "the attach must give the stack back as it was");
 }
 
-#[cfg(feature = "pending-port")]
 /// Unminimizing a floating window tiled it: minimizing dropped the floating
 /// mark, and nothing on the way back asked the app rules again.
 #[test]
@@ -16736,7 +16761,7 @@ fn a_minimized_float_comes_back_floating() {
     let space = SpaceId::new(1);
     apps.make_app_and_settle_on_screen(&mut reactor, screen, space, 1, make_windows(2));
     let float = WindowId::new(1, 2);
-    reactor.send_layout_event(LayoutEvent::WindowFocused(space, float));
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, float));
     reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
     apps.simulate_until_quiet(&mut reactor);
     assert!(reactor.layout_manager.layout_engine.is_window_floating(float));
@@ -16758,7 +16783,6 @@ fn a_minimized_float_comes_back_floating() {
     assert_eq!(tiled, vec![WindowId::new(1, 1)]);
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn focus_display_measures_from_a_fullscreen_display_with_the_menu_bar() {
     let (mut apps, mut reactor) = test_context();
@@ -16771,11 +16795,10 @@ fn focus_display_measures_from_a_fullscreen_display_with_the_menu_bar() {
     let left = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
     let right = CGRect::new(CGPoint::new(1000., 0.), CGSize::new(1000., 1000.));
     let right_space = SpaceId::new(2);
-    reactor.handle_event(space_state_event_with(
-        vec![left, right],
-        vec![None, Some(right_space)],
-        |state| state.has_seen_display_set = true,
-    ));
+    reactor.handle_event(space_state_event(vec![left, right], vec![
+        None,
+        Some(right_space),
+    ]));
     let mut windows = make_windows(1);
     windows[0].frame.origin = CGPoint::new(1100., 100.);
     reactor.handle_events(apps.make_app_with_opts(1, windows, None, false, true));
@@ -18076,7 +18099,6 @@ mod mouse_follows_focus {
     }
 }
 
-#[cfg(feature = "pending-port")]
 /// Spotify closes its window by ordering it out and keeping it, so the window
 /// server lists it on its desktop for as long as the app runs. Already hidden
 /// when a wake gave it a tile back, it never sent the visibility change that
@@ -18179,7 +18201,7 @@ mod hidden_but_tiled {
 
         h.apps.windows.insert(h.hidden, h.state.clone());
         set_window_ordered_in_override(h.wsid, Some(true));
-        h.reactor.handle_event(Event::WindowServerVisibilityChanged(h.wsid, true));
+        h.reactor.handle_event(Event::WindowServerUnhidden(h.wsid));
         h.apps.simulate_until_quiet(&mut h.reactor);
 
         assert_eq!(test_layout(&mut h.reactor, h.space, h.screen), h.before);
@@ -18271,7 +18293,7 @@ mod hidden_but_tiled {
         let mut h = hidden(vec![1]);
         assert!(h.tiled(), "precondition: nothing has looked at it yet");
 
-        h.reactor.update_layout_or_warn(false, false, None);
+        h.reactor.arrange_test(false, None);
         h.apps.simulate_until_quiet(&mut h.reactor);
 
         assert!(
@@ -18288,7 +18310,7 @@ mod hidden_but_tiled {
         let mut h = hidden(vec![1]);
         set_window_ordered_in_override(h.wsid, Some(true));
 
-        h.reactor.update_layout_or_warn(false, false, None);
+        h.reactor.arrange_test(false, None);
         h.apps.simulate_until_quiet(&mut h.reactor);
 
         assert!(h.tiled());
@@ -18300,13 +18322,13 @@ mod hidden_but_tiled {
     #[test]
     fn a_ghost_untiled_by_an_arrange_comes_back_when_shown_again() {
         let mut h = hidden(vec![1]);
-        h.reactor.update_layout_or_warn(false, false, None);
+        h.reactor.arrange_test(false, None);
         h.apps.simulate_until_quiet(&mut h.reactor);
         assert!(!h.tiled());
 
         h.apps.windows.insert(h.hidden, h.state.clone());
         set_window_ordered_in_override(h.wsid, Some(true));
-        h.reactor.handle_event(Event::WindowServerVisibilityChanged(h.wsid, true));
+        h.reactor.handle_event(Event::WindowServerUnhidden(h.wsid));
         h.apps.simulate_until_quiet(&mut h.reactor);
 
         assert_eq!(test_layout(&mut h.reactor, h.space, h.screen), h.before);
@@ -18334,6 +18356,78 @@ mod hidden_but_tiled {
                 test_layout(&mut h.reactor, h.space, h.screen)
             );
         }
+    }
+
+    /// Decision 14 of the v0.8.6 sync: the ghost is set aside, not untiled.
+    /// Its leaf stays where it was, taking no geometry, so the window that
+    /// comes back -- Spotify's, reopened from the Dock -- is in its own slot.
+    #[test]
+    fn a_ghost_is_set_aside_with_its_leaf_kept() {
+        let mut h = hidden(vec![1]);
+        h.reactor.arrange_test(false, None);
+        h.apps.simulate_until_quiet(&mut h.reactor);
+
+        assert!(!h.tiled());
+        let engine = &h.reactor.layout_manager.layout_engine;
+        assert!(
+            engine.windows_on_space_in_layout_order(h.space).contains(&h.hidden),
+            "the ghost's leaf is kept, set aside"
+        );
+        assert!(
+            !engine.is_window_tiled(h.hidden),
+            "and it does not read as tiled"
+        );
+        assert!(h.reactor.state.windows.is_held_as_ghost(h.hidden));
+    }
+
+    /// The window server orders a ghost in on another desktop than the one
+    /// whose tree holds it. Switching desktops orders the arriving desktop's
+    /// windows in before rift hears of the switch (FS-05), so which desktop
+    /// is shown is the window server's to say: the window is moved to that
+    /// desktop, not resumed in a tree on one it is not drawn on.
+    #[test]
+    fn a_ghost_ordered_in_on_another_desktop_goes_with_it() {
+        let mut h = hidden(vec![1]);
+        h.reactor.arrange_test(false, None);
+        h.apps.simulate_until_quiet(&mut h.reactor);
+        assert!(!h.tiled());
+
+        let elsewhere = SpaceId::new(2);
+        h.apps.windows.insert(h.hidden, h.state.clone());
+        set_window_spaces_override(h.wsid, Some(vec![elsewhere.get()]));
+        set_window_ordered_in_override(h.wsid, Some(true));
+        h.reactor.handle_event(Event::WindowServerUnhidden(h.wsid));
+        h.apps.simulate_until_quiet(&mut h.reactor);
+
+        assert!(!h.tiled(), "no tile on a desktop the window is not on");
+        assert!(
+            !h.reactor
+                .layout_manager
+                .layout_engine
+                .windows_on_space_in_layout_order(h.space)
+                .contains(&h.hidden),
+            "nor a leaf"
+        );
+        assert_eq!(h.reactor.assigned_space_for_window_id(h.hidden), Some(elsewhere));
+        assert!(!h.reactor.state.windows.is_held_as_ghost(h.hidden));
+    }
+
+    /// An order-in is dropped while the displays are changing, so a held
+    /// ghost the window server is drawing again is let go at the next
+    /// arrange even if nothing said so.
+    #[test]
+    fn a_ghost_drawn_again_unannounced_is_back_at_the_next_arrange() {
+        let mut h = hidden(vec![1]);
+        h.reactor.arrange_test(false, None);
+        h.apps.simulate_until_quiet(&mut h.reactor);
+        assert!(!h.tiled());
+
+        h.apps.windows.insert(h.hidden, h.state.clone());
+        set_window_ordered_in_override(h.wsid, Some(true));
+        h.reactor.arrange_test(false, None);
+        h.apps.simulate_until_quiet(&mut h.reactor);
+
+        assert_eq!(test_layout(&mut h.reactor, h.space, h.screen), h.before);
     }
 }
 
@@ -18532,7 +18626,21 @@ mod halo_on_open {
     }
 }
 
-#[cfg(feature = "pending-port")]
+/// Upstream's participation replaced the snapshots these were written
+/// against (port 6 of the v0.8.6 sync), and the tests that pin behaviour run
+/// on it: a window back from fullscreen in its exact slot, beside its old
+/// neighbour when the tree changed, a command given meanwhile not undone, a
+/// fullscreen neighbour kept fullscreen, and a slot that moves with its
+/// desktop.
+///
+/// The rest wait for other ports, gated one by one. The modifier-resize pair
+/// (DR-19) is port 8's; it shares this module's fixture and nothing else. The
+/// held-arrange four (DC) and the seven that pin how a slot behaves across a
+/// display change -- kept from before the shuffle (FS-06), surviving a restore
+/// that could not place its window and a trip home (FS-07), sent back with a
+/// window macOS carried across displays (FS-09) -- are port 9's: the plan
+/// makes them display-record rules on suspended leaves, and the record and its
+/// aftercare are not ported yet.
 mod fullscreen_slots {
     use test_log::test;
 
@@ -18546,7 +18654,6 @@ mod fullscreen_slots {
                 mode: LayoutMode::Bsp,
                 ..crate::common::config::LayoutSettings::default()
             },
-            None,
         ));
         let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
         let space = SpaceId::new(1);
@@ -18567,13 +18674,14 @@ mod fullscreen_slots {
             reactor.state.windows.window_mut(wid).unwrap().info.bundle_id =
                 Some("com.test.app".to_string());
             assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
             wids[i] = wid;
             wsids[i] = wsid;
         }
         (reactor, screen, space, wids, wsids)
     }
 
+    #[cfg(feature = "pending-port")]
     fn press_and_drag(reactor: &mut Reactor, wsid: WindowServerId, at: CGPoint, dx: f64) {
         reactor.handle_event(Event::MouseModifierDragBegin {
             window: wsid,
@@ -18588,6 +18696,7 @@ mod fullscreen_slots {
         });
     }
 
+    #[cfg(feature = "pending-port")]
     fn laid_out(reactor: &mut Reactor, space: SpaceId) -> Vec<(WindowId, CGRect)> {
         LayoutManager::calculate_layout(reactor, Some(space))
             .into_iter()
@@ -18596,6 +18705,7 @@ mod fullscreen_slots {
             .unwrap_or_default()
     }
 
+    #[cfg(feature = "pending-port")]
     /// A tiled window's edge against the screen cannot move, and the layout
     /// took a drag of it out of the opposite edge, the opposite way: pressed
     /// in the right half of the rightmost window, a drag to the left moved its
@@ -18622,6 +18732,7 @@ mod fullscreen_slots {
         reactor.handle_event(Event::MouseUp);
     }
 
+    #[cfg(feature = "pending-port")]
     /// With a neighbour on the side it chose, the press keeps that edge.
     #[test]
     fn a_press_beside_a_neighbour_keeps_the_edge_it_chose() {
@@ -18657,6 +18768,7 @@ mod fullscreen_slots {
         )
     }
 
+    #[cfg(feature = "pending-port")]
     /// A display change keeps moving windows between spaces for a second or
     /// two after the reconfigure is done, and the trees follow it one space at
     /// a time. A slot re-read in that window answers with whichever space
@@ -18725,21 +18837,21 @@ mod fullscreen_slots {
         );
     }
 
-    /// A slot's snapshot taken before a layout command is not restored whole:
-    /// it would undo the command. In the VM a TextEdit's slot, recorded at a
-    /// plug, was restored a few seconds after Safari had been made fullscreen,
-    /// and put Safari back in its tile; the next toggle then made it
-    /// fullscreen again instead of ending it (`fullscreen-across-churn`).
+    /// A command given while a window is away is not undone by its return. On
+    /// the fork a slot was a snapshot of the whole layout: in the VM a
+    /// TextEdit's, recorded at a plug, was restored a few seconds after Safari
+    /// had been made fullscreen, and put Safari back in its tile; the next
+    /// toggle then made it fullscreen again instead of ending it
+    /// (`fullscreen-across-churn`, FS-08). Under participation the leaf never
+    /// leaves the tree, so there is nothing older to go back to.
     #[test]
     fn a_slot_older_than_a_layout_command_does_not_undo_it() {
         let (mut reactor, screen, space, wids, _wsids) = bsp_reactor_with_three_tiled();
         let (away, other) = (wids[0], wids[1]);
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(away));
-        assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(
-            away, space
-        )]);
+        reactor.handle_event(Event::WindowMinimized(away));
+        assert!(!has_window_in_layout(&mut reactor, space, screen, away));
 
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, other));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, other));
         reactor.handle_test_layout_command(LayoutCommand::ToggleFullscreen);
         let fullscreen = |reactor: &mut Reactor| {
             test_layout(reactor, space, screen)
@@ -18752,11 +18864,12 @@ mod fullscreen_slots {
             "the command must take, or this tests nothing"
         );
 
-        let _ = reactor.reinstate_fullscreen_slot(away, space);
+        reactor.handle_event(Event::WindowDeminiaturized(away));
 
+        assert!(has_window_in_layout(&mut reactor, space, screen, away));
         assert!(
             fullscreen(&mut reactor),
-            "restoring an older slot undid the fullscreen made since"
+            "the window's return undid the fullscreen made since"
         );
     }
 
@@ -18764,17 +18877,16 @@ mod fullscreen_slots {
     /// fullscreen. The split rebuilt the fullscreen window's leaf as a fresh,
     /// unfullscreened one, so any window arriving while another was
     /// fullscreen -- a new one, or one coming back after a replug -- took the
-    /// fullscreen away.
+    /// fullscreen away (FS-11).
     #[test]
     fn a_window_joining_beside_a_fullscreen_one_leaves_it_fullscreen() {
         let (mut reactor, screen, space, wids, _wsids) = bsp_reactor_with_three_tiled();
         let (away, other) = (wids[0], wids[1]);
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(away));
-        reactor.fullscreen_slots.forget(away);
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, other));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(away));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, other));
         reactor.handle_test_layout_command(LayoutCommand::ToggleFullscreen);
 
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, away));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, away));
 
         let frame = test_layout(&mut reactor, space, screen)
             .into_iter()
@@ -18783,6 +18895,7 @@ mod fullscreen_slots {
         assert_eq!(frame, Some(screen), "the fullscreen window lost its fullscreen");
     }
 
+    #[cfg(feature = "pending-port")]
     /// A window macOS carried to another display's desktop during a display
     /// change is sent back to its slot's desktop. As the external became main,
     /// a TextEdit whose frame now lay in the other display's half of the
@@ -18825,6 +18938,7 @@ mod fullscreen_slots {
         assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(w, space)]);
     }
 
+    #[cfg(feature = "pending-port")]
     /// A window a display change carries to another display is sent back as
     /// its slot is taken, not only when something later asks for a restore.
     /// A display made main moved a window to the other display's desktop,
@@ -18864,6 +18978,7 @@ mod fullscreen_slots {
         assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(w, space)]);
     }
 
+    #[cfg(feature = "pending-port")]
     /// Nor does an arrival's record, once its pass is done, stop it: macOS
     /// carried a laptop window onto the external a beat after the arrival's
     /// repair, and with the record standing nothing sent it back
@@ -18902,6 +19017,7 @@ mod fullscreen_slots {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// But not a window the user moved after the change: a drop or a command
     /// since then may have put it on the other display on purpose.
     #[test]
@@ -18937,6 +19053,7 @@ mod fullscreen_slots {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// An arrange laid out for a display the window server has already moved
     /// writes nothing. macOS moves windows for a display change a beat before
     /// rift hears of it; an arrange in that beat wrote the laptop's windows at
@@ -18982,6 +19099,7 @@ mod fullscreen_slots {
         assert_ne!(before[1..], after[1..], "the arrange never went ahead");
     }
 
+    #[cfg(feature = "pending-port")]
     /// A desktop the window server has already moved to another display is
     /// not laid out for the screen it left: written at that screen's
     /// coordinates, a window landed on the desktop the screen was showing and
@@ -19025,6 +19143,7 @@ mod fullscreen_slots {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// A held arrange is run again: the display change does not always bring
     /// one of its own, and a desktop held with nothing else to arrange it
     /// kept two windows on top of a tile for ten seconds
@@ -19058,6 +19177,7 @@ mod fullscreen_slots {
         assert!(!reactor.rearrange_scheduled);
     }
 
+    #[cfg(feature = "pending-port")]
     /// But not for good: a record that never catches up would otherwise leave
     /// the display unmanaged.
     #[test]
@@ -19086,6 +19206,7 @@ mod fullscreen_slots {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// A slot is used up only by a restore that put the window back. The
     /// "ordered in" report can come while the window is still in another
     /// desktop's tree -- aftercare has sent it home and it has not arrived --
@@ -19124,6 +19245,7 @@ mod fullscreen_slots {
         }
     }
 
+    #[cfg(feature = "pending-port")]
     /// A window rift is sending home keeps the slot it has there. Aftercare
     /// sends a window macOS put on the wrong desktop back to its own; leaving
     /// the wrong desktop's tree on the way is not news about where it
@@ -19168,24 +19290,46 @@ mod fullscreen_slots {
         );
     }
 
-    /// A slot waits on the desktop the window left, and a display change can
-    /// hand that desktop a new id while the window is away. The slot was never
-    /// told: the window came home to the new id, did not match, and came back
-    /// without its slot being used at all (`native-fullscreen-across-churn`).
+    /// A display change can hand the desktop a window left a new id while the
+    /// window is away. On the fork the slot was keyed on the desktop and was
+    /// never told: the window came home to the new id, did not match, and came
+    /// back without its slot being used at all
+    /// (`native-fullscreen-across-churn`, FS-06). The leaf is in the
+    /// desktop's tree now, and goes where the tree goes.
     #[test]
     fn a_slot_follows_its_desktop_to_a_new_id() {
-        let (mut reactor, _screen, space, wids, _wsids) = bsp_reactor_with_three_tiled();
-        let w = wids[0];
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
-        assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(w, space)]);
+        let (mut reactor, screen, space, wids, wsids) = bsp_reactor_with_three_tiled();
+        let (w, wsid) = (wids[0], wsids[0]);
+        let before = test_layout(&mut reactor, space, screen);
+        window_server_appeared(
+            &mut reactor,
+            wsid,
+            fullscreen_space(space),
+            SpaceEventKind::Fullscreen,
+        );
+        assert!(!has_window_in_layout(&mut reactor, space, screen, w));
 
         let renumbered = SpaceId::new(77);
-        reactor.remap_space_state(space, renumbered);
+        reactor.layout_manager.layout_engine.remap_space(
+            &mut reactor.state.windows,
+            space,
+            renumbered,
+        );
+        reactor.handle_event(space_state_event(vec![screen], vec![Some(renumbered)]));
+        assert!(
+            reactor
+                .layout_manager
+                .layout_engine
+                .windows_on_space_in_layout_order(renumbered)
+                .contains(&w),
+            "the leaf stayed on the desktop's old id"
+        );
 
+        window_server_appeared(&mut reactor, wsid, renumbered, SpaceEventKind::User);
         assert_eq!(
-            reactor.fullscreen_slots_awaiting_insertion(),
-            vec![(w, renumbered)],
-            "the slot stayed on the desktop's old id"
+            test_layout(&mut reactor, renumbered, screen),
+            before,
+            "back in its slot on the desktop's new id"
         );
     }
 
@@ -19194,7 +19338,7 @@ mod fullscreen_slots {
         let (mut reactor, screen, space, [w1, w2, w3], [_, wsid2, _]) =
             bsp_reactor_with_three_tiled();
         // Make the tree non-default: w3 moves next to w1, and a split is resized.
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, w3));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, w3));
         let _ = reactor.layout_manager.layout_engine.handle_command(
             &mut reactor.state.windows,
             Some(space),
@@ -19202,7 +19346,7 @@ mod fullscreen_slots {
             &crate::common::collections::HashMap::default(),
             LayoutCommand::MoveNode(Direction::Left),
         );
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, w2));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, w2));
         let _ = reactor.layout_manager.layout_engine.handle_command(
             &mut reactor.state.windows,
             Some(space),
@@ -19231,11 +19375,15 @@ mod fullscreen_slots {
         let _ = (w1, w3);
     }
 
+    /// The tree changes while the window is away: the user closes a window
+    /// that is not its neighbour. On the fork the snapshot no longer matched,
+    /// and the window was re-anchored beside its old neighbour from a reading
+    /// of its slot (FS-01). Its leaf never left, so it is simply there.
     #[test]
     fn exit_re_anchors_beside_the_old_neighbour_when_the_tree_changed() {
         let (mut reactor, screen, space, [w1, w2, w3], [_, wsid2, _]) =
             bsp_reactor_with_three_tiled();
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, w3));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, w3));
         let _ = reactor.layout_manager.layout_engine.handle_command(
             &mut reactor.state.windows,
             Some(space),
@@ -19244,8 +19392,9 @@ mod fullscreen_slots {
             LayoutCommand::MoveNode(Direction::Left),
         );
         let before = test_layout(&mut reactor, space, screen);
-        let slot = reactor.layout_manager.layout_engine.slot_of(space, w2).expect("w2 has a slot");
-        let neighbour = slot.anchor;
+        let order = reactor.layout_manager.layout_engine.windows_on_space_in_layout_order(space);
+        let at = order.iter().position(|w| *w == w2).expect("w2 is in the tree");
+        let neighbour = if at > 0 { order[at - 1] } else { order[at + 1] };
         let relation_before = relation(&before, w2, neighbour);
 
         window_server_appeared(
@@ -22266,8 +22415,6 @@ mod display_archive {
         let apart = f.exiled[2];
         let apart_wsid = f.exiled_wsids[2];
         f.reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(apart));
-        // Its move is the user's, not a fullscreen trip: no slot to go back to.
-        f.reactor.fullscreen_slots.forget(apart);
         let workspace = f.reactor.test_workspace(space2_extra(), 0);
         assert!(f.reactor.assign_test_window_to_workspace(space2_extra(), apart, workspace));
         set_window_spaces(&[apart_wsid], space2_extra());

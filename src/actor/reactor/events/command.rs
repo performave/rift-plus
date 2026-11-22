@@ -358,14 +358,10 @@ impl Reactor {
                 }
                 self.space_state.command_space = Some(space);
             }
-            let target = self.last_focused_window_in_space(space).or_else(|| {
-                self.layout_manager
-                    .layout_engine
-                    .workspaces()
-                    .windows_in_active_workspace(&self.state.windows, space)
-                    .into_iter()
-                    .next()
-            });
+            // Not a window set aside -- minimised, hidden, in native
+            // fullscreen -- whose workspace still lists it: focusing one was
+            // refused, and the display got the pointer but no focus.
+            let target = self.visible_focus_candidate_in_active_workspace(space, None);
             if let Some(window) = target {
                 if !move_mouse {
                     warp = self
@@ -375,6 +371,17 @@ impl Reactor {
                         .map_or(center, |w| w.frame_monotonic.mid());
                 }
                 self.focus_window_in_space(changes, space, window);
+            }
+        } else if !move_mouse {
+            // A display showing a native-fullscreen space has no desktop rift
+            // manages: focusing it focuses the window on top of it, which only
+            // the window server's stacking can name when one display holds
+            // several fullscreen spaces.
+            if let Some(wsid) = window_server::get_window_at_point(center)
+                && let Some(info) = window_server::get_window(wsid)
+                && let Err(error) = window_server::make_key_window(info.pid, wsid)
+            {
+                warn!(?error, "failed to focus the window of a fullscreen display");
             }
         }
         changes.mouse_warp = Some(warp);

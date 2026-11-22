@@ -1126,8 +1126,20 @@ impl AnimationManager {
             let transactions = &reactor.transaction_manager;
             let write =
                 window_server_id.and_then(|id| transactions.store.get(&id)).unwrap_or_default();
-            if write.covers(target_frame, current_frame) {
+            // "Already there" is rift's own bookkeeping, not a reading of the
+            // window, and a fullscreen exit is where the two come apart: the
+            // cache can still say the tile while the window covers the whole
+            // display, and every arrange after that skips it. A window just
+            // back from fullscreen is written once regardless (FS-10).
+            let unverified = reactor.state.windows.frame_needs_reasserting(wid);
+            if write.covers(target_frame, current_frame) && !unverified {
                 continue;
+            }
+            if unverified {
+                crate::sys::trace::act(
+                    "layout_reassert",
+                    &(wid.idx.get(), target_frame.origin.x.round()),
+                );
             }
             let Some(app_state) = reactor.app_manager.apps.get(&wid.pid) else {
                 debug!(?wid, "Skipping for window - app no longer exists");
@@ -1164,6 +1176,7 @@ impl AnimationManager {
             if let Some(window) = reactor.state.windows.window_mut(wid) {
                 window.frame_monotonic = target_frame;
             }
+            reactor.state.windows.frame_reasserted(wid);
         }
 
         if !anim.is_empty() {
@@ -1220,6 +1233,9 @@ impl AnimationManager {
             let constrained = bounds.is_some()
                 && reactor.state.windows.workspace_for_window(wid) == active
                 && !reactor.layout_manager.layout_engine.is_window_floating(wid);
+            // As in `animate_layout`: a window just back from fullscreen is
+            // written whatever the cache says (FS-10).
+            let unverified = reactor.state.windows.frame_needs_reasserting(wid);
             let window_store = &mut reactor.state.windows;
             let Some(window) = window_store.window_mut(wid) else {
                 debug!(?wid, "Skipping layout - window no longer exists");
@@ -1232,7 +1248,7 @@ impl AnimationManager {
                 .sys_id
                 .and_then(|id| reactor.transaction_manager.store.get(&id))
                 .unwrap_or_default();
-            if !force_frames && write.covers(target_frame, current_frame) {
+            if !force_frames && !unverified && write.covers(target_frame, current_frame) {
                 trace!(?wid, ?target_frame, "Skipping redundant instant layout request");
                 continue;
             }
@@ -1245,6 +1261,7 @@ impl AnimationManager {
             );
 
             let size_unchanged = !force_frames
+                && !unverified
                 && !write.needs_full_retry()
                 && write.target().is_none()
                 && current_frame.size.same_as(target_frame.size);
@@ -1257,6 +1274,7 @@ impl AnimationManager {
             } else {
                 frames.push((wid, target_frame));
             }
+            reactor.state.windows.frame_reasserted(wid);
         }
 
         for ((pid, constrained), (frames, positions)) in per_app {

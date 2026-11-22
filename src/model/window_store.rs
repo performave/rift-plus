@@ -52,6 +52,12 @@ pub struct WindowRecord {
     user_floating: Option<bool>,
     floating_display_geometry: Option<FloatingDisplayGeometry>,
     claim: Option<WindowClaim>,
+    /// A tiled window the window server stopped drawing on a desktop that is
+    /// shown: a ghost, held out of the arrangement with its leaf kept until
+    /// it is ordered in again (WL-10, decision 14 of the v0.8.6 sync). Not
+    /// carried to a new identity: a replacement element is a window the
+    /// window server is drawing.
+    held_as_ghost: bool,
 }
 
 /// The Mach client port (session) holding external claims.
@@ -174,6 +180,10 @@ pub struct WindowStore {
     native_fullscreen_original_window_by_current_window: HashMap<WindowId, WindowId>,
     native_fullscreen_original_window_by_window_server: HashMap<WindowServerId, WindowId>,
     claims: HashMap<ClaimOwner, Vec<WindowId>>,
+    /// Windows whose cached frame is not to be trusted, so the next arrange
+    /// writes them rather than deciding they are already in place. Only a
+    /// native-fullscreen exit puts anything here (FS-10).
+    frames_to_reassert: HashSet<WindowId>,
 }
 
 /// Restored native lifecycle facts; placement and actor effects remain external.
@@ -352,11 +362,51 @@ impl WindowStore {
     /// changes. Suspend their layout participation without forgetting ownership;
     /// only an explicit exclusion or retirement should discard that ownership.
     pub(crate) fn is_temporarily_unavailable(&self, wid: WindowId) -> bool {
-        self.record(wid).is_some_and(|r| r.ax_invalidated)
+        self.record(wid).is_some_and(|r| r.ax_invalidated || r.held_as_ghost)
             || self.window(wid).is_some_and(|w| {
                 w.info.is_minimized || (w.manage_override != Some(false) && !w.is_admitted())
             })
             || self.is_window_native_fullscreen_suspended(wid)
+    }
+
+    /// Set a ghost aside (see `WindowRecord::held_as_ghost`). Returns whether
+    /// it was not held already.
+    pub(crate) fn hold_as_ghost(&mut self, wid: WindowId) -> bool {
+        self.windows
+            .get_mut(&wid)
+            .is_some_and(|record| !std::mem::replace(&mut record.held_as_ghost, true))
+    }
+
+    /// The window server is drawing the window again. Returns whether it was
+    /// held.
+    pub(crate) fn release_ghost(&mut self, wid: WindowId) -> bool {
+        self.windows
+            .get_mut(&wid)
+            .is_some_and(|record| std::mem::take(&mut record.held_as_ghost))
+    }
+
+    pub(crate) fn is_held_as_ghost(&self, wid: WindowId) -> bool {
+        self.record(wid).is_some_and(|record| record.held_as_ghost)
+    }
+
+    pub(crate) fn ghosts(&self) -> impl Iterator<Item = WindowId> + '_ {
+        self.windows
+            .iter()
+            .filter(|(_, record)| record.held_as_ghost)
+            .map(|(wid, _)| *wid)
+    }
+
+    /// Whether this window's cached frame is one to write past rather than
+    /// compare against. See `restore_window_from_native_fullscreen`.
+    pub fn frame_needs_reasserting(&self, window_id: WindowId) -> bool {
+        self.frames_to_reassert.contains(&window_id)
+    }
+
+    /// Called once the arrange has written the window. Left set, it would make
+    /// every arrange for the rest of the session write unconditionally, which
+    /// is the skip's whole purpose undone.
+    pub fn frame_reasserted(&mut self, window_id: WindowId) {
+        self.frames_to_reassert.remove(&window_id);
     }
 
     pub(crate) fn is_visible_admitted(&self, wid: WindowId) -> bool {
@@ -1252,6 +1302,14 @@ impl WindowStore {
     ) -> Option<NativeFullscreenRecord> {
         let original_window_id = self.native_fullscreen_original_window(window_id)?;
         let record = self.remove_native_fullscreen_record_by_original_window(original_window_id)?;
+        // macOS sized this window for the fullscreen itself, and the report of
+        // that is not always one rift keeps -- so the cached frame can hold
+        // whatever rift last wrote while the window covers the whole display.
+        // Noted here, where the record is used up, because there are several
+        // routes out of fullscreen and marking them one at a time misses
+        // whichever one the next exit happens to take (FS-10).
+        self.frames_to_reassert.insert(record.current_window_id);
+        self.frames_to_reassert.insert(original_window_id);
         Some(record)
     }
 
@@ -1492,11 +1550,16 @@ impl WindowStore {
     }
 
     pub(crate) fn retire_window(&mut self, window: WindowId) {
-        self.restore_window_from_native_fullscreen(window);
+        if let Some(record) = self.restore_window_from_native_fullscreen(window) {
+            // Nothing will be written for a window that is gone.
+            self.frames_to_reassert.remove(&record.original_window_id);
+            self.frames_to_reassert.remove(&record.current_window_id);
+        }
         self.remove_window(window);
     }
 
     pub fn remove_window(&mut self, window_id: WindowId) -> Option<WindowRecord> {
+        self.frames_to_reassert.remove(&window_id);
         let Some(record) = self.windows.remove(&window_id) else {
             return None;
         };

@@ -1752,7 +1752,13 @@ impl LayoutEngine {
         space: SpaceId,
         wid: WindowId,
     ) -> bool {
-        if !window_store.is_admitted(wid) || window_store.is_window_native_fullscreen_suspended(wid)
+        // A window set aside for a moment keeps its leaf but does not take
+        // part until whatever set it aside is over: native fullscreen, and a
+        // ghost the window server is not drawing (WL-10, decision 14), which
+        // an inventory or a discovery would otherwise put straight back.
+        if !window_store.is_admitted(wid)
+            || window_store.is_window_native_fullscreen_suspended(wid)
+            || window_store.is_held_as_ghost(wid)
         {
             return false;
         }
@@ -4089,6 +4095,24 @@ impl LayoutEngine {
             }
         }
         ordered
+    }
+
+    /// The windows taking part in `space`'s arrangement: the leaves of its
+    /// active workspace's tree that are not set aside or floating, stack
+    /// members not on top included. What a rule about the tiles on screen
+    /// asks about (WL-10).
+    pub fn tiled_windows_at(&self, space: SpaceId) -> Vec<WindowId> {
+        let Some((workspace, layout)) = self.workspaces.active_layout_for_space(space) else {
+            return Vec::new();
+        };
+        let system = &self.workspaces[workspace].layout_system;
+        system
+            .windows(layout, WindowQuery::All)
+            .into_iter()
+            .filter(|&window| {
+                system.window_participates(window) && !self.is_window_floating(window)
+            })
+            .collect()
     }
 
     pub fn workspace_name(
