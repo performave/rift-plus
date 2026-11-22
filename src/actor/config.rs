@@ -238,6 +238,14 @@ impl ConfigActor {
 
     fn handle_config_command(&mut self, cmd: ConfigCommand) -> Result<(), String> {
         debug!("Applying config command: {:?}", cmd);
+        // What took, in the log as 0.5.10-plus.9 put it: a reload or a `config
+        // set` that changed something leaves one INFO line, which is how a
+        // hot reload is seen to have happened at all.
+        let applied = match &cmd {
+            ConfigCommand::ReloadConfig => Some("Config reloaded successfully".to_string()),
+            ConfigCommand::Set { key, value } => Some(format!("Updated {key} to {value}")),
+            _ => None,
+        };
 
         match &cmd {
             ConfigCommand::GetConfig => {
@@ -326,6 +334,9 @@ impl ConfigActor {
             }
         }
         self.publish();
+        if let Some(message) = applied {
+            info!("{message}");
+        }
         Ok(())
     }
 }

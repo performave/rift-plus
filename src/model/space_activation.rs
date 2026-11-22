@@ -79,6 +79,14 @@ impl SpaceActivationPolicy {
             !self.disabled_spaces.contains(&ctx.space)
         };
 
+        // In the log, because a desktop the user switched off looks like an
+        // app rift refuses to tile: the line is how that is told apart (SP-11).
+        tracing::info!(
+            space = ?ctx.space,
+            was_enabled = space_currently_enabled,
+            "Space activation toggled by the user"
+        );
+
         if space_currently_enabled {
             if cfg.default_disable {
                 self.enabled_spaces.remove(&ctx.space);
