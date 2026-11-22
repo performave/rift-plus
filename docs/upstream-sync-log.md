@@ -674,3 +674,257 @@ INFO, summarised: new-tests 1, upstream-dropped 332
 
 verdict   FAIL: 291 failing finding(s), 0 to review
 ```
+
+## 2026-11-22: Port 2: protocol and CLI
+
+In `.claude/worktrees/port-2` (branch `sync/port-2`, cut from
+`sync/upstream-0.8.6` at the merge `aa2fbb1f`), built with `cargo +1.100.0`.
+Nothing here ran rift beyond help pages and invalid input; the live
+cli-contract check is still to run on a deployed build.
+
+### The reply contract (IC-02)
+
+- **`ipc.rs` is ungated.** `handle_reactor_command` answers `dispatch`'s
+  error for the command, so a command that did nothing exits 1 with the
+  reason on stderr. The success reply is still the literal "Command executed
+  successfully".
+- **How the error gets out.** `Reactor::handle_ipc_command` now returns
+  `Result<(), String>` and lives in a fork-owned `reactor/ipc_reply.rs`,
+  with `fail_command` (the fork's name) and the new `command_error` field.
+  There are three hook sites in `reactor.rs`:
+  - `handle_event_inner` keeps `dispatch`'s error when the event was a
+    command;
+  - `handle_loop_event` notes a command that upstream's quarantine drops
+    while the topology is unstable;
+  - `dispatch` answers the not-yet-ported commands (below).
+  The first reason given is the one the reply carries.
+- **The catalogue's six cases, on the merged reactor:**
+  - "a deactivated space" is back: `dispatch_layout_command`'s
+    no-active-spaces path calls `fail_command` with the fork's message
+    (`events/command.rs`, one line);
+  - "an unmanaged focused window" waits for port 7, which brings back
+    `focused_window_is_unmanaged`; `fail_command` is ready for it;
+  - the other four (the SA-only commands without the addition, no such
+    space, no focused window, no window-server id) are all the space-by-index
+    and desktop commands, which answer the port-9 error until port 9.
+- **New cases, beyond the fork's:**
+  - a command upstream's quarantine drops while macOS changes the displays
+    answers "rift is waiting for macOS to finish changing the displays";
+  - `trace dump` to a path it cannot write answers the error instead of a
+    WARN and success.
+- **Left alone, for parity with the fork:**
+  - `load-layout` and `save-and-exit` failures still print on rift's stdout
+    and answer success;
+  - so do the display and window commands that find no target.
+  Port 3 can make the persistence ones truthful with a `bail!` in their arms.
+- **The tests.** Six of the eight tests in the new
+  `reactor/tests/ipc_contract.rs`, and `ipc::tests` (1), cover:
+  - success;
+  - each not-ported command naming its port;
+  - the unmanaged space;
+  - the quarantine;
+  - the failed dump;
+  - no error leaking into the next reply.
+  The fork's two IC-02 tests stay gated with port 9, since both need the SA
+  callers: `space_commands_report_that_they_need_the_scripting_addition` and
+  `moving_a_window_to_a_space_that_does_not_exist_reports_it`. Both already
+  match `handle_ipc_command`'s new signature. The six `unmanaged_focus` tests
+  stay with port 7.
+
+### The fork's commands
+
+Every leaf of `src/cli.rs` parses and builds a request that survives the
+JSON round trip (`cli::tests::every_client_command_builds_a_request_that_survives_the_wire`).
+On the merged reactor:
+
+| state | commands |
+| --- | --- |
+| works | every `query`; `window *`; `workspace next/prev/switch/move-window/create/last/set-layout`; every `layout` leaf but two; `config *`; `mission-control *`; `display *`; `space toggle-activated` and `space switch`; `save-and-exit`; `save-layout`; `load-layout`; `debug`; `trace dump`; `serialize`; `toggle-space-activated`; `show-timing`; every `subscribe` leaf; `status` |
+| error until sync port 9 | `space switch-to`, `space move-window`, `space create`, `space destroy`, `space restore-departure` |
+| error until sync port 5 | `layout rotate`, `layout mirror`, `workspace toggle-layout`, `workspace destroy` |
+| error until sync port 4 | `trace start`, `trace stop` |
+| removed | none |
+
+- **Each error names the port.** "… is not available until the scripting
+  addition's callers are ported (sync port 9), so it did nothing". They come
+  from `ipc_reply::not_ported`, one arm per command, each under a `TODO(sync
+  port N)`.
+- **Each port deletes its arms there,** and its rows in
+  `a_command_not_ported_yet_says_which_port_brings_it_back`.
+- **Port 5 must also delete the layout arms.** They are answered in the
+  reactor, before the engine sees them, so an engine implementation stays
+  unreachable until they go. Port 5 should also delete `engine.rs`'s WARN
+  arm for the four.
+- **`window next/prev` and `layout next-window/prev-window`** run upstream's
+  cycle through every visible window until port 5 restores the fork's stack
+  cycle (LE-13, decision 13).
+- **`load-layout --master` is refused client-side** on the developer's
+  machine. The schema-3 `layout.ron` does not validate under upstream's
+  reader (port 3).
+
+### `#[command(skip)]`, the Settings catalogue
+
+- **`DumpTrace` is offered** as "Dump flight recorder to file" (Rift
+  section, order 56, an empty-path sample like `SaveLayout`'s).
+- **Still skipped:**
+  - `Rotate`, `Mirror`, `ToggleWorkspaceLayout` and `DestroyWorkspace` until
+    port 5, and `WmCmd::DestroyWorkspace` in `wm_controller.rs` with them;
+  - `RecordTrace` until port 4;
+  - `SwitchToSpace`, `MoveWindowToSpace`, `CreateSpace`, `DestroySpace` and
+    `RestoreDepartureLayout` until port 9;
+  - `AutosaveLayout` for good, since nobody binds a key to the heartbeat.
+- **Each skip says why**, in `commands.rs`.
+
+### Upstream's client commands, ported into `src/cli.rs`
+
+- `rift settings`;
+- `query binding-mode`;
+- `execute binding-mode <mode>`;
+- `layout switch-preset-column-width [--backwards]`;
+- `load-layout --scope displays`;
+- the `binding_mode_changed` and `config_changed` event names, in
+  `parse_event_kind` and the subscribe help.
+
+`layout balance` keeps the fork's help text (decision 12). Upstream's own test
+came along as `cli::tests::binding_mode_query_and_subscription_parse`.
+
+Not ported: the pre-v0.5.10 shapes the fork declined at the last sync.
+`--display` scopes, `resize-by --amount`, `display move-mouse` and
+`set-layout floating` stay out.
+
+**The three boolean config setters needed a fix the plan did not list.**
+`set-mouse-follows-focus`, `set-mouse-hides-on-focus` and
+`set-focus-follows-mouse` declared a bare `bool` positional, which clap makes
+a `SetTrue` flag (config-compat finding 9: they could only turn a setting
+off). The merged clap (4.5.58) goes further and panics on it in a debug build,
+on the subcommand's first `-h`.
+
+- They take `#[arg(action = clap::ArgAction::Set)]`, as upstream's do.
+- `true` and `false` now work, and the bare form is a usage error.
+- `cli::tests::the_client_tree_is_well_formed` runs clap's `debug_assert`
+  over the tree so this cannot come back silently.
+
+### JSON shapes
+
+`crates/rift-protocol/src/queries.rs` already declared every fork field,
+additively over upstream's:
+
+- windows: `is_tiled`, `is_floating`, `layout_position`, `window_server_id`;
+- displays: `active_space_ids`, `inactive_space_ids`, `space_ids`,
+  `is_active_context`;
+- the container tree: `layout_kind`, `role`.
+
+Upstream's new fields stay:
+
+- windows: `externally_managed`;
+- displays: `backing_scale`, `is_visible_space`;
+- workspaces: `display_uuid`, `is_focused`.
+
+Restored:
+
+- **`query metrics` `version`** (IC-03), which TAKE THEIRS had dropped from
+  `query.rs`. Without it `rift status` told every user to restart rift. The
+  test is `ipc_contract::metrics_name_the_running_version`.
+
+Changed meaning:
+
+- **`space_ids` (displays)** is upstream's `display_space_ids` order, not
+  Mission Control's, until port 9 adds `display_space_order` (from phase 1).
+- **`is_tiled` (windows)** comes from `is_window_tiled`: a participating
+  leaf of the window's workspace tree that is not floating. A window
+  suspended in native fullscreen is not tiled. That is the fork's intent in
+  upstream's terms.
+- **`layout_position` in `query windows`** was always null on the fork. It
+  is now filled for tiled windows of a layout with columns (scrolling), as
+  `query workspaces` already did, and the list is sorted by it.
+- **`query windows` also lists windows an external manager has claimed** on
+  that desktop (`externally_managed: true`).
+- **`execute config save`** writes through upstream's `ConfigDocument`,
+  which keeps the file's comments, instead of serialising the runtime config
+  over it. Settings saves are still refused (decision 4).
+
+The scoping IC-10 describes reads the same in the merged `query.rs`:
+
+- an unfiltered `query windows` answers for the default query space;
+- `query layout --space-id` answers only for a shown desktop.
+
+### Events
+
+All seven kinds the catalogue lists are still published, by upstream's code
+paths, with the same payloads and `RIFT_*` variables:
+
+`workspace_changed`, `windows_changed`, `window_title_changed`,
+`focused_window_changed`, `stacks_changed`, `layout_changed`,
+`selection_changed`.
+
+`binding_mode_changed` and `config_changed` are added.
+`ipc_contract::every_event_kind_a_subscriber_names_is_still_published` drives
+each kind from the change that has always published it. It is the first unit
+test to see `window_title_changed`, `focused_window_changed` and
+`selection_changed` published, and a guard for IC-12's layout broadcast. Port 7 still
+owns IC-12 at cli-contract's per-command level.
+
+### `rift-cli`
+
+The 68-line shim is unchanged (decision 3). Both binaries flatten the same
+`ClientCommand`, so the new leaves are in both.
+
+### Checks
+
+- **`cargo +1.100.0 test --workspace`:** 802 lib tests (788 + 14 new), 11
+  client, 11 protocol, 1 `config_compat`; all pass. Warnings unchanged: 19
+  lib, 2 lib test.
+- **cli-contract has no offline `--check`.** `--offline` only applies to
+  `--selftest`, which passes. Its help pages, invalid-input cases and
+  protocol reading need no guest, so a driver imported `run.py` from the
+  main checkout. It pointed `run.py` at this worktree and its debug build,
+  and kept the baseline's guest-only parts so they compared equal.
+  - **Safety.** Every invocation ran with `RIFT_BS_NAME` naming an
+    unregistered service, after a probe showed both clients honour it. The
+    argv cases were limited to `query`/`execute`/`subscribe` and the
+    top-level parse errors: 175 of 183.
+  - **Result:** 5 regressions and 53 to review, against 18 and 32 before
+    this port.
+  - **The 5 are intended.** Three are the boolean setters' positional
+    becoming a required `<VALUE>`, one is their bare form now refused, and
+    one is `load-layout --master --scope displays` now passing the parser
+    and stopping at the client's read of the schema-3 master file (port 3).
+  - **The 18 before** were all the boolean setters panicking.
+  - **The 53 to review:** the new commands, values and messages, and
+    upstream's protocol variants and fields.
+- **build-release `binaries`, the help rules only:** `check.py` imported, and
+  `help_tree` and `_alias_rules` run on the debug build. Both binaries
+  answer every page: rift 124, rift-cli 117 (120 and 113 in the baseline).
+  0 regressions; under review, the 4 new commands each and 10 help pages
+  changed.
+- **`ledger.py --check --static`:** 291 failing, as before this port (289
+  cfg'd out, 2 `drag_swap` missing); 0 to review; 14 new tests.
+
+### What the live cli-contract check must expect
+
+- **The exercise cannot set up until port 9.** It makes its own desktop with
+  `execute space create` and ends with `space destroy`, both of which answer
+  the port-9 error now.
+- **Execute** exits 1 with the port's message, instead of "Command executed
+  successfully", for:
+  - `space switch-to/move-window/create/destroy/restore-departure`;
+  - `trace start/stop`;
+  - `layout rotate/mirror`;
+  - `workspace toggle-layout/destroy`.
+  Their effects and event attributions go with them.
+- **`window next`/`prev`** show upstream's cycle (port 5).
+- **Help:**
+  - the four new leaves and `settings`;
+  - `--scope displays`;
+  - the subscribe event lists;
+  - the boolean setters' `<VALUE>`, which the exercise must now pass
+    (`true`/`false`) where it ran the bare form.
+- **argv:**
+  - the upstream-subcommand cases now pass the parser;
+  - the bare boolean setters are usage errors.
+- **Queries:**
+  - `layout_position` objects in scrolling;
+  - the new upstream fields;
+  - `space_ids` order;
+  - `config get` is upstream's config shape (port 1's).
+- **Events:** the two new kinds may appear under `*`.
