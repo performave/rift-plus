@@ -206,6 +206,13 @@ impl Reactor {
                 );
                 return;
             }
+            // Nor a window the window server moved as a whole, a beat before a
+            // display change reaches rift: not written back mid-change (DC-44).
+            if old_space == new_space
+                && self.relocated_by_the_window_server(wid, old_frame, new_frame)
+            {
+                return;
+            }
             for space in [assigned_space.or(old_space), new_space].into_iter().flatten() {
                 changes.arrange(Some(space), Presentation::Animated);
             }

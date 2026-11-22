@@ -3061,6 +3061,10 @@ impl Reactor {
         }
         let shown_before = self.spaces_by_display();
         self.handle_authoritative_space_snapshot(changes, snapshot);
+        // Floats are not laid out, so what a display change did to them is
+        // put right after every snapshot, however little it changed (DC-48,
+        // DC-49).
+        self.rescue_floats_left_off_screen();
         if recovering {
             changes.flush_inventory = true;
             changes.inventory_all = false;

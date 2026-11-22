@@ -323,9 +323,6 @@ impl DisplayRecord {
             || self.stopgaps.iter().any(|(made, lost)| *made == space || *lost == space)
     }
 
-    /// Whether rift itself sent `wid` where it is waited for.
-    pub(super) fn sent_by_rift(&self, wid: WindowId) -> bool { self.own_moves.contains(&wid) }
-
     /// Whether rift made `space` at a departure.
     pub(super) fn made_desktop(&self, space: SpaceId) -> bool {
         self.stopgaps.iter().any(|(made, _)| *made == space)
@@ -2425,7 +2422,12 @@ impl Reactor {
     }
 
     pub(super) fn note_litter(&mut self, space: SpaceId) {
-        if self.display_archive.litter.iter().any(|(s, _)| *s == space) {
+        // A desktop rift made is its own to retire, on its own terms: as
+        // litter too it was destroyed twice.
+        if self.display_archive.litter.iter().any(|(s, _)| *s == space)
+            || self.display_archive.retiring.iter().any(|(s, _)| *s == space)
+            || self.display_archive.record.as_ref().is_some_and(|r| r.made_desktop(space))
+        {
             return;
         }
         crate::sys::trace::act("litter_noted", &space.get());
@@ -2529,6 +2531,7 @@ impl Reactor {
             }
             if scripting_addition::destroy_space(made.get()) {
                 info!(desktop = made.get(), "Destroyed the desktop made at departure");
+                self.display_archive.litter.retain(|(space, _)| *space != made);
                 // And forget what was keyed on it. Nothing can return to a
                 // destroyed desktop's id, so its workspaces are unreachable --
                 // but they stayed in the workspace store, so a churn that made
@@ -2571,6 +2574,14 @@ impl Reactor {
             return;
         };
         if home == space {
+            return;
+        }
+        // Already sent back as the snapshot carrying it was reconciled
+        // (`keep_window_home_across_displays`): once is enough.
+        if self.display_archive.sent_home(wid) == Some(home) {
+            if let Some(aftercare) = self.display_archive.aftercare.as_mut() {
+                aftercare.homes.remove(&wid);
+            }
             return;
         }
         if !crate::sys::display_churn::since_windows_last_moved()

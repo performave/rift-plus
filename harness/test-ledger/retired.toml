@@ -82,3 +82,13 @@ replacement = "rift_wm::actor::reactor::tests::an_unanswered_write_is_sent_again
 from = "rift_wm::actor::drag_swap::tests::"
 to = "rift_wm::actor::drag::tests::"
 reason = "Port 8 (2026-11-22): upstream deleted drag_swap.rs (dd4f3d99) and its drop zones became DragActor's classify_zone and resolve_action, which at the default 0.25 fraction are the fork's middle half and edge triangles; the fork's edge_direction is classify_edge. The fork's two zone tests moved with them, retargeted onto those functions. The overlap scorer and its upstream tests went with window_snapping.drag_swap_fraction, replaced by zone classification."
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::fullscreen_slots::a_settling_display_change_does_not_move_a_slot_to_another_desktop"
+reason = "Port 9 (2026-11-22): pinned the fork's fullscreen_slots snapshot, a per-window reading of where the window's slot was, keeping the reading from before a display change's shuffle rather than one re-taken mid-shuffle (FS-06). Upstream's participation keeps no such reading: a window away keeps its leaf in its tree, and a window the window server carries off mid-change follows it out of its tree and is put back by the display record from the one pre-churn snapshot taken before the first window left. That snapshot -- the reading from before the shuffle -- is what the replacement pins; the leaf following its desktop to a new id is slots::a_window_away_follows_its_desktop_to_a_new_id."
+replacement = "rift_wm::actor::reactor::tests::display_archive::a_trees_order_survives_its_windows_leaving_and_returning"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::fullscreen_slots::a_restore_that_could_not_place_the_window_keeps_its_slot"
+reason = "Port 9 (2026-11-22): pinned that the fork's fullscreen slot, a snapshot consumed by the restore that reinstated the window, was not used up by a restore that failed to place it (FS-07). Under upstream's participation there is nothing to use up: the slot is the window's own leaf, which stays in its tree, set aside, until the window comes back, however many reconciliations run meanwhile. The half of FS-07 that still needs a rule, a window rift is sending home keeping its leaf rather than being filed where macOS dropped it, is the rewritten a_window_being_sent_home_keeps_its_slot_there; the leaf kept across a display change that renumbers its desktop is the replacement (and the slots.rs round trips, macro-generated, run every transition with a display attached and detached in between)."
+replacement = "rift_wm::actor::reactor::tests::slots::a_window_away_follows_its_desktop_to_a_new_id"

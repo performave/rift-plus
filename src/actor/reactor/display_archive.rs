@@ -113,6 +113,10 @@ pub(super) struct DisplayArchive {
     /// first listed in a report whose displays differ from these was minted
     /// by macOS for that change. See `note_minted_desktops`.
     pub(super) last_listing: Option<(BTreeSet<String>, HashSet<SpaceId>)>,
+    /// Every desktop any report has listed. Desktop ids are never reused, so
+    /// one listed before is not minted, however many reports it was missing
+    /// from in between.
+    pub(super) ever_listed: HashSet<SpaceId>,
     /// The Mac has woken since the record was last settled: Dock may have
     /// gone to sleep before carrying the settle out, so the first whole
     /// display report after a wake runs it again.
@@ -242,17 +246,17 @@ impl DisplayArchive {
             })
     }
 
-    /// Where rift has sent `wid` with the scripting addition and not yet seen
-    /// it arrive: a return pass's send, aftercare's, or one back off a display
-    /// the record does not know. Unlike `homing_destination`, not a window a
-    /// pass is only waiting for -- the move may have been refused, and the
-    /// window is then where the window server says it is.
+    /// Where rift has sent `wid` home with the scripting addition and not yet
+    /// seen it arrive, with nothing to restore its slot after: aftercare's
+    /// send, or one back off a display the record does not know. A return
+    /// pass's windows are not among them. The pass waits until rift has them
+    /// where it sent them and then restores their trees, so they are left to
+    /// follow the window server meanwhile; held, a window still on the way
+    /// counted as arrived and the pass ended before any had.
     pub(super) fn sent_home(&self, wid: WindowId) -> Option<SpaceId> {
-        self.record
+        self.aftercare
             .as_ref()
-            .filter(|record| record.sent_by_rift(wid))
-            .and_then(|record| record.destination(wid))
-            .or_else(|| self.aftercare.as_ref().and_then(|aftercare| aftercare.destination(wid)))
+            .and_then(|aftercare| aftercare.destination(wid))
             .or_else(|| {
                 self.kept_off
                     .get(&wid)
@@ -287,6 +291,13 @@ impl DisplayArchive {
                 || (pre.taken.elapsed() < PRE_CHURN_TTL
                     && pre.last_leave.elapsed() < CHURN_BURST_GAP)
         })
+    }
+
+    /// When the window server was last seen starting to move windows between
+    /// spaces on its own, if that is still recent enough to matter.
+    #[cfg(test)]
+    pub(super) fn churn_began(&self) -> Option<Instant> {
+        self.fresh_pre_churn().map(|pre| pre.taken)
     }
 
     #[cfg(test)]
@@ -606,14 +617,22 @@ impl Reactor {
         let listed: HashSet<SpaceId> = display_space_ids.values().flatten().copied().collect();
         let previous =
             self.display_archive.last_listing.replace((displays.clone(), listed.clone()));
+        let ever_listed = std::mem::take(&mut self.display_archive.ever_listed);
+        self.display_archive.ever_listed =
+            ever_listed.iter().copied().chain(listed.iter().copied()).collect();
         let Some((previous_displays, previous_listed)) = previous else {
             return;
         };
         if previous_displays == displays || previous_listed.is_empty() {
             return;
         }
-        let mut minted: Vec<SpaceId> =
-            listed.into_iter().filter(|space| !previous_listed.contains(space)).collect();
+        // Listed before -- in any report, not only the last -- is not minted:
+        // a departing display's desktop can drop out of one report and be
+        // listed under the survivor in the next.
+        let mut minted: Vec<SpaceId> = listed
+            .into_iter()
+            .filter(|space| !previous_listed.contains(space) && !ever_listed.contains(space))
+            .collect();
         minted.sort();
         for space in minted {
             self.note_litter(space);

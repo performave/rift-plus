@@ -1123,7 +1123,8 @@ impl AnimationManager {
             }
 
             let target_frame = target_frame.round();
-            distrust_cache_after_reconfigure(&mut reactor.state.windows, wid, target_frame);
+            let stale =
+                distrust_cache_after_reconfigure(&mut reactor.state.windows, wid, target_frame);
             let Some(window) = reactor.state.windows.window(wid) else {
                 continue;
             };
@@ -1140,6 +1141,7 @@ impl AnimationManager {
             let unverified = reactor.state.windows.frame_needs_reasserting(wid);
             note_resend_if_unanswered(wid, write, target_frame);
             if write.covers(target_frame, current_frame) && !unverified {
+                look_again_once_unanswered(reactor, stale, write);
                 continue;
             }
             // While rift resizes from the pointer, one write in flight per
@@ -1256,7 +1258,11 @@ impl AnimationManager {
             // As in `animate_layout`: a window just back from fullscreen is
             // written whatever the cache says (FS-10).
             let unverified = reactor.state.windows.frame_needs_reasserting(wid);
-            distrust_cache_after_reconfigure(&mut reactor.state.windows, wid, target_frame.round());
+            let stale = distrust_cache_after_reconfigure(
+                &mut reactor.state.windows,
+                wid,
+                target_frame.round(),
+            );
             let window_store = &mut reactor.state.windows;
             let Some(window) = window_store.window_mut(wid) else {
                 debug!(?wid, "Skipping layout - window no longer exists");
@@ -1272,6 +1278,7 @@ impl AnimationManager {
             note_resend_if_unanswered(wid, write, target_frame);
             if !force_frames && !unverified && write.covers(target_frame, current_frame) {
                 trace!(?wid, ?target_frame, "Skipping redundant instant layout request");
+                look_again_once_unanswered(reactor, stale, write);
                 continue;
             }
             any_frame_changed = true;
@@ -2884,33 +2891,52 @@ const DISTRUST_CACHE_AFTER_RECONFIGURE: std::time::Duration = std::time::Duratio
 /// had settled found the windows "already there", and they overlapped until
 /// a rediscovery happened to read their real frames. A window the cache has
 /// at its target is asked of the window server, and its real frame taken.
+/// Answers whether the window was found out of place.
 fn distrust_cache_after_reconfigure(
     windows: &mut crate::model::window_store::WindowStore,
     wid: WindowId,
     target_frame: CGRect,
-) {
+) -> bool {
     use crate::sys::geometry::{IsWithin, SameAs};
     if !crate::sys::display_churn::since_display_change()
         .is_some_and(|since| since < DISTRUST_CACHE_AFTER_RECONFIGURE)
     {
-        return;
+        return false;
     }
     let Some(window) = windows.window_mut(wid) else {
-        return;
+        return false;
     };
     if !target_frame.same_as(window.frame_monotonic) {
-        return;
+        return false;
     }
     let Some(live) = window.info.sys_id.and_then(crate::sys::window_server::live_window_frame)
     else {
-        return;
+        return false;
     };
     if live.is_within(1.0, window.frame_monotonic) {
-        return;
+        return false;
     }
     crate::sys::trace::act(
         "layout_stale_cache",
         &(wid.idx.get(), live.origin.x.round(), live.origin.y.round()),
     );
     window.frame_monotonic = live;
+    true
+}
+
+/// A window found out of place whose write to its tile is still awaiting its
+/// answer is not written twice -- but nothing else may arrange it again, and
+/// macOS can undo the write without a word, so rift looks again once the
+/// write has had its second (DC-42, `fast-churn`: every arrange skipped the
+/// window as already requested until none came).
+fn look_again_once_unanswered(
+    reactor: &mut Reactor,
+    stale: bool,
+    write: crate::model::tx_store::TxRecord,
+) {
+    if stale && write.target().is_some() {
+        reactor.schedule_rearrange(
+            crate::model::tx_store::UNANSWERED_WRITE + std::time::Duration::from_millis(100),
+        );
+    }
 }

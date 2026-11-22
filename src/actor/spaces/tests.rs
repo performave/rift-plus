@@ -1134,440 +1134,287 @@ fn transient_app_switch_spaces_do_not_revoke_scrolling_geometry() {
     }
 }
 
-#[cfg(feature = "pending-port")]
-fn make_screen(space: Option<SpaceId>) -> ScreenInfo {
-    ScreenInfo {
-        id: crate::sys::screen::ScreenId::new(1),
-        frame: CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1000.0, 800.0)),
-        display_uuid: "display-1".to_string(),
-        name: Some("Display".to_string()),
-        space,
+/// A sample with each display's desktops stated, in the window server's
+/// order: `(screen, display, shown, desktops)`.
+fn listed(displays: &[(u32, &str, u64, &[u64])]) -> NativeSnapshot {
+    let mut snapshot = sample(
+        displays
+            .iter()
+            .map(|(id, display, shown, _)| screen(*id, display, *shown))
+            .collect(),
+    );
+    snapshot.inventory = displays
+        .iter()
+        .map(|(_, display, _, desktops)| {
+            (
+                display.to_string(),
+                desktops.iter().copied().map(SpaceId::new).collect(),
+            )
+        })
+        .collect();
+    snapshot
+}
+
+/// Forwarded once two identical samples settle a change, as the actor
+/// requires of any change of desktop identity.
+fn settle(rig: &mut Rig, snapshot: NativeSnapshot) -> ForwardedSpaceState {
+    match rig.tick(0, Some(snapshot.clone())) {
+        Some(forwarded) => forwarded,
+        None => rig.tick(1, Some(snapshot)).expect("a settled sample is forwarded"),
     }
 }
 
-#[cfg(feature = "pending-port")]
-fn make_screen_with(
-    screen_id: u32,
-    display_uuid: &str,
-    origin_x: f64,
-    width: f64,
-    space: Option<SpaceId>,
-) -> ScreenInfo {
-    ScreenInfo {
-        id: crate::sys::screen::ScreenId::new(screen_id),
-        frame: CGRect::new(CGPoint::new(origin_x, 0.0), CGSize::new(width, 800.0)),
-        display_uuid: display_uuid.to_string(),
-        name: Some(display_uuid.to_string()),
-        space,
-    }
-}
-
-#[cfg(feature = "pending-port")]
-fn fullscreen_space_for(user_space: SpaceId) -> SpaceId {
-    SpaceId::new(0x400000000 + user_space.get())
-}
-
-#[cfg(feature = "pending-port")]
-fn recv_wm(rx: &mut actor::Receiver<wm_controller::WmEvent>) -> wm_controller::WmEvent {
-    rx.try_recv().expect("expected wm event").1
-}
-
-#[cfg(feature = "pending-port")]
-fn recv_reactor(rx: &mut actor::Receiver<reactor::Event>) -> reactor::Event {
-    rx.try_recv().expect("expected reactor event").1
-}
-
-#[cfg(feature = "pending-port")]
-fn assert_no_wm_event(rx: &mut actor::Receiver<wm_controller::WmEvent>) {
-    assert!(rx.try_recv().is_err(), "expected no wm event");
-}
-
-#[cfg(feature = "pending-port")]
-fn assert_no_reactor_event(rx: &mut actor::Receiver<reactor::Event>) {
-    assert!(rx.try_recv().is_err(), "expected no reactor event");
-}
-
-#[cfg(feature = "pending-port")]
-fn build_actor() -> (
-    SpacesActor,
-    actor::Receiver<wm_controller::WmEvent>,
-    actor::Receiver<reactor::Event>,
-) {
-    let (wm_tx, wm_rx) = actor::channel();
-    let (reactor_tx, reactor_rx) = actor::channel();
-    let (actor, _) = SpacesActor::new_for_tests(reactor_tx, wm_tx);
-    (actor, wm_rx, reactor_rx)
-}
-
-#[cfg(feature = "pending-port")]
 /// The menu-bar display is stated by the test rather than read off the
 /// machine the suite runs on, so `Event::ActiveDisplayChanged` can be driven
 /// through its own handler instead of reaching past it to
-/// `handle_active_display_changed_for`.
+/// `handle_active_display_changed_for` (SP-15: one code path under test).
 #[test]
 fn active_display_changed_reads_the_stated_menu_bar_display() {
-    let (mut actor, mut wm_rx, mut reactor_rx) = build_actor();
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "display-left", 0.0, 1000.0, Some(SpaceId::new(1))),
-            make_screen_with(2, "display-right", 1000.0, 1000.0, Some(SpaceId::new(2))),
-        ],
-        CoordinateConverter::default(),
-    ));
-    let _ = recv_wm(&mut wm_rx);
-
-    crate::sys::screen::set_active_menu_bar_display_override(Some("display-left"));
-    actor.handle_event(Event::ActiveDisplayChanged);
-    assert_no_wm_event(&mut wm_rx);
-    assert_no_reactor_event(&mut reactor_rx);
+    let mut rig = Rig::new();
+    rig.tick(
+        0,
+        Some(sample(vec![
+            screen(1, "display-left", 1),
+            screen(2, "display-right", 2),
+        ])),
+    )
+    .unwrap();
 
     crate::sys::screen::set_active_menu_bar_display_override(Some("display-right"));
-    actor.handle_event(Event::ActiveDisplayChanged);
-    assert_eq!(actor.state.active_display_uuid.as_deref(), Some("display-right"));
-
+    rig.event(Event::ActiveDisplayChanged);
     crate::sys::screen::set_active_menu_bar_display_override(None);
+
+    assert_eq!(
+        rig.actor.state.active_display_uuid.as_deref(),
+        Some("display-right")
+    );
+    assert!(
+        matches!(rig.notifications().as_slice(), [reactor::Event::ActiveDisplayChanged {
+            menu_bar_space: Some(space),
+            ..
+        }] if *space == SpaceId::new(2))
+    );
 }
 
-#[cfg(feature = "pending-port")]
-fn seed_display_desktops(desktops: &[(&str, &[SpaceId])]) {
-    crate::sys::screen::set_managed_display_spaces_override(Some(
-        desktops
-            .iter()
-            .map(
-                |(display_uuid, spaces)| crate::sys::screen::ManagedDisplaySpaces {
-                    display_uuid: (*display_uuid).to_string(),
-                    spaces: spaces.to_vec(),
-                },
-            )
-            .collect(),
-    ));
-}
-
-#[cfg(feature = "pending-port")]
+/// A desktop macOS replaces during sleep, with every display still attached,
+/// keeps its layout: the remap runs without any display change (SP-03). Space
+/// 155 (stack) came back as 257 (bsp) after a night's sleep, and the fork's
+/// remap needed a topology change it never saw. Upstream's identity rules
+/// pair a lone vanished desktop with a lone new one on the same display.
 #[test]
 fn desktop_replaced_during_sleep_is_remapped_without_a_topology_change() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let builtin_before_sleep = SpaceId::new(155);
-    let builtin_after_wake = SpaceId::new(257);
-    let builtin_other = SpaceId::new(5);
-    let external_shown = SpaceId::new(143);
-
-    let screens = |builtin_space: SpaceId| {
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(builtin_space)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(external_shown)),
-        ]
-    };
-
-    seed_display_desktops(&[
-        ("builtin", &[builtin_before_sleep, builtin_other]),
-        ("external", &[
-            SpaceId::new(215),
-            external_shown,
-            SpaceId::new(136),
-        ]),
+    let mut rig = Rig::new();
+    let before = listed(&[
+        (1, "builtin", 155, &[155, 5]),
+        (2, "external", 143, &[215, 143, 136]),
     ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        screens(builtin_before_sleep),
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
+    settle(&mut rig, before);
 
-    // Both displays stayed attached across the sleep; macOS simply destroyed
-    // the desktop the built-in was showing and put a new one in its place.
-    seed_display_desktops(&[
-        ("builtin", &[builtin_after_wake, builtin_other]),
-        ("external", &[
-            SpaceId::new(215),
-            external_shown,
-            SpaceId::new(136),
+    rig.event(Event::SystemWillSleep);
+    rig.event(Event::SystemDidWake);
+    let after = settle(
+        &mut rig,
+        listed(&[
+            (1, "builtin", 257, &[257, 5]),
+            (2, "external", 143, &[215, 143, 136]),
         ]),
-    ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        screens(builtin_after_wake),
-        CoordinateConverter::from_height(800.0),
-    ));
+    );
 
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert!(!state.topology_changed);
-            assert!(!state.should_force_refresh_layout);
-            assert!(!state.allow_space_remap);
-            assert_eq!(state.space_remaps, vec![(
-                builtin_before_sleep,
-                builtin_after_wake
-            )]);
-        }
-        other => panic!("unexpected wm event: {other:?}"),
-    }
+    assert!(!after.display_set_changed, "both displays stayed attached");
+    assert_eq!(after.space_remaps, vec![(SpaceId::new(155), SpaceId::new(257))]);
 }
 
-#[cfg(feature = "pending-port")]
+/// A desktop that was merely switched away from has not been replaced (SP-04).
 #[test]
 fn switching_to_another_listed_desktop_is_not_a_replacement() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let shown_first = SpaceId::new(155);
-    let shown_next = SpaceId::new(5);
-
-    seed_display_desktops(&[("builtin", &[shown_first, shown_next])]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_first),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
-
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_next),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert!(state.space_remaps.is_empty());
-        }
-        other => panic!("unexpected wm event: {other:?}"),
-    }
+    let mut rig = Rig::new();
+    settle(&mut rig, listed(&[(1, "builtin", 155, &[155, 5])]));
+    rig.event(Event::ActiveSpaceChanged);
+    let after = settle(&mut rig, listed(&[(1, "builtin", 5, &[155, 5])]));
+    assert!(after.space_remaps.is_empty());
 }
 
-#[cfg(feature = "pending-port")]
-/// A desktop that moved to the *other* display has not been replaced.
+/// A desktop that moved to the *other* display has not been replaced (SP-04).
 ///
-/// `source_still_exists` looks through every display's list rather than only
-/// this display's, and that is the whole of what makes this case come out
-/// right -- a desktop macOS carried across is still listed, just somewhere
-/// else, so it reads as present and nothing is remapped. Recorded traces have
-/// a desktop change display twenty times in one clamshell session and fifteen
-/// in the abuse run, so this is the common case, not the corner.
-///
-/// It is safe to trust the lists against each other because they arrive
-/// together: `CGSCopyManagedDisplaySpaces` answers for every display in one
-/// call, so there is no snapshot in which this display's entry has caught up
-/// with a move and the other display's has not. A test that invents one --
-/// the first version of this did -- is asserting against a state the window
-/// server cannot produce, and the remap it then calls a bug is correct
-/// behaviour for the impossible input it was given.
+/// It is still listed, only somewhere else, so it reads as present and
+/// nothing is remapped. Recorded traces have a desktop change display twenty
+/// times in one clamshell session and fifteen in the abuse run, so this is
+/// the common case, not the corner. The lists are trusted against each other
+/// because they arrive together: `CGSCopyManagedDisplaySpaces` answers for
+/// every display in one call. Desktops change display only with a physical
+/// reconfiguration, which the actor is told of first.
 #[test]
 fn a_desktop_that_moved_to_the_other_display_is_not_a_replacement() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let moved = SpaceId::new(155);
-    let builtin_next = SpaceId::new(257);
-    let builtin_other = SpaceId::new(5);
-    let external_shown = SpaceId::new(143);
-
-    seed_display_desktops(&[
-        ("builtin", &[moved, builtin_other]),
-        ("external", &[external_shown, SpaceId::new(136)]),
-    ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(moved)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(external_shown)),
-        ],
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
-
-    // `moved` is now the external display's, and the built-in shows a desktop
-    // it has not shown before. Everything a replacement looks like, except
-    // that the desktop is still there.
-    seed_display_desktops(&[
-        ("builtin", &[builtin_next, builtin_other]),
-        ("external", &[external_shown, SpaceId::new(136), moved]),
-    ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(builtin_next)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(external_shown)),
-        ],
-        CoordinateConverter::from_height(800.0),
-    ));
-
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert_eq!(
-                state.space_remaps,
-                vec![],
-                "a desktop that changed display was taken for a destroyed one, and \
-                 its layout remapped onto the desktop shown in its place"
-            );
-        }
-        other => panic!("unexpected wm event: {other:?}"),
-    }
+    let mut rig = Rig::new();
+    settle(
+        &mut rig,
+        listed(&[
+            (1, "builtin", 155, &[155, 5]),
+            (2, "external", 143, &[143, 136]),
+        ]),
+    );
+    rig.event(Event::DisplayReconfigured {
+        display_id: 2,
+        flags: DisplayReconfigFlags::MOVED,
+    });
+    let after = settle(
+        &mut rig,
+        listed(&[
+            (1, "builtin", 257, &[257, 5]),
+            (2, "external", 143, &[143, 136, 155]),
+        ]),
+    );
+    assert_eq!(
+        after.space_remaps,
+        vec![],
+        "a desktop that changed display was taken for a destroyed one, and its layout \
+         remapped onto the desktop shown in its place"
+    );
 }
 
-#[cfg(feature = "pending-port")]
-/// The same move, caught at the moment the other display is *showing* it.
-///
-/// This is the case `source_is_now_owned_by_another_display` is for, and it is
-/// the one guard here that had no test of its own. It fires before
-/// `source_still_exists` is even consulted, so a bug in it would be masked
-/// whenever the lists happen to be complete and exposed only when they are
-/// not -- which is to say, intermittently.
+/// The same move, caught at the moment the other display is *showing* it,
+/// with the lists not yet listing it anywhere (SP-04). The fork guarded this
+/// with an ownership check; upstream refuses the sample outright, since a
+/// display showing a desktop its own list does not hold is no snapshot to
+/// draw any conclusion from, and forwards nothing until a coherent one comes.
 #[test]
 fn a_desktop_the_other_display_is_now_showing_is_not_a_replacement() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let moved = SpaceId::new(155);
-    let builtin_next = SpaceId::new(257);
-    let builtin_other = SpaceId::new(5);
-
-    seed_display_desktops(&[
-        ("builtin", &[moved, builtin_other]),
-        ("external", &[SpaceId::new(143)]),
-    ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(moved)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(SpaceId::new(143))),
-        ],
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
-
-    // The lists are deliberately left without `moved` anywhere, so that
-    // `source_still_exists` is false and only the ownership guard can save it.
-    seed_display_desktops(&[
-        ("builtin", &[builtin_next, builtin_other]),
-        ("external", &[SpaceId::new(143)]),
-    ]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(builtin_next)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(moved)),
-        ],
-        CoordinateConverter::from_height(800.0),
-    ));
-
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert_eq!(
-                state.space_remaps,
-                vec![],
-                "a desktop another display is showing right now was taken for destroyed"
-            );
-        }
-        other => panic!("unexpected wm event: {other:?}"),
+    let mut rig = Rig::new();
+    let first = settle(
+        &mut rig,
+        listed(&[(1, "builtin", 155, &[155, 5]), (2, "external", 143, &[143])]),
+    );
+    let torn = listed(&[(1, "builtin", 257, &[257, 5]), (2, "external", 155, &[143])]);
+    for attempt in 0..=REFRESH_MAX_RETRIES {
+        assert!(
+            rig.tick(attempt, Some(torn.clone())).is_none(),
+            "a desktop another display is showing right now was taken for destroyed"
+        );
     }
+    assert_eq!(
+        rig.actor.state.last_forwarded.as_ref().unwrap().revision,
+        first.revision
+    );
 }
 
-#[cfg(feature = "pending-port")]
+/// A sample that does not list the display at all cannot claim a
+/// replacement: the old desktop being absent from a list that is itself
+/// missing says nothing (SP-04).
 #[test]
 fn a_snapshot_that_does_not_list_the_display_cannot_claim_a_replacement() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let shown_first = SpaceId::new(155);
-    let shown_next = SpaceId::new(257);
-
-    seed_display_desktops(&[("builtin", &[shown_first, SpaceId::new(5)])]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_first),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
-
-    // WindowServer has not answered for the display yet. The old desktop being
-    // absent from the list says nothing while the list itself is missing.
-    seed_display_desktops(&[]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_next),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert!(state.space_remaps.is_empty());
-        }
-        other => panic!("unexpected wm event: {other:?}"),
+    let mut rig = Rig::new();
+    settle(&mut rig, listed(&[(1, "builtin", 155, &[155, 5])]));
+    let mut unanswered = listed(&[(1, "builtin", 257, &[])]);
+    unanswered.inventory.clear();
+    for attempt in 0..=REFRESH_MAX_RETRIES {
+        assert!(rig.tick(attempt, Some(unanswered.clone())).is_none());
     }
+    assert!(
+        rig.actor
+            .state
+            .last_forwarded
+            .as_ref()
+            .is_some_and(|forwarded| forwarded.space_remaps.is_empty())
+    );
 }
 
-#[cfg(feature = "pending-port")]
 /// A snapshot too incomplete to tell a desktop switch from a desktop
 /// replacement used to answer the question anyway, by writing the desktop the
-/// display was showing into the history on its way past. The next snapshot --
+/// display was showing into the history on its way past; the next snapshot --
 /// the one that could have told them apart -- then saw nothing to remap, and
-/// the replaced desktop's layout was gone for good. The history now waits for
-/// a snapshot that can be trusted.
+/// the replaced desktop's layout was gone for good (SP-05). The history waits
+/// for a snapshot that can be trusted.
 #[test]
 fn an_untrusted_snapshot_does_not_cost_the_remap_that_follows_it() {
-    let (mut actor, mut wm_rx, _reactor_rx) = build_actor();
-    let shown_first = SpaceId::new(155);
-    let shown_next = SpaceId::new(257);
-    let other = SpaceId::new(5);
-
-    seed_display_desktops(&[("builtin", &[shown_first, other])]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_first),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-    let _ = recv_wm(&mut wm_rx);
+    let mut rig = Rig::new();
+    settle(&mut rig, listed(&[(1, "builtin", 155, &[155, 5])]));
 
     // The window server has not answered for the display yet.
-    seed_display_desktops(&[]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![make_screen_with(
-            1,
-            "builtin",
-            0.0,
-            1000.0,
-            Some(shown_next),
-        )],
-        CoordinateConverter::from_height(800.0),
-    ));
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert!(state.space_remaps.is_empty(), "nothing can be concluded yet");
-            assert_eq!(
-                state.last_user_space_by_display.get("builtin"),
-                Some(&shown_first),
-                "and nothing is concluded"
-            );
-        }
-        other => panic!("unexpected wm event: {other:?}"),
-    }
+    let mut unanswered = listed(&[(1, "builtin", 257, &[])]);
+    unanswered.inventory.clear();
+    assert!(
+        rig.tick(0, Some(unanswered)).is_none(),
+        "nothing can be concluded yet"
+    );
+    assert_eq!(
+        rig.actor.state.last_user_space_by_display.get("builtin"),
+        Some(&SpaceId::new(155)),
+        "and nothing is concluded"
+    );
 
     // Now it answers, and the desktop the display was showing is not in the
     // list: it was replaced, not switched away from.
-    seed_display_desktops(&[("builtin", &[shown_next, other])]);
-    actor.handle_event(Event::ScreenParametersChanged(
-        vec![
-            make_screen_with(1, "builtin", 0.0, 1000.0, Some(shown_next)),
-            make_screen_with(2, "external", 1000.0, 1000.0, Some(SpaceId::new(77))),
-        ],
-        CoordinateConverter::from_height(800.0),
-    ));
-    match recv_wm(&mut wm_rx) {
-        wm_controller::WmEvent::SpaceStateUpdated(state, _) => {
-            assert_eq!(state.space_remaps, vec![(shown_first, shown_next)]);
-        }
-        other => panic!("unexpected wm event: {other:?}"),
-    }
+    let after = settle(
+        &mut rig,
+        listed(&[(1, "builtin", 257, &[257, 5]), (2, "external", 77, &[77])]),
+    );
+    assert_eq!(after.space_remaps, vec![(SpaceId::new(155), SpaceId::new(257))]);
+}
+
+/// The display record walks each display's desktops in the window server's
+/// order -- a stand-in goes where the desktop it stands in for stood -- and
+/// that order is not the one `display_space_ids` is sorted into (DC-15).
+#[test]
+fn the_snapshot_keeps_each_displays_desktops_in_mission_control_order() {
+    let mut rig = Rig::new();
+    let forwarded = settle(
+        &mut rig,
+        listed(&[
+            (1, "builtin", 155, &[155, 5, 90]),
+            (2, "external", 143, &[143, 7]),
+        ]),
+    );
+    assert_eq!(
+        forwarded.display_space_order.get("builtin"),
+        Some(&vec![SpaceId::new(155), SpaceId::new(5), SpaceId::new(90)])
+    );
+    assert_eq!(
+        forwarded.display_space_ids.get("builtin"),
+        Some(&vec![SpaceId::new(5), SpaceId::new(90), SpaceId::new(155)]),
+        "while the ids are still sorted for everything that compares them"
+    );
+}
+
+/// A desktop rift made through the scripting addition is its display's own
+/// from the start. Taken for a replacement instead, two stand-ins made as the
+/// main display was taken over read as two new desktops beside the one macOS
+/// destroyed, every later sample was ambiguous, and nothing was forwarded
+/// again (DC-52).
+#[test]
+fn a_desktop_rift_made_is_not_read_as_an_ambiguous_replacement() {
+    let mut rig = Rig::new();
+    settle(&mut rig, listed(&[(1, "builtin", 1, &[1, 5])]));
+    // macOS destroyed 1; rift made 30 and 31 for its windows.
+    rig.event(Event::SpaceMadeByRift {
+        space: SpaceId::new(30),
+        display: "builtin".into(),
+    });
+    rig.event(Event::SpaceMadeByRift {
+        space: SpaceId::new(31),
+        display: "builtin".into(),
+    });
+    let after = settle(&mut rig, listed(&[(1, "builtin", 30, &[30, 31, 5])]));
+    assert!(
+        after.space_remaps.is_empty(),
+        "rift's own desktops replace nothing: {:?}",
+        after.space_remaps
+    );
+}
+
+/// The first snapshot after a wake or an unlock says it ends the lifecycle
+/// quarantine; later ones do not. The standby-lock harness reads it as proof
+/// that rift's session gate shut and opened again (DC-51).
+#[test]
+fn the_snapshot_after_an_unlock_says_it_releases_the_lifecycle_quarantine() {
+    let mut rig = Rig::new();
+    let first = settle(&mut rig, listed(&[(1, "builtin", 1, &[1])]));
+    assert!(!first.releases_lifecycle_refresh_quarantine);
+    rig.event(Event::SessionDidResignActive);
+    rig.event(Event::SessionDidBecomeActive);
+    let _ = rig.notifications();
+    let released = settle(&mut rig, listed(&[(1, "builtin", 2, &[1, 2])]));
+    assert!(released.releases_lifecycle_refresh_quarantine);
+    rig.event(Event::ActiveSpaceChanged);
+    let later = settle(&mut rig, listed(&[(1, "builtin", 1, &[1, 2])]));
+    assert!(!later.releases_lifecycle_refresh_quarantine);
 }

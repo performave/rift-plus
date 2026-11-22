@@ -489,11 +489,9 @@ impl SpacesActor {
     }
 
     fn handle_active_display_changed(&mut self) {
-        #[cfg(not(test))]
+        // One code path under test too (SP-15): the screen module answers
+        // from what the test stated, never from the machine running it.
         let active_display_uuid = crate::sys::screen::active_menu_bar_display_uuid();
-        #[cfg(test)]
-        let active_display_uuid: Option<String> = None;
-
         self.handle_active_display_changed_for(active_display_uuid.as_deref());
     }
 

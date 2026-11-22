@@ -3099,7 +3099,6 @@ mod tests {
         assert_eq!(hidden.origin.x, primary.origin.x - frame.size.width + 1.0);
     }
 
-    #[cfg(feature = "pending-port")]
     /// The target's transient workspaces go, but a window the window server had
     /// already put there keeps a desktop: it moves to the migrated workspace in
     /// the same position. Orphaning it — which is what this did — left the
@@ -3152,12 +3151,12 @@ mod tests {
             Some(migrated_ws),
             "the window the window server had already placed keeps a desktop"
         );
-        let mut on_migrated = manager.workspace_windows(&window_store, new_space, migrated_ws);
+        let mut on_migrated = window_store.workspace_windows(migrated_ws);
         on_migrated.sort();
         let mut expected = vec![migrated_window, transient_window];
         expected.sort();
         assert_eq!(on_migrated, expected);
-        assert!(manager.workspace_windows(&window_store, new_space, transient_ws).is_empty());
+        assert!(window_store.workspace_windows(transient_ws).is_empty());
         assert!(
             manager.workspace_info(new_space, transient_ws).is_none(),
             "the transient workspace is still gone, and nothing points at it"

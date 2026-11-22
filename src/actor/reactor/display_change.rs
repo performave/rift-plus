@@ -440,6 +440,56 @@ impl Reactor {
         true
     }
 
+    /// Whether a frame report with no drag behind it is the window server
+    /// relocating the window rather than anyone resizing it, and so not to be
+    /// put back at once (DC-44). A hand resizing a window moves one edge per
+    /// axis, or both about a fixed centre; a relocation moves both and the
+    /// centre with them, or puts the window off every screen. As a display
+    /// arrives, macOS moves the windows it remembers on it to where they last
+    /// were there -- cascaded, resized, partly off the display they are still
+    /// on -- a beat before the display change reaches rift. Written back then,
+    /// with geometry about to be wrong, a window went onto the other display
+    /// as the external became main (`d15c8f9`, reverted). The arrange after
+    /// the change settles lays it back; one is asked for in case no change
+    /// follows.
+    pub(super) fn relocated_by_the_window_server(
+        &mut self,
+        wid: WindowId,
+        old: CGRect,
+        new: CGRect,
+    ) -> bool {
+        use crate::sys::geometry::SameAs;
+        if !self.display_archive_enabled() || old.size.same_as(new.size) {
+            return false;
+        }
+        let moved_whole = |a0: f64, a1: f64, b0: f64, b1: f64| {
+            (b0 - a0).abs() > 0.5
+                && (b1 - a1).abs() > 0.5
+                && ((b0 + b1) / 2.0 - (a0 + a1) / 2.0).abs() > 8.0
+        };
+        let mid = new.mid();
+        let off_screen = !self.space_state.screens.is_empty()
+            && !self.space_state.screens.iter().any(|screen| {
+                let screen = screen.frame;
+                mid.x >= screen.origin.x
+                    && mid.x <= screen.max().x
+                    && mid.y >= screen.origin.y
+                    && mid.y <= screen.max().y
+            });
+        let relocated = moved_whole(old.origin.x, old.max().x, new.origin.x, new.max().x)
+            || moved_whole(old.origin.y, old.max().y, new.origin.y, new.max().y)
+            || off_screen;
+        if !relocated {
+            return false;
+        }
+        crate::sys::trace::act(
+            "resize_ignored_relocation",
+            &(wid.idx.get(), new.origin.x, new.origin.y),
+        );
+        self.schedule_rearrange(REARRANGE_AFTER_DESKTOP_MOVED);
+        true
+    }
+
     /// Tells the spaces actor that `space`, just made through the scripting
     /// addition beside `beside`, is that display's own desktop rather than a
     /// replacement for one it lost (`spaces::Event::SpaceMadeByRift`, DC-52).
