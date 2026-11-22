@@ -14271,6 +14271,84 @@ fn a_window_moved_as_a_whole_is_not_written_back_mid_change() {
     );
 }
 
+/// A move that keeps the size is a relocation when it carries the window off
+/// the screen showing its desktop (DC-44). As the main display leaves, macOS
+/// gives the other display the main one's place and moves every window on it
+/// to match before rift hears of either, so by rift's screens, still those
+/// of before, a window that never left its display lies on the departing one
+/// (`display_churn_abuse`, ChatGPT at 3856 ms). Upstream wrote it back to its
+/// tile at once, at coordinates about to belong to no display. It waits for
+/// the snapshot its frame asked for instead, with an arrange on its way in
+/// case none comes; the frame alone still moves it nowhere.
+#[test]
+fn a_window_carried_off_its_screen_is_not_written_back_mid_change() {
+    let (mut reactor, wid, _wsid, space1, _space2, _frame, screen2) =
+        reactor_with_window_on_space1_two_displays();
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    let tile = reactor.state.windows.window(wid).unwrap().frame_monotonic;
+    let moved = CGRect::new(CGPoint::new(screen2.origin.x + 100., tile.origin.y), tile.size);
+    reactor.layout_calculations.clear();
+
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        moved,
+        None,
+        Requested(false),
+        Some(MouseState::Up),
+    ));
+
+    assert!(
+        !reactor.layout_calculations.contains(&space1),
+        "a window carried off its screen was written back over the relocation"
+    );
+    assert!(
+        reactor.display_archive.rearrange_scheduled,
+        "and nothing will lay it back"
+    );
+    assert_eq!(
+        reactor.assigned_space_for_window_id(wid),
+        Some(space1),
+        "the frame alone moved it to the other display's desktop"
+    );
+}
+
+/// The same move within its own screen is an app placing its tile, and goes
+/// straight back, as upstream does; and with the record off, so does one onto
+/// another screen.
+#[test]
+fn a_window_moved_within_its_screen_is_put_straight_back() {
+    for (within, record) in [(true, true), (false, false)] {
+        let (mut reactor, wid, _wsid, space1, _space2, _frame, screen2) =
+            reactor_with_window_on_space1_two_displays();
+        if !record {
+            with_the_record_off(&mut reactor);
+        }
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+        let tile = reactor.state.windows.window(wid).unwrap().frame_monotonic;
+        let x = if within {
+            tile.origin.x + 100.
+        } else {
+            screen2.origin.x + 100.
+        };
+        let moved = CGRect::new(CGPoint::new(x, tile.origin.y + 50.), tile.size);
+        reactor.layout_calculations.clear();
+
+        reactor.handle_event(Event::WindowFrameChanged(
+            wid,
+            moved,
+            None,
+            Requested(false),
+            Some(MouseState::Up),
+        ));
+
+        assert!(
+            reactor.layout_calculations.contains(&space1),
+            "the tile was not put back (within its screen: {within}, record: {record})"
+        );
+        assert!(!reactor.display_archive.rearrange_scheduled);
+    }
+}
+
 /// A window growing to cover its screen is going fullscreen, even though both
 /// of its edges move and so it looks moved as a whole. Checked the other way
 /// round, the relocation branch put the tile back over the app's own

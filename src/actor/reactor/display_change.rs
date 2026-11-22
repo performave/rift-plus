@@ -452,33 +452,55 @@ impl Reactor {
     /// as the external became main (`d15c8f9`, reverted). The arrange after
     /// the change settles lays it back; one is asked for in case no change
     /// follows.
+    ///
+    /// A move that keeps the size is a relocation only when it takes the
+    /// window off the screen showing `space`, its desktop. As the main
+    /// display leaves, macOS gives the other display the main one's place and
+    /// moves every window on it to match, before rift hears of either: by
+    /// rift's screens, still those from before, a window that never left its
+    /// display now lies on the departing one (`display_churn_abuse`). The
+    /// fork followed it there when the window server agreed; upstream asks
+    /// for a snapshot to say where it is, and meanwhile wrote it back to its
+    /// tile, at coordinates that were about to belong to no display. The
+    /// snapshot it asked for, or the arrange asked for here, lays it out once
+    /// rift's screens are the window server's again. A move within the
+    /// screen is still put straight back, as upstream does.
     pub(super) fn relocated_by_the_window_server(
         &mut self,
         wid: WindowId,
+        space: Option<SpaceId>,
         old: CGRect,
         new: CGRect,
     ) -> bool {
         use crate::sys::geometry::SameAs;
-        if !self.display_archive_enabled() || old.size.same_as(new.size) {
+        if !self.display_archive_enabled() {
             return false;
         }
-        let moved_whole = |a0: f64, a1: f64, b0: f64, b1: f64| {
-            (b0 - a0).abs() > 0.5
-                && (b1 - a1).abs() > 0.5
-                && ((b0 + b1) / 2.0 - (a0 + a1) / 2.0).abs() > 8.0
+        let within = |frame: CGRect, point: CGPoint| {
+            point.x >= frame.origin.x
+                && point.x <= frame.max().x
+                && point.y >= frame.origin.y
+                && point.y <= frame.max().y
         };
         let mid = new.mid();
-        let off_screen = !self.space_state.screens.is_empty()
-            && !self.space_state.screens.iter().any(|screen| {
-                let screen = screen.frame;
-                mid.x >= screen.origin.x
-                    && mid.x <= screen.max().x
-                    && mid.y >= screen.origin.y
-                    && mid.y <= screen.max().y
-            });
-        let relocated = moved_whole(old.origin.x, old.max().x, new.origin.x, new.max().x)
-            || moved_whole(old.origin.y, old.max().y, new.origin.y, new.max().y)
-            || off_screen;
+        let relocated = if old.size.same_as(new.size) {
+            space
+                .and_then(|space| {
+                    self.space_state.screens.iter().find(|screen| screen.space == Some(space))
+                })
+                .is_some_and(|screen| within(screen.frame, old.mid()) && !within(screen.frame, mid))
+        } else {
+            let moved_whole = |a0: f64, a1: f64, b0: f64, b1: f64| {
+                (b0 - a0).abs() > 0.5
+                    && (b1 - a1).abs() > 0.5
+                    && ((b0 + b1) / 2.0 - (a0 + a1) / 2.0).abs() > 8.0
+            };
+            let off_screen = !self.space_state.screens.is_empty()
+                && !self.space_state.screens.iter().any(|screen| within(screen.frame, mid));
+            moved_whole(old.origin.x, old.max().x, new.origin.x, new.max().x)
+                || moved_whole(old.origin.y, old.max().y, new.origin.y, new.max().y)
+                || off_screen
+        };
         if !relocated {
             return false;
         }

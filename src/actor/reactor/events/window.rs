@@ -209,7 +209,7 @@ impl Reactor {
             // Nor a window the window server moved as a whole, a beat before a
             // display change reaches rift: not written back mid-change (DC-44).
             if old_space == new_space
-                && self.relocated_by_the_window_server(wid, old_frame, new_frame)
+                && self.relocated_by_the_window_server(wid, old_space, old_frame, new_frame)
             {
                 return;
             }
