@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "trace": "layout-tree-ops.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 54183,
+  "fnv64": "4ef748660ed30635",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 300,
+  "lines_agree": true,
+  "events": 45,
+  "live_writes": 6,
+  "request_kinds": {"ApplicationGloballyActivated":1,"SetWindowFrame":10},
+  "divergence": null,
+  "writes": [
+    {"ms":0,"line":3,"window":"12377:513","frame":[5.0,413.0,1066.0,371.0]},
+    {"ms":0,"line":3,"window":"12377:515","frame":[5.0,789.0,2137.0,374.0]},
+    {"ms":0,"line":3,"window":"12377:517","frame":[5.0,36.0,2137.0,372.0]},
+    {"ms":0,"line":3,"window":"12377:526","frame":[1076.0,413.0,1066.0,371.0]},
+    {"ms":15,"line":53,"window":"12377:513","frame":[1076.0,413.0,1066.0,371.0]},
+    {"ms":15,"line":53,"window":"12377:526","frame":[5.0,413.0,1066.0,371.0]},
+    {"ms":1318,"line":94,"window":"12377:513","frame":[5.0,413.0,1066.0,371.0]},
+    {"ms":1318,"line":94,"window":"12377:526","frame":[1076.0,413.0,1066.0,371.0]},
+    {"ms":2572,"line":135,"window":"12377:513","frame":[5.0,36.0,2137.0,372.0]},
+    {"ms":2572,"line":135,"window":"12377:517","frame":[5.0,413.0,1066.0,371.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"12377:513 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"12377:515 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"12377:517 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"12377:526 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "12377:513 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "12377:515 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "12377:517 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]",
+    "12377:526 \"golden-4.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}

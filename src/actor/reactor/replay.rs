@@ -976,3 +976,9 @@ mod trace_tests {
         assert!(failures.is_empty(), "\n{}", failures.join("\n"));
     }
 }
+
+/// Golden trajectories over the same replay: `RIFT_TRACE_GOLDEN=record`,
+/// `check` or `selftest` (see `harness/trace-golden/README.md`).
+#[cfg(test)]
+#[path = "replay_golden.rs"]
+mod golden;

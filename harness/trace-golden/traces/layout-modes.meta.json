@@ -1,0 +1,64 @@
+{
+  "scenario": "layout-modes",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:25:02-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 126751,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 144,
+    "Sys": 780,
+    "Act": 233,
+    "Out": 25
+  },
+  "event_span_ms": [
+    0,
+    15064
+  ],
+  "steps": [
+    "  1.62s set-layout traditional: now traditional \"Command executed successfully\"",
+    "  2.87s layout ascend: \"Command executed successfully\"",
+    "  4.12s layout toggle-stack: \"Command executed successfully\"",
+    "  5.42s layout toggle-stack: \"Command executed successfully\"",
+    "  7.05s set-layout bsp: now bsp \"Command executed successfully\"",
+    "  8.67s set-layout stack: now stack \"Command executed successfully\"",
+    " 10.22s set-layout master_stack: now master_stack \"Command executed successfully\"",
+    " 11.79s set-layout scrolling: now scrolling \"Command executed successfully\"",
+    " 13.42s set-layout floating: now scrolling ",
+    " 15.05s set-layout bsp: now bsp \"Command executed successfully\""
+  ],
+  "notes": [
+    "set-layout floating left the mode at scrolling",
+    "after the round trip only golden-[2] are on the main desktop"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "scenario": "layout-join-unjoin",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:32:52-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 35018,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 9,
+    "Sys": 91,
+    "Act": 12
+  },
+  "event_span_ms": [
+    0,
+    3219
+  ],
+  "steps": [
+    "  1.60s layout join-window right: \"Command executed successfully\"",
+    "  3.20s layout unjoin: \"Command executed successfully\""
+  ],
+  "notes": []
+}

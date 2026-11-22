@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "trace": "restart-restore.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 56582,
+  "fnv64": "4268aefd61c199af",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 343,
+  "lines_agree": true,
+  "events": 20,
+  "live_writes": 0,
+  "request_kinds": {"ApplicationGloballyActivated":1,"RefreshWindowInventory":2,"SetWindowFrame":3},
+  "divergence": {
+    "ms": 119,
+    "line": 53,
+    "write": 0,
+    "kind": "replay-write-unmatched",
+    "text": "replay wrote (5,36 2137x1127) to 19189:713; live wrote nothing"
+  },
+  "writes": [
+    {"ms":119,"line":53,"window":"19189:713","frame":[5.0,36.0,2137.0,1127.0]},
+    {"ms":122,"line":104,"window":"19189:713","frame":[5.0,36.0,2137.0,1127.0]},
+    {"ms":7193,"line":296,"window":"19189:713","frame":[5.0,36.0,2137.0,1127.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":27,"line":5,"text":"19189:713 floating=false tiled_on=[]"},
+    {"ms":27,"line":5,"text":"19189:715 floating=false tiled_on=[]"},
+    {"ms":27,"line":5,"text":"19189:717 floating=false tiled_on=[]"},
+    {"ms":119,"line":53,"text":"19189:713 floating=false tiled_on=[4]"},
+    {"ms":119,"line":53,"text":"19189:715 floating=true tiled_on=[]"},
+    {"ms":119,"line":53,"text":"19189:717 floating=true tiled_on=[]"}
+  ],
+  "misses": [],
+  "drifts": 1,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:713 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:715 \"golden-2.txt\" admitted=true floating=true tiled_on=[]",
+    "19189:717 \"golden-3.txt\" admitted=true floating=true tiled_on=[]"
+  ]
+}

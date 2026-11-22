@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "trace": "tile-untile.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 52095,
+  "fnv64": "a7f54533c617ef68",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 304,
+  "lines_agree": true,
+  "events": 46,
+  "live_writes": 7,
+  "request_kinds": {"ApplicationGloballyActivated":1,"SetWindowFrame":10},
+  "divergence": null,
+  "writes": [
+    {"ms":0,"line":3,"window":"12377:513","frame":[5.0,36.0,1066.0,1127.0]},
+    {"ms":0,"line":3,"window":"12377:515","frame":[1076.0,36.0,1066.0,561.0]},
+    {"ms":0,"line":3,"window":"12377:517","frame":[1076.0,602.0,1066.0,561.0]},
+    {"ms":726,"line":65,"window":"12377:517","frame":[1076.0,36.0,1066.0,1127.0]},
+    {"ms":3676,"line":120,"window":"12377:515","frame":[1076.0,602.0,1066.0,561.0]},
+    {"ms":3676,"line":120,"window":"12377:517","frame":[1076.0,36.0,1066.0,561.0]},
+    {"ms":6571,"line":183,"window":"12377:515","frame":[5.0,602.0,2137.0,561.0]},
+    {"ms":6571,"line":183,"window":"12377:517","frame":[5.0,36.0,2137.0,561.0]},
+    {"ms":9518,"line":256,"window":"12377:513","frame":[5.0,319.0,2137.0,278.0]},
+    {"ms":9518,"line":256,"window":"12377:517","frame":[5.0,36.0,2137.0,278.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"12377:513 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"12377:515 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"12377:517 floating=false tiled_on=[4]"},
+    {"ms":726,"line":65,"text":"12377:515 floating=true tiled_on=[]"},
+    {"ms":3676,"line":120,"text":"12377:515 floating=false tiled_on=[4]"},
+    {"ms":6571,"line":183,"text":"12377:513 floating=true tiled_on=[]"},
+    {"ms":9518,"line":256,"text":"12377:513 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "12377:513 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "12377:515 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "12377:517 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "trace": "layout-join-after-swap.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 50433,
+  "fnv64": "aebac2a5a38c66a6",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 264,
+  "lines_agree": true,
+  "events": 31,
+  "live_writes": 6,
+  "request_kinds": {"ApplicationGloballyActivated":1,"SetWindowFrame":6},
+  "divergence": null,
+  "writes": [
+    {"ms":17,"line":53,"window":"19189:713","frame":[721.0,36.0,708.0,561.0]},
+    {"ms":17,"line":53,"window":"19189:715","frame":[5.0,36.0,711.0,1127.0]},
+    {"ms":1327,"line":104,"window":"19189:713","frame":[5.0,36.0,711.0,1127.0]},
+    {"ms":1327,"line":104,"window":"19189:715","frame":[721.0,36.0,708.0,561.0]},
+    {"ms":2570,"line":155,"window":"19189:713","frame":[721.0,602.0,1421.0,561.0]},
+    {"ms":2570,"line":155,"window":"19189:717","frame":[5.0,36.0,711.0,1127.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"19189:713 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:715 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:717 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:757 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:713 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:715 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:717 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:757 \"golden-4.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}

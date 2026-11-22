@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "trace": "layout-join-unjoin.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 35018,
+  "fnv64": "a9052ede5e5fe93e",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 100,
+  "lines_agree": true,
+  "events": 9,
+  "live_writes": 0,
+  "request_kinds": {"ApplicationGloballyActivated":1},
+  "divergence": null,
+  "writes": [],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"19189:713 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:715 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:717 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:757 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:713 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:715 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:717 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:757 \"golden-4.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}

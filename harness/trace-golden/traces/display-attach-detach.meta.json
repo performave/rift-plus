@@ -1,0 +1,55 @@
+{
+  "scenario": "display-attach-detach",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:32:21-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 100397,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 39,
+    "Sys": 444,
+    "Act": 302,
+    "Out": 7
+  },
+  "event_span_ms": [
+    0,
+    8878
+  ],
+  "steps": [
+    "  0.52s attached mon-golden",
+    "  4.61s rift lists 3 displays",
+    "  4.74s detached mon-golden",
+    "  8.87s rift lists 2 displays"
+  ],
+  "notes": []
+}

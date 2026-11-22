@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "trace": "bsp-open-close.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 117246,
+  "fnv64": "1c5e24dc3fdaebd4",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 881,
+  "lines_agree": true,
+  "events": 93,
+  "live_writes": 7,
+  "request_kinds": {"ApplicationGloballyActivated":1,"CloseWindow":3,"RefreshWindowInventory":1,"SetWindowFrame":7,"VerifyWindowAlive":3},
+  "divergence": null,
+  "writes": [
+    {"ms":2552,"line":105,"window":"19189:701","frame":[5.0,36.0,2137.0,1127.0]},
+    {"ms":7069,"line":254,"window":"19189:701","frame":[5.0,36.0,1066.0,1127.0]},
+    {"ms":7069,"line":254,"window":"19189:704","frame":[1076.0,36.0,1066.0,1127.0]},
+    {"ms":11534,"line":426,"window":"19189:704","frame":[1076.0,36.0,1066.0,561.0]},
+    {"ms":11534,"line":426,"window":"19189:706","frame":[1076.0,602.0,1066.0,561.0]},
+    {"ms":14560,"line":638,"window":"19189:706","frame":[1076.0,36.0,1066.0,1127.0]},
+    {"ms":16980,"line":776,"window":"19189:701","frame":[5.0,36.0,2137.0,1127.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"19189:698 floating=true tiled_on=[]"},
+    {"ms":564,"line":29,"text":"19189:701 floating=true tiled_on=[]"},
+    {"ms":2552,"line":105,"text":"19189:701 floating=false tiled_on=[4]"},
+    {"ms":5026,"line":159,"text":"19189:704 floating=true tiled_on=[]"},
+    {"ms":7069,"line":254,"text":"19189:704 floating=false tiled_on=[4]"},
+    {"ms":9509,"line":316,"text":"19189:706 floating=true tiled_on=[]"},
+    {"ms":11534,"line":426,"text":"19189:706 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:698 \"golden-9.txt\" admitted=true floating=true tiled_on=[]"
+  ]
+}

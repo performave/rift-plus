@@ -1,0 +1,55 @@
+{
+  "scenario": "restart-restore",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:32:34-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 56582,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 20,
+    "Sys": 323,
+    "Act": 97
+  },
+  "event_span_ms": [
+    0,
+    8420
+  ],
+  "steps": [
+    "  0.31s trace started 0.31s after the bootstrap (\"Command executed successfully\")",
+    "  6.37s waited for the restore",
+    "  8.71s focus right"
+  ],
+  "notes": [
+    "leaf order before ['19189:713', '19189:715', '19189:717'], after ['19189:713', '19189:715', '19189:717']"
+  ]
+}

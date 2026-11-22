@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "git_describe": "v0.5.10-plus.9-9-ge006e5ef-dirty",
+  "version": "0.5.10-plus.9",
+  "recorded_at_unix": 1795340100,
+  "traces": [
+    {
+      "trace": "bsp-open-close.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "1c5e24dc3fdaebd4",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "display-attach-detach.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "83edbb1992bddea3",
+      "load": "strict",
+      "divergence_ms": 701
+    },
+    {
+      "trace": "display_churn_abuse.trace",
+      "dir": "tests/traces",
+      "fnv64": "890e5b9026fd0ccb",
+      "load": "strict",
+      "divergence_ms": 4356
+    },
+    {
+      "trace": "display_churn_clamshell.trace",
+      "dir": "tests/traces",
+      "fnv64": "3d5f899c2b6d320e",
+      "load": "strict",
+      "divergence_ms": 18160
+    },
+    {
+      "trace": "focus-moves.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "7d7e30e564359c5b",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "layout-join-after-swap.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "aebac2a5a38c66a6",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "layout-join-unjoin.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "a9052ede5e5fe93e",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "layout-modes.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "e41e4803e18e36e8",
+      "load": "strict",
+      "divergence_ms": 10244
+    },
+    {
+      "trace": "layout-shape-ops.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "3b3a11e752cf798a",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "layout-tree-ops.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "4ef748660ed30635",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "minimize.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "1153edfdbe066ff3",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "native-fullscreen.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "dd9195a29dd2929d",
+      "load": "strict",
+      "divergence_ms": 7753
+    },
+    {
+      "trace": "restart-restore.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "4268aefd61c199af",
+      "load": "strict",
+      "divergence_ms": 119
+    },
+    {
+      "trace": "seam_drops_after_fix.trace",
+      "dir": "tests/traces",
+      "fnv64": "84b6d7620f6cf841",
+      "load": "strict",
+      "divergence_ms": 9909
+    },
+    {
+      "trace": "seam_drops_tiled_premiere.trace",
+      "dir": "tests/traces",
+      "fnv64": "d749e8046fee769d",
+      "load": "strict",
+      "divergence_ms": 10085
+    },
+    {
+      "trace": "tile-untile.trace",
+      "dir": "harness/trace-golden/traces",
+      "fnv64": "a7f54533c617ef68",
+      "load": "strict",
+      "divergence_ms": null
+    },
+    {
+      "trace": "user_altdrag2.trace",
+      "dir": "tests/traces",
+      "fnv64": "f3335cd609da1eca",
+      "load": "strict",
+      "divergence_ms": 9628
+    },
+    {
+      "trace": "user_float.trace",
+      "dir": "tests/traces",
+      "fnv64": "2282895292605a25",
+      "load": "strict",
+      "divergence_ms": 4170
+    },
+    {
+      "trace": "xdrag3.trace",
+      "dir": "tests/traces",
+      "fnv64": "a5c9eedde323f243",
+      "load": "strict",
+      "divergence_ms": 1166
+    }
+  ]
+}

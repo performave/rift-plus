@@ -1,0 +1,345 @@
+{"settings":{"animate":false,"animation_duration":0.3,"animation_fps":100.0,"animation_easing":"ease_in_out","default_disable":false,"mouse_follows_focus":true,"mouse_hides_on_focus":false,"focus_follows_mouse":false,"focus_follows_mouse_disable_hotkey":null,"auto_focus_blacklist":[],"mouse_follows_focus_blacklist":["pl.maketheweb.cleanshotx"],"space_switch_method":"auto","space_target":"pointer","space_switch_animation":{"enabled":true,"duration_ms":200,"easing":"apple-default"},"restore_display_layouts":true,"displaced_windows":"spaces","mouse":{"modifier":"Alt + Meta","action1":"move","action2":"resize","takeover_float_drags":false,"edge_resize":true,"edge_grab_px":8.0},"layout":{"window_insertion_point":"next_to_selection","mode":"bsp","directional_focus_skips_floating":true,"move_across_displays":false,"traditional":{"window_insertion_point":null,"equalize_nodes":true},"bsp":{"window_insertion_point":null},"stack":{"window_insertion_point":null,"stack_offset":0.0,"default_orientation":"perpendicular"},"master_stack":{"window_insertion_point":null,"master_ratio":0.6,"master_count":1,"master_side":"left","new_window_placement":"master","master_arrangement":null,"stack_arrangement":null},"gaps":{"outer":{"top":5.0,"left":5.0,"bottom":5.0,"right":5.0},"inner":{"horizontal":5.0,"vertical":5.0},"per_display":{}},"external_docks":["com.ejbills.DockDoorPro"],"scrolling":{"window_insertion_point":null,"animate":null,"column_width_ratio":0.7,"min_column_width_ratio":0.3,"max_column_width_ratio":0.9,"alignment":"center","focus_navigation_style":"niri","gestures":{"enabled":false,"invert_horizontal":false,"vertical_tolerance":0.4,"fingers":3,"distance_pct":0.08,"propagate_to_workspace_swipe":false,"workspace_switch_threshold":0.15}}},"ui":{"menu_bar":{"enabled":false,"show_empty":false,"mode":"all","active_label":"index","display_style":"layout","layout_folder":"~/.config/rift/layouts"},"stack_line":{"enabled":false,"hover":"hover","thickness":20.0,"horiz_placement":"top","vert_placement":"left","spacing":1.0},"mission_control":{"enabled":false,"fade_enabled":false,"fade_duration_ms":180.0},"drop_overlay":{"enabled":true,"corner_radius":12.0,"clear_style":true,"tint":null,"follow_rate":0.35},"tile_halo":{"enabled":true,"on_float":true,"on_open":true,"grow":14.0,"thickness":3.5,"corner_radius":14.0,"duration_ms":420.0,"tile_color":null,"float_color":null,"stack_depth":true}},"gestures":{"enabled":false,"consume_dock_swipe":true,"invert_horizontal_swipe":false,"swipe_vertical_tolerance":0.4,"skip_empty":false,"fingers":3,"distance_pct":0.08,"haptics_enabled":true,"haptic_pattern":"level_change"},"window_snapping":{"drag_swap_fraction":0.3},"run_on_start":["sudo /Users/vm/rift-harness/bin/rift sa load"],"hot_reload":true,"layout_restore":{"on_start":true,"max_age_secs":120,"autosave_secs":60}},"keys":[[{"modifiers":48,"key_code":"KeyS"},{"focus_display":"left"}],[{"modifiers":60,"key_code":"Equal"},{"resize_window_grow":"vertical"}],[{"modifiers":60,"key_code":"Digit1"},{"set_workspace_layout":{"workspace":null,"mode":"bsp"}}],[{"modifiers":51,"key_code":"KeyH"},{"move_node":"left"}],[{"modifiers":60,"key_code":"Digit2"},{"set_workspace_layout":{"workspace":null,"mode":"stack"}}],[{"modifiers":51,"key_code":"Digit1"},{"move_window_to_space":{"index":1,"follow":false}}],[{"modifiers":48,"key_code":"KeyK"},{"move_focus":"up"}],[{"modifiers":48,"key_code":"KeyH"},{"move_focus":"left"}],[{"modifiers":51,"key_code":"KeyG"},{"exec":["/bin/sh","-c","rift execute display move-window --direction right && rift execute display focus --direction right"]}],[{"modifiers":51,"key_code":"KeyS"},{"exec":["/bin/sh","-c","rift execute display move-window --direction left && rift execute display focus --direction left"]}],[{"modifiers":63,"key_code":"Digit2"},{"move_window_to_space":{"index":2,"follow":true}}],[{"modifiers":51,"key_code":"KeyX"},{"mirror":"x"}],[{"modifiers":51,"key_code":"KeyF"},"toggle_fullscreen"],[{"modifiers":48,"key_code":"KeyW"},{"focus_display":"up"}],[{"modifiers":51,"key_code":"Space"},{"toggle_workspace_layout":["bsp","stack"]}],[{"modifiers":51,"key_code":"KeyY"},{"mirror":"y"}],[{"modifiers":48,"key_code":"KeyJ"},{"move_focus":"down"}],[{"modifiers":48,"key_code":"Slash"},"toggle_orientation"],[{"modifiers":51,"key_code":"Digit2"},{"move_window_to_space":{"index":2,"follow":false}}],[{"modifiers":48,"key_code":"KeyP"},"prev_window"],[{"modifiers":60,"key_code":"Backspace"},"destroy_space"],[{"modifiers":48,"key_code":"KeyZ"},"toggle_space_activated"],[{"modifiers":51,"key_code":"KeyT"},{"toggle_window_floating":{"center":true,"size":"smart"}}],[{"modifiers":51,"key_code":"Digit5"},{"move_window_to_space":{"index":5,"follow":false}}],[{"modifiers":51,"key_code":"KeyR"},{"rotate":"270"}],[{"modifiers":63,"key_code":"Space"},"toggle_focus_floating"],[{"modifiers":48,"key_code":"KeyN"},"next_window"],[{"modifiers":60,"key_code":"Minus"},{"resize_window_shrink":"vertical"}],[{"modifiers":48,"key_code":"Digit5"},{"switch_to_space":5}],[{"modifiers":60,"key_code":"KeyR"},{"exec":["/bin/sh","-c","brew services restart performave/tap/rift-plus"]}],[{"modifiers":48,"key_code":"Digit1"},{"switch_to_space":1}],[{"modifiers":60,"key_code":"KeyN"},"create_space"],[{"modifiers":60,"key_code":"KeyQ"},{"exec":["/bin/sh","-c","brew services stop performave/tap/rift-plus"]}],[{"modifiers":48,"key_code":"Comma"},"toggle_stack"],[{"modifiers":48,"key_code":"KeyG"},{"focus_display":"right"}],[{"modifiers":48,"key_code":"Digit2"},{"switch_to_space":2}],[{"modifiers":48,"key_code":"Digit3"},{"switch_to_space":3}],[{"modifiers":63,"key_code":"Digit3"},{"move_window_to_space":{"index":3,"follow":true}}],[{"modifiers":60,"key_code":"ArrowLeft"},{"switch_space":"left"}],[{"modifiers":51,"key_code":"Digit3"},{"move_window_to_space":{"index":3,"follow":false}}],[{"modifiers":51,"key_code":"KeyE"},"balance"],[{"modifiers":48,"key_code":"Digit4"},{"switch_to_space":4}],[{"modifiers":51,"key_code":"KeyJ"},{"move_node":"down"}],[{"modifiers":51,"key_code":"KeyK"},{"move_node":"up"}],[{"modifiers":60,"key_code":"ArrowRight"},{"switch_space":"right"}],[{"modifiers":51,"key_code":"Digit4"},{"move_window_to_space":{"index":4,"follow":false}}],[{"modifiers":51,"key_code":"KeyM"},"toggle_fullscreen_within_gaps"],[{"modifiers":51,"key_code":"KeyL"},{"move_node":"right"}],[{"modifiers":48,"key_code":"KeyL"},{"move_focus":"right"}],[{"modifiers":63,"key_code":"Digit1"},{"move_window_to_space":{"index":1,"follow":true}}]],"key_specs":[["Alt + S",{"focus_display":"left"}],["Ctrl + Alt + Equal",{"resize_window_grow":"vertical"}],["Ctrl + Alt + 1",{"set_workspace_layout":{"workspace":null,"mode":"bsp"}}],["Shift + Alt + H",{"move_node":"left"}],["Ctrl + Alt + 2",{"set_workspace_layout":{"workspace":null,"mode":"stack"}}],["Shift + Alt + 1",{"move_window_to_space":{"index":1,"follow":false}}],["Alt + K",{"move_focus":"up"}],["Alt + H",{"move_focus":"left"}],["Shift + Alt + G",{"exec":["/bin/sh","-c","rift execute display move-window --direction right && rift execute display focus --direction right"]}],["Shift + Alt + S",{"exec":["/bin/sh","-c","rift execute display move-window --direction left && rift execute display focus --direction left"]}],["Ctrl + Alt + Shift + 2",{"move_window_to_space":{"index":2,"follow":true}}],["Shift + Alt + X",{"mirror":"x"}],["Shift + Alt + F","toggle_fullscreen"],["Alt + W",{"focus_display":"up"}],["Shift + Alt + Space",{"toggle_workspace_layout":["bsp","stack"]}],["Shift + Alt + Y",{"mirror":"y"}],["Alt + J",{"move_focus":"down"}],["Alt + Slash","toggle_orientation"],["Shift + Alt + 2",{"move_window_to_space":{"index":2,"follow":false}}],["Alt + P","prev_window"],["Ctrl + Alt + Backspace","destroy_space"],["Alt + Z","toggle_space_activated"],["Shift + Alt + T",{"toggle_window_floating":{"center":true,"size":"smart"}}],["Shift + Alt + 5",{"move_window_to_space":{"index":5,"follow":false}}],["Shift + Alt + R",{"rotate":"270"}],["Ctrl + Alt + Shift + Space","toggle_focus_floating"],["Alt + N","next_window"],["Ctrl + Alt + Minus",{"resize_window_shrink":"vertical"}],["Alt + 5",{"switch_to_space":5}],["Ctrl + Alt + R",{"exec":["/bin/sh","-c","brew services restart performave/tap/rift-plus"]}],["Alt + 1",{"switch_to_space":1}],["Ctrl + Alt + N","create_space"],["Ctrl + Alt + Q",{"exec":["/bin/sh","-c","brew services stop performave/tap/rift-plus"]}],["Alt + Comma","toggle_stack"],["Alt + G",{"focus_display":"right"}],["Alt + 2",{"switch_to_space":2}],["Alt + 3",{"switch_to_space":3}],["Ctrl + Alt + Shift + 3",{"move_window_to_space":{"index":3,"follow":true}}],["Ctrl + Alt + ArrowLeft",{"switch_space":"left"}],["Shift + Alt + 3",{"move_window_to_space":{"index":3,"follow":false}}],["Shift + Alt + E","balance"],["Alt + 4",{"switch_to_space":4}],["Shift + Alt + J",{"move_node":"down"}],["Shift + Alt + K",{"move_node":"up"}],["Ctrl + Alt + ArrowRight",{"switch_space":"right"}],["Shift + Alt + 4",{"move_window_to_space":{"index":4,"follow":false}}],["Shift + Alt + M","toggle_fullscreen_within_gaps"],["Shift + Alt + L",{"move_node":"right"}],["Alt + L",{"move_focus":"right"}],["Ctrl + Alt + Shift + 1",{"move_window_to_space":{"index":1,"follow":true}}]],"virtual_workspaces":{"enabled":true,"default_workspace_count":1,"auto_assign_windows":true,"preserve_focus_per_workspace":true,"workspace_auto_back_and_forth":false,"prevent_wrapping":false,"workspace_names":["1"],"default_workspace":0,"reapply_app_rules_on_title_change":false,"app_rules":[{"app_id":"pl.maketheweb.cleanshotx","workspace":null,"floating":false,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":false,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":"com.adobe.PremierePro.26","workspace":null,"floating":true,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":true,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":"AXLayoutArea","ax_subrole":null},{"app_id":"com.adobe.LightroomClassicCC7","workspace":null,"floating":true,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":true,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":"AXDialog"},{"app_id":"com.automattic.beeper.desktop","workspace":null,"floating":false,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":"com.hnc.Discord","workspace":null,"floating":false,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":"com.microsoft.Outlook","workspace":null,"floating":false,"only_first_window":true,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":"com.apple.MobileSMS","workspace":null,"floating":false,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":"app.zen-browser.zen","workspace":null,"floating":false,"only_first_window":true,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":null,"ax_subrole":null},{"app_id":null,"workspace":null,"floating":true,"only_first_window":false,"position":null,"size":null,"focus":false,"manage":null,"app_name":null,"title_regex":null,"title_substring":null,"ax_role":"AXWindow","ax_subrole":null}],"workspace_rules":[]}}
+{"schema_version":3,"workspace_layouts":(map:{(idx:1,version:1):(configurations:{(width:2147,height:1137):(idx:1,version:1)},active_size:(width:2147,height:1137),last_saved:Some((idx:1,version:1))),(idx:2,version:1):(configurations:{(width:1864,height:1049):(idx:1,version:1)},active_size:(width:1864,height:1049),last_saved:Some((idx:1,version:1)))}),"floating":(floating_windows:[],last_floating_focus:None),"floating_positions":(positions:{((4),(idx:1,version:1),(pid:12377,idx:517)):(origin:(x:305.0,y:142.0),size:(width:673.0,height:439.0)),((4),(idx:1,version:1),(pid:12377,idx:513)):(origin:(x:247.0,y:84.0),size:(width:673.0,height:439.0)),((4),(idx:1,version:1),(pid:12377,idx:515)):(origin:(x:276.0,y:113.0),size:(width:673.0,height:439.0))}),"virtual_workspace_manager":(workspaces:[(value:None,version:0),(value:Some((name:"1",space:(4),last_focused:Some((pid:12377,idx:517)),layout_system:bsp((layouts:[(value:None,version:0),(value:Some((root:(idx:1,version:1))),version:1)],tree:(map:(map:[(value:None,version:0),(value:Some((parent:None,prev_sibling:None,next_sibling:None,first_child:Some((idx:9,version:11)),last_child:Some((idx:8,version:11)))),version:1),(value:None,version:6),(value:None,version:6),(value:None,version:6),(value:None,version:6),(value:Some((parent:Some((idx:8,version:11)),prev_sibling:None,next_sibling:Some((idx:7,version:9)),first_child:None,last_child:None)),version:9),(value:Some((parent:Some((idx:8,version:11)),prev_sibling:Some((idx:6,version:9)),next_sibling:None,first_child:None,last_child:None)),version:9),(value:Some((parent:Some((idx:1,version:1)),prev_sibling:Some((idx:9,version:11)),next_sibling:None,first_child:Some((idx:6,version:9)),last_child:Some((idx:7,version:9)))),version:11),(value:Some((parent:Some((idx:1,version:1)),prev_sibling:None,next_sibling:Some((idx:8,version:11)),first_child:None,last_child:None)),version:11)]),data:(selection:(nodes:[(value:None,version:0),(value:Some((selected_child:(idx:8,version:11),stop_here:false)),version:1),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:Some((selected_child:(idx:7,version:9),stop_here:false)),version:11)]))),kind:[(value:None,version:0),(value:Some(Split(orientation:horizontal,ratio:0.5)),version:1),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:None,version:0),(value:Some(Leaf(window:Some((pid:12377,idx:515)),fullscreen:false,fullscreen_within_gaps:false,preselected:None)),version:9),(value:Some(Leaf(window:Some((pid:12377,idx:517)),fullscreen:false,fullscreen_within_gaps:false,preselected:None)),version:9),(value:Some(Split(orientation:vertical,ratio:0.5)),version:11),(value:Some(Leaf(window:Some((pid:12377,idx:513)),fullscreen:false,fullscreen_within_gaps:false,preselected:None)),version:11)],window_to_node:{(pid:12377,idx:515):(idx:6,version:9),(pid:12377,idx:513):(idx:9,version:11),(pid:12377,idx:517):(idx:7,version:9)})),layout_mode:bsp)),version:1),(value:Some((name:"1",space:(13),last_focused:None,layout_system:bsp((layouts:[(value:None,version:0),(value:Some((root:(idx:1,version:1))),version:1)],tree:(map:(map:[(value:None,version:0),(value:Some((parent:None,prev_sibling:None,next_sibling:None,first_child:None,last_child:None)),version:1),(value:None,version:2),(value:None,version:2)]),data:(selection:(nodes:[(value:None,version:0),(value:None,version:0)]))),kind:[(value:None,version:0),(value:Some(Leaf(window:None,fullscreen:false,fullscreen_within_gaps:false,preselected:None)),version:1),(value:None,version:0),(value:None,version:0)],window_to_node:{})),layout_mode:bsp)),version:1),(value:None,version:4)],workspaces_by_space:{(4):[(idx:1,version:1)],(13):[(idx:2,version:1)]},active_workspace_per_space:{(4):(None,(idx:1,version:1)),(13):(None,(idx:2,version:1))},workspace_counter:1),"space_display_map":{(4):Some("53900107-90B8-48DC-A291-2A8D9940AD30"),(13):Some("05645511-F9A9-402D-AA2B-77241C4739C5")},"display_last_space":{"53900107-90B8-48DC-A291-2A8D9940AD30":(4),"05645511-F9A9-402D-AA2B-77241C4739C5":(13)},"persisted_windows":{(pid:12377,idx:515):(window_server_id:Some(515),title:Some("golden-2.txt"),width:673.0,height:439.0,app_id:Some("com.apple.TextEdit")),(pid:12377,idx:513):(window_server_id:Some(513),title:Some("golden-1.txt"),width:673.0,height:439.0,app_id:Some("com.apple.TextEdit")),(pid:12377,idx:517):(window_server_id:Some(517),title:Some("golden-3.txt"),width:673.0,height:439.0,app_id:Some("com.apple.TextEdit"))},"saved_active_space":Some(13)}
+Windows {"windows":[[{"pid":12377,"idx":515},{"state":{"info":{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-2.txt","frame":{"origin":{"x":276.0,"y":113.0},"size":{"width":673.0,"height":439.0}},"sys_id":515,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"},"frame_monotonic":{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":561.0}},"is_manageable":true,"manage_override":null},"window_server_id":515,"native_space":4,"workspace":{"space":4,"workspace_id":{"idx":1,"version":1}},"visibility":"Visible","placement":"Floating","pending_operation":null,"operation_generation":0,"rule_floating":true,"user_floating":false}],[{"pid":12377,"idx":513},{"state":{"info":{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-1.txt","frame":{"origin":{"x":247.0,"y":84.0},"size":{"width":673.0,"height":439.0}},"sys_id":513,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"},"frame_monotonic":{"origin":{"x":5.0,"y":36.0},"size":{"width":1066.0,"height":1127.0}},"is_manageable":true,"manage_override":null},"window_server_id":513,"native_space":null,"workspace":{"space":4,"workspace_id":{"idx":1,"version":1}},"visibility":"Visible","placement":"Floating","pending_operation":null,"operation_generation":0,"rule_floating":true,"user_floating":false}],[{"pid":12377,"idx":517},{"state":{"info":{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-3.txt","frame":{"origin":{"x":305.0,"y":142.0},"size":{"width":673.0,"height":439.0}},"sys_id":517,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"},"frame_monotonic":{"origin":{"x":1076.0,"y":602.0},"size":{"width":1066.0,"height":561.0}},"is_manageable":true,"manage_override":null},"window_server_id":517,"native_space":4,"workspace":{"space":4,"workspace_id":{"idx":1,"version":1}},"visibility":"Visible","placement":"Floating","pending_operation":null,"operation_generation":0,"rule_floating":true,"user_floating":false}]],"app_windows":[[12377,[{"pid":12377,"idx":515},{"pid":12377,"idx":513},{"pid":12377,"idx":517}]]],"window_servers":[[507,{"window_id":null,"visible":false,"observed":false,"space":4,"info":null,"pending_native_fullscreen":null}],[501,{"window_id":null,"visible":false,"observed":false,"space":4,"info":null,"pending_native_fullscreen":null}],[517,{"window_id":{"pid":12377,"idx":517},"visible":true,"observed":false,"space":4,"info":{"id":517,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}},"pending_native_fullscreen":null}],[504,{"window_id":null,"visible":true,"observed":true,"space":4,"info":null,"pending_native_fullscreen":null}],[513,{"window_id":{"pid":12377,"idx":513},"visible":true,"observed":false,"space":4,"info":{"id":513,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}},"pending_native_fullscreen":null}],[515,{"window_id":{"pid":12377,"idx":515},"visible":true,"observed":false,"space":4,"info":{"id":515,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}},"pending_native_fullscreen":null}],[505,{"window_id":null,"visible":false,"observed":false,"space":4,"info":null,"pending_native_fullscreen":null}]],"workspace_windows":[[{"space":4,"workspace_id":{"idx":1,"version":1}},[{"pid":12377,"idx":515},{"pid":12377,"idx":513},{"pid":12377,"idx":517}]]],"native_fullscreen_records_by_original_window":[],"native_fullscreen_original_window_by_current_window":[],"native_fullscreen_original_window_by_window_server":[]}
+Transactions [{"window":513,"txid":2,"target":null},{"window":515,"txid":2,"target":null},{"window":517,"txid":1,"target":null}]
+Ev 0 {"SpaceStateChanged":{"screens":[{"id":1,"frame":{"origin":{"x":0.0,"y":31.0},"size":{"width":2147.0,"height":1137.0}},"display_uuid":"53900107-90B8-48DC-A291-2A8D9940AD30","name":"Apple Virtual","space":4},{"id":2,"frame":{"origin":{"x":-1864.0,"y":31.0},"size":{"width":1864.0,"height":1049.0}},"display_uuid":"05645511-F9A9-402D-AA2B-77241C4739C5","name":"rift-vm-probe","space":13}],"fullscreen_spaces":[],"has_seen_display_set":true,"active_spaces":[4,13],"menu_bar_space":4,"command_space":4,"display_space_ids":{"53900107-90B8-48DC-A291-2A8D9940AD30":[4,5],"05645511-F9A9-402D-AA2B-77241C4739C5":[13]},"last_user_space_by_display":{"53900107-90B8-48DC-A291-2A8D9940AD30":4,"05645511-F9A9-402D-AA2B-77241C4739C5":13},"space_remaps":[],"display_set_changed":false,"topology_changed":false,"allow_space_remap":false,"should_force_refresh_layout":false,"releases_lifecycle_refresh_quarantine":false,"releases_display_churn_refresh_quarantine":false,"resized_spaces":[],"topology_window_delta":null,"active_window_spaces":{"501":4}}}
+Ev 0 {"ApplicationLaunched":{"pid":171,"info":{"bundle_id":"com.apple.loginwindow","localized_name":"loginwindow"},"is_frontmost":false,"main_window":null,"visible_windows":[],"window_server_info":[]}}
+Ev 0 {"ApplicationLaunched":{"pid":390,"info":{"bundle_id":"com.apple.finder","localized_name":"Finder"},"is_frontmost":false,"main_window":null,"visible_windows":[],"window_server_info":[]}}
+Ev 0 {"ApplicationLaunched":{"pid":12377,"info":{"bundle_id":"com.apple.TextEdit","localized_name":"TextEdit"},"is_frontmost":true,"main_window":{"pid":12377,"idx":517},"visible_windows":[[{"pid":12377,"idx":515},{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-2.txt","frame":{"origin":{"x":276.0,"y":113.0},"size":{"width":673.0,"height":439.0}},"sys_id":515,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"}],[{"pid":12377,"idx":513},{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-1.txt","frame":{"origin":{"x":247.0,"y":84.0},"size":{"width":673.0,"height":439.0}},"sys_id":513,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"}],[{"pid":12377,"idx":517},{"is_standard":true,"is_root":true,"is_minimized":false,"is_resizable":true,"title":"golden-3.txt","frame":{"origin":{"x":305.0,"y":142.0},"size":{"width":673.0,"height":439.0}},"sys_id":517,"bundle_id":"com.apple.TextEdit","path":"file:///System/Applications/TextEdit.app/","ax_role":"AXWindow","ax_subrole":"AXStandardWindow"}]],"window_server_info":[{"id":515,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}},{"id":513,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}},{"id":517,"pid":12377,"layer":0,"frame":{"origin":{"x":0.0,"y":0.0},"size":{"width":0.0,"height":0.0}},"min_frame":{"width":0.0,"height":0.0},"max_frame":{"width":0.0,"height":0.0}}]}}
+Ev 0 {"ApplicationGloballyActivated":12377}
+Sys {"ms":0,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":0,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 0 {"WindowServerFocusChanged":[{"pid":12377,"idx":517},4]}
+Sys {"ms":0,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":0,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":0,"kind":"window_ordered_in","key":"515","answer":"true"}
+Sys {"ms":0,"kind":"window_parent","key":"515","answer":"null"}
+Sys {"ms":0,"kind":"window_is_sticky","key":"515","answer":"false"}
+Sys {"ms":0,"kind":"window_level","key":"515","answer":"0"}
+Sys {"ms":0,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":0,"kind":"live_frame","key":"515","answer":"[1076.0,36.0,1066.0,561.0]"}
+Sys {"ms":0,"kind":"app_window_suitability","key":"515","answer":"true"}
+Sys {"ms":0,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":1,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":1,"kind":"window_ordered_in","key":"513","answer":"true"}
+Sys {"ms":1,"kind":"window_parent","key":"513","answer":"null"}
+Sys {"ms":1,"kind":"window_is_sticky","key":"513","answer":"false"}
+Sys {"ms":1,"kind":"window_level","key":"513","answer":"0"}
+Sys {"ms":1,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":1,"kind":"live_frame","key":"513","answer":"[5.0,36.0,1066.0,1127.0]"}
+Sys {"ms":1,"kind":"app_window_suitability","key":"513","answer":"true"}
+Sys {"ms":1,"kind":"get_window","key":"517","answer":"{\"id\":517,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":602.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":1,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":1,"kind":"window_ordered_in","key":"517","answer":"true"}
+Sys {"ms":1,"kind":"window_parent","key":"517","answer":"null"}
+Sys {"ms":1,"kind":"window_is_sticky","key":"517","answer":"false"}
+Sys {"ms":1,"kind":"window_level","key":"517","answer":"0"}
+Sys {"ms":1,"kind":"get_window","key":"517","answer":"{\"id\":517,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":602.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":1,"kind":"live_frame","key":"517","answer":"[1076.0,602.0,1066.0,561.0]"}
+Sys {"ms":1,"kind":"app_window_suitability","key":"517","answer":"true"}
+Sys {"ms":1,"kind":"space_window_list","key":"[[4],0,false]","answer":"[517,515,513]"}
+Sys {"ms":1,"kind":"key_focused_window","key":"4","answer":"[12377,517]"}
+Sys {"ms":1,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":1,"kind":"space_window_list","key":"[[13],0,false]","answer":"[]"}
+Sys {"ms":1,"kind":"key_focused_window","key":"13","answer":"null"}
+Sys {"ms":2,"kind":"space_is_user","key":"13","answer":"true"}
+Sys {"ms":2,"kind":"active_space","key":"null","answer":"4"}
+Sys {"ms":2,"kind":"cursor","key":"null","answer":"[641.0,361.0]"}
+Sys {"ms":2,"kind":"mouse_state","key":"null","answer":"1"}
+Sys {"ms":25,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":26,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":26,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":26,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":26,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":26,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 37 {"Command":{"focus_window":{"window_id":{"pid":12377,"idx":515},"window_server_id":515}}}
+Sys {"ms":37,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":38,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":38,"src":"com.apple.TextEdit(12377)","kind":"raise","detail":[{"pid":12377,"idx":515}]}
+Ev 41 {"RaiseCompleted":{"window_id":{"pid":12377,"idx":515},"sequence_id":11}}
+Ev 47 {"ApplicationMainWindowChanged":[12377,{"pid":12377,"idx":515},"Yes"]}
+Ev 53 {"WindowServerVisibilityChanged":[515,true]}
+Act {"ms":54,"src":"window-focus-resolver","kind":"visible_spaces","detail":{"key":null,"answer":[13,4]}}
+Act {"ms":54,"src":"window-focus-resolver","kind":"key_focused_window_across","detail":{"key":[13,4],"answer":[12377,515]}}
+Act {"ms":54,"src":"window-focus-resolver","kind":"window_spaces","detail":{"key":515,"answer":[4]}}
+Ev 55 {"WindowServerFocusChanged":[{"pid":12377,"idx":515},4]}
+Sys {"ms":55,"kind":"mouse_state","key":"null","answer":"1"}
+Sys {"ms":55,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":55,"kind":"live_frame","key":"515","answer":"[1076.0,36.0,1066.0,561.0]"}
+Sys {"ms":55,"kind":"cursor","key":"null","answer":"[641.0,361.0]"}
+Sys {"ms":55,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":55,"kind":"live_frame","key":"515","answer":"[1076.0,36.0,1066.0,561.0]"}
+Act {"ms":55,"src":"input","kind":"warp","detail":[1609.0,316.5]}
+Sys {"ms":55,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":55,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 726 {"Command":"toggle_window_floating"}
+Sys {"ms":726,"kind":"visible_spaces","key":"null","answer":"[13,4]"}
+Sys {"ms":726,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":727,"kind":"window_ordered_in","key":"513","answer":"true"}
+Sys {"ms":727,"kind":"window_ordered_in","key":"517","answer":"true"}
+Sys {"ms":727,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":727,"kind":"live_frame","key":"515","answer":"[1076.0,36.0,1066.0,561.0]"}
+Act {"ms":727,"src":"reactor","kind":"arrange_calc","detail":{"frames":[[517,1076.0,1066.0],[513,5.0,1066.0]],"space":4}}
+Sys {"ms":727,"kind":"get_window","key":"515","answer":"{\"id\":515,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":1076.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":561.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":727,"kind":"live_frame","key":"515","answer":"[1076.0,36.0,1066.0,561.0]"}
+Act {"ms":727,"src":"reactor","kind":"arrange_calc","detail":{"frames":[],"space":13}}
+Act {"ms":727,"src":"reactor","kind":"layout_skip","detail":[513,"already there",5.0]}
+Sys {"ms":727,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":727,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":727,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":728,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":728,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":728,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":728,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":728,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":728,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":728,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":728,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":728,"kind":"space_is_user","key":"4","answer":"true"}
+Out {"ms":728,"pid":12377,"idx":517,"frame":[1076.0,36.0,1066.0,1127.0]}
+Act {"ms":732,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 732 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":1127.0}},2,true,null]}
+Sys {"ms":732,"kind":"mouse_state","key":"null","answer":"1"}
+Act {"ms":732,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 732 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":1127.0}},2,false,"Up"]}
+Act {"ms":732,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":732,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":732,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 732 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":1127.0}},2,false,"Up"]}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":732,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":732,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 732 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":1127.0}},2,false,"Up"]}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":732,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":732,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":733,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":1656,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":1656,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":1656,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":1657,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":1657,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":1657,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":2965,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":2965,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":2965,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":2965,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":2965,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":2965,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 2977 {"Command":{"focus_window":{"window_id":{"pid":12377,"idx":515},"window_server_id":515}}}
+Sys {"ms":2977,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":2977,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":2977,"src":"com.apple.TextEdit(12377)","kind":"raise","detail":[{"pid":12377,"idx":515}]}
+Ev 2977 {"RaiseCompleted":{"window_id":{"pid":12377,"idx":515},"sequence_id":12}}
+Ev 3676 {"Command":"toggle_window_floating"}
+Sys {"ms":3677,"kind":"visible_spaces","key":"null","answer":"[13,4]"}
+Sys {"ms":3677,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3677,"kind":"window_ordered_in","key":"513","answer":"true"}
+Sys {"ms":3677,"kind":"window_ordered_in","key":"517","answer":"true"}
+Sys {"ms":3677,"kind":"window_ordered_in","key":"515","answer":"true"}
+Act {"ms":3677,"src":"reactor","kind":"arrange_calc","detail":{"frames":[[517,1076.0,1066.0],[513,5.0,1066.0],[515,1076.0,1066.0]],"space":4}}
+Act {"ms":3677,"src":"reactor","kind":"arrange_calc","detail":{"frames":[],"space":13}}
+Act {"ms":3677,"src":"reactor","kind":"layout_skip","detail":[513,"already there",5.0]}
+Sys {"ms":3678,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":3678,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3678,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":3679,"kind":"space_is_user","key":"4","answer":"true"}
+Out {"ms":3679,"pid":12377,"idx":517,"frame":[1076.0,36.0,1066.0,561.0]}
+Out {"ms":3686,"pid":12377,"idx":515,"frame":[1076.0,602.0,1066.0,561.0]}
+Ev 3686 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":561.0}},3,true,null]}
+Sys {"ms":3686,"kind":"mouse_state","key":"null","answer":"1"}
+Ev 3688 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":1076.0,"y":602.0},"size":{"width":1066.0,"height":561.0}},3,true,null]}
+Sys {"ms":3688,"kind":"mouse_state","key":"null","answer":"1"}
+Act {"ms":3688,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Act {"ms":3688,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 3688 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":1076.0,"y":36.0},"size":{"width":1066.0,"height":561.0}},3,false,"Up"]}
+Sys {"ms":3688,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":3688,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3688,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":3688,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 3688 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":1076.0,"y":602.0},"size":{"width":1066.0,"height":561.0}},3,false,"Up"]}
+Sys {"ms":3688,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":3688,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":3688,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":3688,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":4605,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":4605,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":4605,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":4605,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":4605,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":4605,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":5858,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":5858,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":5858,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":5858,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":5858,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":5858,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 5869 {"Command":{"focus_window":{"window_id":{"pid":12377,"idx":513},"window_server_id":513}}}
+Sys {"ms":5869,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":5869,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":5869,"src":"com.apple.TextEdit(12377)","kind":"raise","detail":[{"pid":12377,"idx":513}]}
+Ev 5875 {"RaiseCompleted":{"window_id":{"pid":12377,"idx":513},"sequence_id":13}}
+Ev 5883 {"ApplicationMainWindowChanged":[12377,{"pid":12377,"idx":513},"Yes"]}
+Ev 5886 {"WindowServerVisibilityChanged":[513,true]}
+Act {"ms":5891,"src":"window-focus-resolver","kind":"visible_spaces","detail":{"key":null,"answer":[13,4]}}
+Act {"ms":5891,"src":"window-focus-resolver","kind":"key_focused_window_across","detail":{"key":[13,4],"answer":[12377,513]}}
+Act {"ms":5891,"src":"window-focus-resolver","kind":"window_spaces","detail":{"key":513,"answer":[4]}}
+Ev 5891 {"WindowServerFocusChanged":[{"pid":12377,"idx":513},4]}
+Sys {"ms":5891,"kind":"mouse_state","key":"null","answer":"1"}
+Sys {"ms":5891,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":5891,"kind":"live_frame","key":"513","answer":"[5.0,36.0,1066.0,1127.0]"}
+Sys {"ms":5891,"kind":"cursor","key":"null","answer":"[1609.0,316.0]"}
+Sys {"ms":5891,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":5891,"kind":"live_frame","key":"513","answer":"[5.0,36.0,1066.0,1127.0]"}
+Act {"ms":5891,"src":"input","kind":"warp","detail":[538.0,599.5]}
+Sys {"ms":5891,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":5891,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 6571 {"Command":"toggle_window_floating"}
+Sys {"ms":6572,"kind":"visible_spaces","key":"null","answer":"[13,4]"}
+Sys {"ms":6572,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6572,"kind":"window_ordered_in","key":"517","answer":"true"}
+Sys {"ms":6572,"kind":"window_ordered_in","key":"515","answer":"true"}
+Sys {"ms":6572,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":6572,"kind":"live_frame","key":"513","answer":"[5.0,36.0,1066.0,1127.0]"}
+Act {"ms":6572,"src":"reactor","kind":"arrange_calc","detail":{"frames":[[517,5.0,2137.0],[515,5.0,2137.0]],"space":4}}
+Sys {"ms":6573,"kind":"get_window","key":"513","answer":"{\"id\":513,\"pid\":12377,\"layer\":0,\"frame\":{\"origin\":{\"x\":5.0,\"y\":36.0},\"size\":{\"width\":1066.0,\"height\":1127.0}},\"min_frame\":{\"width\":0.0,\"height\":0.0},\"max_frame\":{\"width\":0.0,\"height\":0.0}}"}
+Sys {"ms":6573,"kind":"live_frame","key":"513","answer":"[5.0,36.0,1066.0,1127.0]"}
+Act {"ms":6573,"src":"reactor","kind":"arrange_calc","detail":{"frames":[],"space":13}}
+Sys {"ms":6573,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":6573,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6573,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6573,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6573,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6573,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6573,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":6574,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6574,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6574,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6574,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6574,"kind":"space_is_user","key":"4","answer":"true"}
+Out {"ms":6575,"pid":12377,"idx":517,"frame":[5.0,36.0,2137.0,561.0]}
+Out {"ms":6586,"pid":12377,"idx":515,"frame":[5.0,602.0,2137.0,561.0]}
+Ev 6586 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":561.0}},4,true,null]}
+Sys {"ms":6586,"kind":"mouse_state","key":"null","answer":"1"}
+Act {"ms":6590,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 6590 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":5.0,"y":602.0},"size":{"width":2137.0,"height":561.0}},4,true,null]}
+Sys {"ms":6590,"kind":"mouse_state","key":"null","answer":"1"}
+Ev 6590 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Act {"ms":6590,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":6590,"kind":"window_spaces","key":"517","answer":"[4]"}
+Act {"ms":6590,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":6590,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6590,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6590,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":6590,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 6590 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Act {"ms":6590,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":6590,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6591,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 6591 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Act {"ms":6591,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":6591,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6591,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 6591 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":5.0,"y":602.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 6591 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":5.0,"y":602.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 6591 {"WindowFrameChanged":[{"pid":12377,"idx":515},{"origin":{"x":5.0,"y":602.0},"size":{"width":2137.0,"height":561.0}},4,false,"Up"]}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":6591,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":6591,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":7495,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":7495,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":7495,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":7495,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":7495,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":7495,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":8809,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":8810,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":8810,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":8810,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":8810,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":8810,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 8821 {"Command":{"focus_window":{"window_id":{"pid":12377,"idx":513},"window_server_id":513}}}
+Sys {"ms":8821,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":8821,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":8822,"src":"com.apple.TextEdit(12377)","kind":"raise","detail":[{"pid":12377,"idx":513}]}
+Ev 8822 {"RaiseCompleted":{"window_id":{"pid":12377,"idx":513},"sequence_id":14}}
+Ev 9518 {"Command":"toggle_window_floating"}
+Sys {"ms":9518,"kind":"visible_spaces","key":"null","answer":"[13,4]"}
+Sys {"ms":9518,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9518,"kind":"window_ordered_in","key":"517","answer":"true"}
+Sys {"ms":9519,"kind":"window_ordered_in","key":"513","answer":"true"}
+Sys {"ms":9519,"kind":"window_ordered_in","key":"515","answer":"true"}
+Act {"ms":9519,"src":"reactor","kind":"arrange_calc","detail":{"frames":[[517,5.0,2137.0],[513,5.0,2137.0],[515,5.0,2137.0]],"space":4}}
+Act {"ms":9519,"src":"reactor","kind":"arrange_calc","detail":{"frames":[],"space":13}}
+Act {"ms":9520,"src":"reactor","kind":"layout_skip","detail":[515,"already there",5.0]}
+Sys {"ms":9520,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9520,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9520,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":9520,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9520,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":9520,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9520,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9520,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9520,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":9520,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9520,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":9521,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9521,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9521,"kind":"space_is_user","key":"4","answer":"true"}
+Out {"ms":9521,"pid":12377,"idx":517,"frame":[5.0,36.0,2137.0,278.0]}
+Out {"ms":9530,"pid":12377,"idx":513,"frame":[5.0,319.0,2137.0,278.0]}
+Ev 9531 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":278.0}},5,true,null]}
+Sys {"ms":9531,"kind":"mouse_state","key":"null","answer":"1"}
+Act {"ms":9541,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Ev 9542 {"WindowFrameChanged":[{"pid":12377,"idx":513},{"origin":{"x":5.0,"y":319.0},"size":{"width":2137.0,"height":278.0}},3,true,null]}
+Sys {"ms":9542,"kind":"mouse_state","key":"null","answer":"1"}
+Ev 9542 {"WindowFrameChanged":[{"pid":12377,"idx":517},{"origin":{"x":5.0,"y":36.0},"size":{"width":2137.0,"height":278.0}},5,false,"Up"]}
+Act {"ms":9542,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":9542,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Act {"ms":9542,"src":"com.apple.TextEdit(12377)","kind":"mouse_state","detail":{"key":null,"answer":1}}
+Sys {"ms":9542,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 9542 {"WindowFrameChanged":[{"pid":12377,"idx":513},{"origin":{"x":5.0,"y":319.0},"size":{"width":2137.0,"height":278.0}},3,false,"Up"]}
+Sys {"ms":9542,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9542,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 9542 {"WindowFrameChanged":[{"pid":12377,"idx":513},{"origin":{"x":5.0,"y":319.0},"size":{"width":2137.0,"height":278.0}},3,false,"Up"]}
+Sys {"ms":9542,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":9542,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":9542,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":10380,"kind":"window_spaces","key":"513","answer":"[4]"}
+Sys {"ms":10380,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":10380,"kind":"window_spaces","key":"515","answer":"[4]"}
+Sys {"ms":10380,"kind":"space_is_user","key":"4","answer":"true"}
+Sys {"ms":10380,"kind":"window_spaces","key":"517","answer":"[4]"}
+Sys {"ms":10380,"kind":"space_is_user","key":"4","answer":"true"}
+Ev 11684 {"Command":{"record_trace":{"path":null}}}

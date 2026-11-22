@@ -1,0 +1,59 @@
+{
+  "scenario": "layout-shape-ops",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:24:42-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 81727,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 101,
+    "Sys": 477,
+    "Act": 74,
+    "Out": 30
+  },
+  "event_span_ms": [
+    0,
+    10111
+  ],
+  "steps": [
+    "  1.28s layout toggle-orientation: \"Command executed successfully\"",
+    "  2.52s layout toggle-orientation: \"Command executed successfully\"",
+    "  3.80s layout rotate 90: \"Command executed successfully\"",
+    "  5.05s layout mirror x: \"Command executed successfully\"",
+    "  6.31s window resize-grow: \"Command executed successfully\"",
+    "  7.58s window resize-grow: \"Command executed successfully\"",
+    "  8.82s window resize-shrink: \"Command executed successfully\"",
+    " 10.07s layout balance: \"Command executed successfully\""
+  ],
+  "notes": []
+}

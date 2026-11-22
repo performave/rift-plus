@@ -1,0 +1,53 @@
+{
+  "scenario": "minimize",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:32:02-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 78968,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 34,
+    "Sys": 373,
+    "Act": 195,
+    "Out": 2
+  },
+  "event_span_ms": [
+    0,
+    6296
+  ],
+  "steps": [
+    "  2.10s minimized golden-3",
+    "  4.22s unminimized golden-3"
+  ],
+  "notes": []
+}

@@ -1,0 +1,56 @@
+{
+  "scenario": "layout-join-after-swap",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:33:10-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 50433,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 31,
+    "Sys": 227,
+    "Act": 39,
+    "Out": 6
+  },
+  "event_span_ms": [
+    0,
+    6422
+  ],
+  "steps": [
+    "  1.29s layout move-node right: \"Command executed successfully\"",
+    "  2.53s layout move-node left: \"Command executed successfully\"",
+    "  3.83s layout swap-windows '{\"idx\": 713, \"pid\": 19189}' '{\"idx\": 717, \"pid\": 19189}': \"Command executed successfully\"",
+    "  5.08s layout join-window right: \"Command executed successfully\"",
+    "  6.38s layout unjoin: \"Command executed successfully\""
+  ],
+  "notes": []
+}

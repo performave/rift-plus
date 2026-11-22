@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "trace": "minimize.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 78968,
+  "fnv64": "1153edfdbe066ff3",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 409,
+  "lines_agree": true,
+  "events": 34,
+  "live_writes": 2,
+  "request_kinds": {"ApplicationGloballyActivated":1,"RefreshWindowInventory":3,"SetWindowFrame":2,"VerifyWindowAlive":1},
+  "divergence": null,
+  "writes": [
+    {"ms":1725,"line":218,"window":"19189:715","frame":[1076.0,36.0,1066.0,1127.0]},
+    {"ms":4753,"line":373,"window":"19189:715","frame":[1076.0,36.0,1066.0,561.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"19189:713 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:715 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:717 floating=false tiled_on=[4]"},
+    {"ms":1725,"line":218,"text":"19189:717 floating=false tiled_on=[]"},
+    {"ms":4753,"line":373,"text":"19189:717 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:713 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:715 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:717 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}

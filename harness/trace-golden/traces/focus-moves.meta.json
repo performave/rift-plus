@@ -1,0 +1,59 @@
+{
+  "scenario": "focus-moves",
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "recorded_at": "2026-11-22T04:24:14-0500",
+  "displays": [
+    {
+      "name": "Apple Virtual",
+      "frame": {
+        "origin": {
+          "x": 0.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1137.0,
+          "width": 2147.0
+        }
+      },
+      "space": 4
+    },
+    {
+      "name": "rift-vm-probe",
+      "frame": {
+        "origin": {
+          "x": -1864.0,
+          "y": 31.0
+        },
+        "size": {
+          "height": 1049.0,
+          "width": 1864.0
+        }
+      },
+      "space": 13
+    }
+  ],
+  "bytes": 48886,
+  "lines": {
+    "Windows": 1,
+    "Transactions": 1,
+    "Ev": 25,
+    "Sys": 239,
+    "Act": 55
+  },
+  "event_span_ms": [
+    0,
+    9829
+  ],
+  "steps": [
+    "  1.07s window focus right: \"Command executed successfully\"",
+    "  2.18s window focus down: \"Command executed successfully\"",
+    "  3.28s window focus left: \"Command executed successfully\"",
+    "  4.39s window focus up: \"Command executed successfully\"",
+    "  5.42s window next: \"Command executed successfully\"",
+    "  6.51s window next: \"Command executed successfully\"",
+    "  7.62s window prev: \"Command executed successfully\"",
+    "  8.72s layout next-window: \"Command executed successfully\"",
+    "  9.80s layout prev-window: \"Command executed successfully\""
+  ],
+  "notes": []
+}

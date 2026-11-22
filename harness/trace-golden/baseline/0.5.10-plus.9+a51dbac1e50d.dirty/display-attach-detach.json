@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "trace": "display-attach-detach.trace",
+  "dir": "harness/trace-golden/traces",
+  "bytes": 100397,
+  "fnv64": "83edbb1992bddea3",
+  "rev": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "load": {
+    "status": "strict",
+    "notes": [],
+    "stage": "",
+    "reason": ""
+  },
+  "lines": 490,
+  "lines_agree": true,
+  "events": 39,
+  "live_writes": 7,
+  "request_kinds": {"ApplicationGloballyActivated":1,"RefreshWindowInventory":3,"SetWindowFrame":4},
+  "divergence": {
+    "ms": 701,
+    "line": 225,
+    "write": 1,
+    "kind": "ack-unmatched",
+    "text": "19189:715 acknowledged a write of (1076,36 1066x561); the replay last wrote nothing"
+  },
+  "writes": [
+    {"ms":682,"line":77,"window":"19189:717","frame":[1076.0,602.0,1066.0,561.0]},
+    {"ms":4741,"line":306,"window":"19189:717","frame":[1076.0,602.0,1066.0,561.0]},
+    {"ms":4741,"line":308,"window":"19189:713","frame":[5.0,36.0,1066.0,1127.0]},
+    {"ms":5191,"line":323,"window":"19189:715","frame":[1076.0,36.0,1066.0,561.0]}
+  ],
+  "violations": [],
+  "after_divergence": [],
+  "trajectory": [
+    {"ms":0,"line":0,"text":"19189:713 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:715 floating=false tiled_on=[4]"},
+    {"ms":0,"line":0,"text":"19189:717 floating=false tiled_on=[4]"}
+  ],
+  "misses": [],
+  "drifts": 0,
+  "final_windows": [
+    "active spaces [4, 13], screens 2, workspaces [(4, true), (13, true)]",
+    "19189:713 \"golden-1.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:715 \"golden-2.txt\" admitted=true floating=false tiled_on=[4]",
+    "19189:717 \"golden-3.txt\" admitted=true floating=false tiled_on=[4]"
+  ]
+}
