@@ -56,7 +56,13 @@ fn main() {
 /// Neither is built for the host triple, so `cc` is no help and clang is driven
 /// directly.
 fn build_osax() {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/osax");
+    // Read at run time, not compile time: `env!` would bake the checkout path
+    // into the build-script binary, and cargo reuses that binary across every
+    // copy of this tree that shares a target directory. A worktree built there
+    // then compiled the payload from whichever checkout built the script last,
+    // or failed on a path that no longer existed.
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
+    let dir = PathBuf::from(manifest_dir).join("src/osax");
     for source in [
         "payload.m",
         "loader.m",
