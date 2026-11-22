@@ -24,6 +24,9 @@ Entries describe this fork's changes relative to
   <mode>`, `rift execute layout switch-preset-column-width [--backwards]` and
   `rift execute load-layout --scope displays`. `rift subscribe` also knows the
   `binding_mode_changed` and `config_changed` events.
+- **Settings can bind a key to dumping the flight recorder.** The shortcut
+  editor offers "Dump flight recorder to file", the same dump as `rift
+  execute trace dump <path>`.
 
 ### Changed
 

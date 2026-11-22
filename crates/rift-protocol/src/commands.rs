@@ -212,7 +212,11 @@ pub enum ReactorCommand {
     /// Dump the always-on flight recorder — the last minutes of everything
     /// the reactor saw and every thread did — to a file, retroactively. No
     /// `RecordTrace` needs to have been started: reproduce first, dump after.
-    #[command(skip)]
+    #[command(
+        label = "Dump flight recorder to file",
+        order = 56,
+        sample = "Self::DumpTrace { path: std::path::PathBuf::new() }"
+    )]
     DumpTrace { path: PathBuf },
     #[command(label = "Serialize state", order = 49)]
     Serialize,
