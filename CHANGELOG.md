@@ -180,6 +180,10 @@ From this fork:
 
 ### Fixed
 
+- **A config without a `[settings.layout]` table gets the documented default for
+  `move_across_displays`.** It was `true` when the table existed without the
+  key and `false` when the table was missing altogether. Both read `true`
+  now; a config that sets the key is unaffected.
 - **The mouse and focus switches under `rift execute config` take `true` or
   `false`.** `set-mouse-follows-focus`, `set-mouse-hides-on-focus` and
   `set-focus-follows-mouse` accepted no value, so they could only ever turn

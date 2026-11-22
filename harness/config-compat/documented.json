@@ -305,6 +305,26 @@
         "generated/key/settings.ui.tile_halo.tile_color/too_long-*"
       ],
       "why": "a fixed-size colour given too many elements is refused as the malformed value it is; the fork truncated it silently (config-compat finding 7)"
+    },
+    {
+      "path": "settings.layout.move_across_displays",
+      "fixtures": [
+        "generated/_base/minimal"
+      ],
+      "old": false,
+      "new": true,
+      "why": "a config with no [settings.layout] table got the struct's Default (false) on main while a table without the key got the serde default (true, the documented default); the merged types give the documented default in both cases (config-compat finding 6 resolved in favour of the documentation; the developer's config sets the key explicitly)"
+    },
+    {
+      "path": "\"settings.layout.move_across_displays\"",
+      "fixtures": [
+        "generated/_base/settings.layout",
+        "generated/shape/settings-dotted-keys",
+        "generated/shape/settings-inline-tables"
+      ],
+      "old": true,
+      "new": null,
+      "why": "consequence of the default above: setting true no longer differs from the default"
     }
   ]
 }
