@@ -1,0 +1,1782 @@
+{
+ "entries": {
+  "create.focus-target.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": "A"
+  },
+  "create.focus-target.menu-bar-on": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": "A"
+  },
+  "create.focus-target.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": {
+    "A": "made-F",
+    "B": "made-B"
+   }
+  },
+  "create.focus-target.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.focus-target.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "create.focus-target.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "land"
+  },
+  "create.focus-target.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "made-F"
+  },
+  "create.focus-target.topology": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-F",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "create.for-desktop-moves.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "A"
+  },
+  "create.for-desktop-moves.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": {
+    "A": "made-X",
+    "B": "made-B"
+   }
+  },
+  "create.for-desktop-moves.reply": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.for-desktop-moves.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": null
+  },
+  "create.for-desktop-moves.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "land"
+  },
+  "create.for-desktop-moves.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "made-X"
+  },
+  "create.for-desktop-moves.topology": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-X",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "create.for-moves.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "A"
+  },
+  "create.for-moves.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": {
+    "A": "made-M",
+    "B": "made-B"
+   }
+  },
+  "create.for-moves.reply": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.for-moves.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": null
+  },
+  "create.for-moves.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "land"
+  },
+  "create.for-moves.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "made-M"
+  },
+  "create.for-moves.topology": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "create.pointer-on-A-again.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "A"
+  },
+  "create.pointer-on-A-again.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": {
+    "A": "made-A",
+    "B": "made-B"
+   }
+  },
+  "create.pointer-on-A-again.reply": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.pointer-on-A-again.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": null
+  },
+  "create.pointer-on-A-again.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "land"
+  },
+  "create.pointer-on-A-again.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "made-A"
+  },
+  "create.pointer-on-A-again.topology": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-A",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "create.pointer-on-A.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": "A"
+  },
+  "create.pointer-on-A.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": {
+    "A": "land",
+    "B": "found"
+   }
+  },
+  "create.pointer-on-A.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.pointer-on-A.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "create.pointer-on-A.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "found"
+  },
+  "create.pointer-on-A.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "land"
+  },
+  "create.pointer-on-A.topology": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "found"
+    ],
+    "B": [
+     "found"
+    ]
+   }
+  },
+  "create.pointer-on-B.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": "B"
+  },
+  "create.pointer-on-B.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": {
+    "A": "land",
+    "B": "made-B"
+   }
+  },
+  "create.pointer-on-B.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "create.pointer-on-B.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "create.pointer-on-B.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "found"
+  },
+  "create.pointer-on-B.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "made-B"
+  },
+  "create.pointer-on-B.topology": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "desktop-move.home.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-04",
+   "value": null
+  },
+  "desktop-move.home.topology": {
+   "kind": "trait",
+   "ref": "SP-04",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-X",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "desktop-move.home.window-server": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-04",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-X",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B"
+    ]
+   }
+  },
+  "desktop-move.to-B.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-04",
+   "value": null
+  },
+  "desktop-move.to-B.switch-to.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": false
+  },
+  "desktop-move.to-B.switch-to.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": {
+    "A": "land",
+    "B": "made-X"
+   }
+  },
+  "desktop-move.to-B.switch-to.reply": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "desktop-move.to-B.switch-to.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": null
+  },
+  "desktop-move.to-B.switch-to.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": "made-X"
+  },
+  "desktop-move.to-B.two-seconds-on": {
+   "kind": "trait",
+   "ref": "SP-04",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B",
+     "made-X"
+    ]
+   }
+  },
+  "desktop-move.to-B.window-server": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-04",
+   "value": {
+    "A": [
+     "found",
+     "land",
+     "made-M",
+     "found"
+    ],
+    "B": [
+     "found",
+     "made-B",
+     "made-X"
+    ]
+   }
+  },
+  "desktop-move.within-A.rift-agrees": {
+   "detail": "rift's `query displays` still disagrees with the window server after 10s: rift {'A': (['A1', 'land', 'made-X', 'made-M', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'], 'land'), 'B': (['B1', 'made-B'], 'made-B')}, window server {'A': (['A1', 'made-X', 'land', 'made-M', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12'], 'land'), 'B': (['B1', 'made-B'], 'made-B')}",
+   "kind": "guard",
+   "ok": false,
+   "ref": "SP-07",
+   "value": null
+  },
+  "desktop-move.within-A.rift-caught-up": {
+   "kind": "trait",
+   "ref": "SP-07",
+   "value": "not in 10s"
+  },
+  "desktop-move.within-A.switch-to.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": false
+  },
+  "desktop-move.within-A.switch-to.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": {
+    "A": "made-X",
+    "B": "made-B"
+   }
+  },
+  "desktop-move.within-A.switch-to.reply": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "desktop-move.within-A.switch-to.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": null
+  },
+  "desktop-move.within-A.switch-to.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": "made-X"
+  },
+  "desktop-move.within-A.window-server": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": [
+    "found",
+    "made-X",
+    "land",
+    "made-M",
+    "found"
+   ]
+  },
+  "destroy.focus-target.frames-kept": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": null
+  },
+  "destroy.focus-target.kept-its-tree": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": [
+    "sw-s1",
+    "sw-s2",
+    "sw-s3"
+   ]
+  },
+  "destroy.focus-target.landed-kept-its-tree": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": null
+  },
+  "destroy.focus-target.landed-on": {
+   "kind": "trait",
+   "ref": "SP-06",
+   "value": {
+    "A": "first (found)"
+   }
+  },
+  "destroy.focus-target.menu-bar-on": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": "A"
+  },
+  "destroy.focus-target.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "destroy.focus-target.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "destroy.focus-target.target": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": [
+    "made-F"
+   ]
+  },
+  "destroy.pointer-on-A.frames-kept": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": null
+  },
+  "destroy.pointer-on-A.kept-its-tree": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": [
+    "sw-s1",
+    "sw-s2",
+    "sw-s3"
+   ]
+  },
+  "destroy.pointer-on-A.landed-kept-its-tree": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-06",
+   "value": null
+  },
+  "destroy.pointer-on-A.landed-on": {
+   "kind": "trait",
+   "ref": "SP-06",
+   "value": {
+    "A": "first (found)"
+   }
+  },
+  "destroy.pointer-on-A.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "destroy.pointer-on-A.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "destroy.pointer-on-A.target": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": [
+    "made-A"
+   ]
+  },
+  "destroy.pointer-on-B.landed-on": {
+   "kind": "trait",
+   "ref": "SP-06",
+   "value": {}
+  },
+  "destroy.pointer-on-B.reply": {
+   "kind": "trait",
+   "ref": "SP-08",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "destroy.pointer-on-B.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": null
+  },
+  "destroy.pointer-on-B.target": {
+   "detail": "destroyed [], not made-B",
+   "kind": "guard",
+   "ok": false,
+   "ref": "SP-08",
+   "value": []
+  },
+  "focus-target.reload-took": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-08",
+   "value": [
+    "space-target-focus.toml"
+   ]
+  },
+  "focus-target.restored.config-bytes": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "focus-target.restored.config-running": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.config-unchanged": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.desktops": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.desktops-destroyed": {
+   "kind": "guard",
+   "ok": true,
+   "value": []
+  },
+  "leave-as-found.layout-saves": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.no-test-apps": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.rift-forgot-the-apps": {
+   "kind": "guard",
+   "ok": true,
+   "value": 0
+  },
+  "leave-as-found.rift-same-process": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.shown": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.windows-closed": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.workspaces": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "move-window.float-across.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "made-B"
+  },
+  "move-window.float-across.came-back": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": null
+  },
+  "move-window.float-across.on-a-display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": null
+  },
+  "move-window.float-across.reply": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "move-window.float-across.shares": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "A": 0.0,
+    "B": 1.0
+   }
+  },
+  "move-window.float.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "made-M"
+  },
+  "move-window.float.moved-by": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "move-window.float.on-its-display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": null
+  },
+  "move-window.float.reply": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "move-window.float.still-floating": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": null
+  },
+  "move-window.follow.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "made-M"
+  },
+  "move-window.follow.display-followed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "made-M"
+  },
+  "move-window.follow.on-screen": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": [
+    "sw-s1",
+    "sw-s2"
+   ]
+  },
+  "move-window.follow.reply": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "move-window.follow.states-there": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": [
+    [
+     "sw-s1",
+     true,
+     false,
+     false
+    ],
+    [
+     "sw-s2",
+     true,
+     false,
+     false
+    ]
+   ]
+  },
+  "move-window.follow.tree-there": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "floating": [],
+    "leaves": [
+     "sw-s1",
+     "sw-s2"
+    ],
+    "mode": "bsp",
+    "shape": {
+     "children": [
+      "sw-s1",
+      "sw-s2"
+     ],
+     "kind": "horizontal"
+    },
+    "tiled": [
+     "sw-s1",
+     "sw-s2"
+    ]
+   }
+  },
+  "move-window.past-the-end.refused": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": 1
+  },
+  "move-window.past-the-end.reply": {
+   "kind": "pinned",
+   "ref": "SP-10",
+   "value": {
+    "code": 1,
+    "message": "there is no macOS space <index>"
+   }
+  },
+  "move-window.tiled.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "made-M"
+  },
+  "move-window.tiled.display-stayed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": "land"
+  },
+  "move-window.tiled.reply": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "move-window.tiled.state-there": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": [
+    false,
+    false
+   ]
+  },
+  "move-window.tiled.tree-left-in-order": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": [
+    "sw-s2",
+    "sw-s3"
+   ]
+  },
+  "move-window.zero.refused": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-10",
+   "value": 1
+  },
+  "move-window.zero.reply": {
+   "kind": "pinned",
+   "ref": "SP-10",
+   "value": {
+    "code": 1,
+    "message": "Error: space numbers are 1-based"
+   }
+  },
+  "query-layout.answers-for-shown": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "query-layout.hidden": {
+   "kind": "trait",
+   "value": [
+    "found:False",
+    "land:False",
+    "made-X:False"
+   ]
+  },
+  "query-layout.shown": {
+   "kind": "trait",
+   "value": [
+    "made-B:True",
+    "made-M:True"
+   ]
+  },
+  "restore-departure.reply": {
+   "kind": "pinned",
+   "value": {
+    "code": 1,
+    "message": "no layout from a display's departure for desktop land"
+   }
+  },
+  "restore-departure.says-there-is-none": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "selftest.config.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "selftest.frames.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "selftest.parked.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "selftest.switch-to.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "start.rift-orders-like-the-window-server": {
+   "kind": "trait",
+   "ref": "SP-07",
+   "value": true
+  },
+  "switch-to.B-side.found.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": [
+    "False"
+   ]
+  },
+  "switch-to.B-side.found.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 1
+  },
+  "switch-to.B-side.found.replies": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": [
+    {
+     "code": 0,
+     "message": "Command executed successfully"
+    }
+   ]
+  },
+  "switch-to.B-side.found.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 1
+  },
+  "switch-to.B-side.found.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 1
+  },
+  "switch-to.B-side.made-B.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": true
+  },
+  "switch-to.B-side.made-B.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": {
+    "A": "land",
+    "B": "made-B"
+   }
+  },
+  "switch-to.B-side.made-B.reply": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch-to.B-side.made-B.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": null
+  },
+  "switch-to.B-side.made-B.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": "made-B"
+  },
+  "switch-to.found.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": [
+    "False",
+    "True"
+   ]
+  },
+  "switch-to.found.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 13
+  },
+  "switch-to.found.replies": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": [
+    {
+     "code": 0,
+     "message": "Command executed successfully"
+    }
+   ]
+  },
+  "switch-to.found.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 13
+  },
+  "switch-to.found.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 13
+  },
+  "switch-to.land.already-shown": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": true
+  },
+  "switch-to.land.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": {
+    "A": "land",
+    "B": "found"
+   }
+  },
+  "switch-to.land.reply": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch-to.land.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": null
+  },
+  "switch-to.land.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": "land"
+  },
+  "switch-to.past-the-end.nothing-moved": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-13",
+   "value": {
+    "A": "found",
+    "B": "found"
+   }
+  },
+  "switch-to.past-the-end.reply": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch-to.trace": {
+   "kind": "trait",
+   "ref": "SP-13",
+   "value": {
+    "create.pointer-on-A": [
+     [
+      "command",
+      "create_space"
+     ]
+    ],
+    "switch-to.found": [
+     [
+      "command",
+      "switch_to_space"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch-to.land": [
+     [
+      "command",
+      "switch_to_space"
+     ]
+    ],
+    "switch.1-right": [
+     [
+      "command",
+      "switch_space.right"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch.2-right": [
+     [
+      "command",
+      "switch_space.right"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch.3-left": [
+     [
+      "command",
+      "switch_space.left"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch.4-left": [
+     [
+      "command",
+      "switch_space.left"
+     ],
+     [
+      "sa_focus_space",
+      "land",
+      true
+     ]
+    ],
+    "switch.5-left": [
+     [
+      "command",
+      "switch_space.left"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch.6-up": [
+     [
+      "command",
+      "switch_space.up"
+     ]
+    ],
+    "switch.7-right": [
+     [
+      "command",
+      "switch_space.right"
+     ],
+     [
+      "sa_focus_space",
+      "land",
+      true
+     ]
+    ]
+   }
+  },
+  "switch-to.zero.refused": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-07",
+   "value": 1
+  },
+  "switch-to.zero.reply": {
+   "kind": "pinned",
+   "ref": "SP-07",
+   "value": {
+    "code": 1,
+    "message": "Error: space numbers are 1-based"
+   }
+  },
+  "switch.1-right": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    0,
+    1
+   ]
+  },
+  "switch.1-right.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.2-right": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    1,
+    2
+   ]
+  },
+  "switch.2-right.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.3-left": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    2,
+    1
+   ]
+  },
+  "switch.3-left.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.4-left": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    1,
+    0
+   ]
+  },
+  "switch.4-left.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.5-left": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    0,
+    -1
+   ]
+  },
+  "switch.5-left.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.6-up": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    -1,
+    -1
+   ]
+  },
+  "switch.6-up.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "switch.7-right": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    -1,
+    0
+   ]
+  },
+  "switch.7-right.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "toggle-activated.both-off.balance-reply": {
+   "kind": "pinned",
+   "ref": "SP-11",
+   "value": {
+    "code": 1,
+    "message": "rift is not managing this space, so the command did nothing; `rift execute space toggle-activated` hands it back"
+   }
+  },
+  "toggle-activated.both-off.tile-key-refused": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": 1
+  },
+  "toggle-activated.both-off.tile-key-reply": {
+   "kind": "pinned",
+   "ref": "SP-11",
+   "value": {
+    "code": 1,
+    "message": "rift is not managing this space, so the command did nothing; `rift execute space toggle-activated` hands it back"
+   }
+  },
+  "toggle-activated.both-off.unmanaged": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": []
+  },
+  "toggle-activated.land-off.layout": {
+   "kind": "trait",
+   "ref": "SP-11",
+   "value": {
+    "floating": [],
+    "mode": "bsp",
+    "tiled": [
+     "sw-s1",
+     "sw-s2",
+     "sw-s3"
+    ],
+    "tree-children": 2
+   }
+  },
+  "toggle-activated.land-off.reply": {
+   "kind": "trait",
+   "ref": "SP-11",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "toggle-activated.land-off.tile-key": {
+   "kind": "trait",
+   "ref": "SP-11",
+   "value": {
+    "changed": true,
+    "reply": {
+     "code": 0,
+     "message": "Command executed successfully"
+    }
+   }
+  },
+  "toggle-activated.land-off.tile-key-refused": {
+   "detail": "with the other display's desktop managed, the tile key on the deactivated desktop answered 'Command executed successfully' and changed the window",
+   "kind": "guard",
+   "ok": false,
+   "ref": "SP-11",
+   "value": 0
+  },
+  "toggle-activated.land-off.unmanaged": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": []
+  },
+  "toggle-activated.land-off.windows": {
+   "kind": "trait",
+   "ref": "SP-11",
+   "value": [
+    [
+     "sw-s1",
+     true,
+     false,
+     false
+    ],
+    [
+     "sw-s2",
+     true,
+     false,
+     false
+    ],
+    [
+     "sw-s3",
+     true,
+     false,
+     false
+    ]
+   ]
+  },
+  "toggle-activated.land-on.deprecation-notice": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "this command is deprecated, use `rift execute space toggle-activated`"
+   ]
+  },
+  "toggle-activated.land-on.managed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": [
+    "land"
+   ]
+  },
+  "toggle-activated.land-on.reply": {
+   "kind": "pinned",
+   "ref": "SP-11",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully",
+    "notices": [
+     "this command is deprecated, use `rift execute space toggle-activated`"
+    ]
+   }
+  },
+  "toggle-activated.land-on.windows": {
+   "kind": "trait",
+   "ref": "SP-11",
+   "value": [
+    [
+     "sw-s1",
+     false,
+     true,
+     false
+    ],
+    [
+     "sw-s2",
+     true,
+     false,
+     false
+    ],
+    [
+     "sw-s3",
+     true,
+     false,
+     false
+    ]
+   ]
+  },
+  "toggle-activated.logged": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": [
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  "toggle-activated.made-B-on.managed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-11",
+   "value": null
+  },
+  "trace.moves": {
+   "kind": "trait",
+   "ref": "SP-10",
+   "value": {
+    "create.focus-target": [
+     [
+      "command",
+      "create_space"
+     ]
+    ],
+    "create.for-moves": [
+     [
+      "command",
+      "create_space"
+     ]
+    ],
+    "create.pointer-on-A-again": [
+     [
+      "command",
+      "create_space"
+     ]
+    ],
+    "create.pointer-on-B": [
+     [
+      "command",
+      "create_space"
+     ],
+     [
+      "sa_focus_space",
+      "made-B",
+      true
+     ]
+    ],
+    "destroy.focus-target": [
+     [
+      "command",
+      "destroy_space"
+     ]
+    ],
+    "destroy.pointer-on-A": [
+     [
+      "command",
+      "destroy_space"
+     ]
+    ],
+    "destroy.pointer-on-B": [
+     [
+      "command",
+      "destroy_space"
+     ]
+    ],
+    "move-window.float": [
+     [
+      "command",
+      "move_window_to_space"
+     ],
+     [
+      "sa_move_window_to_space",
+      [
+       "sw-s3",
+       "made-M"
+      ],
+      true
+     ]
+    ],
+    "move-window.float-across": [
+     [
+      "command",
+      "move_window_to_space"
+     ],
+     [
+      "sa_move_window_to_space",
+      [
+       "sw-s3",
+       "made-B"
+      ],
+      true
+     ]
+    ],
+    "move-window.follow": [
+     [
+      "command",
+      "move_window_to_space"
+     ],
+     [
+      "sa_move_window_to_space",
+      [
+       "sw-s2",
+       "made-M"
+      ],
+      true
+     ],
+     [
+      "sa_focus_space",
+      "made-M",
+      true
+     ],
+     [
+      "retake_focus_for_sent_window",
+      [
+       "made-M",
+       "sw-s2",
+       384
+      ]
+     ],
+     [
+      "focus_sent_window",
+      [
+       "made-M",
+       "sw-s2"
+      ]
+     ]
+    ],
+    "move-window.tiled": [
+     [
+      "command",
+      "move_window_to_space"
+     ],
+     [
+      "sa_move_window_to_space",
+      [
+       "sw-s1",
+       "made-M"
+      ],
+      true
+     ]
+    ],
+    "switch-to.B-side.found": [
+     [
+      "command",
+      "switch_to_space"
+     ],
+     [
+      "sa_focus_space",
+      "found",
+      true
+     ]
+    ],
+    "switch-to.B-side.made-B": [
+     [
+      "command",
+      "switch_to_space"
+     ]
+    ]
+   }
+  },
+  "windows.arranged": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "sw-s3",
+    "sw-s2",
+    "sw-s1"
+   ]
+  },
+  "windows.re-arranged": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "sw-s1",
+    "sw-s2",
+    "sw-s3"
+   ]
+  },
+  "windows.sw-s1.opened-on-land": {
+   "kind": "guard",
+   "ok": true,
+   "value": "land"
+  },
+  "windows.sw-s2.opened-on-land": {
+   "kind": "guard",
+   "ok": true,
+   "value": "land"
+  },
+  "windows.sw-s3.opened-on-land": {
+   "kind": "guard",
+   "ok": true,
+   "value": "land"
+  },
+  "windows.tiled": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  }
+ },
+ "meta": {
+  "canonical-start": {
+   "A": "A1",
+   "B": "B1"
+  },
+  "date": "2026-11-22 08:48:22",
+  "displays": {
+   "A": [
+    0.0,
+    0.0,
+    2147.0,
+    1168.0
+   ],
+   "B": [
+    -1920.0,
+    0.0,
+    1920.0,
+    1080.0
+   ]
+  },
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  },
+  "group": "spaces",
+  "macos": "27.2",
+  "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "scripting_addition": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "seconds": 138,
+  "start": {
+   "desktops": {
+    "A": [
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "A11",
+     "A12"
+    ],
+    "B": [
+     "B1"
+    ]
+   },
+   "showing": {
+    "A": "A11",
+    "B": "B1"
+   }
+  },
+  "visible": {
+   "A": [
+    0.0,
+    31.0,
+    2147.0,
+    1137.0
+   ],
+   "B": [
+    -1864.0,
+    31.0,
+    1864.0,
+    1049.0
+   ]
+  }
+ },
+ "notes": []
+}

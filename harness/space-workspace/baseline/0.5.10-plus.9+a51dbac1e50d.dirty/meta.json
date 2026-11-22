@@ -1,0 +1,37 @@
+{
+ "displays": {
+  "A": [
+   0.0,
+   0.0,
+   2147.0,
+   1168.0
+  ],
+  "B": [
+   -1920.0,
+   0.0,
+   1920.0,
+   1080.0
+  ]
+ },
+ "groups": {
+  "spaces": {
+   "failed": [
+    "desktop-move.within-A.rift-agrees",
+    "destroy.pointer-on-B.target",
+    "toggle-activated.land-off.tile-key-refused"
+   ],
+   "seconds": 138
+  },
+  "workspaces": {
+   "failed": [
+    "ws.destroy.window-on-screen",
+    "ws.move.float-kept-its-frame.sw-float",
+    "ws.switch.to-0.restored.sw-float"
+   ],
+   "seconds": 77
+  }
+ },
+ "macos": "27.2",
+ "recorded": "2026-11-22 08:48:22",
+ "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+}
