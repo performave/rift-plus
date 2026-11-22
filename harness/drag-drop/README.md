@@ -112,7 +112,12 @@ runs, then the state it settled into. The golden for a scenario:
   display), the second empty `drop` each release produces, whether rift held
   the window, wrote it a frame mid-drag (`Out` lines before rift's own
   `MouseUp`), synced a float's desktop, silenced it, drove a `modifier_drag`,
-  and which tap events it consumed.
+  and which tap events it consumed. From 0.8.6-plus.1 a taken-over move has
+  no `modifier_drag` acts: the claimed press is a `ModifierMouseDown` naming
+  the window, which counts the same. The merged build also logs one `drop`
+  per release, not two, and its `held` is always null (a held window is a
+  native drag session), so those two readings differ from a 0.5.10-plus.9
+  baseline without anything having changed for the user.
 - `verdicts`: invariants judged live and guarded: every test window accounted
   for, none in limbo, tiles in their slots and on their display, the dropped
   window filed where the window server shows it, the overlay never stranded
