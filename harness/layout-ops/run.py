@@ -2122,7 +2122,29 @@ def clean_for_baseline(result):
 KIND = {"horizontal": "h", "vertical": "v", "horizontal_stack": "hs", "vertical_stack": "vs"}
 
 
+def canon(tree):
+    """A region holding a single window, read as that window.
+
+    master_stack's master and stack are containers with a role. With one
+    window in the master, 0.5.10-plus.9 sometimes put the window itself in
+    the region's place, and the merged engine always keeps the container.
+    Both draw the same, and the container's weight is the one that shapes
+    anything on screen.
+    """
+    if tree and tree.get("type") == "container" and tree.get("role"):
+        kids = tree.get("children") or []
+        if len(kids) == 1 and kids[0].get("type") == "window":
+            out = dict(kids[0])
+            out["role"] = tree["role"]
+            out.pop("weight", None)
+            if tree.get("weight") is not None:
+                out["weight"] = tree["weight"]
+            return out
+    return tree
+
+
 def render(tree, weights=False):
+    tree = canon(tree)
     if not tree:
         return "-"
     t = tree.get("type")
@@ -2142,6 +2164,7 @@ def render(tree, weights=False):
 
 def skeleton(tree, weights=False):
     """The tree without geometry: types, kinds, roles, leaves and nesting."""
+    tree = canon(tree)
     if not tree:
         return None
     return (tree.get("type"), tree.get("kind"), tree.get("role"), tree.get("window"),
@@ -2149,24 +2172,43 @@ def skeleton(tree, weights=False):
 
 
 def weights_close(a, b, in_stack=False):
-    """Every weight within tolerance, except those of a stack's members.
+    """Every split within tolerance, read as shares of its container.
 
-    A stack draws each member at the whole stack's frame, so its members'
-    weights shape nothing on screen; stack mode's insertion leaves them at
-    1, 1, 0.5, 0.5 and a toggle evens them out, which is not a change anyone
-    could see.
+    Only the proportions between siblings shape anything on screen, so the
+    weights are compared as shares: the merged engine scales a container's
+    weights to sum to its child count where 0.5.10-plus.9 summed them to its
+    leaf count, and h(A~1 B~1 h(C D)~2) is h(A~0.75 B~0.75 h(C D)~1.5). An
+    only child's weight shapes nothing. Neither do a stack's members': a
+    stack draws each at the whole stack's frame, and stack mode's insertion
+    leaves them at 1, 1, 0.5, 0.5 and a toggle evens them out, which is not a
+    change anyone could see.
     """
+    a, b = canon(a), canon(b)
     if not a or not b:
         return a == b
-    wa, wb = a.get("weight"), b.get("weight")
-    if not in_stack:
-        if (wa is None) != (wb is None):
-            return False
-        if wa is not None and abs(wa - wb) > WEIGHT_TOLERANCE:
-            return False
+    ka = [canon(c) for c in a.get("children") or []]
+    kb = [canon(c) for c in b.get("children") or []]
+    if len(ka) != len(kb):
+        return False
     stacked = str(a.get("kind") or "").endswith("_stack")
-    ka, kb = a.get("children") or [], b.get("children") or []
-    return len(ka) == len(kb) and all(weights_close(x, y, stacked) for x, y in zip(ka, kb))
+    if not stacked and not shares_close([c.get("weight") for c in ka],
+                                        [c.get("weight") for c in kb]):
+        return False
+    return all(weights_close(x, y, stacked) for x, y in zip(ka, kb))
+
+
+def shares_close(wa, wb):
+    """Two sets of sibling weights, b scaled to a's total, within tolerance."""
+    if any((x is None) != (y is None) for x, y in zip(wa, wb)):
+        return False
+    pairs = [(x, y) for x, y in zip(wa, wb) if x is not None]
+    if len(pairs) < 2:
+        return True
+    total_a, total_b = sum(x for x, _ in pairs), sum(y for _, y in pairs)
+    if total_a <= 0 or total_b <= 0:
+        return all(abs(x - y) <= WEIGHT_TOLERANCE for x, y in pairs)
+    scale = total_a / total_b
+    return all(abs(x - y * scale) <= WEIGHT_TOLERANCE for x, y in pairs)
 
 
 def leaf_labels(tree):
@@ -3015,7 +3057,7 @@ def host_selftest(args):
                                  and len(leaf_labels(st.get("tree"))) >= 2)
         plain_key = first_cell(lambda k, st: not OPS_BY_NAME.get(k.split("/", 1)[1], {}).get("tags")
                                and len(leaf_labels(st.get("tree"))) >= 2
-                               and any(n.get("weight") is not None for n in iter_nodes(st.get("tree"))))
+                               and has_shaping_weight(st.get("tree")))
         any_key = first_cell(lambda k, st: len(leaf_labels(st.get("tree"))) >= 2)
         if guarded_key:
             expect("two leaves swapped in a guarded cell (%s)" % guarded_key,
@@ -3107,10 +3149,17 @@ def swap_two_leaves(tree):
     a["window"], b["window"] = b["window"], a["window"]
 
 
+def has_shaping_weight(tree):
+    return any(len([c for c in n.get("children") or [] if c.get("weight") is not None]) >= 2
+               and not str(n.get("kind") or "").endswith("_stack") for n in iter_nodes(tree))
+
+
 def nudge_weight(tree, by):
+    """Move the first weight that shapes anything: one with a weighted sibling."""
     for n in iter_nodes(tree):
-        if n.get("weight") is not None:
-            n["weight"] = round(n["weight"] + by, 4)
+        kids = [c for c in n.get("children") or [] if c.get("weight") is not None]
+        if len(kids) >= 2 and not str(n.get("kind") or "").endswith("_stack"):
+            kids[0]["weight"] = round(kids[0]["weight"] + by, 4)
             return
 
 

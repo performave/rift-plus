@@ -1649,6 +1649,23 @@ def _space_of_workspaces(doc):
     return out
 
 
+def is_fork_schema(text):
+    """Whether `text` is in the fork's own format, the one the rewrites into
+    older schemas start from: layouts kept beside the workspaces, in
+    `workspace_layouts`. The merged build writes schema 6, upstream's shape,
+    with each workspace's layouts inside it. No older build wrote that, so
+    there is nothing to rewrite it back into."""
+    try:
+        doc = ron_parse(text)
+    except Exception:
+        return False
+    return ron_field(ron_field(doc, "workspace_layouts"), "map") is not None
+
+
+NOT_FORK_SCHEMA = ("this build writes schema 6, upstream's shape; the older schemas are "
+                   "rewrites of the fork's schema 3, and the fixtures cover reading them")
+
+
 def to_schema(text, version):
     """A schema-3 file rewritten the way an older build wrote it.
 
@@ -1661,7 +1678,10 @@ def to_schema(text, version):
     (`(kind:"bsp",..)`), which `migrate_legacy_layout_system_tags` reads."""
     doc = ron_parse(text)
     if version == "future":
-        _top(doc, "schema_version")[1] = ("int", 4)
+        # One past whatever this build writes: 4 for the fork's schema 3,
+        # 7 for the merged build's schema 6.
+        current = ron_int(_top(doc, "schema_version")[1]) or 0
+        _top(doc, "schema_version")[1] = ("int", max(4, current + 1))
         return ron_dump(doc)
     spaces = _space_of_workspaces(doc)
     layouts = ron_field(ron_field(doc, "workspace_layouts"), "map")
@@ -1701,11 +1721,21 @@ def to_schema(text, version):
 
 def with_orphan_layout(text):
     """A layout entry for a workspace the store does not have: the dangling
-    id that froze every autosave for 13 hours (PE-03)."""
+    id that froze every autosave for 13 hours (PE-03).
+
+    Schema 6 keeps each workspace's layouts inside it, so the dangling id
+    there is one in the manager's `order` with no workspace behind it."""
     doc = ron_parse(text)
     layouts = ron_field(ron_field(doc, "workspace_layouts"), "map")
-    key, value = layouts[1][0]
-    layouts[1].append([ron_parse("(idx:99,version:1)"), value])
+    if layouts is not None:
+        key, value = layouts[1][0]
+        layouts[1].append([ron_parse("(idx:99,version:1)"), value])
+        return ron_dump(doc)
+    order = ron_field(ron_field(doc, "virtual_workspace_manager"), "order")
+    if order is None or order[0] != "seq":
+        raise ValueError("no workspace_layouts and no virtual_workspace_manager.order to "
+                         "dangle an id from")
+    order[1].append(ron_parse("(idx:99,version:1)"))
     return ron_dump(doc)
 
 
@@ -1739,10 +1769,13 @@ def with_renamed_space(text, space, offset=9000):
 
 def fixture_variants(text, shown_space=None):
     """Every file the loader is asked about, derived from one recording."""
+    fork = is_fork_schema(text)
+    # `schema-3` is whatever this build writes, so the name holds the
+    # recording's own file on a schema-6 build too.
     out = {"schema-3": text}
     for v in (2, 1, 0):
-        out[f"schema-{v}"] = to_schema(text, v)
-    out["schema-0-legacy-tags"] = to_schema(text, "legacy-tags")
+        out[f"schema-{v}"] = to_schema(text, v) if fork else None
+    out["schema-0-legacy-tags"] = to_schema(text, "legacy-tags") if fork else None
     out["schema-4-future"] = to_schema(text, "future")
     out["orphan-layout"] = with_orphan_layout(text)
     if shown_space is not None:
@@ -1802,6 +1835,9 @@ def phase_files(out):
     os.makedirs(f"{out}/derived", exist_ok=True)
     rec["validate"] = {}
     for name, text in sorted(fixture_variants(composite, shown1).items()):
+        if text is None:
+            rec["validate"][f"derived/{name}"] = {"skipped": NOT_FORK_SCHEMA}
+            continue
         with open(f"{out}/derived/{name}.ron", "w") as fh:
             fh.write(text)
         rec["validate"][f"derived/{name}"] = validate_text(text, name)
@@ -1811,6 +1847,9 @@ def phase_files(out):
                 read_text(os.path.join(FIXTURES, fname)), "fx-" + fname[:-4])
     rec["validate"]["missing"] = validate_text(None, "missing")
     for k, v in sorted(rec["validate"].items()):
+        if "skipped" in v:
+            note(f"validate {k}: skipped ({v['skipped'][:60]}...)")
+            continue
         note(f"validate {k}: {'valid' if v['valid'] else v['message'][:120]}")
     # Two heartbeats at least, so the cadence is measured, not assumed.
     while len(file_ticks(watcher, t0)) < 3 and time.time() - t0 < 200:
@@ -2313,6 +2352,14 @@ def phase_special_b(out):
     rec["start"] = capture("start")
     cells = []
     build_composite(force=True)
+    if not is_fork_schema(read_text(LAYOUT) or ""):
+        rec["cells"] = [{"id": cid, "skipped": NOT_FORK_SCHEMA}
+                        for cid in ("restart-schema-2", "restart-schema-legacy-tags",
+                                    "restart-schema-2-old")]
+        note(f"special-b: skipped, {NOT_FORK_SCHEMA}")
+        watcher.stop.set()
+        rec["mtime"] = {"changes": watcher.changes, "marks": watcher.marks}
+        return rec
     # Schema 1 and plain schema 0 are left to `validate`: the loader treats
     # them as schema 2 minus fields it defaults, and the legacy-tags file is
     # schema 0 through both migrations at once.
@@ -3083,6 +3130,9 @@ def judge(raw):
                     loads[name]["log"] = [] if name == "missing-path" or not done else [done.pop(0)]
         results["load"] = judge_load(loads)
         for name, val in (files.get("validate") or {}).items():
+            if val.get("skipped"):
+                results["validate"][name] = {"skipped": val["skipped"]}
+                continue
             results["validate"][name] = {"valid": val.get("valid"),
                                          "message": abstract_message(val.get("message"))}
         ticks = heartbeats(files)
@@ -3391,6 +3441,11 @@ def compare(base, new, base_format=None, new_format=None):
         if not b or not n:
             if b and not n:
                 findings.append((REVIEW, f"fixture {name}", "not validated by this run"))
+            continue
+        if b.get("skipped") or n.get("skipped"):
+            if b.get("skipped") != n.get("skipped"):
+                findings.append((REVIEW, f"fixture {name}",
+                                 f"not compared: {n.get('skipped') or b.get('skipped')}"))
             continue
         if b.get("valid") and not n.get("valid"):
             findings.append((REGRESSION, f"fixture {name} no longer loads",
