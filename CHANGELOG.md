@@ -101,6 +101,10 @@ From this fork:
 
 ### Changed
 
+- **In `master_stack`, a master you resized stays that size** until
+  `adjust-master-ratio` or `balance`. Closing a window, joining, stacking and
+  toggling orientation used to put the split back to `master_ratio` each
+  time, as upstream's layout now never does; `balance` still does.
 - **Switching a desktop to `master_stack` makes the last window in tree order
   the master.** The merged layout engine re-adds the windows in order when the
   mode changes, so with `new_window_placement = master` the last one lands in

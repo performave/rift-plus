@@ -343,6 +343,23 @@ impl MasterStackLayoutSystem {
         self.enforce_master_count(layout, master, stack, self.count_windows(master), None)
     }
 
+    /// `balance` also puts the split between the regions back to
+    /// `master_ratio`. A resize moves that split, and nothing else here
+    /// evens it out again: a resized master is kept through closes, joins
+    /// and stacking, where this fork used to reset it at each of them. The
+    /// reset at `balance` was the one worth keeping (LE-11).
+    fn rebalance_regions(&mut self, layout: LayoutId) -> bool {
+        let moved = self.distribute_regions(layout);
+        let (_, master, stack) = self.region_roots(layout);
+        let sizes = |system: &Self| {
+            let map = &system.tiles.tree.map;
+            (map[master].layout.size, map[stack].layout.size)
+        };
+        let before = sizes(self);
+        self.apply_master_ratio(master, stack);
+        moved || sizes(self) != before
+    }
+
     pub fn adjust_master_ratio(&mut self, _layout: LayoutId, delta: f64) {
         let next = (self.settings.master_ratio + delta).clamp(0.05, 0.95);
         if (next - self.settings.master_ratio).abs() < f64::EPSILON {
@@ -564,10 +581,10 @@ impl LayoutSystem for MasterStackLayoutSystem {
                 ))
             }
 
-            LayoutEdit::Split(_)
-            | LayoutEdit::Group(_)
-            | LayoutEdit::Rebalance
-            | LayoutEdit::ToggleOrientation => EditResult::from(self.distribute_regions(layout)),
+            LayoutEdit::Rebalance => EditResult::from(self.rebalance_regions(layout)),
+            LayoutEdit::Split(_) | LayoutEdit::Group(_) | LayoutEdit::ToggleOrientation => {
+                EditResult::from(self.distribute_regions(layout))
+            }
             // Two regions with a policy for each, not a tree to turn (LE-12).
             LayoutEdit::Rotate(_) | LayoutEdit::Mirror(_) => EditResult::Unsupported,
         }
@@ -777,6 +794,48 @@ mod tests {
         let legacy = legacy.replace(",master_first:Some(false)", "");
         let restored: MasterStackLayoutSystem = ron::from_str(&legacy).unwrap();
         assert_eq!(restored.container_tree(layout), after);
+    }
+
+    #[test]
+    fn balance_puts_a_resized_split_back_to_the_master_ratio() {
+        let mut system = MasterStackLayoutSystem::default();
+        let layout = system.create_layout();
+        for window in [w(1), w(2), w(3)] {
+            system.add_window_after_selection(layout, window);
+        }
+        let weights = |system: &MasterStackLayoutSystem| {
+            let tree = system.container_tree(layout);
+            let region = |role: &str| {
+                tree.children
+                    .iter()
+                    .find(|node| node.role.as_deref() == Some(role))
+                    .unwrap()
+                    .weight
+            };
+            (region("master"), region("stack"))
+        };
+        let configured = weights(&system);
+        system
+            .edit(layout, LayoutEdit::Resize {
+                amount: 0.1,
+                orientation: ResizeOrientation::Horizontal,
+            })
+            .discard();
+        let resized = weights(&system);
+        assert_ne!(resized, configured, "precondition: the resize moved the split");
+        system.update(WindowChange::Remove(w(1)));
+        assert_eq!(
+            weights(&system),
+            resized,
+            "closing a window keeps a resized split"
+        );
+
+        assert!(system.edit(layout, LayoutEdit::Rebalance).changed());
+        assert_eq!(weights(&system), configured);
+        assert!(
+            !system.edit(layout, LayoutEdit::Rebalance).changed(),
+            "a split already at the ratio is left alone"
+        );
     }
 
     #[test]
