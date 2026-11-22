@@ -213,6 +213,13 @@ pub enum LayoutEdit {
     },
     Rebalance,
     ToggleOrientation,
+    /// yabai's `space --rotate`: a quarter turn reverses one axis's splits and
+    /// flips every split, a half turn reverses everything. Ratios travel with
+    /// the children they describe. Only the tree layouts can turn; the others
+    /// answer `Unsupported` rather than approximate it (LE-12).
+    Rotate(rift_protocol::RotateDegrees),
+    /// yabai's `space --mirror`: reverses the splits on the matching axis.
+    Mirror(rift_protocol::MirrorAxis),
 }
 
 #[derive(Debug)]
@@ -262,6 +269,12 @@ fn toggle_fullscreen_mode(full: &mut bool, gaps: &mut bool, within_gaps: bool) -
 }
 
 /// Return whether a native resize entered or left a fullscreen frame.
+///
+/// `lone` says the window is the only one its layout shows. Its tile is then
+/// the tiling area itself, so a report of it there is the window in its own
+/// tile, not a request for fullscreen within the gaps. Read as one, the mark
+/// outlived a second window joining and the first went on covering the
+/// desktop over it (FS-12, `commute`).
 fn track_fullscreen_resize(
     full: &mut bool,
     within_gaps: &mut bool,
@@ -269,6 +282,7 @@ fn track_fullscreen_resize(
     new: CGRect,
     screen: CGRect,
     gaps: &GapSettings,
+    lone: bool,
 ) -> bool {
     if new == screen {
         (*full, *within_gaps) = (true, false);
@@ -276,7 +290,7 @@ fn track_fullscreen_resize(
         *full = false;
     } else {
         let tiling = super::utils::compute_tiling_area(screen, gaps);
-        if new == tiling {
+        if new == tiling && !lone {
             (*full, *within_gaps) = (false, true);
         } else if old == tiling {
             *within_gaps = false;

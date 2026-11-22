@@ -1316,7 +1316,7 @@ pub struct BspLayoutSettings {
     pub single_window_aspect_ratio: Option<f64>,
 }
 
-#[derive(Serialize, Deserialize, Debug, PartialEq, Clone, Default, ConfigSchema)]
+#[derive(Serialize, Deserialize, Debug, PartialEq, Clone, ConfigSchema)]
 #[serde(deny_unknown_fields)]
 pub struct LayoutSettings {
     /// Settings inherited by every layout type unless overridden by its table.
@@ -1378,6 +1378,29 @@ pub struct LayoutSettings {
     #[serde(default)]
     #[setting(ignore)]
     pub scrolling: ScrollingLayoutSettings,
+}
+
+/// Written out rather than derived: a derived `Default` turned
+/// `move_across_displays` off, where the config's own default turns it on, so
+/// everything that starts from `LayoutSettings::default()` -- the unit tests'
+/// engines and reactors among them -- stopped every move at the display edge
+/// (FO-17). The rest is what the derive gave.
+impl Default for LayoutSettings {
+    fn default() -> Self {
+        Self {
+            base: BaseLayoutSettings::default(),
+            mode: LayoutMode::default(),
+            directional_focus_skips_floating: false,
+            move_across_displays: true,
+            traditional: TraditionalLayoutSettings::default(),
+            bsp: BspLayoutSettings::default(),
+            stack: StackSettings::default(),
+            master_stack: MasterStackSettings::default(),
+            gaps: GapSettings::default(),
+            external_docks: Vec::new(),
+            scrolling: ScrollingLayoutSettings::default(),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq, Clone, ConfigSchema)]

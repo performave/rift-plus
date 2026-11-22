@@ -640,8 +640,31 @@ impl BspLayoutSystem {
         new_window: Option<WindowId>,
         new_first: bool,
     ) {
-        let members = std::mem::take(self.leaf_members_mut(leaf));
+        let NodeKind::Leaf {
+            members,
+            fullscreen,
+            fullscreen_within_gaps,
+            ..
+        } = self.kind_mut(leaf)
+        else {
+            unreachable!("only a leaf is split");
+        };
+        let members = std::mem::take(members);
+        let flags = (*fullscreen, *fullscreen_within_gaps);
         let existing = self.make_leaf_with_members(members);
+        // The windows already here move to a fresh leaf, and a fresh leaf is
+        // not fullscreen: a window joining beside a fullscreen one took the
+        // fullscreen away, and the next toggle turned it on again instead of
+        // off (FS-11). In the VM a TextEdit coming back after a replug
+        // knocked Safari out of fullscreen. The windows keep it.
+        if let NodeKind::Leaf {
+            fullscreen,
+            fullscreen_within_gaps,
+            ..
+        } = self.kind_mut(existing)
+        {
+            (*fullscreen, *fullscreen_within_gaps) = flags;
+        }
         let new = self.make_leaf(new_window);
         let children = if new_first {
             [new, existing]
@@ -740,24 +763,38 @@ impl BspLayoutSystem {
         }
     }
 
-    // Return the number of tiles sharing the parent's axis; perpendicular splits count as one.
-    fn rebalance_node(&mut self, node: NodeId, parent_axis: Orientation) -> usize {
+    /// Gives every leaf under `node` an equal share along each axis, the way
+    /// yabai's `space --balance` does (`window_node_equalize`), and returns
+    /// how many leaves the subtree lays side by side horizontally and
+    /// vertically.
+    ///
+    /// A split along an axis adds its children's counts on that axis and
+    /// keeps the larger on the other, and its ratio is the first child's
+    /// share of the sum. So `1 | (2 / (3 | 4))` splits a third to two thirds
+    /// at the root, because the right-hand side holds two windows side by
+    /// side, where counting the perpendicular split as one tile gave the lone
+    /// window half the screen (LE-11, decision 12). Every ratio stays inside
+    /// the clamp the other edits keep.
+    fn equalize(&mut self, node: NodeId) -> (f64, f64) {
         let NodeKind::Split {
             orientation,
             children: [first, second],
             ..
         } = self.nodes[node].kind
         else {
-            return 1;
+            return (1.0, 1.0);
         };
-        let first_span = self.rebalance_node(first, orientation);
-        let second_span = self.rebalance_node(second, orientation);
-        let span = first_span + second_span;
+        let (fx, fy) = self.equalize(first);
+        let (sx, sy) = self.equalize(second);
+        let (share, weights) = match orientation {
+            Orientation::Horizontal => (fx / (fx + sx), (fx + sx, fy.max(sy))),
+            Orientation::Vertical => (fy / (fy + sy), (fx.max(sx), fy + sy)),
+        };
         let NodeKind::Split { ratio, .. } = self.kind_mut(node) else {
-            unreachable!("rebalancing children does not replace their parent");
+            unreachable!("equalizing children does not replace their parent");
         };
-        *ratio = (first_span as f32 / span as f32).clamp(0.05, 0.95);
-        if orientation == parent_axis { span } else { 1 }
+        *ratio = (share as f32).clamp(0.05, 0.95);
+        weights
     }
 
     // Remove one child and promote the other into the parent's stable slot.
@@ -937,68 +974,84 @@ struct BspProjection<'a> {
 
 impl BspProjection<'_> {
     fn apply(&self, node: NodeId, slot: CGRect, out: &mut Vec<(WindowId, CGRect)>) {
-        let Some(axes) = self.prepared.get(&node) else { return };
-        match &self.system.nodes[node].kind {
-            NodeKind::Leaf {
+        self.walk(node, slot, &mut |node, slot, axes| {
+            let NodeKind::Leaf {
                 members,
                 fullscreen,
                 fullscreen_within_gaps,
                 ..
-            } => {
-                let Some(window) = self.system.participating_member(members) else {
-                    return;
-                };
-                let frame = if *fullscreen {
-                    self.screen
-                } else if *fullscreen_within_gaps {
-                    self.tiling
-                } else if self.constraints.contains_key(&window) {
-                    constrain_frame(slot, |horizontal| axes[horizontal as usize])
-                } else {
-                    slot
-                };
-                out.push((window, frame));
+            } = &self.system.nodes[node].kind
+            else {
+                return;
+            };
+            let Some(window) = self.system.participating_member(members) else {
+                return;
+            };
+            let frame = if *fullscreen {
+                self.screen
+            } else if *fullscreen_within_gaps {
+                self.tiling
+            } else if self.constraints.contains_key(&window) {
+                constrain_frame(slot, |horizontal| axes[horizontal as usize])
+            } else {
+                slot
+            };
+            out.push((window, frame));
+        });
+    }
+
+    /// Hands every node the projection places its slot, parents before
+    /// children. The frames above and the boundary moves of a resize both
+    /// read the tree through this, so a drag is measured against the same
+    /// geometry the windows were given.
+    fn walk(
+        &self,
+        node: NodeId,
+        slot: CGRect,
+        visit: &mut impl FnMut(NodeId, CGRect, &[(f64, Option<f64>, Option<f64>, bool); 2]),
+    ) {
+        let Some(axes) = self.prepared.get(&node) else { return };
+        visit(node, slot, axes);
+        let NodeKind::Split {
+            orientation,
+            ratio,
+            children: [first, second],
+            ..
+        } = &self.system.nodes[node].kind
+        else {
+            return;
+        };
+        let (Some(first_axes), Some(second_axes)) =
+            (self.prepared.get(first), self.prepared.get(second))
+        else {
+            self.walk(*first, slot, visit);
+            self.walk(*second, slot, visit);
+            return;
+        };
+        let horizontal = *orientation == Orientation::Horizontal;
+        let (origin, total, gap) = if horizontal {
+            (slot.origin.x, slot.size.width, self.gaps.inner.horizontal)
+        } else {
+            (slot.origin.y, slot.size.height, self.gaps.inner.vertical)
+        };
+        let ratio = f64::from(*ratio);
+        let items = [(first_axes, ratio), (second_axes, 1.0 - ratio)].map(|(axes, weight)| {
+            let (min, fixed, max, can_grow) = axes[horizontal as usize];
+            AxisConstraints {
+                min,
+                fixed,
+                max,
+                weight,
+                can_grow,
             }
-            NodeKind::Split {
-                orientation,
-                ratio,
-                children: [first, second],
-                ..
-            } => {
-                let (Some(first_axes), Some(second_axes)) =
-                    (self.prepared.get(first), self.prepared.get(second))
-                else {
-                    self.apply(*first, slot, out);
-                    self.apply(*second, slot, out);
-                    return;
-                };
-                let horizontal = *orientation == Orientation::Horizontal;
-                let (origin, total, gap) = if horizontal {
-                    (slot.origin.x, slot.size.width, self.gaps.inner.horizontal)
-                } else {
-                    (slot.origin.y, slot.size.height, self.gaps.inner.vertical)
-                };
-                let ratio = f64::from(*ratio);
-                let items =
-                    [(first_axes, ratio), (second_axes, 1.0 - ratio)].map(|(axes, weight)| {
-                        let (min, fixed, max, can_grow) = axes[horizontal as usize];
-                        AxisConstraints {
-                            min,
-                            fixed,
-                            max,
-                            weight,
-                            can_grow,
-                        }
-                    });
-                let lengths = solve_axis_lengths(items, (total - gap).max(0.0));
-                self.apply(*first, axis_slot(slot, horizontal, origin, lengths[0]), out);
-                self.apply(
-                    *second,
-                    axis_slot(slot, horizontal, origin + (lengths[0] + gap), lengths[1]),
-                    out,
-                );
-            }
-        }
+        });
+        let lengths = solve_axis_lengths(items, (total - gap).max(0.0));
+        self.walk(*first, axis_slot(slot, horizontal, origin, lengths[0]), visit);
+        self.walk(
+            *second,
+            axis_slot(slot, horizontal, origin + (lengths[0] + gap), lengths[1]),
+            visit,
+        );
     }
 }
 
@@ -1180,16 +1233,45 @@ mod tests {
         assert_eq!(system.visible_windows_in_layout(layout), vec![w(3)]);
     }
 
-    #[cfg(feature = "pending-port")]
+    fn resize(
+        system: &mut BspLayoutSystem,
+        layout: LayoutId,
+        window: WindowId,
+        old: CGRect,
+        new: CGRect,
+        screen: CGRect,
+        gaps: &crate::common::config::GapSettings,
+    ) {
+        system.update(WindowChange::Resize {
+            layout,
+            window,
+            old,
+            new,
+            screen,
+            gaps,
+        });
+    }
+
+    fn leaf_flags(system: &BspLayoutSystem, layout: LayoutId, window: WindowId) -> (bool, bool) {
+        let node = system.node_for_window_in_layout(layout, window).unwrap();
+        match system.kind(node) {
+            NodeKind::Leaf {
+                fullscreen,
+                fullscreen_within_gaps,
+                ..
+            } => (*fullscreen, *fullscreen_within_gaps),
+            NodeKind::Split { .. } => unreachable!("windows live in leaves"),
+        }
+    }
+
     /// A lone window's frame is the tiling area because that is its tile. A
     /// report of it is not the user asking for fullscreen within the gaps --
     /// read as one, the mark outlived a second window joining and the first
-    /// covered the desktop over it (`commute`).
+    /// covered the desktop over it (FS-12, `commute`). The same report from a
+    /// window that shares the desktop still is one.
     #[test]
     fn a_lone_window_filling_its_tile_is_not_made_fullscreen() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
+        let (mut system, layout) = tiled(&[1]);
         let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
         // Outer gaps, as Eric has: with none the tiling area is the whole
         // screen and a different branch reads it.
@@ -1206,99 +1288,104 @@ mod tests {
             tiling.origin,
             CGSize::new(tiling.size.width / 2., tiling.size.height),
         );
-        system.on_window_resized(layout, w(1), before, tiling, screen, &gaps);
-        let node = system.node_for_window(w(1)).unwrap();
-        assert!(
-            !matches!(
-                system.kind.get(node),
-                Some(NodeKind::Leaf {
-                    fullscreen_within_gaps: true,
-                    ..
-                })
-            ),
+        resize(&mut system, layout, w(1), before, tiling, screen, &gaps);
+        assert_eq!(
+            leaf_flags(&system, layout, w(1)),
+            (false, false),
             "a lone window's own tile was taken for fullscreen within the gaps"
         );
+
+        system.add_window_after_selection(layout, w(2));
+        resize(&mut system, layout, w(1), before, tiling, screen, &gaps);
+        assert_eq!(leaf_flags(&system, layout, w(1)), (false, true));
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A copy keeps one leaf per window: the copy's. A copy that also left
-    /// them in the source gave every window two leaves, and the clean-up of
-    /// the extra one at the next insert reordered the desktop
-    /// (`resolution-churn`, `become-main`).
+    /// A window joining beside a fullscreen one used to take the fullscreen
+    /// away: the windows already in a leaf move to a fresh one when it is
+    /// split, and a fresh leaf is not fullscreen, so the next toggle turned
+    /// it on again instead of off (FS-11).
     #[test]
-    fn a_copied_layout_leaves_each_window_one_leaf_in_the_copy() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        for idx in 1..=4 {
-            system.add_window_after_selection(layout, w(idx));
-        }
-        let copy = system.clone_layout(layout);
-        let copy_root = system.layouts[copy].root;
-        for idx in 1..=4 {
-            let leaves = system.leaves_holding(w(idx));
-            assert_eq!(leaves.len(), 1, "window {idx} has {} leaves", leaves.len());
-            assert_eq!(system.find_layout_root(leaves[0]), copy_root);
-            assert_eq!(system.node_for_window(w(idx)), Some(leaves[0]));
-        }
-        assert!(system.windows_for_app(layout, 1).is_empty());
-        assert_eq!(system.windows_for_app(copy, 1).len(), 4);
+    fn a_window_split_in_beside_a_fullscreen_one_leaves_it_fullscreen() {
+        let (mut system, layout) = tiled(&[1]);
+        assert!(system.edit(layout, LayoutEdit::Fullscreen { within_gaps: false }).changed());
+        system.add_window_after_selection(layout, w(2));
+        assert_eq!(leaf_flags(&system, layout, w(1)), (true, false));
+        assert_eq!(leaf_flags(&system, layout, w(2)), (false, false));
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A leaf the index no longer points at is invisible to every removal,
-    /// so the next insert of the same window used to leave two leaves: one
-    /// live, one a ghost that kept its share of the screen.
+    /// Every leaf in the arena holding `window`, whichever layout it is in.
+    fn leaves_holding(system: &BspLayoutSystem, window: WindowId) -> Vec<NodeId> {
+        system
+            .nodes
+            .iter()
+            .filter(|(_, node)| {
+                matches!(&node.kind, NodeKind::Leaf { members, .. } if members.windows().contains(&window))
+            })
+            .map(|(id, _)| id)
+            .collect()
+    }
+
+    /// `w(2)` given a second leaf, as an older tree could hold one: a leaf
+    /// the fork's window index had lost was invisible to every removal and
+    /// kept its share of the screen.
+    fn with_a_stray_leaf_for_window_2() -> (BspLayoutSystem, LayoutId) {
+        let (mut system, layout) = tiled(&[1, 2]);
+        let first = system.node_for_window_in_layout(layout, w(1)).unwrap();
+        system.leaf_members_mut(first).append(w(2));
+        assert_eq!(
+            leaves_holding(&system, w(2)).len(),
+            2,
+            "precondition: two leaves"
+        );
+        (system, layout)
+    }
+
+    /// Inserting a window it already holds leaves one leaf, the stray
+    /// included; so does an insert beside a target (LE-01). There is no
+    /// index for a leaf to fall out of any more -- every lookup searches the
+    /// tree -- but an older tree can still bring a duplicate in.
     #[test]
     fn inserting_a_window_retires_a_leaf_the_index_lost() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
+        let (mut system, layout) = with_a_stray_leaf_for_window_2();
         system.add_window_after_selection(layout, w(2));
-        system.window_to_node.remove(&w(2));
+        assert_eq!(leaves_holding(&system, w(2)).len(), 1);
+        assert_eq!(system.windows(layout, WindowQuery::All), vec![w(1), w(2)]);
 
-        system.add_window_after_selection(layout, w(2));
-        assert_eq!(system.leaves_holding(w(2)).len(), 1);
-        assert_eq!(system.windows_for_app(layout, 1), vec![w(1), w(2)]);
-
-        system.window_to_node.remove(&w(2));
-        assert!(system.insert_window_next_to(layout, w(1), Direction::Left, w(2)));
-        assert_eq!(system.leaves_holding(w(2)).len(), 1);
-        assert_eq!(system.windows_for_app(layout, 1).len(), 2);
+        let (mut system, layout) = with_a_stray_leaf_for_window_2();
+        assert!(
+            system
+                .edit(layout, LayoutEdit::Drop {
+                    source: w(2),
+                    target: w(1),
+                    action: crate::layout_engine::WindowDropAction::Insert(Direction::Left),
+                })
+                .changed()
+        );
+        assert_eq!(leaves_holding(&system, w(2)).len(), 1);
+        assert_eq!(system.windows(layout, WindowQuery::All).len(), 2);
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A removal takes out a leaf the index has lost too: left in, it is
+    /// A removal takes out every leaf holding the window: one left in is
     /// laid out with the rest, and its frame writes fight the tree the
     /// window has moved to.
     #[test]
     fn removing_a_window_retires_a_leaf_the_index_lost() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
-        system.add_window_after_selection(layout, w(2));
-        system.window_to_node.remove(&w(2));
-
-        system.remove_window(w(2));
-        assert!(system.leaves_holding(w(2)).is_empty());
-        assert_eq!(system.windows_for_app(layout, 1), vec![w(1)]);
+        let (mut system, layout) = with_a_stray_leaf_for_window_2();
+        system.update(WindowChange::Remove(w(2)));
+        assert!(leaves_holding(&system, w(2)).is_empty());
+        assert_eq!(system.windows(layout, WindowQuery::All), vec![w(1)]);
     }
 
-    #[cfg(feature = "pending-port")]
     /// Replacing an identity onto a window that already has a leaf keeps
     /// one leaf, not the old one as a ghost.
     #[test]
     fn replacing_onto_a_window_with_a_leaf_keeps_one_leaf() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
-        system.add_window_after_selection(layout, w(2));
-
-        system.replace_window(w(1), w(2));
-        assert_eq!(system.leaves_holding(w(2)).len(), 1);
-        assert_eq!(system.windows_for_app(layout, 1), vec![w(2)]);
+        let (mut system, layout) = tiled(&[1, 2]);
+        system.update(WindowChange::Replace(w(1), w(2)));
+        assert_eq!(leaves_holding(&system, w(2)).len(), 1);
+        assert_eq!(system.windows(layout, WindowQuery::All), vec![w(2)]);
     }
 
-    #[cfg(feature = "pending-port")]
     /// Tree shape as `draw_tree` renders it: the split line, then the leaves in
     /// child order. Rotation and mirroring are defined on that order, so this
     /// is what the assertions below compare.
@@ -1306,28 +1393,22 @@ mod tests {
         system.draw_tree(layout).lines().map(|line| line.trim().to_string()).collect()
     }
 
-    #[cfg(feature = "pending-port")]
     /// Three windows in a row, laid out on `screen` with no gaps, returned
     /// left to right as (window, frame).
     fn three_in_a_row(screen: CGRect) -> (BspLayoutSystem, LayoutId, Vec<(WindowId, CGRect)>) {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        for idx in 1..=3 {
-            system.add_window_after_selection(layout, w(idx));
-        }
+        let (mut system, layout) = tiled(&[1, 2, 3]);
         // Whatever shape adding produced, make the splits all horizontal so
         // the windows sit side by side.
-        for node in system.nodes_in_layout(layout) {
-            if let Some(NodeKind::Split { orientation, .. }) = system.kind.get_mut(node) {
+        for node in system.splits_in_layout(layout) {
+            if let NodeKind::Split { orientation, .. } = system.kind_mut(node) {
                 *orientation = Orientation::Horizontal;
             }
         }
-        system.rebalance(layout);
+        system.edit(layout, LayoutEdit::Rebalance).discard();
         let frames = row(&system, layout, screen);
         (system, layout, frames)
     }
 
-    #[cfg(feature = "pending-port")]
     fn row(system: &BspLayoutSystem, layout: LayoutId, screen: CGRect) -> Vec<(WindowId, CGRect)> {
         let gaps = crate::common::config::GapSettings::default();
         let mut frames = system.calculate_layout(
@@ -1336,15 +1417,12 @@ mod tests {
             0.0,
             &HashMap::default(),
             &gaps,
-            0.0,
-            Default::default(),
             Default::default(),
         );
         frames.sort_by(|a, b| a.1.origin.x.partial_cmp(&b.1.origin.x).unwrap());
         frames
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn balance_gives_a_row_of_three_equal_thirds() {
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1200.0, 800.0));
@@ -1358,7 +1436,6 @@ mod tests {
         }
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn dragging_the_left_edge_of_the_middle_window_moves_only_that_boundary() {
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1200.0, 800.0));
@@ -1371,7 +1448,7 @@ mod tests {
             CGPoint::new(old.origin.x - 100.0, old.origin.y),
             CGSize::new(old.size.width + 100.0, old.size.height),
         );
-        system.on_window_resized(layout, middle, old, new, screen, &gaps);
+        resize(&mut system, layout, middle, old, new, screen, &gaps);
 
         let after = row(&system, layout, screen);
         let find =
@@ -1398,7 +1475,6 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn dragging_the_right_edge_of_the_middle_window_moves_only_that_boundary() {
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1200.0, 800.0));
@@ -1406,7 +1482,7 @@ mod tests {
         let gaps = crate::common::config::GapSettings::default();
         let (middle, old) = before[1];
         let new = CGRect::new(old.origin, CGSize::new(old.size.width + 100.0, old.size.height));
-        system.on_window_resized(layout, middle, old, new, screen, &gaps);
+        resize(&mut system, layout, middle, old, new, screen, &gaps);
 
         let after = row(&system, layout, screen);
         let find =
@@ -1423,47 +1499,45 @@ mod tests {
         assert!((find(&after, before[0].0).size.width - before[0].1.size.width).abs() < 1.0);
     }
 
-    #[cfg(feature = "pending-port")]
-    fn two_window_layout() -> (BspLayoutSystem, LayoutId) {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
-        system.add_window_after_selection(layout, w(2));
-        (system, layout)
-    }
+    fn two_window_layout() -> (BspLayoutSystem, LayoutId) { tiled(&[1, 2]) }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn re_adding_a_window_moves_it_instead_of_duplicating_its_leaf() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
-        system.add_window_after_selection(layout, w(2));
+        let (mut system, layout) = two_window_layout();
 
         // This is what a floating window being toggled back to tiled does, and
         // what a rule re-floating it used to leave possible: the window is
         // still in the tree when it is added again. Live trees were observed
         // holding five leaves for two real windows, so a newly tiled window got
-        // a fifth of the screen instead of a half.
+        // a fifth of the screen instead of a half. Upstream's insert leaves a
+        // window it already holds where it is, which keeps the one leaf just
+        // the same.
         system.add_window_after_selection(layout, w(1));
         system.add_window_after_selection(layout, w(1));
 
         let leaves = system.draw_tree(layout).lines().filter(|l| l.contains("Leaf")).count();
         assert_eq!(leaves, 2, "one leaf per window, however often it is re-added");
-        assert_eq!(system.windows_for_app(layout, w(1).pid).len(), 2);
+        assert_eq!(system.windows(layout, WindowQuery::All).len(), 2);
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn inserting_beside_a_target_splits_it_without_duplicating_the_window() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        system.add_window_after_selection(layout, w(1));
-        system.add_window_after_selection(layout, w(2));
+        use crate::layout_engine::WindowDropAction::Insert;
+
+        let (mut system, layout) = two_window_layout();
+        let insert = |system: &mut BspLayoutSystem, target, direction, source| {
+            system
+                .edit(layout, LayoutEdit::Drop {
+                    source,
+                    target,
+                    action: Insert(direction),
+                })
+                .changed()
+        };
 
         // Drop w(2) below w(1): the tree must split w(1) vertically and hold
         // one leaf each, not gain a third from the window it already had.
-        assert!(system.insert_window_next_to(layout, w(1), Direction::Down, w(2)));
+        assert!(insert(&mut system, w(1), Direction::Down, w(2)));
 
         let tree = system.draw_tree(layout);
         let leaves = tree.lines().filter(|line| line.contains("Leaf")).count();
@@ -1472,37 +1546,36 @@ mod tests {
             tree.contains("Vertical"),
             "a downward drop splits vertically:\n{tree}"
         );
-        assert_eq!(system.windows_for_app(layout, w(1).pid).len(), 2);
+        assert_eq!(system.windows(layout, WindowQuery::All).len(), 2);
 
         // A window cannot be dropped on itself.
-        assert!(!system.insert_window_next_to(layout, w(1), Direction::Left, w(1)));
+        assert!(!insert(&mut system, w(1), Direction::Left, w(1)));
 
         // Dropping onto a window this tree does not hold must change nothing.
         // Removing the dragged window before discovering that would leave it in
         // no tree at all: untiled, unarranged, and stranded wherever the drag
-        // ended.
+        // ended (DR-05).
         let before = system.draw_tree(layout);
-        assert!(!system.insert_window_next_to(layout, w(99), Direction::Left, w(2)));
+        assert!(!insert(&mut system, w(99), Direction::Left, w(2)));
         assert_eq!(
             system.draw_tree(layout),
             before,
             "a refused insert must leave the tree untouched"
         );
-        assert!(system.windows_for_app(layout, w(2).pid).contains(&w(2)));
+        assert!(system.windows(layout, WindowQuery::All).contains(&w(2)));
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn balance_shares_each_split_by_the_windows_on_each_side() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
-        for id in 1..=4 {
-            system.add_window_after_selection(layout, w(id));
-        }
+        let (mut system, layout) = tiled(&[1, 2, 3, 4]);
 
         // Skew a couple of splits away from even.
-        system.resize_selection_by(layout, 0.3, ResizeOrientation::Horizontal);
-        system.resize_selection_by(layout, 0.25, ResizeOrientation::Vertical);
+        for (amount, orientation) in [
+            (0.3, ResizeOrientation::Horizontal),
+            (0.25, ResizeOrientation::Vertical),
+        ] {
+            system.edit(layout, LayoutEdit::Resize { amount, orientation }).discard();
+        }
         let skewed = system
             .draw_tree(layout)
             .lines()
@@ -1510,13 +1583,14 @@ mod tests {
             .count();
         assert!(skewed > 0, "expected the resizes to skew at least one split");
 
-        system.rebalance(layout);
+        system.edit(layout, LayoutEdit::Rebalance).discard();
 
         // Even means each split shares by how many windows sit on each side
-        // along its axis, as yabai's `window_node_equalize` does — not every
-        // split a half. The tree is `1 | (2 / (3 | 4))`: the root has one
-        // window on the left and two side by side on the right, so it splits
-        // a third to two thirds; the others are one against one.
+        // along its axis, as yabai's `window_node_equalize` does -- not every
+        // split a half, and not a perpendicular split counted as one tile. The
+        // tree is `1 | (2 / (3 | 4))`: the root has one window on the left and
+        // two side by side on the right, so it splits a third to two thirds;
+        // the others are one against one (LE-11, decision 12).
         let ratios: Vec<String> = system
             .draw_tree(layout)
             .lines()
@@ -1530,7 +1604,6 @@ mod tests {
         ]);
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn mirror_reverses_only_the_matching_axis() {
         use rift_protocol::MirrorAxis;
@@ -1540,7 +1613,7 @@ mod tests {
         assert!(before[0].starts_with("Split Horizontal"));
 
         // Mirroring across x reorders vertical splits, of which there are none.
-        system.mirror(layout, MirrorAxis::X);
+        assert!(!system.edit(layout, LayoutEdit::Mirror(MirrorAxis::X)).changed());
         assert_eq!(
             shape(&system, layout),
             before,
@@ -1548,7 +1621,7 @@ mod tests {
         );
 
         // Mirroring across y reverses it.
-        system.mirror(layout, MirrorAxis::Y);
+        assert!(system.edit(layout, LayoutEdit::Mirror(MirrorAxis::Y)).changed());
         let after = shape(&system, layout);
         assert!(
             after[0].starts_with("Split Horizontal"),
@@ -1558,7 +1631,6 @@ mod tests {
         assert_eq!(after[2], before[1]);
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn rotate_90_turns_the_split_and_reverses_it() {
         use rift_protocol::RotateDegrees;
@@ -1566,7 +1638,7 @@ mod tests {
         let (mut system, layout) = two_window_layout();
         let before = shape(&system, layout);
 
-        system.rotate(layout, RotateDegrees::Ninety);
+        assert!(system.edit(layout, LayoutEdit::Rotate(RotateDegrees::Ninety)).changed());
 
         let after = shape(&system, layout);
         assert!(
@@ -1577,7 +1649,6 @@ mod tests {
         assert_eq!(after[2], before[1]);
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn rotate_180_reverses_without_turning() {
         use rift_protocol::RotateDegrees;
@@ -1585,7 +1656,7 @@ mod tests {
         let (mut system, layout) = two_window_layout();
         let before = shape(&system, layout);
 
-        system.rotate(layout, RotateDegrees::OneEighty);
+        system.edit(layout, LayoutEdit::Rotate(RotateDegrees::OneEighty)).discard();
 
         let after = shape(&system, layout);
         assert!(
@@ -1596,21 +1667,28 @@ mod tests {
         assert_eq!(after[2], before[1]);
     }
 
-    #[cfg(feature = "pending-port")]
+    /// Ratios travel with the children they describe, so turning there and
+    /// back restores the split as it was, not merely its order.
     #[test]
     fn opposite_quarter_turns_restore_the_original_tree() {
         use rift_protocol::RotateDegrees;
 
-        let (mut system, layout) = two_window_layout();
+        let (mut system, layout) = tiled(&[1, 2, 3]);
+        system
+            .edit(layout, LayoutEdit::Resize {
+                amount: 0.2,
+                orientation: ResizeOrientation::Horizontal,
+            })
+            .discard();
         let before = shape(&system, layout);
 
-        system.rotate(layout, RotateDegrees::Ninety);
-        system.rotate(layout, RotateDegrees::TwoSeventy);
+        system.edit(layout, LayoutEdit::Rotate(RotateDegrees::Ninety)).discard();
+        assert_ne!(shape(&system, layout), before);
+        system.edit(layout, LayoutEdit::Rotate(RotateDegrees::TwoSeventy)).discard();
 
         assert_eq!(shape(&system, layout), before);
     }
 
-    #[cfg(feature = "pending-port")]
     /// Dragging the outer edge of a window at the side of the screen used to
     /// do nothing at all. No split owns that edge -- the rightmost window's
     /// right edge is the screen's, not a boundary between two windows -- so
@@ -1619,32 +1697,17 @@ mod tests {
     /// window the press landed in, which is what made it look intermittent.
     #[test]
     fn dragging_the_screen_side_edge_resizes_through_the_other_boundary() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
         let w1 = w(101);
         let w2 = w(102);
-        system.add_window_after_selection(layout, w1);
-        system.add_window_after_selection(layout, w2);
+        let (mut system, layout) = tiled(&[101, 102]);
 
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1600.0, 900.0));
         let gaps = crate::common::config::GapSettings::default();
-        let layout_of = |system: &mut BspLayoutSystem| -> HashMap<WindowId, CGRect> {
-            system
-                .calculate_layout(
-                    layout,
-                    screen,
-                    0.0,
-                    &Default::default(),
-                    &Default::default(),
-                    0.0,
-                    Default::default(),
-                    Default::default(),
-                )
-                .into_iter()
-                .collect()
+        let layout_of = |system: &BspLayoutSystem| -> HashMap<WindowId, CGRect> {
+            calculate_frames(system, layout, screen.size, &Default::default())
         };
 
-        let before = layout_of(&mut system);
+        let before = layout_of(&system);
         let right = *before.get(&w2).expect("w2 frame missing");
         assert!(
             (right.max().x - screen.max().x).abs() < 1.0,
@@ -1655,9 +1718,9 @@ mod tests {
         // Drag w2's right edge inwards: its origin stays, its width shrinks.
         // That edge cannot move, so the split on its left has to instead.
         let asked = CGRect::new(right.origin, CGSize::new(400.0, right.size.height));
-        system.on_window_resized(layout, w2, right, asked, screen, &gaps);
+        resize(&mut system, layout, w2, right, asked, screen, &gaps);
 
-        let after = layout_of(&mut system);
+        let after = layout_of(&system);
         let now = *after.get(&w2).expect("w2 frame missing");
         assert!(
             (now.size.width - 400.0).abs() < 2.0,
@@ -1675,7 +1738,6 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
     /// A drag is a run of resizes, not one. Each carries the *previous
     /// target* as its old frame, and while the immovable edge is the one being
     /// dragged none of those targets is ever realised -- so anchoring the
@@ -1683,47 +1745,32 @@ mod tests {
     /// drag, and the window resizes against the direction of the gesture.
     #[test]
     fn dragging_the_screen_side_edge_follows_the_gesture_over_a_whole_drag() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
         let w1 = w(101);
         let w2 = w(102);
-        system.add_window_after_selection(layout, w1);
-        system.add_window_after_selection(layout, w2);
+        let (mut system, layout) = tiled(&[101, 102]);
 
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1600.0, 900.0));
         let gaps = crate::common::config::GapSettings::default();
-        let widths = |system: &mut BspLayoutSystem| -> (f64, f64) {
-            let frames: HashMap<WindowId, CGRect> = system
-                .calculate_layout(
-                    layout,
-                    screen,
-                    0.0,
-                    &Default::default(),
-                    &Default::default(),
-                    0.0,
-                    Default::default(),
-                    Default::default(),
-                )
-                .into_iter()
-                .collect();
+        let widths = |system: &BspLayoutSystem| -> (f64, f64) {
+            let frames = calculate_frames(system, layout, screen.size, &Default::default());
             (
                 frames.get(&w1).expect("w1").size.width,
                 frames.get(&w2).expect("w2").size.width,
             )
         };
 
-        let start = widths(&mut system).1;
+        let start = widths(&system).1;
         // The gesture: the pointer walks left, so the window it is pulling on
-        // gets narrower, step by step. `old_frame` is the previous target, as
-        // the reactor sends it.
+        // gets narrower, step by step. `old` is the previous target, as the
+        // reactor sends it.
         let origin = CGPoint::new(screen.max().x - start, 0.0);
         let mut previous = CGRect::new(origin, CGSize::new(start, 900.0));
         let mut seen = vec![start];
         for step in 1..=6 {
             let want = start - (step as f64) * 60.0;
             let asked = CGRect::new(previous.origin, CGSize::new(want, 900.0));
-            system.on_window_resized(layout, w2, previous, asked, screen, &gaps);
-            seen.push(widths(&mut system).1);
+            resize(&mut system, layout, w2, previous, asked, screen, &gaps);
+            seen.push(widths(&system).1);
             previous = asked;
         }
         for pair in seen.windows(2) {
@@ -1738,7 +1785,6 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
     /// Holding still must hold still. The fallback anchored to the window's
     /// own rect, which its own output moves, so every step measured from a
     /// shifted anchor and pushed further: on the host the window ran from
@@ -1747,12 +1793,9 @@ mod tests {
     /// cannot move, is what makes repeating the same request a no-op.
     #[test]
     fn asking_for_the_same_width_again_does_not_move_the_window() {
-        let mut system = BspLayoutSystem::default();
-        let layout = system.create_layout();
         let w1 = w(101);
         let w2 = w(102);
-        system.add_window_after_selection(layout, w1);
-        system.add_window_after_selection(layout, w2);
+        let (mut system, layout) = tiled(&[101, 102]);
 
         let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1600.0, 900.0));
         let gaps = crate::common::config::GapSettings::default();
@@ -1771,46 +1814,122 @@ mod tests {
             }
             .normalized(),
         );
-        let width_of = |system: &mut BspLayoutSystem, wid: WindowId| -> f64 {
-            system
-                .calculate_layout(
-                    layout,
-                    screen,
-                    0.0,
-                    &constraints,
-                    &Default::default(),
-                    0.0,
-                    Default::default(),
-                    Default::default(),
-                )
-                .into_iter()
-                .find(|(w, _)| *w == wid)
+        let width_of = |system: &BspLayoutSystem, wid: WindowId| -> f64 {
+            calculate_frames(system, layout, screen.size, &constraints)
+                .get(&wid)
                 .expect("frame missing")
-                .1
                 .size
                 .width
         };
 
-        let start = width_of(&mut system, w2);
+        let start = width_of(&system, w2);
         let origin = CGPoint::new(screen.max().x - start, 0.0);
         // One step to a new width, then the same width asked for over and
         // over -- a pointer held still while the app keeps reporting.
         let want = start - 150.0;
         let mut previous = CGRect::new(origin, CGSize::new(start, 900.0));
         let asked = CGRect::new(origin, CGSize::new(want, 900.0));
-        system.on_window_resized(layout, w2, previous, asked, screen, &gaps);
+        resize(&mut system, layout, w2, previous, asked, screen, &gaps);
         previous = asked;
-        let settled = width_of(&mut system, w2);
+        let settled = width_of(&system, w2);
 
         for _ in 0..8 {
-            system.on_window_resized(layout, w2, previous, asked, screen, &gaps);
+            resize(&mut system, layout, w2, previous, asked, screen, &gaps);
         }
-        let after = width_of(&mut system, w2);
+        let after = width_of(&system, w2);
         assert!(
             (after - settled).abs() < 2.0,
             "repeating the same request must not walk the window: settled at \
              {settled}, ended at {after}"
         );
+    }
+
+    /// The tree from the root down is whole: every child names its parent,
+    /// every node in the arena is reachable from some layout, and each
+    /// window has one leaf. Snapshotting it for the menu bar and drawing it
+    /// must not meet a dangling node.
+    fn assert_whole(system: &BspLayoutSystem, layout: LayoutId) {
+        let mut reachable = 0;
+        for state in system.layouts.values() {
+            let mut pending = vec![(state.root, None)];
+            while let Some((node, parent)) = pending.pop() {
+                assert_eq!(system.nodes[node].parent, parent, "a child names another parent");
+                reachable += 1;
+                if let Some(children) = system.children(node) {
+                    pending.extend(children.map(|child| (child, Some(node))));
+                }
+            }
+        }
+        assert_eq!(reachable, system.nodes.len(), "nodes the layouts cannot reach");
+        let windows = system.windows(layout, WindowQuery::All);
+        for &window in &windows {
+            assert_eq!(
+                leaves_holding(system, window).len(),
+                1,
+                "{window:?} has two leaves"
+            );
+        }
+        let _ = system.container_tree(layout);
+        let _ = system.draw_tree(layout);
+    }
+
+    /// The fork's bsp detached a joined leaf's parent and hung the windows'
+    /// new leaves off the grandparent, so `layout unjoin` or
+    /// `consume-or-expel-window` on any leaf with a grandparent left nodes
+    /// without metadata, and the next snapshot of the tree -- the menu bar's
+    /// -- took the reactor thread down ("BSP layout contains a node without
+    /// metadata", bsp.rs:2167 at `a51dbac`, found by harness/layout-ops).
+    /// Upstream's bsp keeps a stack as a leaf's members and unjoins only a
+    /// stack, so the same commands, on the same spiral, leave it whole.
+    #[test]
+    fn unjoin_and_consume_or_expel_beside_a_grandparent_leave_the_tree_whole() {
+        // h(A, v(B, h(C, D))), the spiral harness/layout-ops builds.
+        let seed = || {
+            let (system, layout) = tiled(&[1, 2, 3, 4]);
+            assert_eq!(
+                system.draw_tree(layout).lines().filter(|l| l.contains("Split")).count(),
+                3
+            );
+            (system, layout)
+        };
+        let group = |system: &mut BspLayoutSystem, layout, edit| {
+            system.edit(layout, LayoutEdit::Group(edit)).discard();
+            assert_whole(system, layout);
+        };
+
+        // The harness's sequence: B selected, every join a no-op here, then
+        // consume-or-expel left; and `unjoin` on the same leaf.
+        for last in [
+            GroupEdit::ConsumeOrExpel(Direction::Left),
+            GroupEdit::ConsumeOrExpel(Direction::Right),
+            GroupEdit::Unjoin,
+        ] {
+            let (mut system, layout) = seed();
+            assert!(system.focus(layout, Focus::Select(w(2))).handled);
+            for direction in [
+                Direction::Left,
+                Direction::Right,
+                Direction::Up,
+                Direction::Down,
+            ] {
+                group(&mut system, layout, GroupEdit::Join(direction));
+            }
+            group(&mut system, layout, last);
+            group(&mut system, layout, last);
+            assert_eq!(system.windows(layout, WindowQuery::All).len(), 4);
+        }
+
+        // A real stack two levels down: D joins C, then is expelled and the
+        // stack unjoined again.
+        let (mut system, layout) = seed();
+        assert!(system.focus(layout, Focus::Select(w(4))).handled);
+        group(&mut system, layout, GroupEdit::Join(Direction::Left));
+        assert_eq!(system.windows(layout, WindowQuery::Stack(w(4))).len(), 2);
+        group(&mut system, layout, GroupEdit::ConsumeOrExpel(Direction::Left));
+        assert!(system.windows(layout, WindowQuery::Stack(w(4))).is_empty());
+        group(&mut system, layout, GroupEdit::Join(Direction::Left));
+        group(&mut system, layout, GroupEdit::Unjoin);
+        assert_eq!(system.windows(layout, WindowQuery::All).len(), 4);
     }
 }
 
@@ -2024,87 +2143,7 @@ impl LayoutSystem for BspLayoutSystem {
                 new,
                 screen,
                 gaps,
-            } => {
-                let wid = window;
-                let old_frame = old;
-                let new_frame = new;
-
-                if !self.window_participates(wid) {
-                    return;
-                }
-                if let Some(node) = self.node_for_window_in_layout(layout, wid) {
-                    if let NodeKind::Leaf {
-                        fullscreen,
-                        fullscreen_within_gaps,
-                        ..
-                    } = self.kind_mut(node)
-                        && super::track_fullscreen_resize(
-                            fullscreen,
-                            fullscreen_within_gaps,
-                            old_frame,
-                            new_frame,
-                            screen,
-                            gaps,
-                        )
-                    {
-                        return;
-                    }
-
-                    let width_changed = (new_frame.size.width - old_frame.size.width).abs() > 0.5;
-                    let height_changed =
-                        (new_frame.size.height - old_frame.size.height).abs() > 0.5;
-                    if !width_changed && !height_changed {
-                        return;
-                    }
-
-                    let mut current = node;
-                    while let Some(parent) = self.parent(current) {
-                        let NodeKind::Split {
-                            orientation, ratio, children, ..
-                        } = self.kind_mut(parent)
-                        else {
-                            unreachable!("parent of a BSP node is a split");
-                        };
-
-                        let (old_len, new_len) = match orientation {
-                            Orientation::Horizontal if width_changed => {
-                                (old_frame.size.width, new_frame.size.width)
-                            }
-                            Orientation::Vertical if height_changed => {
-                                (old_frame.size.height, new_frame.size.height)
-                            }
-                            _ => {
-                                current = parent;
-                                continue;
-                            }
-                        };
-
-                        let current_ratio = f64::from(*ratio);
-                        let is_first = current == children[0];
-                        let denom = if is_first {
-                            current_ratio
-                        } else {
-                            1.0 - current_ratio
-                        };
-                        if old_len <= 0.0 || denom <= f64::EPSILON {
-                            break;
-                        }
-
-                        let parent_len = old_len / denom;
-                        if parent_len <= 0.0 {
-                            break;
-                        }
-
-                        let raw_ratio = (new_len / parent_len).clamp(0.05, 0.95);
-                        *ratio = if is_first {
-                            raw_ratio as f32
-                        } else {
-                            (1.0 - raw_ratio) as f32
-                        };
-                        break;
-                    }
-                }
-            }
+            } => self.resize_window(layout, window, old, new, screen, gaps),
         }
     }
 
@@ -2182,10 +2221,12 @@ impl LayoutSystem for BspLayoutSystem {
             }
             LayoutEdit::Rebalance => {
                 if let Some(state) = self.layouts.get(layout).copied() {
-                    self.rebalance_node(state.root, Orientation::Horizontal);
+                    self.equalize(state.root);
                 };
                 EditResult::Changed
             }
+            LayoutEdit::Rotate(degrees) => EditResult::from(self.rotate(layout, degrees)),
+            LayoutEdit::Mirror(axis) => EditResult::from(self.mirror(layout, axis)),
             LayoutEdit::ToggleOrientation => {
                 let Some(start) = self.selection_of_layout(layout) else {
                     return EditResult::Unchanged;
@@ -2308,6 +2349,10 @@ impl BspLayoutSystem {
 
     fn add_window_after_selection(&mut self, layout: LayoutId, wid: WindowId) {
         if self.contains_window(layout, wid) {
+            // A window has exactly one leaf (LE-01). Adding one it already
+            // has is not a second; and a duplicate an older file brought in
+            // goes now, rather than keep a share of the screen as a ghost.
+            self.retire_duplicate_leaves(layout, wid);
             return;
         }
         if self.layouts.get(layout).is_some() {
@@ -2325,6 +2370,24 @@ impl BspLayoutSystem {
                 // Fall back to default insertion
                 self.insert_window_at_selection(layout, wid);
             }
+        }
+    }
+
+    /// Every leaf of `layout` holding `wid` but the first goes. Live trees
+    /// were seen holding five leaves for two windows, each laid out with its
+    /// share of the screen, so a newly tiled window got a fifth of it.
+    fn retire_duplicate_leaves(&mut self, layout: LayoutId, wid: WindowId) {
+        let Some(root) = self.layouts.get(layout).map(|state| state.root) else {
+            return;
+        };
+        loop {
+            let holders: Vec<_> = self
+                .preorder(root)
+                .filter(|&node| self.members(node).is_some_and(|m| m.windows().contains(&wid)))
+                .take(2)
+                .collect();
+            let [_, duplicate] = holders[..] else { return };
+            self.remove_member(layout, duplicate, wid);
         }
     }
 
@@ -2531,6 +2594,347 @@ impl BspLayoutSystem {
             (*fullscreen, *fullscreen_within_gaps) = flags;
         }
         true
+    }
+}
+
+impl BspLayoutSystem {
+    /// The rectangle every node of `layout` occupies, splits included, as the
+    /// layout pass places them before any window's own limits are applied.
+    /// The limits are left out on purpose: they are what makes the frames a
+    /// window is given and the tree's own geometry part ways, and a boundary
+    /// measured from the frames drifts with every report (DR-20).
+    fn node_rects(
+        &self,
+        layout: LayoutId,
+        screen: CGRect,
+        gaps: &crate::common::config::GapSettings,
+    ) -> HashMap<NodeId, CGRect> {
+        let mut rects = HashMap::default();
+        let Some(state) = self.layouts.get(layout).copied() else {
+            return rects;
+        };
+        let unconstrained = HashMap::default();
+        let prepared = self.prepare_geometry(state.root, &unconstrained, gaps);
+        let tiling = compute_tiling_area(screen, gaps);
+        BspProjection {
+            system: self,
+            prepared: &prepared,
+            screen,
+            tiling,
+            constraints: &unconstrained,
+            gaps,
+        }
+        .walk(state.root, tiling, &mut |node, slot, _| {
+            rects.insert(node, slot);
+        });
+        rects
+    }
+
+    fn set_ratio(&mut self, split: NodeId, value: f32) {
+        if let NodeKind::Split { ratio, .. } = self.kind_mut(split) {
+            *ratio = value;
+        }
+    }
+
+    /// Moves the boundary on one side of `leaf` to `position`, an absolute
+    /// coordinate along the split axis, and reports whether a boundary was
+    /// found to move.
+    ///
+    /// The boundary belongs to the nearest ancestor split of that orientation
+    /// where the subtree holding `leaf` sits on the near side of it: for a
+    /// left or top edge the split where it is the second child, for a right
+    /// or bottom edge the one where it is the first. A window in the middle of
+    /// a row has each of its edges owned by a different split, and resizing
+    /// by size alone always found the same one, so dragging its left edge
+    /// moved its right edge instead (DR-17).
+    ///
+    /// A window at the edge of the screen has no split owning its outer side:
+    /// the rightmost window's right edge is the screen's, not a boundary
+    /// between two windows. The walk then reaches the root having found
+    /// nothing, which is the caller's cue to express the same size change
+    /// through the other side (DR-20). A split whose other side has nothing
+    /// taking part in the layout owns no boundary either: its child is given
+    /// the whole slot, and moving its ratio would only resize the windows
+    /// that are away for when they return.
+    #[must_use]
+    fn move_edge_to(
+        &mut self,
+        rects: &HashMap<NodeId, CGRect>,
+        leaf: NodeId,
+        horizontal: bool,
+        near_side: bool,
+        position: f64,
+        gap: f64,
+    ) -> bool {
+        let mut current = leaf;
+        while let Some(parent) = self.parent(current) {
+            let NodeKind::Split { orientation, children, .. } = self.nodes[parent].kind else {
+                unreachable!("a BSP parent is a split");
+            };
+            let is_first = children[0] == current;
+            let owns_edge = (orientation == Orientation::Horizontal) == horizontal
+                && is_first != near_side
+                && children.iter().all(|child| rects.contains_key(child));
+            if !owns_edge {
+                current = parent;
+                continue;
+            }
+            let Some(rect) = rects.get(&parent) else {
+                return false;
+            };
+            let (origin, total) = if horizontal {
+                (rect.origin.x, rect.size.width)
+            } else {
+                (rect.origin.y, rect.size.height)
+            };
+            let available = total - gap;
+            if available <= 0.0 {
+                return false;
+            }
+            // The first child runs from the container's origin to the
+            // boundary; the second starts a gap after it.
+            let first_len = if near_side {
+                position - origin - gap
+            } else {
+                position - origin
+            };
+            let ratio = (first_len / available).clamp(0.05, 0.95) as f32;
+            self.set_ratio(parent, ratio);
+
+            // The subtree on the near side of that boundary has just been
+            // given a different extent, and its own splits are ratios of it,
+            // so every boundary inside it would slide along. The user dragged
+            // one edge; the others stay where they were on screen, which
+            // means re-deriving each ratio on the way back down to the leaf
+            // from the boundary's old absolute position.
+            let first_len = f64::from(ratio) * available;
+            let mut interval = if near_side {
+                (origin + first_len + gap, available - first_len)
+            } else {
+                (origin, first_len)
+            };
+            let mut path = vec![leaf];
+            while *path.last().unwrap() != current {
+                let up = self.parent(*path.last().unwrap()).expect("leaf lies under current");
+                path.push(up);
+            }
+            for pair in path.windows(2).rev() {
+                let (split, child) = (pair[1], pair[0]);
+                let NodeKind::Split { orientation, children, .. } = self.nodes[split].kind else {
+                    continue;
+                };
+                if (orientation == Orientation::Horizontal) != horizontal {
+                    continue;
+                }
+                let is_first = children[0] == child;
+                let (Some(first), Some(split_rect)) = (rects.get(&children[0]), rects.get(&split))
+                else {
+                    return false;
+                };
+                let (split_origin, first_old) = if horizontal {
+                    (split_rect.origin.x, first.size.width)
+                } else {
+                    (split_rect.origin.y, first.size.height)
+                };
+                let boundary = split_origin + first_old;
+                let available = interval.1 - gap;
+                if available <= 0.0 {
+                    return false;
+                }
+                let ratio = ((boundary - interval.0) / available).clamp(0.05, 0.95) as f32;
+                self.set_ratio(split, ratio);
+                let first_len = f64::from(ratio) * available;
+                interval = if is_first {
+                    (interval.0, first_len)
+                } else {
+                    (interval.0 + first_len + gap, available - first_len)
+                };
+            }
+            return true;
+        }
+        false
+    }
+
+    /// One axis of a resize. Which edges moved says which boundary to move,
+    /// and the new frame says where to: working from absolute edge positions
+    /// rather than size deltas means a stale `old` -- the app not having
+    /// reported the last arrange yet -- cannot make the change accumulate.
+    ///
+    /// Both edges moving is a resize about the centre, taken as the far edge,
+    /// which is what a plain size change was. When no split owns the edge
+    /// that moved, the window is against the side of the screen there, and
+    /// the size asked for is reached through the other boundary instead,
+    /// measured from the edge that cannot move. That edge is where the tree
+    /// has it, not where `old` says: during a drag `old` is the previous
+    /// *target*, and while the immovable edge is the one being dragged none
+    /// of those targets is ever realised, so anchoring to it walked the anchor
+    /// along with the drag and moved the boundary the wrong way (DR-20).
+    fn resize_along(
+        &mut self,
+        rects: &HashMap<NodeId, CGRect>,
+        leaf: NodeId,
+        horizontal: bool,
+        old: CGRect,
+        new: CGRect,
+        gap: f64,
+    ) -> bool {
+        let span = |rect: CGRect| {
+            if horizontal {
+                (rect.origin.x, rect.max().x, rect.size.width)
+            } else {
+                (rect.origin.y, rect.max().y, rect.size.height)
+            }
+        };
+        let moved = |a: f64, b: f64| (a - b).abs() > 0.5;
+        let ((old_near, old_far, _), (near, far, length)) = (span(old), span(new));
+        let near_only = moved(near, old_near) && !moved(far, old_far);
+        let found = if near_only {
+            self.move_edge_to(rects, leaf, horizontal, true, near, gap)
+        } else {
+            self.move_edge_to(rects, leaf, horizontal, false, far, gap)
+        };
+        if found {
+            return true;
+        }
+        let (here_near, here_far, _) = span(rects.get(&leaf).copied().unwrap_or(old));
+        crate::sys::trace::act(
+            "bsp_resize",
+            &serde_json::json!({
+                "why": "no split owns that edge; resizing through the other one",
+                "horizontal": horizontal,
+                "here": [here_near, here_far],
+                "want": length,
+            }),
+        );
+        if near_only {
+            self.move_edge_to(rects, leaf, horizontal, false, here_near + length, gap)
+        } else {
+            self.move_edge_to(rects, leaf, horizontal, true, here_far - length, gap)
+        }
+    }
+
+    /// A window's frame changed under it: the user dragged an edge, the app
+    /// resized itself, or it went into or out of fullscreen.
+    fn resize_window(
+        &mut self,
+        layout: LayoutId,
+        window: WindowId,
+        old: CGRect,
+        new: CGRect,
+        screen: CGRect,
+        gaps: &crate::common::config::GapSettings,
+    ) {
+        if !self.window_participates(window) {
+            return;
+        }
+        // Every screen's workspace is offered the resize; the trees that do
+        // not hold the window have nothing to do with it.
+        let Some(node) = self.node_for_window_in_layout(layout, window) else {
+            return;
+        };
+        let lone = self.visible_windows_in_layout(layout).len() <= 1;
+        if let NodeKind::Leaf {
+            fullscreen,
+            fullscreen_within_gaps,
+            ..
+        } = self.kind_mut(node)
+            && super::track_fullscreen_resize(
+                fullscreen,
+                fullscreen_within_gaps,
+                old,
+                new,
+                screen,
+                gaps,
+                lone,
+            )
+        {
+            return;
+        }
+        let width_changed = (new.size.width - old.size.width).abs() > 0.5;
+        let height_changed = (new.size.height - old.size.height).abs() > 0.5;
+        if !width_changed && !height_changed {
+            return;
+        }
+        let rects = self.node_rects(layout, screen, gaps);
+        if width_changed {
+            let _ = self.resize_along(&rects, node, true, old, new, gaps.inner.horizontal);
+        }
+        if height_changed {
+            let _ = self.resize_along(&rects, node, false, old, new, gaps.inner.vertical);
+        }
+    }
+
+    /// Every split of a layout, collected before any of them changes.
+    fn splits_in_layout(&self, layout: LayoutId) -> Vec<NodeId> {
+        self.layouts
+            .get(layout)
+            .map(|state| {
+                self.preorder(state.root)
+                    .filter(|&node| self.children(node).is_some())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Reverses a split's two children, and its ratio and selection with
+    /// them, so the proportions travel with the windows instead of staying
+    /// put.
+    fn reverse_split(&mut self, split: NodeId) {
+        if let NodeKind::Split { ratio, children, selected, .. } = self.kind_mut(split) {
+            children.swap(0, 1);
+            *ratio = 1.0 - *ratio;
+            if let Some(second) = selected {
+                *second = !*second;
+            }
+        }
+    }
+
+    /// A quarter turn is a reversal plus an axis flip, applied to every
+    /// split. Which splits reverse depends on the direction of the turn:
+    /// clockwise reverses the horizontal ones (what was left becomes top),
+    /// counter-clockwise the vertical ones, and a half turn reverses
+    /// everything and flips nothing (LE-12).
+    fn rotate(&mut self, layout: LayoutId, degrees: rift_protocol::RotateDegrees) -> bool {
+        use rift_protocol::RotateDegrees;
+
+        let splits = self.splits_in_layout(layout);
+        for &split in &splits {
+            let NodeKind::Split { orientation, .. } = self.nodes[split].kind else {
+                continue;
+            };
+            let reverse = match degrees {
+                RotateDegrees::Ninety => orientation == Orientation::Horizontal,
+                RotateDegrees::TwoSeventy => orientation == Orientation::Vertical,
+                RotateDegrees::OneEighty => true,
+            };
+            if reverse {
+                self.reverse_split(split);
+            }
+            if degrees != RotateDegrees::OneEighty
+                && let NodeKind::Split { orientation, .. } = self.kind_mut(split)
+            {
+                *orientation = match *orientation {
+                    Orientation::Horizontal => Orientation::Vertical,
+                    Orientation::Vertical => Orientation::Horizontal,
+                };
+            }
+        }
+        !splits.is_empty()
+    }
+
+    /// Reverses the splits laid out along the axis's orientation, and
+    /// nothing else (LE-12).
+    fn mirror(&mut self, layout: LayoutId, axis: rift_protocol::MirrorAxis) -> bool {
+        let target = axis.orientation();
+        let mut changed = false;
+        for split in self.splits_in_layout(layout) {
+            if matches!(self.nodes[split].kind, NodeKind::Split { orientation, .. } if orientation == target)
+            {
+                self.reverse_split(split);
+                changed = true;
+            }
+        }
+        changed
     }
 }
 

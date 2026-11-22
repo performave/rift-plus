@@ -142,9 +142,17 @@ impl HiddenWindowPlacement {
             (window.max().y.min(screen.max().y) - window.origin.y.max(screen.origin.y)).max(0.0);
         visible_width <= Self::VISIBLE_THRESHOLD_PX
             || visible_height <= Self::VISIBLE_THRESHOLD_PX
-            || [HideCorner::BottomLeft, HideCorner::BottomRight]
-                .into_iter()
-                .any(|corner| Self::calculate(screen, window, corner, other_screens) == window)
+            || Self::is_parked(screen, window, other_screens)
+    }
+
+    /// Whether `window` is exactly where rift parks a window of a hidden
+    /// workspace on `screen`. Narrower than `is_hidden`: a frame merely off
+    /// this screen -- remembered in global coordinates the display
+    /// arrangement has since moved -- is not parked, and can be brought back.
+    pub fn is_parked(screen: CGRect, window: CGRect, other_screens: &[CGRect]) -> bool {
+        [HideCorner::BottomLeft, HideCorner::BottomRight]
+            .into_iter()
+            .any(|corner| Self::calculate(screen, window, corner, other_screens) == window)
     }
 }
 

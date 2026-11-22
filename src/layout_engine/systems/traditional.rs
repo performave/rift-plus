@@ -400,7 +400,91 @@ impl LayoutSystem for TraditionalLayoutSystem {
                 EditResult::from(super::tiles::rebalance(&mut self.tiles.tree.map, root))
             }
             LayoutEdit::ToggleOrientation => self.tiles.toggle_orientation(layout),
+            LayoutEdit::Rotate(degrees) => EditResult::from(self.rotate(layout, degrees)),
+            LayoutEdit::Mirror(axis) => EditResult::from(self.mirror(layout, axis)),
         }
+    }
+}
+
+impl TraditionalLayoutSystem {
+    /// Every container of a layout, collected before any of them changes:
+    /// rotate and mirror relink children as they walk the tree.
+    fn containers_in_layout(&self, layout: LayoutId) -> Vec<NodeId> {
+        if !self.tiles.contains_layout(layout) {
+            return Vec::new();
+        }
+        self.tiles
+            .root(layout)
+            .traverse_preorder(self.tiles.map())
+            .filter(|&node| self.tiles.window_at(node).is_none())
+            .collect()
+    }
+
+    /// Reverses a container's children in place. Containers here are n-ary,
+    /// not binary, so this is a full reversal rather than a swap: moving each
+    /// child to the back in reverse order walks the list backwards into
+    /// place. Per-child sizes live on the nodes, so they travel along.
+    fn reverse_children(&mut self, node: NodeId) -> bool {
+        let children: Vec<NodeId> = node.children(self.tiles.map()).collect();
+        if children.len() < 2 {
+            return false;
+        }
+        for child in children.into_iter().rev() {
+            self.tiles.tree.move_node(child, Placement::Back(node));
+        }
+        true
+    }
+
+    /// A container's axis turned, keeping whether it is stacked.
+    fn flipped(kind: LayoutKind) -> LayoutKind {
+        match kind {
+            LayoutKind::Horizontal => LayoutKind::Vertical,
+            LayoutKind::Vertical => LayoutKind::Horizontal,
+            LayoutKind::HorizontalStack => LayoutKind::VerticalStack,
+            LayoutKind::VerticalStack => LayoutKind::HorizontalStack,
+        }
+    }
+
+    /// yabai's `space --rotate`, as in bsp: a quarter turn reverses one
+    /// axis's containers and flips every container, a half turn reverses
+    /// them all (LE-12).
+    fn rotate(&mut self, layout: LayoutId, degrees: rift_protocol::RotateDegrees) -> bool {
+        use rift_protocol::RotateDegrees;
+
+        let mut changed = false;
+        for node in self.containers_in_layout(layout) {
+            let kind = self.tiles.layout(node);
+            let reverse = match degrees {
+                RotateDegrees::Ninety => {
+                    kind.orientation() == crate::layout_engine::Orientation::Horizontal
+                }
+                RotateDegrees::TwoSeventy => {
+                    kind.orientation() == crate::layout_engine::Orientation::Vertical
+                }
+                RotateDegrees::OneEighty => true,
+            };
+            if reverse {
+                changed |= self.reverse_children(node);
+            }
+            if degrees != RotateDegrees::OneEighty {
+                self.tiles.set_layout(node, Self::flipped(kind));
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    /// yabai's `space --mirror`: reverses the containers laid out along the
+    /// axis's orientation and leaves the rest alone (LE-12).
+    fn mirror(&mut self, layout: LayoutId, axis: rift_protocol::MirrorAxis) -> bool {
+        let target = axis.orientation();
+        let mut changed = false;
+        for node in self.containers_in_layout(layout) {
+            if self.tiles.layout(node).orientation() == target {
+                changed |= self.reverse_children(node);
+            }
+        }
+        changed
     }
 }
 

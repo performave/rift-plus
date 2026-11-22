@@ -16,6 +16,9 @@ pub struct WindowRuleContext<'a> {
     pub ax_role: Option<&'a str>,
     pub ax_subrole: Option<&'a str>,
     pub window_tags: Option<u64>,
+    /// Whether this app already has a tiled window, the one being placed
+    /// excluded. Read only by rules that set `only_first_window` (WL-06).
+    pub app_has_tiled_window: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -170,6 +173,7 @@ struct CompiledRule {
     ax_role: Option<String>,
     ax_subrole: Option<String>,
     window_tags: Option<u64>,
+    only_first_window: bool,
     specificity: usize,
     index: usize,
 }
@@ -196,6 +200,15 @@ impl AppRuleEngine {
             }
         }
         engine
+    }
+
+    /// Whether any rule asks after the app's tiled windows, so a caller can
+    /// skip working that out when none does.
+    pub(crate) fn uses_only_first_window(&self) -> bool {
+        self.wildcard_rules
+            .iter()
+            .chain(self.rules_by_app_id.values().flatten())
+            .any(|rule| rule.only_first_window)
     }
 
     pub fn evaluate(&self, context: WindowRuleContext<'_>) -> Option<AppRuleDecision> {
@@ -273,9 +286,7 @@ impl CompiledRule {
             ax_role,
             ax_subrole,
             window_tags,
-            // WL-06 needs the app's tiled windows in the match context; until
-            // that port the rule matches as though the key were not set.
-            only_first_window: _,
+            only_first_window,
         } = rule;
         if window_tags == Some(0) {
             return None;
@@ -327,6 +338,7 @@ impl CompiledRule {
             ax_role,
             ax_subrole,
             window_tags,
+            only_first_window,
             specificity,
             index,
         })
@@ -352,6 +364,11 @@ impl CompiledRule {
                 .is_none_or(|rule| title.is_some_and(|actual| actual.contains(rule)))
             && self.ax_role.as_deref().is_none_or(|rule| context.ax_role == Some(rule))
             && self.ax_subrole.as_deref().is_none_or(|rule| context.ax_subrole == Some(rule))
+            // Not counted in specificity: this narrows *when* the rule
+            // applies, not which window it describes, so it must not lift a
+            // rule over a more specific one. A rule that sets only this and
+            // no matcher is still rejected as having no matcher.
+            && (!self.only_first_window || !context.app_has_tiled_window)
     }
 }
 

@@ -53,6 +53,41 @@ impl DropPreview {
     }
 }
 
+/// `rect` moved, not resized, to lie on `screen` when less than nearly all
+/// of it does; one larger than the screen is put at its top left.
+fn onto_screen(rect: CGRect, screen: CGRect) -> CGRect {
+    let ix = (rect.max().x.min(screen.max().x) - rect.origin.x.max(screen.origin.x)).max(0.0);
+    let iy = (rect.max().y.min(screen.max().y) - rect.origin.y.max(screen.origin.y)).max(0.0);
+    let area = rect.size.width * rect.size.height;
+    if area <= 0.0 || ix * iy >= area * 0.97 {
+        return rect;
+    }
+    let clamp = |at: f64, len: f64, lo: f64, span: f64| {
+        if len >= span {
+            lo
+        } else {
+            at.clamp(lo, lo + span - len)
+        }
+    };
+    CGRect::new(
+        CGPoint::new(
+            clamp(
+                rect.origin.x,
+                rect.size.width,
+                screen.origin.x,
+                screen.size.width,
+            ),
+            clamp(
+                rect.origin.y,
+                rect.size.height,
+                screen.origin.y,
+                screen.size.height,
+            ),
+        ),
+        rect.size,
+    )
+}
+
 fn interval_gap(a_min: f64, a_max: f64, b_min: f64, b_max: f64) -> f64 {
     (b_min - a_max).max(a_min - b_max).max(0.0)
 }
@@ -181,6 +216,13 @@ impl std::ops::Deref for LayoutEventOutcome {
 #[derive(Default)]
 struct LayoutConstraints {
     windows: HashMap<WindowId, WindowLayoutConstraints>,
+    /// Sizes windows have refused to go below when asked (LE-05). Few apps
+    /// publish a minimum size, but most enforce one, and a window asked for
+    /// less than it will accept simply stays larger -- and lies over its
+    /// neighbour. Kept apart from `windows` because an observation rewrites
+    /// a window's record from what the app declares, and what was learnt has
+    /// to survive that: `observe` folds it back in.
+    learnt_min: HashMap<WindowId, CGSize>,
     revision: u64,
 }
 
@@ -191,16 +233,41 @@ impl LayoutConstraints {
         }
     }
 
+    /// A window described afresh by its app, with the minimum rift has
+    /// learnt for it kept: the declared figure is the floor, and what the
+    /// window was seen to refuse can only raise it.
+    fn observe(&mut self, window: WindowId, mut constraints: WindowLayoutConstraints) {
+        if let Some(learnt) = self.learnt_min.get(&window) {
+            constraints.min_width = constraints.min_width.max(learnt.width);
+            constraints.min_height = constraints.min_height.max(learnt.height);
+        }
+        self.insert(window, constraints.normalized());
+    }
+
     fn remove(&mut self, window: &WindowId) -> Option<WindowLayoutConstraints> {
+        self.learnt_min.remove(window);
         let removed = self.windows.remove(window);
         self.revision += u64::from(removed.is_some());
         removed
     }
 
     fn remove_app(&mut self, pid: pid_t) {
+        self.learnt_min.retain(|window, _| window.pid != pid);
         let count = self.windows.len();
         self.windows.retain(|window, _| window.pid != pid);
         self.revision += u64::from(self.windows.len() != count);
+    }
+
+    /// Rewrites one window's record and says whether it changed.
+    fn edit(&mut self, window: WindowId, edit: impl FnOnce(&mut WindowLayoutConstraints)) -> bool {
+        let Some(constraints) = self.windows.get_mut(&window) else {
+            return false;
+        };
+        let before = *constraints;
+        edit(constraints);
+        let changed = *constraints != before;
+        self.revision += u64::from(changed);
+        changed
     }
 
     fn set_width(&mut self, window: WindowId, width: f64) {
@@ -599,7 +666,7 @@ impl LayoutEngine {
         workspace_id: VirtualWorkspaceId,
         mode: LayoutMode,
     ) -> bool {
-        let (current_mode, selected_window, mut window_order) = {
+        let (current_mode, old_layout, selected_window, mut window_order, set_aside) = {
             let Some(workspace) = self.workspaces.workspace_info(space, workspace_id) else {
                 return false;
             };
@@ -609,18 +676,33 @@ impl LayoutEngine {
             let old_layout = workspace.active_layout();
             let selected =
                 old_layout.and_then(|layout| workspace.layout_system.selected_window(layout));
-            let mut ordered = old_layout
-                .map(|layout| workspace.layout_system.windows(layout, WindowQuery::All))
-                .unwrap_or_default();
-            // Keep windows hidden by stack/group selection when rebuilding into a new mode.
-            let mut hidden_windows: Vec<_> = window_store
-                .workspace_windows(workspace_id)
-                .into_iter()
-                .filter(|wid| !ordered.contains(wid))
+            // The windows come from the tree, stack-hidden ones included, and
+            // not from the workspace's assignments. A window can be assigned
+            // and in no tree on purpose -- in native fullscreen, or ordered
+            // out and untiled as a ghost -- and rebuilding from the
+            // assignments gave every such window a tile again: Spotify's
+            // closed window and Google Drive's hidden one came back beside
+            // Zen at every bsp/stack toggle (LE-04, 2026-10-15). Only a
+            // workspace that never had a tree is built from its assignments.
+            let ordered = match old_layout {
+                Some(layout) => workspace.layout_system.windows(layout, WindowQuery::All),
+                None => {
+                    let mut assigned = window_store.workspace_windows(workspace_id);
+                    assigned.sort();
+                    assigned
+                }
+            };
+            // A window set aside in the tree it leaves stays set aside in the
+            // one it lands in. Its slot is kept for its return, and nothing
+            // else would know to keep it out: a ghost the reactor suspended
+            // is still a perfectly available window to the store
+            // (decision 14).
+            let set_aside: HashSet<WindowId> = ordered
+                .iter()
+                .copied()
+                .filter(|&wid| !workspace.layout_system.window_participates(wid))
                 .collect();
-            hidden_windows.sort();
-            ordered.extend(hidden_windows);
-            (workspace.layout_mode, selected, ordered)
+            (workspace.layout_mode, old_layout, selected, ordered, set_aside)
         };
         self.forget_native_layout_for_workspace(workspace_id);
 
@@ -638,16 +720,66 @@ impl LayoutEngine {
             }
         }
 
+        // Only tiling modes are parked: a floating workspace's windows are
+        // floats, which the trees on either side of it do not hold.
+        let parks = current_mode != LayoutMode::Floating && mode != LayoutMode::Floating;
+        let display = self.space_display_map.get(&space).and_then(Option::as_deref);
         let Some(workspace) = self.workspaces.workspaces.get_mut(workspace_id) else {
             return false;
         };
-        let new_layout = workspace.replace_layout_mode(mode, &self.layout_settings);
-
-        for wid in window_order {
-            workspace.layout_system.update(WindowChange::Add(new_layout, wid, None));
-            if window_store.is_temporarily_unavailable(wid) {
-                workspace.layout_system.set_window_participation(wid, false);
+        let restored = parks
+            .then(|| {
+                let parked = &mut workspace.parked_layouts;
+                let index = parked.iter().position(|(parked_mode, ..)| *parked_mode == mode)?;
+                let (_, system, layout) = parked.swap_remove(index);
+                Some((system, layout))
+            })
+            .flatten();
+        let retired: Vec<_> = workspace
+            .layout_state
+            .all_layouts()
+            .filter(|&layout| Some(layout) != old_layout)
+            .collect();
+        let (system, new_layout) = match restored {
+            Some(restored) => restored,
+            None => {
+                let mut system = crate::model::VirtualWorkspace::create_layout_system(
+                    mode,
+                    &self.layout_settings,
+                );
+                let layout = system.create_layout();
+                (system, layout)
             }
+        };
+        let mut left = workspace.install_layout_mode(mode, system, new_layout);
+        // A parked tree was configured for the settings of its day.
+        workspace.apply_layout_settings(&self.layout_settings, display);
+        if parks && let Some(old_layout) = old_layout {
+            // Only the tree in use is kept; trees left over from an older
+            // file's other screen sizes would hold the same windows again.
+            for layout in retired {
+                if left.contains_layout(layout) {
+                    left.remove_layout(layout);
+                }
+            }
+            let parked = &mut workspace.parked_layouts;
+            parked.retain(|(parked_mode, ..)| *parked_mode != current_mode);
+            parked.push((current_mode, left, old_layout));
+        }
+
+        // A restored tree is as it was left: windows that have gone since
+        // come out of it, and ones that arrived go in after the selection.
+        let present = workspace.layout_system.windows(new_layout, WindowQuery::All);
+        for &wid in present.iter().filter(|wid| !window_order.contains(wid)) {
+            workspace.layout_system.update(WindowChange::Remove(wid));
+        }
+        for wid in window_order {
+            if !present.contains(&wid) {
+                workspace.layout_system.update(WindowChange::Add(new_layout, wid, None));
+            }
+            let participates =
+                !set_aside.contains(&wid) && !window_store.is_temporarily_unavailable(wid);
+            workspace.layout_system.set_window_participation(wid, participates);
         }
 
         if let LayoutSystemKind::Floating(system) = &mut workspace.layout_system {
@@ -663,6 +795,18 @@ impl LayoutEngine {
         }
 
         true
+    }
+
+    /// The next mode in `modes` after the workspace's current one, or the
+    /// first when the current one is not in the list, so a cycle started from
+    /// an unrelated layout is still predictable (LE-14). Two modes make a
+    /// toggle, more a cycle.
+    fn next_layout_mode(current: LayoutMode, modes: &[LayoutMode]) -> Option<LayoutMode> {
+        let next = modes
+            .iter()
+            .position(|mode| *mode == current)
+            .map_or(0, |index| (index + 1) % modes.len());
+        modes.get(next).copied()
     }
 
     fn response_for_raised_windows(raise_windows: Vec<WindowId>) -> EventResponse {
@@ -871,9 +1015,18 @@ impl LayoutEngine {
                 && !window_store.is_temporarily_unavailable(*wid)
         };
         let workspace = &self.workspaces[workspace_id];
+        // `preserve_focus_per_workspace` was declared, documented and
+        // defaulted on, but nothing read it (FO-07). Off, arriving falls
+        // through to the workspace's own selection; the last-used window is
+        // still recorded either way, so turning it back on resumes there.
+        let remembered = self.workspaces.settings.preserve_focus_per_workspace;
         preferred_focus_window
             .filter(belongs)
-            .or_else(|| workspace.last_focused().filter(belongs))
+            .or_else(|| {
+                remembered
+                    .then(|| self.recently_focused_member(workspace_id, belongs))
+                    .flatten()
+            })
             .or_else(|| {
                 let layout = workspace.active_layout()?;
                 workspace.layout_system.selected_window(layout).filter(belongs).or_else(|| {
@@ -891,6 +1044,24 @@ impl LayoutEngine {
                     .filter(|wid| floating.contains(wid))
                     .or_else(|| floating.first().copied())
             })
+    }
+
+    /// The most recently focused window still in the workspace, past the
+    /// last-focused one: when the window in use leaves -- sent to another
+    /// display or workspace -- focus goes back to the window used before it,
+    /// not to the tree's first (FO-05). With several Excel workbooks on one
+    /// display, the tree's choice was rarely the one in use.
+    fn recently_focused_member(
+        &self,
+        workspace_id: VirtualWorkspaceId,
+        belongs: impl Fn(&WindowId) -> bool,
+    ) -> Option<WindowId> {
+        let workspace = &self.workspaces[workspace_id];
+        workspace
+            .last_focused()
+            .into_iter()
+            .chain(workspace.focus_history().iter().copied())
+            .find(|wid| belongs(wid))
     }
 
     pub fn commit_workspace_focus(
@@ -1069,8 +1240,10 @@ impl LayoutEngine {
             } else {
                 let _ =
                     self.workspaces[ws_id].layout_system.focus(layout, Focus::Select(wid)).handled;
-                self.workspaces.set_last_focused_window(space, ws_id, Some(wid));
             }
+            // A floating window is used on its workspace like any other, and
+            // returning to the workspace goes back to it (FO-06).
+            self.workspaces.set_last_focused_window(space, ws_id, Some(wid));
         }
     }
 
@@ -1105,6 +1278,12 @@ impl LayoutEngine {
             engine.apply_focus_response(window_store, space, ws, layout, &response);
             response
         };
+        // `is_floating` describes the focused window, so a floating window
+        // normally makes directional focus walk the other floating windows.
+        // yabai kept directional focus to the tiling tree and reached
+        // floating windows another way, which is what this setting restores
+        // (FO-17).
+        let is_floating = is_floating && !self.layout_settings.directional_focus_skips_floating;
         let current = (space, ws_id, layout);
         let visible =
             |engine: &Self,
@@ -1153,6 +1332,12 @@ impl LayoutEngine {
         }
         if let Some(window) = previous {
             self.workspaces[ws_id].layout_system.focus(layout, Focus::Select(window));
+        }
+        // yabai resolved a direction inside one view: focus stopped at the
+        // edge of the tree, and a window changed display only when told to
+        // (`layout.move_across_displays = false`, FO-17).
+        if !self.layout_settings.move_across_displays {
+            return EventResponse::default();
         }
         if matches!(direction, Direction::Left | Direction::Right)
             && matches!(
@@ -1514,6 +1699,11 @@ impl LayoutEngine {
             self.floating_positions.remove_window(wid);
             self.forget_persisted_window(wid);
             self.evicted.remove(&wid);
+            // Gone for good; a window set aside keeps its place in the
+            // history for when it comes back.
+            for workspace in self.workspaces.workspaces.values_mut() {
+                workspace.forget_focus(|other| other == wid);
+            }
         }
 
         if self.focused_window == Some(wid) {
@@ -1969,7 +2159,7 @@ impl LayoutEngine {
                                 window_title: info.title.as_deref(),
                                 ax_role: info.ax_role.as_deref(),
                                 ax_subrole: info.ax_subrole.as_deref(),
-                                window_tags: None,
+                                ..Default::default()
                             },
                             false,
                         )
@@ -1992,19 +2182,15 @@ impl LayoutEngine {
                 let space = self.workspaces[effects.workspace_id].space;
                 self.debug_tree(space);
                 let wid = info.window_id;
-                self.window_layout_constraints.insert(
-                    wid,
-                    WindowLayoutConstraints {
-                        is_resizable: info.is_resizable,
-                        locked_width: info.current_size.width,
-                        locked_height: info.current_size.height,
-                        min_width: info.min_size.map_or(0.0, |s| s.width),
-                        min_height: info.min_size.map_or(0.0, |s| s.height),
-                        max_width: info.max_size.map_or(0.0, |s| s.width),
-                        max_height: info.max_size.map_or(0.0, |s| s.height),
-                    }
-                    .normalized(),
-                );
+                self.window_layout_constraints.observe(wid, WindowLayoutConstraints {
+                    is_resizable: info.is_resizable,
+                    locked_width: info.current_size.width,
+                    locked_height: info.current_size.height,
+                    min_width: info.min_size.map_or(0.0, |s| s.width),
+                    min_height: info.min_size.map_or(0.0, |s| s.height),
+                    max_width: info.max_size.map_or(0.0, |s| s.width),
+                    max_height: info.max_size.map_or(0.0, |s| s.height),
+                });
 
                 let target_workspace = effects.workspace_id;
                 let source_workspace = effects.source_workspace;
@@ -2139,6 +2325,7 @@ impl LayoutEngine {
                     if ws.last_focused().is_some_and(|wid| wid.pid == pid) {
                         ws.set_last_focused(None);
                     }
+                    ws.forget_focus(|wid| wid.pid == pid);
                 }
                 self.evicted.retain(|wid, _| wid.pid != pid);
                 self.prune_native_layouts();
@@ -2185,6 +2372,16 @@ impl LayoutEngine {
                 if self.floating.is_floating(wid) {
                     self.focused_window = Some(wid);
                     self.floating.set_last_focus(Some(wid));
+                    // Recorded only in the floating system's single app-wide
+                    // slot, a float's focus never reached what returning to
+                    // its workspace reads: on a display where everything
+                    // floats (MedEntry and Xcode), every Alt+1 raised Xcode
+                    // whatever had been used last (FO-06).
+                    if let Some(ws_id) =
+                        self.workspaces.workspace_for_window(window_store, space, wid)
+                    {
+                        self.workspaces.set_last_focused_window(space, ws_id, Some(wid));
+                    }
                 } else if let Some((ws_id, layout)) = self.workspaces.active_layout_for_space(space)
                 {
                     if !self.workspaces[ws_id].layout_system.contains_window(layout, wid) {
@@ -2346,6 +2543,17 @@ impl LayoutEngine {
             if let Some(window) = self.focused_window {
                 window_store.clear_floating_display_geometry(window);
             }
+            // The window's own place, not the command's: a command is issued
+            // from whatever display the pointer is on, and the window may be
+            // on the other one. Floating it used to take it out of the
+            // pointer's display's tree, leaving it tiled *and* floating on its
+            // own, with every arrange writing its tile frame back over the
+            // float; tiling it again put it in the wrong tree (`3646b88`).
+            let space = self
+                .focused_window
+                .and_then(|wid| window_store.workspace_for_window(wid))
+                .and_then(|workspace| self.workspaces.workspace_space(workspace))
+                .or(space);
             if space.is_some_and(|space| self.active_layout_mode_at(space) == LayoutMode::Floating)
             {
                 return EventResponse::default();
@@ -2381,10 +2589,18 @@ impl LayoutEngine {
                 // asserted again at the next space activation (WL-05).
                 window_store.set_user_floating(wid, false);
             } else {
+                // Out of every tree: a window is in at most one, and it is not
+                // necessarily the one the command's display shows.
+                self.remove_window_from_all_tiling_trees(wid);
                 if let Some(space) = space {
                     self.floating.add_active(space, wid.pid, wid);
-                    if let Some((ws_id, _)) = self.workspaces.active_layout_for_space(space) {
-                        self.workspaces[ws_id].layout_system.update(WindowChange::Remove(wid));
+                    let own = window_store
+                        .workspace_for_window(wid)
+                        .filter(|&workspace| {
+                            self.workspaces.workspace_space(workspace) == Some(space)
+                        })
+                        .or_else(|| self.workspaces.active_workspace(space));
+                    if let Some(ws_id) = own {
                         if options != ToggleWindowFloatingOptions::default()
                             && let (Some(center), Some(size), Some(current)) = (
                                 visible_space_frames.get(&space).map(|frame| frame.mid()),
@@ -2532,41 +2748,64 @@ impl LayoutEngine {
             }
             LayoutCommand::NextWindow | LayoutCommand::PrevWindow => {
                 let forward = matches!(command, LayoutCommand::NextWindow);
-                let windows = if let LayoutSystemKind::Floating(system) =
-                    &mut self.workspaces[workspace_id].layout_system
-                {
-                    system.cycle_windows(layout)
-                } else if is_floating {
-                    self.active_floating_windows_in_workspace(window_store, space)
-                } else {
-                    self.filter_active_workspace_windows(
-                        window_store,
-                        space,
-                        self.workspaces[workspace_id]
-                            .layout_system
-                            .windows(layout, WindowQuery::Visible),
-                    )
+                // yabai's `--focus stack.next`: step through the members of
+                // the selected stack, the hidden ones included. A stack shows
+                // one window at a time, so cycling the visible windows is
+                // cycling a list of one -- the last merge re-applied
+                // upstream's cycle through every visible window and the keys
+                // went dead in a stack (LE-13, decision 13). Outside a stack
+                // there is nothing to step through and nothing happens, and a
+                // floating window is in no stack.
+                if is_floating {
+                    return EventResponse::default();
+                }
+                let system = &self.workspaces[workspace_id].layout_system;
+                let Some(selected) = system.selected_window(layout) else {
+                    return EventResponse::default();
                 };
-                let focus_window = if let Some(idx) =
-                    windows.iter().position(|&w| Some(w) == self.focused_window)
+                let mut members: Vec<_> = match system {
+                    // A floating layout's tree is the layout, and it answers
+                    // for its own stack's members.
+                    LayoutSystemKind::Floating(floating) => {
+                        if floating.parent_of_selection_is_stacked(layout) {
+                            floating.cycle_windows(layout)
+                        } else {
+                            Vec::new()
+                        }
+                    }
+                    _ => system
+                        .windows(layout, WindowQuery::Stack(selected))
+                        .into_iter()
+                        .filter(|&window| system.window_participates(window))
+                        .collect(),
+                };
+                // A bsp leaf moves the member it shows to the end of its
+                // list, so its order changes with every step; a cycle needs
+                // one that holds still. bsp draws no tabs whose order this
+                // would contradict.
+                if matches!(system, LayoutSystemKind::Bsp(_)) {
+                    members.sort();
+                }
+                let members = self.filter_active_workspace_windows(window_store, space, members);
+                if members.is_empty() {
+                    return EventResponse::default();
+                }
+                let focus_window = match members
+                    .iter()
+                    .position(|&w| Some(w) == self.focused_window)
                 {
-                    let next = if forward {
-                        (idx + 1) % windows.len()
-                    } else {
-                        (idx + windows.len() - 1) % windows.len()
-                    };
-                    Some(windows[next])
-                } else {
-                    self.workspaces[workspace_id]
-                        .layout_system
-                        .selected_window(layout)
-                        .filter(|wid| windows.contains(wid))
-                        .or_else(|| windows.first().copied())
+                    Some(index) => {
+                        let step = if forward { 1 } else { members.len() - 1 };
+                        members[(index + step) % members.len()]
+                    }
+                    // Focus is elsewhere, on another display or in a float:
+                    // arriving at the stack lands on what it shows.
+                    None => members.iter().copied().find(|&w| w == selected).unwrap_or(members[0]),
                 };
                 let response = EventResponse {
                     changed: true,
-                    focus_window,
-                    raise_windows: focus_window.into_iter().collect(),
+                    focus_window: Some(focus_window),
+                    raise_windows: vec![focus_window],
                     ..Default::default()
                 };
                 self.apply_focus_response(window_store, space, workspace_id, layout, &response);
@@ -2600,13 +2839,21 @@ impl LayoutEngine {
                 EventResponse { changed, ..Default::default() }
             }
             LayoutCommand::MoveNode(direction) => {
+                // A move stops at the edge of the tree unless moves may carry
+                // on to the neighbouring display (FO-17); without one the
+                // layout behaves as if there were none.
                 let adjacent = self
-                    .next_space_for_direction(
-                        space,
-                        direction,
-                        visible_spaces,
-                        visible_space_frames,
-                    )
+                    .layout_settings
+                    .move_across_displays
+                    .then(|| {
+                        self.next_space_for_direction(
+                            space,
+                            direction,
+                            visible_spaces,
+                            visible_space_frames,
+                        )
+                    })
+                    .flatten()
                     .and_then(|space| {
                         let (workspace, layout) = self.workspaces.active_layout_for_space(space)?;
                         Some((space, workspace, layout))
@@ -2661,17 +2908,31 @@ impl LayoutEngine {
             | LayoutCommand::SwitchToWorkspace(_)
             | LayoutCommand::MoveWindowToWorkspace { .. }
             | LayoutCommand::SetWorkspaceLayout { .. }
+            | LayoutCommand::ToggleWorkspaceLayout(_)
             | LayoutCommand::CreateWorkspace
             | LayoutCommand::SwitchToLastWorkspace => EventResponse::default(),
-            // The fork's own commands (LE-12, LE-14, SP-14) come back with the
-            // layout-engine port; until then they are parsed and do nothing.
-            LayoutCommand::Rotate(_)
-            | LayoutCommand::Mirror(_)
-            | LayoutCommand::ToggleWorkspaceLayout(_)
-            | LayoutCommand::DestroyWorkspace => {
+            // SP-14 comes back with the reactor port; until then it is parsed
+            // and does nothing.
+            LayoutCommand::DestroyWorkspace => {
                 warn!(?command, "Not ported onto the merged layout engine yet; ignored");
                 EventResponse::default()
             }
+            // Only the tree layouts can turn (LE-12); the others answer
+            // `Unsupported`, which changes nothing.
+            LayoutCommand::Rotate(degrees) => EventResponse {
+                changed: self.workspaces[workspace_id]
+                    .layout_system
+                    .edit(layout, LayoutEdit::Rotate(degrees))
+                    .changed(),
+                ..EventResponse::default()
+            },
+            LayoutCommand::Mirror(axis) => EventResponse {
+                changed: self.workspaces[workspace_id]
+                    .layout_system
+                    .edit(layout, LayoutEdit::Mirror(axis))
+                    .changed(),
+                ..EventResponse::default()
+            },
             LayoutCommand::JoinWindow(_)
             | LayoutCommand::ConsumeOrExpelWindow(_)
             | LayoutCommand::UnjoinWindows
@@ -2851,9 +3112,33 @@ impl LayoutEngine {
         use crate::model::{HiddenWindowPlacement, HideCorner};
         let mut positions = HashMap::default();
         let center = screen.mid();
+        // A stored float frame is in global coordinates, which move with the
+        // display arrangement. One remembered beside a monitor that was main
+        // (x = -2193) was written back after the monitor left and the
+        // laptop's origin moved to 0: off screen, a sliver left by macOS
+        // (DC-50, `busy-absence`). A frame on no screen at all that rift did
+        // not park there goes on the screen showing the desktop, moved rather
+        // than resized. One the user left hanging off an edge is visible
+        // somewhere and stays where it is.
+        let off_every_screen = |rect: CGRect| {
+            all_screens.iter().chain([&screen]).all(|other| {
+                let width =
+                    (rect.max().x.min(other.max().x) - rect.origin.x.max(other.origin.x)).max(0.0);
+                let height =
+                    (rect.max().y.min(other.max().y) - rect.origin.y.max(other.origin.y)).max(0.0);
+                width <= 3.0 || height <= 3.0
+            })
+        };
         let floating_frame = |window, candidate: Option<CGRect>| {
             candidate
-                .filter(|rect| !HiddenWindowPlacement::is_hidden(screen, *rect, all_screens))
+                .and_then(|rect| {
+                    if !HiddenWindowPlacement::is_hidden(screen, rect, all_screens) {
+                        return Some(rect);
+                    }
+                    (off_every_screen(rect)
+                        && !HiddenWindowPlacement::is_parked(screen, rect, all_screens))
+                    .then(|| onto_screen(rect, screen))
+                })
                 .unwrap_or_else(|| {
                     let size = get_window_frame(window)
                         .map_or(CGSize::new(500.0, 500.0), |frame| frame.size);
@@ -3245,9 +3530,18 @@ impl LayoutEngine {
                     self.focused_window = None;
                     self.workspaces.set_last_focused_window(op_space, current_workspace_id, None);
 
-                    let remaining_windows =
-                        self.workspaces.windows_in_active_workspace(window_store, op_space);
-                    if let Some(&new_focus) = remaining_windows.first() {
+                    let new_focus = self
+                        .recently_focused_member(current_workspace_id, |wid| {
+                            window_store.workspace_for_window(*wid) == Some(current_workspace_id)
+                                && !window_store.is_temporarily_unavailable(*wid)
+                        })
+                        .or_else(|| {
+                            self.workspaces
+                                .windows_in_active_workspace(window_store, op_space)
+                                .first()
+                                .copied()
+                        });
+                    if let Some(new_focus) = new_focus {
                         return EventResponse {
                             changed: true,
                             layout_space: Some(op_space),
@@ -3287,20 +3581,30 @@ impl LayoutEngine {
             LayoutCommand::SwitchToLastWorkspace => {
                 self.switch_to_previous_workspace(window_store, context)
             }
-            LayoutCommand::SetWorkspaceLayout { workspace, mode } => {
-                let workspace_id = if let Some(index) = workspace {
-                    self.workspaces
+            LayoutCommand::SetWorkspaceLayout { .. } | LayoutCommand::ToggleWorkspaceLayout(_) => {
+                let workspace_id = match command {
+                    LayoutCommand::SetWorkspaceLayout { workspace: Some(index), .. } => self
+                        .workspaces
                         .resolve_workspace(context, &WorkspaceSelector::Index(*index))
-                        .map(|target| target.id)
-                } else {
-                    self.workspaces.active_workspace(space)
+                        .map(|target| target.id),
+                    _ => self.workspaces.active_workspace(space),
                 };
                 let Some(workspace_id) = workspace_id else {
                     return EventResponse::default();
                 };
                 let space = self.workspaces[workspace_id].space;
+                let mode = match command {
+                    LayoutCommand::SetWorkspaceLayout { mode, .. } => Some(*mode),
+                    LayoutCommand::ToggleWorkspaceLayout(modes) => {
+                        Self::next_layout_mode(self.workspaces[workspace_id].layout_mode(), modes)
+                    }
+                    _ => unreachable!(),
+                };
+                let Some(mode) = mode else {
+                    return EventResponse::default();
+                };
 
-                if !self.switch_workspace_layout_mode(window_store, space, workspace_id, *mode) {
+                if !self.switch_workspace_layout_mode(window_store, space, workspace_id, mode) {
                     return EventResponse::default();
                 }
 
@@ -3333,6 +3637,31 @@ impl LayoutEngine {
 
     pub fn workspaces_mut(&mut self) -> &mut WorkspaceStore { &mut self.workspaces }
 
+    /// Whether the app owning `window` already has another window tiled
+    /// (WL-06). `window` itself is excluded: by the time rules are evaluated
+    /// it may already sit in a tree, and counting it would make the app look
+    /// occupied to the very rule meant to place it, so `only_first_window`
+    /// would mean "never". App-wide rather than per desktop, and about the
+    /// trees rather than windows seen: closing every window and reopening
+    /// tiles again, and a splash screen that is never tiled cannot take the
+    /// slot. A window set aside in its tree -- minimized, hidden -- still
+    /// holds it.
+    fn app_has_tiled_window(&self, window: WindowId) -> bool {
+        self.workspaces.workspaces.values().any(|workspace| {
+            workspace.active_layout().is_some_and(|layout| {
+                workspace
+                    .layout_system
+                    .windows(layout, WindowQuery::All)
+                    .into_iter()
+                    .any(|other| {
+                        other != window
+                            && other.pid == window.pid
+                            && !self.is_window_floating(other)
+                    })
+            })
+        })
+    }
+
     pub(crate) fn assign_window_with_app_info<'a>(
         &mut self,
         window_store: &mut WindowStore,
@@ -3343,7 +3672,10 @@ impl LayoutEngine {
     ) -> Result<Option<AppRuleResult>, crate::model::virtual_workspace::WorkspaceError> {
         let mut decision = {
             let window = window_store.window(window_id).map(|window| &window.info);
+            let app_has_tiled_window =
+                self.app_rules.uses_only_first_window() && self.app_has_tiled_window(window_id);
             let context = WindowRuleContext {
+                app_has_tiled_window,
                 window_title: context
                     .window_title
                     .or_else(|| window.map(|info| info.title.as_str())),
@@ -3697,6 +4029,68 @@ impl LayoutEngine {
         true
     }
 
+    /// The layout mode of each of `space`'s workspaces, in workspace order.
+    pub fn layout_modes_on_space(&self, space: SpaceId) -> Vec<LayoutMode> {
+        self.workspaces
+            .existing_workspaces(space)
+            .into_iter()
+            .map(|(workspace, _)| self.workspaces[workspace].layout_mode())
+            .collect()
+    }
+
+    /// Puts a desktop's workspaces back on the layout modes they had, in the
+    /// order `layout_modes_on_space` reports them, and answers how many had
+    /// to change. For a desktop whose tree could not be put back after a
+    /// display returned: the tree carries the mode with it when it restores,
+    /// and nothing else does, so without this a stacked desktop came back
+    /// tiled (DC-13).
+    pub fn adopt_layout_modes_on_space(
+        &mut self,
+        window_store: &WindowStore,
+        space: SpaceId,
+        modes: &[LayoutMode],
+    ) -> usize {
+        let workspaces: Vec<_> = self
+            .workspaces
+            .existing_workspaces(space)
+            .into_iter()
+            .map(|(workspace, _)| workspace)
+            .collect();
+        workspaces
+            .into_iter()
+            .zip(modes)
+            .filter(|(workspace, mode)| {
+                self.switch_workspace_layout_mode(window_store, space, *workspace, **mode)
+            })
+            .count()
+    }
+
+    /// Every window in `space`'s trees, in tree order across the space's
+    /// workspaces, stack-hidden and set-aside members included; the space's
+    /// active floats follow. The order is what a graft of these windows into
+    /// another tree should reproduce.
+    pub fn windows_on_space_in_layout_order(&self, space: SpaceId) -> Vec<WindowId> {
+        let mut seen = HashSet::default();
+        let mut ordered = Vec::new();
+        for (workspace, _) in self.workspaces.existing_workspaces(space) {
+            let workspace = &self.workspaces[workspace];
+            let Some(layout) = workspace.active_layout() else {
+                continue;
+            };
+            for wid in workspace.layout_system.windows(layout, WindowQuery::All) {
+                if seen.insert(wid) {
+                    ordered.push(wid);
+                }
+            }
+        }
+        for wid in self.floating.active_windows(space) {
+            if seen.insert(wid) {
+                ordered.push(wid);
+            }
+        }
+        ordered
+    }
+
     pub fn workspace_name(
         &self,
         space: SpaceId,
@@ -3740,6 +4134,138 @@ impl LayoutEngine {
         {
             self.store_floating_position(assignment, window, frame);
         }
+    }
+
+    /// The smallest size rift has seen this window accept, when it has seen
+    /// one. Most apps declare no minimum -- TextEdit and Safari report none
+    /// -- so this inferred figure is what a resize is really clamped against,
+    /// and the only answer to "was that overlap the layout's arithmetic or
+    /// the app refusing its slot?" (`query windows` reports it).
+    pub fn observed_min_size(&self, window: WindowId) -> Option<CGSize> {
+        self.window_layout_constraints
+            .learnt_min
+            .get(&window)
+            .copied()
+            .filter(|size| size.width > 0.0 || size.height > 0.0)
+    }
+
+    /// The window was asked for `requested` and stayed at `observed`, which
+    /// the reactor has confirmed is a refusal rather than a slow app (LE-05:
+    /// only a second refused write, under a later transaction, counts).
+    /// Raises its minimum to what it insisted on, so the layout stops asking
+    /// for less and its neighbour gives way instead of being covered (LE-06).
+    /// Returns whether anything was learnt, which is the cue to lay out again.
+    pub fn note_observed_min_size(
+        &mut self,
+        window: WindowId,
+        requested: CGSize,
+        observed: CGSize,
+    ) -> bool {
+        let constraints = &mut self.window_layout_constraints;
+        let entry = constraints.learnt_min.entry(window).or_insert(CGSize::new(0.0, 0.0));
+        let mut grew = false;
+        if observed.width > requested.width + 1.0 && observed.width > entry.width + 0.5 {
+            entry.width = observed.width;
+            grew = true;
+        }
+        if observed.height > requested.height + 1.0 && observed.height > entry.height + 0.5 {
+            entry.height = observed.height;
+            grew = true;
+        }
+        let learnt = *entry;
+        if grew {
+            // A window the discovery pass has not described yet still gets
+            // its minimum; the next observation folds the record in.
+            let record = constraints.windows.entry(window).or_insert(WindowLayoutConstraints {
+                is_resizable: true,
+                ..WindowLayoutConstraints::default()
+            });
+            record.min_width = record.min_width.max(learnt.width);
+            record.min_height = record.min_height.max(learnt.height);
+            constraints.revision += 1;
+        }
+        grew
+    }
+
+    /// A window seen at a size other than the one it is locked to has
+    /// evidently resized, so it is not the fixed-size window it was observed
+    /// to be (LE-07).
+    ///
+    /// `is_resizable` comes from Accessibility when the window is found, and
+    /// a window that answers `false` is pinned to whatever size it had then:
+    /// `fixed_for_axis` returns the locked extent and the layout never asks
+    /// for another. Apps that build their window in stages, Electron ones
+    /// especially, can answer `false` while still doing it. A window that
+    /// really is fixed never changes size, so seeing one change is the proof
+    /// the observation was wrong, and the only proof there is: nothing reads
+    /// the attribute again.
+    pub fn note_window_resized(&mut self, window: WindowId, size: CGSize) -> bool {
+        let Some(&current) = self.window_layout_constraints.windows.get(&window) else {
+            return false;
+        };
+        let moved = (size.width - current.locked_width).abs() > 1.0
+            || (size.height - current.locked_height).abs() > 1.0;
+        if current.is_resizable || !moved {
+            return false;
+        }
+        self.window_layout_constraints.edit(window, |constraints| {
+            constraints.is_resizable = true;
+            constraints.locked_width = size.width;
+            constraints.locked_height = size.height;
+        })
+    }
+
+    /// Discards what was learnt about `window`'s minimum size (LE-07).
+    ///
+    /// A learnt minimum is self-reinforcing: the layout stops asking for less
+    /// than it, so the window is never seen smaller, so
+    /// `relax_observed_min_size` can never bring it down. One learnt from a
+    /// report that was not really a refusal is permanent. The user reaching
+    /// for an edge -- the grabbed window's or a neighbour's, since the
+    /// boundary between them is what moves -- is the moment to let it go: if
+    /// the app truly refuses, the refusal is learnt again after the drag.
+    /// `ax_min` is what the app itself declares, which is not in doubt and
+    /// stays; the record holds the larger of the two, so it is rebuilt from
+    /// the half that stays.
+    pub fn forget_observed_min_size(&mut self, window: WindowId, ax_min: Option<CGSize>) {
+        if self.window_layout_constraints.learnt_min.remove(&window).is_none() {
+            return;
+        }
+        self.window_layout_constraints.edit(window, |constraints| {
+            constraints.min_width = ax_min.map_or(0.0, |size| size.width);
+            constraints.min_height = ax_min.map_or(0.0, |size| size.height);
+        });
+    }
+
+    /// A window seen at `size` can evidently be that size, so a minimum above
+    /// it was wrong -- an app's minimum can change with its content -- and
+    /// comes down to match (LE-07). That holds for the minimum the app
+    /// declared too: rift reads it once, and an app whose minimum later
+    /// dropped pinned its window to the old one for good. Only on that
+    /// evidence: taking the floor away wholesale let the layout hand windows
+    /// slots their apps refused, and they overlapped (`826a0c1`, reverted
+    /// twice).
+    pub fn relax_observed_min_size(&mut self, window: WindowId, size: CGSize) {
+        if size.width <= 0.0 || size.height <= 0.0 {
+            return;
+        }
+        let constraints = &mut self.window_layout_constraints;
+        if let Some(learnt) = constraints.learnt_min.get_mut(&window) {
+            if size.width + 0.5 < learnt.width {
+                learnt.width = size.width;
+            }
+            if size.height + 0.5 < learnt.height {
+                learnt.height = size.height;
+            }
+        }
+        constraints.edit(window, |record| {
+            if size.width + 0.5 < record.min_width {
+                record.min_width = size.width;
+            }
+            if size.height + 0.5 < record.min_height {
+                record.min_height = size.height;
+            }
+        });
     }
 
     pub fn store_floating_position(
@@ -3789,6 +4315,15 @@ impl LayoutEngine {
         for (system, _) in self.native_layouts.values_mut() {
             system.update(WindowChange::Remove(to));
             system.update(WindowChange::Replace(from, to));
+        }
+        // A parked tree keeps the window's place for when the mode comes
+        // back; under the old identity the restore would drop it and add the
+        // new one after the selection, wherever that is.
+        for workspace in self.workspaces.workspaces.values_mut() {
+            for (_, system, _) in &mut workspace.parked_layouts {
+                system.update(WindowChange::Remove(to));
+                system.update(WindowChange::Replace(from, to));
+            }
         }
         // A live `to` identity can already be provisionally present when a saved `from` identity
         // is matched. Remove that projection before replacement; LayoutSystem::replace_window is
@@ -3840,7 +4375,7 @@ mod tests {
     use crate::common::config::{
         LayoutMode, LayoutSettings, VirtualWorkspaceSettings, WorkspaceSelector,
     };
-    use crate::layout_engine::systems::{Focus, WindowQuery};
+    use crate::layout_engine::systems::{Focus, GroupEdit, LayoutEdit, WindowQuery};
 
     #[test]
     fn simultaneous_suspensions_keep_workspace_owners_through_inactive_returns_and_mode_changes() {
@@ -4409,35 +4944,41 @@ mod tests {
         }
     }
 
-    #[cfg(feature = "pending-port")]
+    /// Admits `window` the way discovery does -- a live record in the store
+    /// and an assignment to the active workspace of `space` -- and adds it to
+    /// the layout. The merged engine tiles only admitted windows.
+    fn admit(engine: &mut LayoutEngine, store: &mut WindowStore, space: SpaceId, window: WindowId) {
+        store.insert_window(window, live_window(CGSize::new(500.0, 500.0)));
+        let workspace = engine.workspaces.active_workspace(space).expect("an active workspace");
+        assert!(engine.workspaces.assign_window_to_workspace(store, space, window, workspace));
+        let _ = engine.handle_event(store, LayoutEvent::WindowAdded(space, window));
+    }
+
     fn order_on(engine: &mut LayoutEngine, space: SpaceId) -> Vec<WindowId> {
         engine.windows_on_space_in_layout_order(space)
     }
 
-    #[cfg(feature = "pending-port")]
     fn swap_first_two(engine: &mut LayoutEngine, space: SpaceId) {
         let order = engine.windows_on_space_in_layout_order(space);
-        let workspace = engine.active_workspace(space).expect("an active workspace");
-        let layout = engine.workspace_layouts.active(workspace).expect("an active layout");
+        let (workspace, layout) =
+            engine.workspaces.active_layout_for_space(space).expect("an active layout");
         assert!(
-            engine.workspace_tree_mut(workspace).swap_windows(layout, order[0], order[1]),
+            engine.workspaces[workspace]
+                .layout_system
+                .edit(layout, LayoutEdit::Swap(order[0], order[1]))
+                .changed(),
             "the swap must take, or the test proves nothing"
         );
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A workspace keeps a tree per screen size, and going back to a size it
-    /// has a tree for used to reuse that tree as it was left. It was left the
-    /// last time the display was that size, so anything done since -- here, a
-    /// swap -- happened in a different tree and was simply undone.
-    ///
-    /// The size changes more often than it looks. Plugging in a display that
-    /// becomes main takes the menu bar off this one, which is a different
-    /// size, so every attach swapped a stale tree in and every detach swapped
-    /// the current one back. From the outside: a replug reorders the desktop
-    /// or turns a split round, the unplug always looks right, and no churn
-    /// record is involved at all. In the guest this was the most frequent
-    /// failure left in the matrix.
+    /// A workspace used to keep a tree per screen size, and going back to a
+    /// size it had a tree for reused that tree as it was left -- the last
+    /// time the display was that size -- so anything done since, here a
+    /// swap, was simply undone. Plugging in a display that becomes main takes
+    /// the menu bar off this one, which is a different size, so every attach
+    /// swapped a stale tree in and every detach swapped the current one back
+    /// (LE-03). One tree per workspace (decision 16) makes the size change
+    /// unable to do that; this pins that it still does not.
     #[test]
     fn going_back_to_a_screen_size_keeps_what_was_done_at_the_other_one() {
         let mut store = WindowStore::default();
@@ -4448,18 +4989,15 @@ mod tests {
 
         let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, with_menu_bar));
         for idx in 1..=4 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
+            admit(&mut engine, &mut store, space, WindowId::new(1, idx));
         }
         let original = order_on(&mut engine, space);
+        assert_eq!(original.len(), 4, "precondition: four tiled windows");
 
-        // A display attaches and this one loses the menu bar: a first visit to
-        // that size, so the current tree is carried over.
+        // A display attaches and this one loses the menu bar.
         let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, without_menu_bar));
         assert_eq!(order_on(&mut engine, space), original);
-        // Back to the first size once, so it has a tree remembered there.
+        // Back to the first size once, and away again.
         let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, with_menu_bar));
         let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, without_menu_bar));
 
@@ -4473,15 +5011,13 @@ mod tests {
         assert_eq!(
             order_on(&mut engine, space),
             rearranged,
-            "going back to a remembered screen size undid the rearrangement made at the other one"
+            "going back to a screen size undid the rearrangement made at the other one"
         );
     }
 
-    #[cfg(feature = "pending-port")]
     fn split_kinds(engine: &mut LayoutEngine, space: SpaceId) -> Vec<String> {
-        let workspace = engine.active_workspace(space).unwrap();
-        let layout = engine.workspace_layouts.active(workspace).unwrap();
-        let tree = engine.workspace_tree(workspace).container_tree(layout);
+        let (workspace, layout) = engine.workspaces.active_layout_for_space(space).unwrap();
+        let tree = engine.workspaces[workspace].layout_system.container_tree(layout);
         fn walk(n: &rift_protocol::ContainerTreeNode, out: &mut Vec<String>) {
             if !n.children.is_empty() {
                 out.push(format!("{:?}", n.layout_kind));
@@ -4495,33 +5031,27 @@ mod tests {
         out
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A split has to survive a first visit to a new screen size. Moving a
-    /// monitor to the other side of the laptop moves the Dock, the laptop's
-    /// usable width changes, and the workspace gets a copy of its tree for the
-    /// new size -- a copy in which two windows stacked one above the other
-    /// came out side by side (`rearranged-while-attached`).
+    /// A split has to survive a visit to a new screen size. Moving a monitor
+    /// to the other side of the laptop moves the Dock and changes the
+    /// laptop's usable width, and the copy of the tree made for the new size
+    /// came out with two windows that stood one above the other side by side
+    /// (LE-02, `rearranged-while-attached`). With one tree per workspace
+    /// (decision 16) there is no copy; the tree must still come through the
+    /// size change as it was.
     #[test]
     fn a_new_screen_size_copies_the_split_as_it_is() {
         let mut store = WindowStore::default();
-        let mut engine = LayoutEngine::new(
-            &VirtualWorkspaceSettings::default(),
-            &LayoutSettings {
-                mode: LayoutMode::Bsp,
-                ..LayoutSettings::default()
-            },
-            None,
-        );
+        let mut engine = LayoutEngine::new(&VirtualWorkspaceSettings::default(), &LayoutSettings {
+            mode: LayoutMode::Bsp,
+            ..LayoutSettings::default()
+        });
         let space = SpaceId::new(4);
         let _ = engine.handle_event(
             &mut store,
             LayoutEvent::SpaceExposed(space, CGSize::new(1387.0, 855.0)),
         );
         for idx in 1..=4 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
+            admit(&mut engine, &mut store, space, WindowId::new(1, idx));
         }
         // H(1, V(2, H(3, 4))): without 1 and 4, 2 stands above 3.
         for idx in [1, 4] {
@@ -4539,48 +5069,9 @@ mod tests {
             LayoutEvent::SpaceExposed(space, CGSize::new(1443.0, 855.0)),
         );
         let after = split_kinds(&mut engine, space);
-        assert_eq!(after, before, "the copy for the new size turned the split round");
+        assert_eq!(after, before, "the new screen size turned the split round");
     }
 
-    #[cfg(feature = "pending-port")]
-    /// The other half: per-size memory is meant to keep a size's own ratios,
-    /// and it must go on doing that when the arrangement itself is unchanged.
-    #[test]
-    fn a_screen_size_keeps_its_own_ratios_when_the_arrangement_is_the_same() {
-        let mut store = WindowStore::default();
-        let mut engine = test_engine();
-        let space = SpaceId::new(4);
-        let small = CGSize::new(1440.0, 900.0);
-        let large = CGSize::new(2560.0, 1440.0);
-
-        let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, small));
-        for idx in 1..=2 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
-        }
-        let workspace = engine.active_workspace(space).unwrap();
-        let small_layout = engine.workspace_layouts.active(workspace).unwrap();
-
-        let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, large));
-        let large_layout = engine.workspace_layouts.active(workspace).unwrap();
-        assert_ne!(
-            small_layout, large_layout,
-            "a first visit to a size gets its own tree"
-        );
-
-        // Same windows, same order: only a ratio could differ. Going back to
-        // the small size must find its own tree, not a copy of the large one.
-        let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, small));
-        assert_eq!(
-            engine.workspace_layouts.active(workspace),
-            Some(small_layout),
-            "an unchanged arrangement lost the tree remembered for its screen size"
-        );
-    }
-
-    #[cfg(feature = "pending-port")]
     /// A window pinned by a transient `is_resizable = false` is pinned for
     /// good: nothing re-reads the attribute, and `fixed_for_axis` then returns
     /// its locked extent for ever. Apps that build their window in stages can
@@ -4597,7 +5088,7 @@ mod tests {
             locked_height: 300.0,
             ..WindowLayoutConstraints::default()
         });
-        let pinned = *engine.window_layout_constraints.get(&wid).unwrap();
+        let pinned = *engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!(
             pinned.fixed_for_axis(true),
             Some(420.0),
@@ -4606,11 +5097,11 @@ mod tests {
 
         // Seeing it at that same size says nothing; it may really be fixed.
         assert!(!engine.note_window_resized(wid, CGSize::new(420.0, 300.0)));
-        assert!(!engine.window_layout_constraints.get(&wid).unwrap().is_resizable);
+        assert!(!engine.window_layout_constraints.windows.get(&wid).unwrap().is_resizable);
 
         // Seeing it at another size is proof it was never fixed.
         assert!(engine.note_window_resized(wid, CGSize::new(1100.0, 800.0)));
-        let freed = *engine.window_layout_constraints.get(&wid).unwrap();
+        let freed = *engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert!(freed.is_resizable);
         assert_eq!(
             freed.fixed_for_axis(true),
@@ -4619,7 +5110,6 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
     /// The window you grab is not the only one that constrains the drag. A
     /// tiled resize moves the boundary *between* two windows, so the grabbed
     /// window can only grow if its neighbour shrinks -- and a minimum wrongly
@@ -4644,7 +5134,7 @@ mod tests {
             CGSize::new(1400.0, 900.0)
         ));
         assert_eq!(
-            engine.window_layout_constraints.get(&neighbour).unwrap().min_width,
+            engine.window_layout_constraints.windows.get(&neighbour).unwrap().min_width,
             1400.0,
         );
 
@@ -4652,7 +5142,7 @@ mod tests {
         // because the grabbed window was never the constraint.
         engine.forget_observed_min_size(grabbed, None);
         assert_eq!(
-            engine.window_layout_constraints.get(&neighbour).unwrap().min_width,
+            engine.window_layout_constraints.windows.get(&neighbour).unwrap().min_width,
             1400.0,
             "the neighbour still holds the boundary where it was"
         );
@@ -4660,12 +5150,11 @@ mod tests {
         // Letting go of the neighbour's is what frees the drag.
         engine.forget_observed_min_size(neighbour, None);
         assert_eq!(
-            engine.window_layout_constraints.get(&neighbour).unwrap().min_width,
+            engine.window_layout_constraints.windows.get(&neighbour).unwrap().min_width,
             0.0,
         );
     }
 
-    #[cfg(feature = "pending-port")]
     /// A declared minimum the window is seen below was wrong, and comes down to
     /// what was seen; one it is only seen at stays.
     #[test]
@@ -4680,26 +5169,27 @@ mod tests {
         });
 
         engine.relax_observed_min_size(wid, CGSize::new(500.0, 600.0));
-        let kept = engine.window_layout_constraints.get(&wid).unwrap();
+        let kept = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!((kept.min_width, kept.min_height), (500.0, 300.0));
 
         engine.relax_observed_min_size(wid, CGSize::new(380.0, 600.0));
-        let lowered = engine.window_layout_constraints.get(&wid).unwrap();
+        let lowered = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!((lowered.min_width, lowered.min_height), (380.0, 300.0));
 
         // A report with no size says nothing about what the window can be.
         engine.relax_observed_min_size(wid, CGSize::new(0.0, 0.0));
-        let same = engine.window_layout_constraints.get(&wid).unwrap();
+        let same = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!((same.min_width, same.min_height), (380.0, 300.0));
     }
 
-    #[cfg(feature = "pending-port")]
     /// A learnt minimum is self-reinforcing. The layout stops asking for less
     /// than it, so the window is never seen smaller, so `relax_observed_min_size`
     /// -- which only fires on seeing one smaller -- can never bring it down.
     /// One learnt from a report that was not a refusal is therefore permanent,
     /// and the window has a few pixels of travel in it for the rest of its
-    /// life. Reaching for its edge has to be able to clear it.
+    /// life. Reaching for its edge has to be able to clear it. The app's own
+    /// figure survives an observation, which rewrites the record from what
+    /// the app declares, and so does what was learnt.
     #[test]
     fn a_learnt_minimum_can_be_let_go_of_but_the_apps_own_cannot() {
         let mut engine = test_engine();
@@ -4723,12 +5213,23 @@ mod tests {
             ),
             "a window that came back bigger than it was asked for teaches a minimum"
         );
-        let learnt = engine.window_layout_constraints.get(&wid).unwrap();
+        let learnt = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!((learnt.min_width, learnt.min_height), (1200.0, 900.0));
+        assert_eq!(engine.observed_min_size(wid), Some(CGSize::new(1200.0, 900.0)));
+
+        // The app describing the window again does not unlearn it.
+        engine.window_layout_constraints.observe(wid, WindowLayoutConstraints {
+            is_resizable: true,
+            min_width: ax_min.width,
+            min_height: ax_min.height,
+            ..WindowLayoutConstraints::default()
+        });
+        let observed = engine.window_layout_constraints.windows.get(&wid).unwrap();
+        assert_eq!((observed.min_width, observed.min_height), (1200.0, 900.0));
 
         // Nothing can relax it, because nothing will ever ask for less.
         engine.relax_observed_min_size(wid, CGSize::new(1200.0, 900.0));
-        let stuck = engine.window_layout_constraints.get(&wid).unwrap();
+        let stuck = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!(
             (stuck.min_width, stuck.min_height),
             (1200.0, 900.0),
@@ -4737,15 +5238,15 @@ mod tests {
 
         // Reaching for the edge lets the learnt half go, and keeps the app's.
         engine.forget_observed_min_size(wid, Some(ax_min));
-        let freed = engine.window_layout_constraints.get(&wid).unwrap();
+        let freed = engine.window_layout_constraints.windows.get(&wid).unwrap();
         assert_eq!(
             (freed.min_width, freed.min_height),
             (ax_min.width, ax_min.height),
             "what rift inferred goes; what the app itself reported stays"
         );
+        assert_eq!(engine.observed_min_size(wid), None);
     }
 
-    #[cfg(feature = "pending-port")]
     /// A desktop whose tree cannot be put back after a display returns is
     /// left on whatever mode the fresh desktop was made with. The record
     /// keeps the modes; this is what puts them back.
@@ -4755,7 +5256,7 @@ mod tests {
         let window_store = crate::model::WindowStore::default();
         let space = SpaceId::new(1);
         let workspaces: Vec<_> = engine
-            .virtual_workspace_manager_mut()
+            .workspaces
             .list_workspaces(space)
             .into_iter()
             .map(|(workspace, _)| workspace)
@@ -4783,34 +5284,13 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
-    fn build_three_spaces() -> (
-        Vec<SpaceId>,
-        HashMap<SpaceId, CGPoint>,
-        SpaceId,
-        SpaceId,
-        SpaceId,
-    ) {
-        let left = SpaceId::new(1);
-        let right = SpaceId::new(2);
-        let middle = SpaceId::new(3);
-
-        let mut centers = HashMap::default();
-        centers.insert(left, CGPoint::new(0.0, 0.0));
-        centers.insert(right, CGPoint::new(4000.0, 0.0));
-        centers.insert(middle, CGPoint::new(2000.0, 0.0));
-
-        (vec![left, right, middle], centers, left, middle, right)
-    }
-
-    #[cfg(feature = "pending-port")]
     /// The rule that replaced chasing window titles. See
     /// `AppWorkspaceRule::only_first_window`.
     #[test]
     fn only_first_window_tiles_one_window_and_floats_the_rest() {
         let mut settings = VirtualWorkspaceSettings::default();
         settings.app_rules = vec![
-            AppWorkspaceRule {
+            crate::common::config::AppWorkspaceRule {
                 app_id: Some("com.example.Mail".into()),
                 floating: false,
                 only_first_window: true,
@@ -4820,14 +5300,14 @@ mod tests {
             // Stands in for a float-by-default catch-all. Both rules set one
             // matcher, so the tie goes to the earlier one and this only gets a
             // window the rule above declined.
-            AppWorkspaceRule {
+            crate::common::config::AppWorkspaceRule {
                 ax_role: Some("AXWindow".into()),
                 floating: true,
                 manage: Some(true),
                 ..Default::default()
             },
         ];
-        let mut engine = LayoutEngine::new(&settings, &LayoutSettings::default(), None);
+        let mut engine = LayoutEngine::new(&settings, &LayoutSettings::default());
         let mut window_store = WindowStore::default();
         let space = SpaceId::new(91);
         let _ = engine.handle_event(
@@ -4836,6 +5316,7 @@ mod tests {
         );
 
         let observe = |engine: &mut LayoutEngine, store: &mut WindowStore, window: WindowId| {
+            store.insert_window(window, live_window(CGSize::new(300.0, 200.0)));
             let _ = engine.handle_event(
                 store,
                 LayoutEvent::windows_observed(
@@ -4868,6 +5349,7 @@ mod tests {
             !engine.floating.is_floating(main),
             "the first window should tile"
         );
+        assert!(engine.is_window_tiled(main), "and be in the tree");
 
         // Everything after it is a draft, a message, a Page Info.
         let draft = WindowId::new(7, 2);
@@ -4900,16 +5382,18 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
+    /// The sibling of upstream's rule-reapplication behaviour: with no rule
+    /// naming the workspace, a reload must leave the mode alone. `layout.mode`
+    /// is what a workspace is born with, not a standing instruction to put it
+    /// back. Upstream's reload compares the mode its settings resolve to
+    /// before and after, which keeps a runtime choice the same way the fork's
+    /// rules-only reload did; this pins it.
     #[test]
     fn update_virtual_workspace_settings_keeps_a_runtime_layout_choice() {
-        // The sibling of the test above: with no rule naming the workspace, a
-        // reload must leave the mode alone. `layout.mode` is what a workspace
-        // is born with, not a standing instruction to put it back.
         let mut window_store = WindowStore::default();
         let mut engine = test_engine();
         let space = SpaceId::new(7);
-        let workspace_list = engine.virtual_workspace_manager_mut().list_workspaces(space);
+        let workspace_list = engine.workspaces.list_workspaces(space);
         let (workspace_id, _) = workspace_list[0].clone();
         let _ = engine.handle_event(
             &mut window_store,
@@ -4925,10 +5409,7 @@ mod tests {
             },
         );
         assert_eq!(
-            engine
-                .virtual_workspace_manager()
-                .workspace_info(space, workspace_id)
-                .map(|ws| ws.layout_mode()),
+            engine.workspaces.workspace_info(space, workspace_id).map(|ws| ws.layout_mode()),
             Some(LayoutMode::Stack),
             "precondition: the runtime command should have switched the mode"
         );
@@ -4937,26 +5418,36 @@ mod tests {
         // in the config arrives.
         let settings = VirtualWorkspaceSettings::default();
         assert!(settings.workspace_rules.is_empty());
-        engine.update_virtual_workspace_settings(&window_store, &settings);
+        let plan = engine.workspaces.plan_settings(&settings).expect("a plan for the defaults");
+        engine.update_virtual_workspace_settings(&window_store, &settings, plan);
 
         assert_eq!(
-            engine
-                .virtual_workspace_manager()
-                .workspace_info(space, workspace_id)
-                .map(|ws| ws.layout_mode()),
+            engine.workspaces.workspace_info(space, workspace_id).map(|ws| ws.layout_mode()),
             Some(LayoutMode::Stack),
             "a reload with no matching rule must not reset the mode to layout.mode"
         );
     }
 
-    #[cfg(feature = "pending-port")]
     fn tree_on(engine: &LayoutEngine, space: SpaceId) -> String {
-        let workspace = engine.active_workspace(space).expect("an active workspace");
-        let layout = engine.workspace_layouts.active(workspace).expect("an active layout");
-        engine.workspace_tree(workspace).draw_tree(layout)
+        let (workspace, layout) =
+            engine.workspaces.active_layout_for_space(space).expect("an active layout");
+        engine.workspaces[workspace].layout_system.draw_tree(layout)
     }
 
-    #[cfg(feature = "pending-port")]
+    /// The windows of `space`'s tree that take part in the layout, sorted.
+    fn tiled_on(engine: &LayoutEngine, space: SpaceId) -> Vec<WindowId> {
+        let (workspace, layout) =
+            engine.workspaces.active_layout_for_space(space).expect("an active layout");
+        let system = &engine.workspaces[workspace].layout_system;
+        let mut windows: Vec<_> = system
+            .windows(layout, WindowQuery::All)
+            .into_iter()
+            .filter(|&window| system.window_participates(window))
+            .collect();
+        windows.sort();
+        windows
+    }
+
     fn toggle_bsp_stack(engine: &mut LayoutEngine, store: &mut WindowStore, space: SpaceId) {
         let _ = engine.handle_virtual_workspace_command(
             store,
@@ -4965,13 +5456,7 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
-    /// bsp -> stack -> bsp used to rebuild the bsp tree from the stack's
-    /// windows: the one on top, then the rest in window-id order. Anything
-    /// arranged by hand came back scrambled -- two windows swapped places --
-    /// and every split and ratio was lost. The tree that was left comes back.
-    #[test]
-    fn toggling_bsp_to_stack_and_back_restores_the_tree() {
+    fn bsp_with_three_windows() -> (LayoutEngine, WindowStore, SpaceId) {
         let mut store = WindowStore::default();
         let mut engine = test_engine();
         let space = SpaceId::new(4);
@@ -4988,54 +5473,54 @@ mod tests {
             },
         );
         for idx in 1..=3 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
+            admit(&mut engine, &mut store, space, WindowId::new(1, idx));
         }
+        (engine, store, space)
+    }
+
+    /// bsp -> stack -> bsp used to rebuild the bsp tree from the stack's
+    /// windows: the one on top, then the rest in window-id order. Anything
+    /// arranged by hand came back scrambled -- two windows swapped places --
+    /// and every split and ratio was lost. The tree that was left comes back
+    /// (LE-04), and `workspace toggle-layout` is what cycles the modes
+    /// (LE-14).
+    #[test]
+    fn toggling_bsp_to_stack_and_back_restores_the_tree() {
+        let (mut engine, mut store, space) = bsp_with_three_windows();
         swap_first_two(&mut engine, space);
+        let (workspace, layout) = engine.workspaces.active_layout_for_space(space).unwrap();
+        assert!(
+            engine.workspaces[workspace]
+                .layout_system
+                .edit(layout, LayoutEdit::Resize {
+                    amount: 0.2,
+                    orientation: ResizeOrientation::Horizontal,
+                })
+                .changed(),
+            "a ratio away from even, so a rebuilt tree cannot pass for the old one"
+        );
         let order = order_on(&mut engine, space);
         let tree = tree_on(&engine, space);
 
         toggle_bsp_stack(&mut engine, &mut store, space);
+        assert_eq!(engine.active_layout_mode_at(space), LayoutMode::Stack);
         assert_ne!(tree_on(&engine, space), tree, "precondition: now a stack");
         toggle_bsp_stack(&mut engine, &mut store, space);
+        assert_eq!(engine.active_layout_mode_at(space), LayoutMode::Bsp);
 
         assert_eq!(order_on(&mut engine, space), order);
         assert_eq!(tree_on(&engine, space), tree);
     }
 
-    #[cfg(feature = "pending-port")]
     /// Windows that come and go while the workspace is a stack are reconciled
     /// into the restored tree: the closed one leaves it, the new one joins.
     #[test]
     fn a_restored_tree_follows_windows_that_came_and_went_meanwhile() {
-        let mut store = WindowStore::default();
-        let mut engine = test_engine();
-        let space = SpaceId::new(4);
-        let _ = engine.handle_event(
-            &mut store,
-            LayoutEvent::SpaceExposed(space, CGSize::new(1920.0, 1080.0)),
-        );
-        let _ = engine.handle_virtual_workspace_command(
-            &mut store,
-            space,
-            &LayoutCommand::SetWorkspaceLayout {
-                workspace: None,
-                mode: LayoutMode::Bsp,
-            },
-        );
-        for idx in 1..=3 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
-        }
+        let (mut engine, mut store, space) = bsp_with_three_windows();
 
         toggle_bsp_stack(&mut engine, &mut store, space);
         let _ = engine.handle_event(&mut store, LayoutEvent::WindowRemoved(WindowId::new(1, 2)));
-        let _ =
-            engine.handle_event(&mut store, LayoutEvent::WindowAdded(space, WindowId::new(1, 4)));
+        admit(&mut engine, &mut store, space, WindowId::new(1, 4));
         toggle_bsp_stack(&mut engine, &mut store, space);
 
         let mut windows = order_on(&mut engine, space);
@@ -5047,54 +5532,48 @@ mod tests {
         ]);
     }
 
-    #[cfg(feature = "pending-port")]
-    /// A window taken out of the tree but left assigned -- a ghost the reactor
-    /// untiled, a window in native fullscreen -- is not given a tile again by
-    /// a toggle, in either direction. Rebuilding from the assignments put
+    /// A window taken out of the tree but left assigned -- a ghost untiled,
+    /// a window in native fullscreen -- is not given a tile again by a
+    /// toggle, in either direction. Rebuilding from the assignments put
     /// Spotify's closed window back beside Zen at every toggle (2026-10-15).
+    /// Under decision 14 a ghost is suspended instead, keeping its slot: the
+    /// toggle carries it, still set aside, into each tree in turn.
     #[test]
     fn a_toggle_does_not_retile_a_window_taken_out_of_the_tree() {
-        let mut store = WindowStore::default();
-        let mut engine = test_engine();
-        let space = SpaceId::new(4);
-        let _ = engine.handle_event(
-            &mut store,
-            LayoutEvent::SpaceExposed(space, CGSize::new(1920.0, 1080.0)),
-        );
-        let _ = engine.handle_virtual_workspace_command(
-            &mut store,
-            space,
-            &LayoutCommand::SetWorkspaceLayout {
-                workspace: None,
-                mode: LayoutMode::Bsp,
-            },
-        );
-        for idx in 1..=3 {
-            let _ = engine.handle_event(
-                &mut store,
-                LayoutEvent::WindowAdded(space, WindowId::new(1, idx)),
-            );
-        }
-        let ghost = WindowId::new(1, 2);
-        let _ = engine.handle_event(&mut store, LayoutEvent::WindowRemovedPreserveFloating(ghost));
-        let workspace = engine.active_workspace(space).expect("an active workspace");
+        let (mut engine, mut store, space) = bsp_with_three_windows();
+        admit(&mut engine, &mut store, space, WindowId::new(1, 4));
+        let untiled = WindowId::new(1, 2);
+        let suspended = WindowId::new(1, 4);
+        let _ =
+            engine.handle_event(&mut store, LayoutEvent::WindowRemovedPreserveFloating(untiled));
+        let _ = engine.handle_event(&mut store, LayoutEvent::WindowSuspended(suspended));
+        let workspace = engine.workspaces.active_workspace(space).expect("an active workspace");
         assert!(
-            engine
-                .virtual_workspace_manager()
-                .workspace_windows(&store, space, workspace)
-                .contains(&ghost),
+            store.workspace_windows(workspace).contains(&untiled),
             "precondition: untiled, but still assigned"
+        );
+        assert!(
+            !store.is_temporarily_unavailable(suspended),
+            "precondition: only the tree knows"
         );
 
         for _ in 0..3 {
             toggle_bsp_stack(&mut engine, &mut store, space);
-            let mut windows = order_on(&mut engine, space);
-            windows.sort();
-            assert_eq!(windows, vec![WindowId::new(1, 1), WindowId::new(1, 3)]);
+            assert_eq!(tiled_on(&engine, space), vec![
+                WindowId::new(1, 1),
+                WindowId::new(1, 3)
+            ]);
+            assert!(
+                !order_on(&mut engine, space).contains(&untiled),
+                "the untiled window stays out of every tree"
+            );
+            assert!(
+                order_on(&mut engine, space).contains(&suspended),
+                "the suspended one keeps its slot"
+            );
         }
     }
 
-    #[cfg(feature = "pending-port")]
     /// A stored float frame is in global coordinates, which move with the
     /// display arrangement. One remembered beside a monitor that was main
     /// (x = -2193) was written back after the monitor left and the laptop's
@@ -5111,6 +5590,7 @@ mod tests {
 
         let _ =
             engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(space, screen.size));
+        window_store.insert_window(float, live_window(CGSize::new(656.0, 422.0)));
         let _ = engine.handle_event(
             &mut window_store,
             LayoutEvent::windows_observed(
@@ -5120,10 +5600,10 @@ mod tests {
                 None,
             ),
         );
-        engine.mark_window_floating(float);
-        let workspace = engine.virtual_workspace_manager().active_workspace(space).unwrap();
+        engine.floating.add_floating(float);
+        let workspace = engine.workspaces.active_workspace(space).unwrap();
         let stale = CGRect::new(CGPoint::new(-2193.0, 861.0), CGSize::new(656.0, 422.0));
-        engine.store_floating_position(space, workspace, float, stale);
+        engine.store_floating_position(workspace, float, stale);
 
         let gaps = engine.layout_settings.gaps.effective_for_display(None);
         // No live frame: the window is on a desktop nobody was showing.
@@ -5132,8 +5612,6 @@ mod tests {
             space,
             screen,
             &gaps,
-            0.0,
-            Default::default(),
             Default::default(),
             |_| None,
             &[screen],
@@ -5148,9 +5626,26 @@ mod tests {
             "written off the screen: {written:?}"
         );
         assert_eq!(written.size, stale.size, "moved, not resized");
+
+        // One the user left hanging over the screen's edge is visible, and
+        // stays where it was put.
+        let hanging = CGRect::new(CGPoint::new(1100.0, 300.0), CGSize::new(656.0, 422.0));
+        engine.store_floating_position(workspace, float, hanging);
+        let frames: HashMap<WindowId, CGRect> = engine
+            .calculate_layout_with_virtual_workspaces(
+                &window_store,
+                space,
+                screen,
+                &gaps,
+                Default::default(),
+                |_| None,
+                &[screen],
+            )
+            .into_iter()
+            .collect();
+        assert_eq!(frames.get(&float), Some(&hanging));
     }
 
-    #[cfg(feature = "pending-port")]
     /// `preserve_focus_per_workspace` was declared, documented and defaulted
     /// on, but nothing read it: arriving on a workspace always returned to the
     /// window last used there. It is a real switch now, so turning it off has
@@ -5163,7 +5658,7 @@ mod tests {
                 ..VirtualWorkspaceSettings::default()
             };
             let mut window_store = WindowStore::default();
-            let mut engine = LayoutEngine::new(&settings, &LayoutSettings::default(), None);
+            let mut engine = LayoutEngine::new(&settings, &LayoutSettings::default());
             let space = SpaceId::new(96);
             let screen = CGRect::new(CGPoint::new(0.0, 0.0), CGSize::new(1000.0, 1000.0));
             let pid: pid_t = 5154;
@@ -5172,45 +5667,33 @@ mod tests {
 
             let _ = engine
                 .handle_event(&mut window_store, LayoutEvent::SpaceExposed(space, screen.size));
+            for wid in [wid1, wid2] {
+                window_store.insert_window(wid, live_window(CGSize::new(500.0, 500.0)));
+            }
             let _ = engine.handle_event(
                 &mut window_store,
                 LayoutEvent::windows_observed(
                     space,
                     pid,
                     vec![
-                        WindowLayoutInfo {
-                            window_id: wid1,
-                            title: None,
-                            ax_role: None,
-                            ax_subrole: None,
-                            is_resizable: true,
-                            current_size: CGSize::new(500.0, 500.0),
-                            min_size: None,
-                            max_size: None,
-                        },
-                        WindowLayoutInfo {
-                            window_id: wid2,
-                            title: None,
-                            ax_role: None,
-                            ax_subrole: None,
-                            is_resizable: true,
-                            current_size: CGSize::new(500.0, 500.0),
-                            min_size: None,
-                            max_size: None,
-                        },
+                        window_layout_info(wid1, CGSize::new(500.0, 500.0)),
+                        window_layout_info(wid2, CGSize::new(500.0, 500.0)),
                     ],
                     None,
                 ),
             );
 
             // Last used is w2; the tree's selection is left on w1.
-            let workspace = engine.active_workspace(space).unwrap();
+            let workspace = engine.workspaces.active_workspace(space).unwrap();
             let _ = engine.handle_event(&mut window_store, LayoutEvent::WindowFocused(space, wid2));
-            if let Some(layout) = engine.workspace_layouts.active(workspace) {
-                let _ = engine.workspace_tree_mut(workspace).select_window(layout, wid1);
+            if let Some(layout) = engine.workspaces[workspace].active_layout() {
+                let _ = engine.workspaces[workspace]
+                    .layout_system
+                    .focus(layout, Focus::Select(wid1))
+                    .handled;
             }
             assert_eq!(
-                engine.virtual_workspace_manager().last_focused_window(space, workspace),
+                engine.workspaces.last_focused_window(space, workspace),
                 Some(wid2),
                 "the remembered window is recorded either way"
             );
@@ -5230,7 +5713,6 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
     /// Three windows of one app (Excel, as reported), used in `order`. Once the
     /// last one leaves, focus has to go back to the window used before it, not
     /// to whichever the tree offers. With a single remembered window it was
@@ -5242,6 +5724,9 @@ mod tests {
         let pid: pid_t = 5155;
         let _ =
             engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(space, screen.size));
+        for idx in 1..=3 {
+            window_store.insert_window(WindowId::new(pid, idx), live_window(screen.size));
+        }
         let _ = engine.handle_event(
             &mut window_store,
             LayoutEvent::windows_observed(
@@ -5264,7 +5749,6 @@ mod tests {
         (engine, window_store)
     }
 
-    #[cfg(feature = "pending-port")]
     /// A display where everything floats (Xcode and the app it runs, as
     /// reported): focusing one floating window after another has to leave the
     /// workspace remembering the second, or returning to the display goes back
@@ -5273,9 +5757,9 @@ mod tests {
     fn focusing_a_floating_window_is_remembered_by_its_workspace() {
         let space = SpaceId::new(100);
         let (mut engine, mut window_store) = three_windows_used_in_order(space, [1, 2]);
-        let workspace = engine.active_workspace(space).unwrap();
+        let workspace = engine.workspaces.active_workspace(space).unwrap();
         for idx in 1..=3 {
-            engine.mark_window_floating(WindowId::new(5155, idx));
+            engine.floating.add_floating(WindowId::new(5155, idx));
         }
 
         let _ = engine.handle_event(
@@ -5284,12 +5768,11 @@ mod tests {
         );
 
         assert_eq!(
-            engine.virtual_workspace_manager().last_focused_window(space, workspace),
+            engine.workspaces.last_focused_window(space, workspace),
             Some(WindowId::new(5155, 3))
         );
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn window_sent_to_another_workspace_hands_focus_to_the_one_used_before_it() {
         let space = SpaceId::new(97);
@@ -5313,7 +5796,6 @@ mod tests {
         assert_eq!(response.focus_window, Some(WindowId::new(5155, 2)));
     }
 
-    #[cfg(feature = "pending-port")]
     #[test]
     fn window_sent_to_another_display_leaves_the_one_used_before_it_to_return_to() {
         let space = SpaceId::new(98);
@@ -5322,7 +5804,7 @@ mod tests {
         let (mut engine, mut window_store) = three_windows_used_in_order(space, [1, 3]);
         let size = CGSize::new(1000.0, 1000.0);
         let _ = engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(other, size));
-        let workspace = engine.active_workspace(space).unwrap();
+        let workspace = engine.workspaces.active_workspace(space).unwrap();
 
         let _ = engine.move_window_to_space(
             &mut window_store,
@@ -5338,7 +5820,8 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "pending-port")]
+    /// A floating-mode workspace with `count` windows at known frames, the
+    /// first two joined into a stack.
     fn floating_stack_fixture(
         count: u32,
     ) -> (
@@ -5351,19 +5834,18 @@ mod tests {
     ) {
         let mut settings = LayoutSettings::default();
         settings.mode = LayoutMode::Floating;
-        let mut engine = LayoutEngine::new(&VirtualWorkspaceSettings::default(), &settings, None);
+        let mut engine = LayoutEngine::new(&VirtualWorkspaceSettings::default(), &settings);
         let mut store = WindowStore::default();
         let space = SpaceId::new(99);
         let _ = engine.handle_event(
             &mut store,
             LayoutEvent::SpaceExposed(space, CGSize::new(1000., 800.)),
         );
-        let (workspace, layout) = engine.workspace_and_layout(space).unwrap();
+        let (workspace, layout) = engine.workspaces.active_layout_for_space(space).unwrap();
         let windows: Vec<_> = (1..=count).map(|index| WindowId::new(42, index)).collect();
         for (index, &wid) in windows.iter().enumerate() {
-            let _ = engine.handle_event(&mut store, LayoutEvent::WindowAdded(space, wid));
+            admit(&mut engine, &mut store, space, wid);
             engine.store_floating_position(
-                space,
                 workspace,
                 wid,
                 CGRect::new(
@@ -5373,25 +5855,29 @@ mod tests {
             );
         }
         let _ = engine.handle_event(&mut store, LayoutEvent::WindowFocused(space, windows[0]));
-        let tree = engine.workspace_tree_mut(workspace);
-        tree.join_selection_with_direction(layout, Direction::Right);
-        tree.apply_stacking_to_parent_of_selection(
+        let tree = &mut engine.workspaces[workspace].layout_system;
+        tree.edit(layout, LayoutEdit::Group(GroupEdit::Join(Direction::Right)))
+            .discard();
+        tree.edit(
             layout,
-            crate::common::config::default_stack_orientation(),
-        );
+            LayoutEdit::Group(GroupEdit::Stack(
+                crate::common::config::default_stack_orientation(),
+            )),
+        )
+        .discard();
         (engine, store, space, workspace, layout, windows)
     }
 
-    #[cfg(feature = "pending-port")]
     /// The hidden members of a stack are the whole point of next/prev: a stack
     /// shows one window at a time, so cycling the *visible* set is cycling a
     /// list of one. An upstream merge once reinstated exactly that and the
-    /// keys went dead, which is what this guards.
+    /// keys went dead, which is what this guards (LE-13, decision 13). And
+    /// outside a stack there is nothing to step through.
     #[test]
     fn next_previous_cycle_the_hidden_members_of_a_stack() {
         let mut settings = LayoutSettings::default();
         settings.mode = LayoutMode::Stack;
-        let mut engine = LayoutEngine::new(&VirtualWorkspaceSettings::default(), &settings, None);
+        let mut engine = LayoutEngine::new(&VirtualWorkspaceSettings::default(), &settings);
         let mut store = WindowStore::default();
         let space = SpaceId::new(77);
         let _ = engine.handle_event(
@@ -5400,18 +5886,93 @@ mod tests {
         );
         let windows: Vec<_> = (1..=3).map(|index| WindowId::new(7, index)).collect();
         for &wid in &windows {
-            let _ = engine.handle_event(&mut store, LayoutEvent::WindowAdded(space, wid));
+            admit(&mut engine, &mut store, space, wid);
         }
         let _ = engine.handle_event(&mut store, LayoutEvent::WindowFocused(space, windows[0]));
 
-        let mut step = |command| {
+        let step = |engine: &mut LayoutEngine, store: &mut WindowStore, command| {
             engine
-                .handle_command(&mut store, Some(space), &[space], &HashMap::default(), command)
+                .handle_command(store, Some(space), &[space], &HashMap::default(), command)
                 .focus_window
         };
-        assert_eq!(step(LayoutCommand::NextWindow), Some(windows[1]));
-        assert_eq!(step(LayoutCommand::NextWindow), Some(windows[2]));
-        assert_eq!(step(LayoutCommand::NextWindow), Some(windows[0]));
-        assert_eq!(step(LayoutCommand::PrevWindow), Some(windows[2]));
+        for (command, expected) in [
+            (LayoutCommand::NextWindow, windows[1]),
+            (LayoutCommand::NextWindow, windows[2]),
+            (LayoutCommand::NextWindow, windows[0]),
+            (LayoutCommand::PrevWindow, windows[2]),
+        ] {
+            assert_eq!(step(&mut engine, &mut store, command), Some(expected));
+        }
+
+        // The same windows side by side are no stack, and the keys do
+        // nothing rather than walk the screen.
+        let _ = engine.handle_virtual_workspace_command(
+            &mut store,
+            space,
+            &LayoutCommand::SetWorkspaceLayout {
+                workspace: None,
+                mode: LayoutMode::Bsp,
+            },
+        );
+        let _ = engine.handle_event(&mut store, LayoutEvent::WindowFocused(space, windows[0]));
+        assert_eq!(step(&mut engine, &mut store, LayoutCommand::NextWindow), None);
+        assert_eq!(step(&mut engine, &mut store, LayoutCommand::PrevWindow), None);
+        assert_eq!(engine.focused_window(), Some(windows[0]));
+    }
+
+    /// The floating layout's stacks cycle the same way, and stepping through
+    /// them moves no window.
+    #[test]
+    fn floating_next_previous_cycle_members_without_moving_them() {
+        let (mut engine, mut store, space, workspace, _layout, windows) = floating_stack_fixture(3);
+        let anchor = engine.get_floating_position(workspace, windows[0]);
+        for (command, expected) in [
+            (LayoutCommand::NextWindow, windows[1]),
+            (LayoutCommand::NextWindow, windows[0]),
+            (LayoutCommand::PrevWindow, windows[1]),
+        ] {
+            let response = engine.handle_command(
+                &mut store,
+                Some(space),
+                &[space],
+                &HashMap::default(),
+                command,
+            );
+            assert_eq!(response.focus_window, Some(expected));
+            assert_eq!(engine.get_floating_position(workspace, expected), anchor);
+        }
+    }
+
+    /// A floating rule reapplied to a joined window keeps its membership, its
+    /// stacked parent and its remembered frame. In a floating layout there is
+    /// nothing for "make it float" to move: the tree is the layout (LE-15).
+    #[test]
+    fn floating_rule_reapplication_preserves_joined_membership_and_frames() {
+        let (mut engine, mut store, space, workspace, layout, windows) = floating_stack_fixture(2);
+        let (a, b) = (windows[0], windows[1]);
+        let focused = engine.get_floating_position(workspace, a).unwrap();
+        for wid in [a, b, a] {
+            let _ = engine.handle_event(
+                &mut store,
+                LayoutEvent::WindowObserved(space, ResolvedWindow {
+                    info: window_layout_info(wid, focused.size),
+                    effects: AppRuleEffects {
+                        source_workspace: Some(workspace),
+                        workspace_id: workspace,
+                        names_workspace: false,
+                        floating: true,
+                        position: None,
+                        size: None,
+                        focus: false,
+                        was_rule_floating: false,
+                    },
+                }),
+            );
+            let tree = &engine.workspaces[workspace].layout_system;
+            assert!(!engine.floating.is_floating(wid));
+            assert!(tree.contains_window(layout, wid));
+            assert!(tree.parent_of_selection_is_stacked(layout));
+            assert_eq!(engine.get_floating_position(workspace, wid), Some(focused));
+        }
     }
 }

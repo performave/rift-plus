@@ -3186,10 +3186,15 @@ impl Reactor {
             id: window_id,
             is_floating: self.layout_manager.layout_engine.is_window_floating(window_id),
             is_tiled: self.layout_manager.layout_engine.is_window_tiled(window_id),
-            // The app's declared minimum. The smallest size rift has seen the
-            // window accept joins it with the layout-engine port, which brings
-            // the inferred minimums back (LE-05).
-            min_size: window_state.info.min_size,
+            // The app's own declared minimum where it gives one, and otherwise
+            // the smallest size rift has seen the window accept. Most apps
+            // declare nothing -- TextEdit and Safari both report none -- so
+            // without the inferred figure this field would be empty in
+            // practice and could settle no argument about an overlap.
+            min_size: window_state
+                .info
+                .min_size
+                .or_else(|| self.layout_manager.layout_engine.observed_min_size(window_id)),
             externally_managed,
             is_focused: self.main_window() == Some(window_id),
             layout_position: None,

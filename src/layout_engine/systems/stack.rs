@@ -672,6 +672,7 @@ impl StackLayoutSystem {
             new,
             screen,
             gaps,
+            false,
         );
     }
 

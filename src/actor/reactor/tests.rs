@@ -906,10 +906,12 @@ fn layout_commands_follow_active_display_space_across_active_displays() {
     let source = WindowId::new(1, 1);
     let target_a = WindowId::new(1, 2);
     let target_b = WindowId::new(1, 3);
+    let source_b = WindowId::new(1, 4);
     let windows = [
         (source, WindowServerId::new(101), left_space, left),
         (target_a, WindowServerId::new(102), right_space, right),
         (target_b, WindowServerId::new(103), right_space, right),
+        (source_b, WindowServerId::new(104), left_space, left),
     ];
 
     reactor.handle_event(space_state_event(vec![left, right], vec![
@@ -936,6 +938,12 @@ fn layout_commands_follow_active_display_space_across_active_displays() {
         reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
     }
 
+    // `next_window` steps through a stack and nothing else (LE-13), so the
+    // command space shows one for the command to land on.
+    reactor.handle_test_layout_command(LayoutCommand::SetWorkspaceLayout {
+        workspace: None,
+        mode: LayoutMode::Stack,
+    });
     reactor.handle_test_layout_event(LayoutEvent::WindowFocused(right_space, target_a));
 
     assert_eq!(reactor.workspace_command_space(), Some(left_space));
@@ -947,11 +955,16 @@ fn layout_commands_follow_active_display_space_across_active_displays() {
 
     reactor.handle_test_layout_command(LayoutCommand::NextWindow);
 
-    assert_eq!(
-        reactor.layout_manager.layout_engine.focused_window(),
-        Some(source),
+    let landed = reactor.layout_manager.layout_engine.focused_window();
+    assert!(
+        landed.is_some_and(|window| [source, source_b].contains(&window)),
         "non-workspace layout commands should follow the active display space"
     );
+    // And there it steps through the stack, to the member it was not showing.
+    reactor.handle_test_layout_command(LayoutCommand::NextWindow);
+    let stepped = reactor.layout_manager.layout_engine.focused_window();
+    assert!(stepped.is_some_and(|window| [source, source_b].contains(&window)));
+    assert_ne!(stepped, landed, "the stack's hidden member is part of the cycle");
 }
 
 #[test]
@@ -1155,8 +1168,28 @@ fn ordinary_focus_keeps_warp_in_raise_request() {
                     Some((window, reactor.window_center_on_known_screen(window)?))
                 })
                 .collect();
-            reactor.handle_test_layout_command(LayoutCommand::NextWindow);
+            // `next_window` steps through a stack only (LE-13); the other
+            // modes take an ordinary directional focus from window 2 towards
+            // window 1, wherever the mode put it.
+            let (from, to) = (centers[&WindowId::new(1, 2)], centers[&WindowId::new(1, 1)]);
+            let direction = if (to.x - from.x).abs() >= (to.y - from.y).abs() {
+                if to.x < from.x {
+                    Direction::Left
+                } else {
+                    Direction::Right
+                }
+            } else if to.y < from.y {
+                Direction::Up
+            } else {
+                Direction::Down
+            };
+            reactor.handle_test_layout_command(if mode == LayoutMode::Stack {
+                LayoutCommand::NextWindow
+            } else {
+                LayoutCommand::MoveFocus(direction)
+            });
             let target = reactor.layout_manager.layout_engine.focused_window().unwrap();
+            assert_eq!(target, WindowId::new(1, 1), "{mode:?}: focus moved");
             let center = centers[&target];
 
             let request = next_raise(&mut raise_rx);

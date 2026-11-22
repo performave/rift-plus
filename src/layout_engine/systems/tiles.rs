@@ -402,6 +402,7 @@ pub(super) fn resize_window(
         new,
         screen,
         gaps,
+        false,
     ) {
         set_frame_from_resize(tiles, node, old, new, screen);
     }

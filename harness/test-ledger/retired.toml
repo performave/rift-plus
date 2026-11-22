@@ -32,3 +32,13 @@
 #
 # Every baseline test under `from` is then looked for by the same name under
 # `to`, however much its body changed. A test not found there is still a loss.
+
+[[retired]]
+test = "rift_wm::layout_engine::engine::tests::a_screen_size_keeps_its_own_ratios_when_the_arrangement_is_the_same"
+reason = "Decision 16 (2026-11-22) takes upstream's one layout tree per workspace, so a screen size has no tree, and no ratios, of its own to keep (LE-03 retires). What the per-size trees were there for -- an arrangement surviving a size change and the way back -- is pinned with the one tree by going_back_to_a_screen_size_keeps_what_was_done_at_the_other_one and a_new_screen_size_copies_the_split_as_it_is; the laptop-versus-monitor case is the display archive's, gated by the display-churn matrix."
+replacement = "rift_wm::layout_engine::engine::tests::going_back_to_a_screen_size_keeps_what_was_done_at_the_other_one"
+
+[[retired]]
+test = "rift_wm::layout_engine::systems::bsp::tests::a_copied_layout_leaves_each_window_one_leaf_in_the_copy"
+reason = "Decision 16 (2026-11-22) retires the per-size copies (LE-02): nothing copies a tree for a new screen size any more. Upstream's clone_layout is a deep copy, both sides keeping their windows, which its own clone_preserves_arrangement_and_selection and cloned_stacks_replace_and_remove_all_members assert, so a copy that moved the windows out of its source would now be the bug. The split surviving a size change is pinned by the engine's a_new_screen_size_copies_the_split_as_it_is, and one leaf per window within a tree by the four LE-01 bsp tests."
+replacement = "rift_wm::layout_engine::engine::tests::a_new_screen_size_copies_the_split_as_it_is"

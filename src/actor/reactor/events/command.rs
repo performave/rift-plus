@@ -54,7 +54,10 @@ impl Reactor {
                 .or(command_space),
             _ => command_space,
         };
-        let workspace_layout = matches!(cmd, LayoutCommand::SetWorkspaceLayout { .. });
+        let workspace_layout = matches!(
+            cmd,
+            LayoutCommand::SetWorkspaceLayout { .. } | LayoutCommand::ToggleWorkspaceLayout(_)
+        );
         let workspace_create = matches!(cmd, LayoutCommand::CreateWorkspace);
         info!(?cmd);
         let moves_workspace_membership = matches!(cmd, LayoutCommand::MoveWindowToWorkspace { .. });
@@ -73,9 +76,9 @@ impl Reactor {
                 | LayoutCommand::SwitchToWorkspace(_)
                 | LayoutCommand::SwitchToLastWorkspace => (true, true, true),
                 LayoutCommand::MoveWindowToWorkspace { follow, .. } => (true, follow, follow),
-                LayoutCommand::SetWorkspaceLayout { .. } | LayoutCommand::CreateWorkspace => {
-                    (true, false, true)
-                }
+                LayoutCommand::SetWorkspaceLayout { .. }
+                | LayoutCommand::ToggleWorkspaceLayout(_)
+                | LayoutCommand::CreateWorkspace => (true, false, true),
                 _ => (false, false, false),
             };
         if matches!(

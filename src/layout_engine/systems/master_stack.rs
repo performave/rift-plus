@@ -568,6 +568,8 @@ impl LayoutSystem for MasterStackLayoutSystem {
             | LayoutEdit::Group(_)
             | LayoutEdit::Rebalance
             | LayoutEdit::ToggleOrientation => EditResult::from(self.distribute_regions(layout)),
+            // Two regions with a policy for each, not a tree to turn (LE-12).
+            LayoutEdit::Rotate(_) | LayoutEdit::Mirror(_) => EditResult::Unsupported,
         }
     }
 }

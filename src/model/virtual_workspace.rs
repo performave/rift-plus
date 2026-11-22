@@ -14,7 +14,7 @@ use crate::common::config::{
 use crate::common::log::trace_misc;
 use crate::layout_engine::systems::{self, LayoutSystemKind};
 use crate::layout_engine::workspaces::WorkspaceLayoutState;
-use crate::layout_engine::{Direction, LayoutId, LayoutSystem};
+use crate::layout_engine::{Direction, LayoutId};
 use crate::model::WindowStore;
 use crate::model::app_rules::{AppRuleDecision, AppRuleEffects, AppRuleRejection, AppRuleResult};
 use crate::sys::screen::SpaceId;
@@ -212,12 +212,29 @@ pub struct VirtualWorkspace {
     #[serde(default)]
     pub rule_overridden: bool,
     last_focused: Option<WindowId>,
+    /// Windows focused here, most recent first (FO-05). `last_focused` is
+    /// cleared the moment its window leaves the workspace, and without this
+    /// the fallback was whichever window the tree lists first -- with several
+    /// windows of one app, rarely the one that was in use before. Runtime
+    /// only: after a restart the ids would name other windows.
+    #[serde(skip)]
+    focus_history: Vec<WindowId>,
     #[serde(default = "default_layout_system_kind")]
     pub layout_system: LayoutSystemKind,
     #[serde(default)]
     pub layout_mode: LayoutMode,
     #[serde(default)]
     pub(crate) layout_state: WorkspaceLayoutState,
+    /// The tree this workspace had in each tiling mode it has since left,
+    /// with that tree's layout (LE-04). Switching modes builds the new mode
+    /// from a flat list of windows, so a round trip bsp -> stack -> bsp lost
+    /// every split and ratio and put the windows back in insertion order:
+    /// two windows that had never been touched swapped places. Coming back
+    /// restores the tree that was left instead. Runtime only: a restart
+    /// restores the mode the workspace was saved in, and the others start
+    /// over.
+    #[serde(skip)]
+    pub(crate) parked_layouts: Vec<(LayoutMode, LayoutSystemKind, LayoutId)>,
 }
 
 fn default_layout_system_kind() -> LayoutSystemKind {
@@ -235,9 +252,11 @@ impl VirtualWorkspace {
             display_manually_selected: false,
             rule_overridden: false,
             last_focused: None,
+            focus_history: Vec::new(),
             layout_system,
             layout_mode: mode,
             layout_state: WorkspaceLayoutState::default(),
+            parked_layouts: Vec::new(),
         }
     }
 
@@ -247,16 +266,34 @@ impl VirtualWorkspace {
         self.layout_state.ensure_active(size, &mut self.layout_system);
     }
 
+    /// A fresh tree for `mode`. The engine switches modes through
+    /// `install_layout_mode` instead, which hands back the tree it replaces
+    /// so that coming back to the mode can restore it (LE-04).
+    #[cfg(test)]
     pub(crate) fn replace_layout_mode(
         &mut self,
         mode: LayoutMode,
         settings: &LayoutSettings,
     ) -> LayoutId {
-        self.layout_mode = mode;
-        self.layout_system = Self::create_layout_system(mode, settings);
-        let layout = self.layout_system.create_layout();
-        self.layout_state.replace(layout);
+        use crate::layout_engine::LayoutSystem;
+
+        let mut system = Self::create_layout_system(mode, settings);
+        let layout = system.create_layout();
+        let _ = self.install_layout_mode(mode, system, layout);
         layout
+    }
+
+    /// Puts the workspace in `mode` with `layout` of `system` as its tree,
+    /// and returns the system it had.
+    pub(crate) fn install_layout_mode(
+        &mut self,
+        mode: LayoutMode,
+        system: LayoutSystemKind,
+        layout: LayoutId,
+    ) -> LayoutSystemKind {
+        self.layout_mode = mode;
+        self.layout_state.replace(layout);
+        std::mem::replace(&mut self.layout_system, system)
     }
 
     pub fn layout_mode(&self) -> LayoutMode { self.layout_mode }
@@ -324,14 +361,33 @@ impl VirtualWorkspace {
         self.layout_system = saved.layout_system;
         self.layout_mode = saved.layout_mode;
         self.layout_state = saved.layout_state;
+        // Trees left in other modes belonged to the arrangement being
+        // replaced.
+        self.parked_layouts.clear();
     }
 
     pub fn set_last_focused(&mut self, window_id: Option<WindowId>) {
         self.last_focused = window_id;
+        if let Some(window_id) = window_id {
+            self.focus_history.retain(|wid| *wid != window_id);
+            self.focus_history.insert(0, window_id);
+            self.focus_history.truncate(FOCUS_HISTORY_LEN);
+        }
     }
 
     pub fn last_focused(&self) -> Option<WindowId> { self.last_focused }
+
+    /// Most recent first. May name windows that have since left the
+    /// workspace; callers check membership.
+    pub fn focus_history(&self) -> &[WindowId] { &self.focus_history }
+
+    /// Drops windows that are gone for good from the history.
+    pub(crate) fn forget_focus(&mut self, gone: impl Fn(WindowId) -> bool) {
+        self.focus_history.retain(|&wid| !gone(wid));
+    }
 }
+
+const FOCUS_HISTORY_LEN: usize = 16;
 
 /// Current ownership is never inferred from home intent. A departed display can
 /// remember its presentation without keeping a foreign workspace in its active slot.
@@ -1559,6 +1615,15 @@ impl WorkspaceStore {
         }
     }
 
+    /// Windows focused in the workspace, most recent first, including ones
+    /// that have since left it.
+    pub fn focus_history(&self, space: SpaceId, workspace_id: VirtualWorkspaceId) -> &[WindowId] {
+        match self.workspaces.get(workspace_id) {
+            Some(workspace) if workspace.space == space => workspace.focus_history(),
+            _ => &[],
+        }
+    }
+
     pub fn workspace_info(
         &self,
         space: SpaceId,
@@ -1578,6 +1643,14 @@ impl WorkspaceStore {
             }
             if contained_from {
                 workspace.set_last_focused(Some(to));
+            }
+            if workspace.focus_history.contains(&from) {
+                workspace.focus_history.retain(|wid| *wid != to);
+                for wid in &mut workspace.focus_history {
+                    if *wid == from {
+                        *wid = to;
+                    }
+                }
             }
         }
     }
@@ -1759,6 +1832,7 @@ impl WorkspaceStore {
                 ax_role,
                 ax_subrole,
                 window_tags: None,
+                app_has_tiled_window: false,
             },
         );
         self.apply_app_rule_decision(window_store, window_id, space, decision, false)
