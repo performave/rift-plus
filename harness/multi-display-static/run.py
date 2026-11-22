@@ -55,10 +55,10 @@ VM_SSH = os.path.join(REPO, "scripts", "vm-ssh")
 BASELINES = os.path.join(PKG, "baseline")
 GUEST_OUT = "rift-harness/multi-display-static-out"
 BUDGET = [480]   # seconds a locked run may spend measuring; --budget
-GROUPS = ["moves", "select-h", "select-v", "hidpi", "setmain"]
+GROUPS = ["moves", "select-h", "select-o", "select-v", "select-d", "hidpi", "setmain"]
 # How a full run is split into locked runs: "+" joins groups that share one,
 # each batch well under the ten minutes a locked run may take.
-BATCHES = "moves,select-h,select-v,hidpi+setmain"
+BATCHES = "moves,select-h,select-o,select-v,select-d,hidpi+setmain"
 
 
 def say(msg=""):
@@ -136,24 +136,17 @@ def run_group(group):
     env.setdefault("HX_TIMEOUT", "1200")
     batch = [g for g in group.split("+") if g]
     say("== %s: waiting for the guest (HX_LOCK_WAIT=%s), then a few minutes" % (group, env["HX_LOCK_WAIT"]))
-    # vm-exec runs from a private copy taken now. bash reads a script as it
-    # executes it, so an edit to scripts/vm-exec while this waits in its queue
-    # (it has happened twice in one evening) has the waiting process carry on
-    # in the middle of the new file; the copy cannot change under it. The
-    # lock and the queue are shared /tmp paths, so the copy queues with
-    # everyone else exactly as the original does. This file goes over under a
-    # name of its own, which gives the guest job its own launchd label and log
-    # instead of sharing hx-run with every other harness's run.py.
-    private = tempfile.mkdtemp(prefix="mds-vm-exec-")
-    for name in ("vm-exec", "vm-ssh"):
-        shutil.copy2(os.path.join(REPO, "scripts", name), os.path.join(private, name))
-    script = os.path.join(private, "multi_display_static.py")
+    # This file goes over under a name of its own, which gives the guest job
+    # its own launchd label and log instead of sharing hx-run with every other
+    # harness's run.py. The name keeps "multi-display-static" in the path,
+    # which is what the lead's reservation schedule in vm-exec matches on.
+    private = tempfile.mkdtemp(prefix="mds-")
+    script = os.path.join(private, "multi-display-static.py")
     shutil.copy2(THIS, script)
-    env["RIFT_REPO"] = REPO
     # Streamed through, and read: vm-exec says when rift was dead before the
     # run (it restarts it) and when this run left it dead, which makes the
     # recording worthless however clean it looks.
-    proc = subprocess.Popen([os.path.join(private, "vm-exec"), "--push", PKG, script, "--measure", "+".join(batch),
+    proc = subprocess.Popen([VM_EXEC, "--push", PKG, script, "--measure", "+".join(batch),
                              "--token", token, "--budget", str(BUDGET[0])],
                             env=env, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     died, restarted = False, False

@@ -1,0 +1,2589 @@
+{
+ "aborted": "unmeasurable: could not put b back on A (C)",
+ "group": "hidpi",
+ "meta": {
+  "environment": {
+   "displays": {
+    "A": {
+     "at": [
+      0,
+      0
+     ],
+     "main": true,
+     "scale": "1x",
+     "size": [
+      2147,
+      1168
+     ],
+     "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008",
+     "visible": [
+      0,
+      31,
+      2147,
+      1137
+     ]
+    },
+    "B": {
+     "at": [
+      -1920,
+      0
+     ],
+     "main": false,
+     "scale": "1x",
+     "size": [
+      1920,
+      1080
+     ],
+     "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5",
+     "visible": [
+      56,
+      31,
+      1864,
+      1049
+     ]
+    }
+   },
+   "dock": {
+    "autohide": "0",
+    "orientation": "left"
+   },
+   "menu_bar_autohide": "0"
+  },
+  "found": {
+   "arrangement": {
+    "A": [
+     0,
+     0,
+     2147,
+     1168,
+     true,
+     1.0
+    ],
+    "B": [
+     -1920,
+     0,
+     1920,
+     1080,
+     false,
+     1.0
+    ]
+   },
+   "config": {
+    "settings.layout.move_across_displays": false
+   },
+   "frames": {
+    "A": [
+     0,
+     31,
+     2147,
+     1137
+    ],
+    "B": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   },
+   "modes": {
+    "A": "bsp",
+    "B": "bsp"
+   },
+   "persistent": {
+    "A": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "B": [
+     -1920.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "versions": {
+   "macos": "27.2 (26B123)",
+   "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "rift_cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "running": "0.5.10-plus.9"
+  }
+ },
+ "problems": [],
+ "rift_restarted_before": false,
+ "seconds": 48,
+ "steps": [
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "tiled-a",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-b",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-c",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SETUP",
+   "notes": [],
+   "result": {
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "windows a on A, b on A, c on A, d on A, tiled a,b,c"
+  },
+  {
+   "checks": [
+    {
+     "detail": "None",
+     "name": "C-is-2x",
+     "ok": false
+    },
+    {
+     "detail": "window server bounds [2147, 0, 2560, 1440]",
+     "name": "C-sized-in-points",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "rift-frame-in-points",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "A-B-unmoved",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "HD-attach",
+   "notes": [],
+   "result": {
+    "C": {
+     "cg": [
+      0,
+      0,
+      2560,
+      1440
+     ],
+     "frame": [
+      0,
+      31,
+      2560,
+      1409
+     ],
+     "scale": null
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "a 1280x720 display at 2x attached right of A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "b [2152, 36, 2550, 1399], C's tiling area [2152, 36, 2550, 1399]",
+     "name": "lone-tile-fills-C-in-points",
+     "ok": false
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:C} --window-id {idx:b}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-tile-to-C",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       571,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       5,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(c,b))"
+    },
+    "landed": "C",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "C",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        1127
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,c)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        2550,
+        1399
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "tiled b from 1x A to 2x C"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-C-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-C-after-return",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:A} --window-id {idx:b}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-tile-to-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       2550,
+       1399
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        571,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,b))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "tiled b from 2x C back to 1x A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:C} --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-float-to-C",
+   "notes": [
+    "rebuilt the tree on A was h(a,v(c,b))"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(b,c))"
+    },
+    "float": [
+     952,
+     494,
+     656,
+     422
+    ],
+    "landed": "C",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "C"
+    },
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [
+       "d"
+      ],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d from 1x A to 2x C"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:A} --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-float-to-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {},
+     "mode": "bsp",
+     "placeholders": 1,
+     "tree": "_"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d from 2x C back to 1x A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-right-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(b,c))"
+    },
+    "float": [
+     952,
+     494,
+     656,
+     422
+    ],
+    "landed": "C",
+    "moved": true,
+    "picked": "C",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "C"
+    },
+    "plain_meaning": "C",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [
+       "d"
+      ],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d right from A, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-left-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(b,c))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "B"
+    },
+    "plain_meaning": "B",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d left from A, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-left-C",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {},
+     "mode": "bsp",
+     "placeholders": 1,
+     "tree": "_"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d left from C, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-right-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {},
+     "mode": "bsp",
+     "placeholders": 1,
+     "tree": "_"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d right from B, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --index 0 --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-index-0",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(b,c))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "B"
+    },
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d to index 0, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --index 1 --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-index-1",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d to index 1, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-C",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --index 2 --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-index-2",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "b": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(b,c))"
+    },
+    "float": [
+     952,
+     494,
+     656,
+     422
+    ],
+    "landed": "C",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "C"
+    },
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [
+       "d"
+      ],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d to index 2, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --index 3 --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "HD-move-index-3",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "floating d to index 3, three displays"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction left",
+   "error": null,
+   "exit": 0,
+   "id": "HD-focus-left-C",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A",
+    "plain_meaning": "A"
+   },
+   "title": "display focus left from C, three displays"
+  },
+  {
+   "checks": [],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "HD-detach",
+   "notes": [],
+   "result": {},
+   "title": "the 2x display detached again"
+  }
+ ]
+}

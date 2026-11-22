@@ -19,7 +19,7 @@ the `hidpi` group attaches for its own steps.
 
 From the rift checkout on the host. The host side runs each batch of groups
 as one locked run in the guest through `scripts/vm-exec` (`HX_LOCK_WAIT`,
-default 14400 s, queues behind the other harnesses); a full baseline is four
+default 14400 s, queues behind the other harnesses); a full baseline is six
 locked runs, each well under ten minutes, and other work runs in between.
 
 ```bash
@@ -38,12 +38,11 @@ HX_LOCK_WAIT=14400 scripts/vm-exec --push harness/multi-display-static \
 
 Run the host side in the background or with a long timeout: it waits for the
 lock, and killing `vm-exec` while the guest job runs releases the lock under a
-live job. The host side runs a private copy of `scripts/vm-exec` (and
-`vm-ssh`) taken at launch, because bash reads a script as it executes it and
-an edit to `scripts/vm-exec` while a run waits in the queue made the waiting
-process carry on in the middle of the new file; it also sends `run.py` under
-its own name, so its guest job has its own launchd label and log rather than
-sharing `hx-run` with every other harness's `run.py`. The guest writes each group to
+live job. The host side sends `run.py` under its own name,
+`multi-display-static.py`, so its guest job has its own launchd label and
+log rather than sharing `hx-run` with every other harness's `run.py`; the
+name keeps `multi-display-static` in the script path, which is what the
+lead's reservation schedule (`/tmp/rift-vm-exec.reserve`) matches on. The guest writes each group to
 `~/rift-harness/multi-display-static-out/<group>.json`, tagged with a token
 the host checks, so a stale file is never mistaken for this run's.
 
@@ -69,19 +68,20 @@ plainly beside A.
 
 | group | what | run time |
 |---|---|---|
-| `moves` | `display move-window` by uuid, index and direction, tiled and floating, the focused window by default; `move-mouse-to-index/uuid`; per-display layout modes across moves; `layout move-node` at the layout edge, crossing off and on; the "current display" with focus and pointer on different displays; a tile too big for B, three attempts each at two sizes | 112 s (44 steps, 418 checks) |
-| `select-h` | the selection matrix with B beside A: left and top-aligned (as found), right, left dropped by half A's height, left raised by half its own | not yet run (~6 min estimated) |
-| `select-v` | the matrix with B stacked: centred above, centred below, above and shifted left, touching only at a corner | not yet run (~6 min estimated) |
-| `hidpi` | a third display at 2x: frames in points, tiles and floats moved 1x to 2x and back, directions and indices with three displays | not yet run |
-| `setmain` | `dtool setmain B` and back: every window keeps its place on its own display while the origin moves | not yet run |
+| `moves` | `display move-window` by uuid, index and direction, tiled and floating, the focused window by default; `move-mouse-to-index/uuid`; per-display layout modes across moves; `layout move-node` at the layout edge, crossing off and on; the "current display" with focus and pointer on different displays; a tile too big for B, and one sent the moment it is tiled, three attempts each | 112 s |
+| `select-h` | the selection matrix with B beside A: left and top-aligned (as found), and right | 131 s |
+| `select-o` | the matrix with B left of A, dropped by half A's height and raised by half its own (overlapping, offset) | 120 s |
+| `select-v` | the matrix with B stacked: centred above and centred below | ~120 s |
+| `select-d` | the matrix with B above and shifted left, and touching only at a corner | 121 s |
+| `hidpi` | a third display at 2x: frames in points, tiles and floats moved 1x to 2x and back, directions and indices with three displays | stops at `HD-attach` today (see below) |
+| `setmain` | `dtool setmain B` and back: every window keeps its place on its own display while the origin moves | 28 s |
 | `selftest` | live: real moves and picks judged against true and deliberately wrong expectations | 17 s; passes |
 
 A locked run stops measuring at `--budget` (480 s by default), restores and
 records itself as stopped, so a batch never holds the guest past ten minutes.
 
-The baseline so far is `moves` alone (run 4, before `MV-just-tiled-to-B`
-was added, which `--check` will report as a NEW step). Record the rest with
-`run.py --baseline --groups select-h,select-v,hidpi+setmain`.
+The `moves` baseline was recorded before `MV-just-tiled-to-B` was added,
+so `--check` reports that step as NEW until `moves` is recorded again.
 
 The selection matrix runs, for each arrangement, `display focus --direction`
 from each display in all four directions (the pick read from where the
@@ -110,7 +110,9 @@ somewhere else. The too-big case is measured on purpose, and only in
 `MV-too-tall-to-B` and `MV-too-big-to-B`, three attempts each, whose check
 is that the move lands every time; their notes list each attempt, and a
 failed landing anywhere dumps the flight recorder into
-`~/rift-harness/traces/mds-<step>-<time>.trace` in the guest.
+`~/rift-harness/traces/mds-<step>-<time>.trace` in the guest. (Later runs
+showed the move that stayed behind was not about size: a tile that fits
+bounced back too, for the reason under "Already wrong today".)
 
 ## What a step records, and what fails it
 
@@ -231,32 +233,48 @@ Known gaps:
 
 ## Already wrong today
 
-Recorded in the baseline as standing failures, so the merged build shows up
-as FIXED where upstream's rework corrects them:
+Recorded on 2026-11-22 against `0.5.10-plus.9+a51dbac1e50d.dirty` as
+standing failures, so the merged build shows up as FIXED wherever upstream's
+rework corrects them:
 
-- **A full-size tile sent to the smaller display can stay behind.** In the
-  first live run, `display move-window --uuid B` on A's only tile (2137x1127,
-  bigger than B both ways), the first move after setup, left it in A's tree
-  and off its slot (live 1044 px tall against a 1127 slot); the same command
-  moments later landed. rift writes the old frame centred on the target
-  first, which here straddles the seam (memory
-  `macos-seam-straddle-relocation`). It did not recur in six later attempts
-  (`MV-too-tall-to-B`, `MV-too-big-to-B` both 3/3), so it is a race, not a
-  size rule; `MV-just-tiled-to-B` (added after run 4, not yet run) aims at
-  the moment it happened. Upstream's "windows moving across displays and not
-  receiving a frame update" (#665) is in this area.
-- **Expected from reading the code, not yet measured** (the selection groups
-  have not run): with `move_across_displays = true`, `layout move-node`
-  picks the next display by comparing display centres
-  (`next_space_for_direction` in `src/layout_engine/engine.rs`) with up and
-  down inverted (y grows downward and "up" takes the larger y), and for
-  left and right it wraps to any other display when none lies that way. In
-  the found arrangement that should send a tile from A's bottom edge "down"
-  to B on the left, and "right" from the rightmost display to B.
+- **`layout move-node` across displays picks the wrong display** (34 checks
+  across `select-h`, `select-o`, `select-d`, plus `select-v`). With
+  `move_across_displays = true`, `next_space_for_direction`
+  (`src/layout_engine/engine.rs`) compares display centres, and:
+  - for left and right it falls back to any other display when none lies
+    that way, so "right" from the rightmost display wraps to the leftmost;
+  - for up and down the sign is inverted (y grows downward, and "up" takes
+    the candidate with the larger y). "Down" from A goes to B even when B
+    sits beside A and is merely shorter (`SEL-left-top-node-down-A`), and
+    "up" finds nothing when B lies directly above A
+    (`SEL-above-left-node-up-A`).
+
   `display focus` and `display move-window` use a different rule
-  (`screen_for_direction_from_point`, edges from the source's centre) that
-  gets both right. Upstream v0.8.6 replaces the centre rule with an
-  edge-gap one, so `select-h` and `select-v` should show these as FIXED.
+  (`screen_for_direction_from_point`, edges from the source display's
+  centre) and pass every plain-meaning check in every arrangement. Upstream
+  v0.8.6 replaces the centre rule with an edge-gap one.
+- **A commanded move bounces back.** `SEL-right-top-tile-to-A`: b, a tile
+  that fits A, was sent from B to A by uuid and ended back in B's tree. The
+  flight recorder shows rift moving it (written onto A, `window_spaces`
+  answering A's desktop throughout), then 42 ms later a
+  `WindowServerAppeared` notice for the window on B's desktop, which rift
+  took for a move (outside a display change DC-47 treats such a notice as a
+  move) and laid the tile out on B again. The same failure hit the first
+  live run's first move. The harness's own sends retry through it.
+- **Moving the main display moves every window to the other display**
+  (`setmain`, 16 checks). After `dtool setmain B` all four of A's windows
+  were tiled on B and B's tile on A, and `dtool setmain A` swapped them
+  back again. The windows keep their global coordinates across the origin
+  move, which puts each on the other display, and rift follows the window
+  server there instead of keeping them home. Whether macOS alone does this
+  for a real change of main display is not known from the VM.
+- **A display moved across the other carries a window with it**
+  (`ARR-below` in `select-v`). Moving B from above A to below A left B's
+  only tile on A, and a later rebuild found another window gone to B.
+- **The 2x fixture is not 2x.** `vdisp 1280 720 86 hidpi` (the identity
+  chaos.py's `scale-change` uses) came up as 2560x1440 at 1x. `HD-attach`
+  fails on it and the `hidpi` group stops there rather than measure a third
+  1x display; no HiDPI behaviour is covered until the fixture is fixed.
 
 ## Restoring the guest
 

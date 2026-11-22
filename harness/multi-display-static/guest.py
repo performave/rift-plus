@@ -666,7 +666,7 @@ def wait_settled(labels=None, deadline=SETTLE, moved=None):
     return snap, False
 
 
-def send(label, role, tries=2):
+def send(label, role, tries=4):
     """Move one window to a display by uuid and wait for it to arrive; the
     harness's own way of putting things where a probe needs them. The
     scenarios only ever send windows that fit the display they go to: rift
@@ -675,10 +675,20 @@ def send(label, role, tries=2):
     by throwing the window back (memory macos-seam-straddle-relocation). One
     retry covers the rest."""
     snap = snapshot()
-    for _ in range(tries):
+    for attempt in range(tries):
         source = where(snap, label)
         if source == role:
             return snap, True
+        if attempt:
+            # The current build sometimes throws a moved window straight
+            # back: a late "appeared on its old desktop" notice from the
+            # window server outvotes the move (see the README). A pause lets
+            # that settle before asking again.
+            time.sleep(0.8)
+            snap = snapshot()
+            source = where(snap, label)
+            if source == role:
+                return snap, True
         execute("display", "move-window", "--uuid", ROLES.uuid(role), "--window-id", WINS.idx(label))
         snap, _ = wait_settled(moved=(label, source))
     return snap, where(snap, label) == role
@@ -697,6 +707,12 @@ def fits(snap, label, role):
 _LAST = {"homes": {}, "tiled": None}
 
 
+def tree_labels_of(tree):
+    """The labels in a tree string: layout kinds are h, v, hs and vs, which
+    no label uses."""
+    return re.findall(r"[a-e]", tree or "")
+
+
 def rebuild(role, order):
     """Tile this display's windows again in `order`, so its tree comes out the
     same shape every time: float every tile of ours on it, then tile each in
@@ -707,7 +723,16 @@ def rebuild(role, order):
         if w.get("tiled") and where(snap, label) == role:
             toggle_float(label, want_tiled=False)
     for label in order:
-        toggle_float(label, want_tiled=True)
+        # A toggle that does not take is tried again from a fresh focus: one
+        # window once stayed floating through a rebuild, and every probe
+        # after it would have been measured on the wrong tree.
+        for _ in range(3):
+            if toggle_float(label, want_tiled=True):
+                break
+            w = snapshot()["windows"].get(label) or {}
+            if w.get("live"):
+                move_pointer(*center(w["live"]))
+            time.sleep(0.5)
     snap, _ = wait_settled()
     return snap
 
@@ -727,11 +752,25 @@ def put(homes, tiled, canon=None):
     send must fit the display they go to."""
     fixes, rebuilt = [], []
     prev_homes, prev_tiled = _LAST["homes"], _LAST["tiled"]
+    for round_ in range(3):
+        snap, wandered = _put_once(homes, tiled, canon, fixes, rebuilt, prev_homes, prev_tiled, round_)
+        if not wandered:
+            break
+        # A window left its home while the trees were being rebuilt; that
+        # is the build's doing, and the probe that starts here says so.
+        fixes.extend("%s went to %s while %s was rebuilt" % (l, where(snap, l), r) for l, r in wandered)
+    else:
+        raise Unmeasurable("windows keep leaving their displays while the trees are rebuilt: %s" % fixes[-3:])
+    _LAST["homes"], _LAST["tiled"] = dict(homes), tuple(tiled)
+    return snap, fixes, rebuilt
+
+
+def _put_once(homes, tiled, canon, fixes, rebuilt, prev_homes, prev_tiled, round_):
     snap = snapshot()
     for label, role in sorted(homes.items()):
         if where(snap, label) == role:
             continue
-        if prev_homes.get(label) == role:
+        if prev_homes.get(label) == role and not round_:
             fixes.append("%s was %s" % (label, where(snap, label)))
         snap, ok = send(label, role)
         if not ok:
@@ -740,7 +779,7 @@ def put(homes, tiled, canon=None):
         want = label in tiled
         if bool(w.get("tiled")) == want:
             continue
-        if prev_tiled is not None and (label in prev_tiled) == want:
+        if prev_tiled is not None and (label in prev_tiled) == want and not round_:
             fixes.append("%s was %s" % (label, "floating" if want else "tiled"))
         if not toggle_float(label, want_tiled=want):
             raise Unmeasurable("could not %s %s again" % ("tile" if want else "float", label))
@@ -757,10 +796,17 @@ def put(homes, tiled, canon=None):
             rebuilt.append("%s was %s" % (role, tree))
         snap = rebuild(role, order)
         now = (snap["layouts"].get(role) or {}).get("tree")
+        wandered = [(l, r) for l, r in sorted(homes.items()) if where(snap, l) != r]
+        if wandered:
+            return snap, wandered
         if canon[role] is None:
             canon[role] = now
         elif now != canon[role]:
-            raise Unmeasurable("could not rebuild %s's tree as %s (it is %s)" % (role, canon[role], now))
+            lost = ["%s: %s tiled=%s floating=%s" % (l, where(snap, l), (snap["windows"].get(l) or {}).get("tiled"),
+                                                     (snap["windows"].get(l) or {}).get("floating"))
+                    for l in order if l not in tree_labels_of(now)]
+            raise Unmeasurable("could not rebuild %s's tree as %s (it is %s; %s)" % (
+                role, canon[role], now, "; ".join(lost) or "same windows, another shape"))
     if not settled(snap):
         snap, ok = wait_settled()
         if not ok:
@@ -768,8 +814,8 @@ def put(homes, tiled, canon=None):
                 if role in ROLES.by_uuid.values():
                     rebuilt.append("%s had a tile off its slot" % role)
                     snap = rebuild(role, [l for l in tiled if homes.get(l) == role])
-    _LAST["homes"], _LAST["tiled"] = dict(homes), tuple(tiled)
-    return snap, fixes, rebuilt
+    wandered = [(l, r) for l, r in sorted(homes.items()) if where(snap, l) != r]
+    return snap, wandered
 
 
 def frame_of(snap, label):

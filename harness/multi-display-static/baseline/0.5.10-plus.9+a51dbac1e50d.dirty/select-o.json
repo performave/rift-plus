@@ -1,0 +1,8114 @@
+{
+ "aborted": null,
+ "group": "select-o",
+ "meta": {
+  "environment": {
+   "displays": {
+    "A": {
+     "at": [
+      0,
+      0
+     ],
+     "main": true,
+     "scale": "1x",
+     "size": [
+      2147,
+      1168
+     ],
+     "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008",
+     "visible": [
+      0,
+      31,
+      2147,
+      1137
+     ]
+    },
+    "B": {
+     "at": [
+      -1920,
+      0
+     ],
+     "main": false,
+     "scale": "1x",
+     "size": [
+      1920,
+      1080
+     ],
+     "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5",
+     "visible": [
+      56,
+      31,
+      1864,
+      1049
+     ]
+    }
+   },
+   "dock": {
+    "autohide": "0",
+    "orientation": "left"
+   },
+   "menu_bar_autohide": "0"
+  },
+  "found": {
+   "arrangement": {
+    "A": [
+     0,
+     0,
+     2147,
+     1168,
+     true,
+     1.0
+    ],
+    "B": [
+     -1920,
+     0,
+     1920,
+     1080,
+     false,
+     1.0
+    ]
+   },
+   "config": {
+    "settings.layout.move_across_displays": false
+   },
+   "frames": {
+    "A": [
+     0,
+     31,
+     2147,
+     1137
+    ],
+    "B": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   },
+   "modes": {
+    "A": "bsp",
+    "B": "bsp"
+   },
+   "persistent": {
+    "A": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "B": [
+     -1920.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "versions": {
+   "macos": "27.2 (26B123)",
+   "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "rift_cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "running": "0.5.10-plus.9"
+  }
+ },
+ "problems": [],
+ "rift_restarted_before": false,
+ "seconds": 120,
+ "steps": [
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "tiled-a",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-c",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-e",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-b",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-on-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "e-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SETUP",
+   "notes": [],
+   "result": {
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "windows a on A, b on B, c on A, d on A, e on A, tiled a,c,e,b"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "placed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "A-still-main-at-origin",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-still-on-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "e-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "ARR-left-low",
+   "notes": [],
+   "result": {
+    "asked": [
+     -1920,
+     584
+    ],
+    "placed": [
+     -1920,
+     584
+    ],
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    },
+    "visible": {
+     "A": [
+      0,
+      31,
+      2147,
+      1137
+     ],
+     "B": [
+      56,
+      31,
+      1864,
+      1049
+     ]
+    }
+   },
+   "title": "B at -Bw, Ah/2 relative to A: B left of A and dropped by half A's height: overlapping, centre below A's"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-left-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B",
+    "plain_meaning": "B"
+   },
+   "title": "display focus left from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-right-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus right from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-up-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus up from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-down-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B",
+    "plain_meaning": null
+   },
+   "title": "display focus down from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-left-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus left from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-right-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A",
+    "plain_meaning": "A"
+   },
+   "title": "display focus right from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-up-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "none",
+    "plain_meaning": null
+   },
+   "title": "display focus up from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-down-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus down from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 0",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-index-0",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B"
+   },
+   "title": "display focus --index 0"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 1",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-index-1",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A"
+   },
+   "title": "display focus --index 1"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 2",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-focus-index-2",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none"
+   },
+   "title": "display focus --index 2"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-left-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(c,e))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "B",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window left from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-right-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window right from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction up --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-up-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window up from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction down --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-down-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(c,e))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window down from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-left-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window left from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-right-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window right from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction up --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-up-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window up from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction down --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-move-down-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window down from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A-after-return",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:B} --window-id {idx:c}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-tile-to-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       5,
+       571,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       5,
+       1066,
+       1127
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(v(a,c),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "B",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "e": [
+        1076,
+        5,
+        1066,
+        1127
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ],
+       "c": [
+        934,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,c)"
+     }
+    }
+   },
+   "title": "tiled c to B by uuid"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B-after-return",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:A} --window-id {idx:b}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-tile-to-A",
+   "notes": [
+    "rebuilt the tree on A was h(v(a,c),e)"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1612,
+        571,
+        530,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        530,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,h(e,b)))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "tiled b to A by uuid"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "set-on",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SEL-left-low-config-on",
+   "notes": [],
+   "result": {},
+   "title": "move_across_displays on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-left-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       288,
+       2137,
+       278
+      ],
+      "c": [
+       5,
+       5,
+       2137,
+       278
+      ],
+      "e": [
+       5,
+       571,
+       2137,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "v(v(c,a),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "B",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "B",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "c": [
+        5,
+        5,
+        2137,
+        561
+       ],
+       "e": [
+        5,
+        571,
+        2137,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "v(c,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "a": [
+        934,
+        5,
+        924,
+        1039
+       ],
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,a)"
+     }
+    }
+   },
+   "title": "layout move-node left from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node right from A picked B; no display lies right of A",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-right-A",
+   "notes": [
+    "rebuilt the tree on A was v(v(c,a),e)"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       5,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(e,c))"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "B",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "e": [
+        1076,
+        5,
+        1066,
+        1127
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ],
+       "c": [
+        934,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,c)"
+     }
+    }
+   },
+   "title": "layout move-node right from A's edge tile c, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node up from A picked B; no display lies up of A",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-up-A",
+   "notes": [
+    "rebuilt the tree on A was h(a,v(e,c))"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       288,
+       2137,
+       278
+      ],
+      "c": [
+       5,
+       5,
+       2137,
+       278
+      ],
+      "e": [
+       5,
+       571,
+       2137,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "v(v(c,a),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "B",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "c": [
+        5,
+        5,
+        2137,
+        561
+       ],
+       "e": [
+        5,
+        571,
+        2137,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "v(c,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "a": [
+        934,
+        5,
+        924,
+        1039
+       ],
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,a)"
+     }
+    }
+   },
+   "title": "layout move-node up from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-down-A",
+   "notes": [
+    "rebuilt the tree on A was v(v(c,a),e)"
+   ],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node down from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node left from B picked A; no display lies left of B",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-left-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        561
+       ],
+       "b": [
+        5,
+        571,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(v(a,b),v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node left from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-right-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        561
+       ],
+       "b": [
+        5,
+        571,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(v(a,b),v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node right from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-up-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node up from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node down from B picked A; no display lies down of B",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-down-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        561
+       ],
+       "b": [
+        5,
+        571,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(v(a,b),v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node down from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "set-off",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SEL-left-low-config-off",
+   "notes": [],
+   "result": {},
+   "title": "move_across_displays back off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-left-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node left from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-right-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node right from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-up-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node up from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-left-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node left from B with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-right-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node right from B with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-low-node-off-down-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node down from B with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "placed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "A-still-main-at-origin",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-still-on-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "e-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "ARR-left-high",
+   "notes": [],
+   "result": {
+    "asked": [
+     -1920,
+     -540
+    ],
+    "placed": [
+     -1920,
+     -540
+    ],
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    },
+    "visible": {
+     "A": [
+      0,
+      31,
+      2147,
+      1137
+     ],
+     "B": [
+      56,
+      31,
+      1864,
+      1049
+     ]
+    }
+   },
+   "title": "B at -Bw, -Bh/2 relative to A: B left of A and raised by half its own height: overlapping, centre above A's"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-left-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B",
+    "plain_meaning": "B"
+   },
+   "title": "display focus left from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-right-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus right from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-up-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B",
+    "plain_meaning": null
+   },
+   "title": "display focus up from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-down-A",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus down from A"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-left-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus left from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-right-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A",
+    "plain_meaning": "A"
+   },
+   "title": "display focus right from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-up-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "none",
+    "plain_meaning": "nothing"
+   },
+   "title": "display focus up from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --direction down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-down-B",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A",
+    "plain_meaning": null
+   },
+   "title": "display focus down from B"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 0",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-index-0",
+   "notes": [],
+   "result": {
+    "active_context_after": "B",
+    "picked": "B"
+   },
+   "title": "display focus --index 0"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 1",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-index-1",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "A"
+   },
+   "title": "display focus --index 1"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "index-picks-physical-order",
+     "ok": true
+    }
+   ],
+   "cmd": "display focus --index 2",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-focus-index-2",
+   "notes": [],
+   "result": {
+    "active_context_after": "A",
+    "picked": "none"
+   },
+   "title": "display focus --index 2"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-left-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(c,e))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "B",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window left from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-right-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window right from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction up --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-up-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       5,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       571,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(c,e))"
+    },
+    "float": [
+     604,
+     314,
+     656,
+     422
+    ],
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window up from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction down --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-down-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window down from A (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction left --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-left-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window left from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction right --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-right-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window right from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction up --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-up-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "B",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window up from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-floating",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "float-inside-its-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "size-kept-there-and-back",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --direction down --window-id {idx:d}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-move-down-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "float": [
+     745,
+     358,
+     656,
+     422
+    ],
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "display move-window down from B (float)"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A-after-return",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:B} --window-id {idx:c}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-tile-to-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       561
+      ],
+      "c": [
+       5,
+       571,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       5,
+       1066,
+       1127
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(v(a,c),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "B",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "e": [
+        1076,
+        5,
+        1066,
+        1127
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ],
+       "c": [
+        934,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,c)"
+     }
+    }
+   },
+   "title": "tiled c to B by uuid"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "landed-where-asked",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B-after-return",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B-after-return",
+     "ok": true
+    }
+   ],
+   "cmd": "display move-window --uuid {uuid:A} --window-id {idx:b}",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-tile-to-A",
+   "notes": [
+    "rebuilt the tree on A was h(v(a,c),e)"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1612,
+        571,
+        530,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        530,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,h(e,b)))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "tiled b to A by uuid"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "set-on",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SEL-left-high-config-on",
+   "notes": [],
+   "result": {},
+   "title": "move_across_displays on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-left-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       288,
+       2137,
+       278
+      ],
+      "c": [
+       5,
+       5,
+       2137,
+       278
+      ],
+      "e": [
+       5,
+       571,
+       2137,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "v(v(c,a),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "B",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "B",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "c": [
+        5,
+        5,
+        2137,
+        561
+       ],
+       "e": [
+        5,
+        571,
+        2137,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "v(c,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "a": [
+        934,
+        5,
+        924,
+        1039
+       ],
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,a)"
+     }
+    }
+   },
+   "title": "layout move-node left from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node right from A picked B; no display lies right of A",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-right-A",
+   "notes": [
+    "rebuilt the tree on A was v(v(c,a),e)"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       5,
+       1066,
+       1127
+      ],
+      "c": [
+       1076,
+       571,
+       1066,
+       561
+      ],
+      "e": [
+       1076,
+       5,
+       1066,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "h(a,v(e,c))"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "B",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "e": [
+        1076,
+        5,
+        1066,
+        1127
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ],
+       "c": [
+        934,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,c)"
+     }
+    }
+   },
+   "title": "layout move-node right from A's edge tile c, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-up-A",
+   "notes": [
+    "rebuilt the tree on A was h(a,v(e,c))"
+   ],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node up from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node down from A picked B; no display lies down of A",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-down-A",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [
+      "d"
+     ],
+     "frames": {
+      "a": [
+       5,
+       288,
+       2137,
+       278
+      ],
+      "c": [
+       5,
+       5,
+       2137,
+       278
+      ],
+      "e": [
+       5,
+       571,
+       2137,
+       561
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "v(v(c,a),e)"
+    },
+    "landed": "B",
+    "moved": true,
+    "picked": "B",
+    "placements": {
+     "a": "B",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "c": [
+        5,
+        5,
+        2137,
+        561
+       ],
+       "e": [
+        5,
+        571,
+        2137,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "v(c,e)"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "a": [
+        934,
+        5,
+        924,
+        1039
+       ],
+       "b": [
+        5,
+        5,
+        924,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(b,a)"
+     }
+    }
+   },
+   "title": "layout move-node down from A's edge tile a, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node left from B picked A; no display lies left of B",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-left-B",
+   "notes": [
+    "rebuilt the tree on A was v(v(c,a),e)"
+   ],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1612,
+        571,
+        530,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        530,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,h(e,b)))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node left from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "picks-the-adjacent-display",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-right-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "A",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1612,
+        571,
+        530,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        530,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,h(e,b)))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node right from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "layout move-node up from B picked A; no display lies up of B",
+     "name": "picks-nothing-where-nothing-lies",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "accepted",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "readings-agree",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "still-tiled",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-B",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-slot-left-behind",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "others-stay",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "sent-back",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-up-B",
+   "notes": [],
+   "result": {
+    "after_return": {
+     "floating": [],
+     "frames": {
+      "b": [
+       5,
+       5,
+       1854,
+       1039
+      ]
+     },
+     "mode": "bsp",
+     "placeholders": 0,
+     "tree": "b"
+    },
+    "landed": "A",
+    "moved": true,
+    "picked": "A",
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": "nothing",
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1612,
+        571,
+        530,
+        561
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        530,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,h(e,b)))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "layout move-node up from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "not-the-source",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-down-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "picked": "none",
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "plain_meaning": null,
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node down from B's edge tile b, crossing on"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "set-off",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SEL-left-high-config-off",
+   "notes": [],
+   "result": {},
+   "title": "move_across_displays back off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-left-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node left from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-right-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node right from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node down",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-down-A",
+   "notes": [],
+   "result": {
+    "landed": "A",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node down from A with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node left",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-left-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node left from B with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node right",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-right-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node right from B with crossing off"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "started-home",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "focused-first",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "stays",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "trees-unchanged",
+     "ok": true
+    }
+   ],
+   "cmd": "layout move-node up",
+   "error": null,
+   "exit": 0,
+   "id": "SEL-left-high-node-off-up-B",
+   "notes": [],
+   "result": {
+    "landed": "B",
+    "moved": false,
+    "placements": {
+     "a": "A",
+     "b": "B",
+     "c": "A",
+     "d": "A",
+     "e": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "c": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "e": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(c,e))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {
+       "b": [
+        5,
+        5,
+        1854,
+        1039
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "b"
+     }
+    }
+   },
+   "title": "layout move-node up from B with crossing off"
+  }
+ ]
+}

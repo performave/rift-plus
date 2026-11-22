@@ -272,7 +272,9 @@ def neighbour(bounds, src, direction):
 
     `adjacent`: of the displays lying wholly on that side of `src` and
     overlapping it across the other axis, the nearest, when no other is as
-    near. `nothing`: no display's centre is on that side at all. Anything else
+    near. `nothing`: no display's centre is on that side at all (by more
+    than the tolerance: a display centred above A sits half a point off A's
+    centre, A being an odd number of points wide). Anything else
     -- a display only diagonally there, two at the same distance -- is a
     judgement call: recorded and compared, but not checked.
     """
@@ -284,16 +286,16 @@ def neighbour(bounds, src, direction):
             continue
         bc = g.center(b)
         if direction == "left":
-            whole, side, dist = b[0] + b[2] <= s[0] + TOL, bc[0] < sc[0], s[0] - (b[0] + b[2])
+            whole, side, dist = b[0] + b[2] <= s[0] + TOL, bc[0] < sc[0] - TOL, s[0] - (b[0] + b[2])
             overlap = b[1] < s[1] + s[3] and s[1] < b[1] + b[3]
         elif direction == "right":
-            whole, side, dist = b[0] >= s[0] + s[2] - TOL, bc[0] > sc[0], b[0] - (s[0] + s[2])
+            whole, side, dist = b[0] >= s[0] + s[2] - TOL, bc[0] > sc[0] + TOL, b[0] - (s[0] + s[2])
             overlap = b[1] < s[1] + s[3] and s[1] < b[1] + b[3]
         elif direction == "up":
-            whole, side, dist = b[1] + b[3] <= s[1] + TOL, bc[1] < sc[1], s[1] - (b[1] + b[3])
+            whole, side, dist = b[1] + b[3] <= s[1] + TOL, bc[1] < sc[1] - TOL, s[1] - (b[1] + b[3])
             overlap = b[0] < s[0] + s[2] and s[0] < b[0] + b[2]
         else:
-            whole, side, dist = b[1] >= s[1] + s[3] - TOL, bc[1] > sc[1], b[1] - (s[1] + s[3])
+            whole, side, dist = b[1] >= s[1] + s[3] - TOL, bc[1] > sc[1] + TOL, b[1] - (s[1] + s[3])
             overlap = b[0] < s[0] + s[2] and s[0] < b[0] + b[2]
         if whole and overlap:
             near.append((dist, role))
@@ -879,7 +881,11 @@ def g_moves(rec):
     # stale global coordinates (DC-50).
     snap, _, _ = home.put()
     st = rec.step("FL-start", "floating d as TextEdit opened it")
-    st.result["float"] = g.rel(g.frame_of(snap, "d"), display_frame(snap, "A")[:2])
+    # Where TextEdit opens a document is TextEdit's choice (it moved between
+    # two runs of the same build), so only the size is compared.
+    opened = g.rel(g.frame_of(snap, "d"), display_frame(snap, "A")[:2])
+    st.note("TextEdit opened d at %s" % opened)
+    st.result["size"] = opened[2:] if opened else None
     st.result["fits_B"] = g.fits(snap, "d", "B")
     st.check("d-floating", (snap["windows"].get("d") or {}).get("floating"), "d is not floating")
     move("FL-uuid-to-B", "floating d to B by uuid", "d", "B", ["--uuid", "{uuid:B}", "--window-id", "{idx:d}"],
@@ -1172,9 +1178,9 @@ def g_hidpi(rec):
     st.result["C"] = {"cg": g.rel(c.get("cg"), origin), "frame": g.rel(c.get("frame"), origin),
                       "scale": c.get("scale")}
     st.result["trees"] = trees(snap)
-    st.check("C-is-2x", c.get("scale") == "2x", c.get("scale"))
-    st.check("C-sized-in-points", c.get("cg") is not None and c["cg"][2:] == [HIDPI["width"], HIDPI["height"]],
-             "window server bounds %s" % c.get("cg"))
+    is_2x = st.check("C-is-2x", c.get("scale") == "2x", c.get("scale"))
+    in_points = st.check("C-sized-in-points", c.get("cg") is not None
+                         and c["cg"][2:] == [HIDPI["width"], HIDPI["height"]], "window server bounds %s" % c.get("cg"))
     st.check("rift-frame-in-points", c.get("frame") is not None and c.get("cg") is not None
              and g.contains(c["cg"], c["frame"], 0), "rift frame %s, window server %s" % (c.get("frame"), c.get("cg")))
     now = g.arrangement()
@@ -1183,6 +1189,12 @@ def g_hidpi(rec):
     for label in ("a", "b", "c", "d"):
         st.check("%s-still-on-A" % label, where(snap, label) == "A", where(snap, label))
     judge_tiles(st, snap, ["A"])
+    if not (is_2x and in_points):
+        # Measured on 2026-11-22: `vdisp ... hidpi` came up as 2560x1440 at
+        # 1x, so C was bigger than A and every probe below would be about a
+        # third 1x display and the too-big move, not about 2x at all.
+        raise StepFailed("the 2x display came up as %s at %s, not %dx%d at 2x; nothing here would test 2x"
+                         % (c.get("cg"), c.get("scale"), HIDPI["width"], HIDPI["height"]))
     try:
         st, after = probe_move(rec, "HD-tile-to-C", "tiled b from 1x A to 2x C", "b", home,
                                ["--uuid", "{uuid:C}", "--window-id", "{idx:b}"], target="C", roles=["A", "C"])
@@ -1359,14 +1371,16 @@ def g_selftest(rec):
 GROUPS = {
     "moves": g_moves,
     "select-h": lambda rec: g_select(rec, "select-h"),
+    "select-o": lambda rec: g_select(rec, "select-o"),
     "select-v": lambda rec: g_select(rec, "select-v"),
+    "select-d": lambda rec: g_select(rec, "select-d"),
     "hidpi": g_hidpi,
     "setmain": g_setmain,
     "selftest": g_selftest,
 }
 
 # The groups a baseline records, one locked run each.
-ORDER = ["moves", "select-h", "select-v", "hidpi", "setmain"]
+ORDER = ["moves", "select-h", "select-o", "select-v", "select-d", "hidpi", "setmain"]
 
 
 def measure(group):

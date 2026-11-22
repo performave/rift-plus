@@ -111,7 +111,7 @@
  },
  "problems": [],
  "rift_restarted_before": false,
- "seconds": 112,
+ "seconds": 117,
  "steps": [
   {
    "checks": [
@@ -2145,12 +2145,12 @@
    "error": null,
    "exit": null,
    "id": "FL-start",
-   "notes": [],
+   "notes": [
+    "TextEdit opened d at [737, 349, 673, 439]"
+   ],
    "result": {
     "fits_B": true,
-    "float": [
-     508,
-     314,
+    "size": [
      673,
      439
     ]
@@ -4660,6 +4660,28 @@
     ]
    },
    "title": "tile a alone on A (A's full size) to B by uuid, three times"
+  },
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "lands-every-time",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "MV-just-tiled-to-B",
+   "notes": [
+    "attempt 1: landed B, a frame [-1859, 36, 1854, 1039], A tree _",
+    "attempt 2: landed B, a frame [-1859, 36, 1854, 1039], A tree _",
+    "attempt 3: landed B, a frame [-1859, 36, 1854, 1039], A tree _"
+   ],
+   "result": {
+    "attempts": 3
+   },
+   "title": "tile a alone on A sent to B the moment it is tiled, three times"
   }
  ]
 }

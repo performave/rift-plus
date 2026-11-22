@@ -1,5 +1,5 @@
 {
-  "about": "Where B goes relative to A for the selection matrix. A stays the main display at the origin; x and y are B's top-left in the window server's global space (y grows downward), written as arithmetic on Aw, Ah, Bw, Bh, each display's size in points. One group per locked run, four arrangements each: side by side (top-aligned and offset) and stacked (centred, shifted, corner).",
+  "about": "Where B goes relative to A for the selection matrix. A stays the main display at the origin; x and y are B's top-left in the window server's global space (y grows downward), written as arithmetic on Aw, Ah, Bw, Bh, each display's size in points. One group per locked run, two arrangements each, so a run stays inside its time budget: side by side (select-h), side by side and offset (select-o), stacked and centred (select-v), stacked and shifted or at a corner (select-d).",
   "groups": {
     "select-h": [
       {
@@ -13,7 +13,9 @@
         "x": "Aw",
         "y": 0,
         "why": "B right of A, top edges aligned; the Dock moves to A"
-      },
+      }
+    ],
+    "select-o": [
       {
         "name": "left-low",
         "x": "-Bw",
@@ -39,7 +41,9 @@
         "x": "(Aw-Bw)/2",
         "y": "Ah",
         "why": "B centred below A"
-      },
+      }
+    ],
+    "select-d": [
       {
         "name": "above-left",
         "x": "-Bw*3/4",
