@@ -205,6 +205,11 @@ From this fork:
   leave the window where it already is**, such as the left of two windows
   dropped on the right one's left edge, as upstream has it. It used to
   perform the split, which changed nothing.
+- **A window let go in the gap between two tiles goes between them.** The gap
+  still belongs to the tile the pointer came from, so the overlay does not
+  blink out crossing it, but the drop is the insert on that tile's nearer
+  edge, which the overlay shows first. 0.5.10-plus.9 swapped the window with
+  that tile.
 - **With `[settings.ui.drop_overlay]` off, the default, a drag shows
   upstream's drop preview**, which `[settings.drag_drop] preview = false`
   turns off; it used to show nothing. With the overlay on, only the overlay
