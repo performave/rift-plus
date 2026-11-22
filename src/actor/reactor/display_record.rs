@@ -1481,9 +1481,7 @@ impl Reactor {
         crate::sys::trace::act("settle", &(desktop_moves, sent.len()));
 
         for &(made, gone, _) in &stopgaps {
-            self.layout_manager
-                .layout_engine
-                .remap_space(&mut self.state.windows, gone, made);
+            self.remap_desktop(gone, made);
             self.layout_manager
                 .layout_engine
                 .update_space_display(made, Some(&survivor.uuid));
@@ -2034,6 +2032,11 @@ impl Reactor {
             // A window set aside -- minimised, hidden, in native fullscreen --
             // keeps its leaf in the tree that moves, and so its slot; there
             // is no slot kept anywhere else to move with it any more.
+            // `remap_desktop`, spelt out: the record is still borrowed.
+            if let Some(frame) = self.last_screen_frames.remove(&from) {
+                self.last_screen_frames.insert(*new, frame);
+            }
+            self.space_activation_policy.on_space_remapped(from, *new);
             self.layout_manager
                 .layout_engine
                 .remap_space(&mut self.state.windows, from, *new);
@@ -2301,6 +2304,19 @@ impl Reactor {
             return;
         }
         self.schedule_homing_deadline(RECORD_DEADLINE_KEY.to_string());
+    }
+
+    /// Moves what rift keeps by desktop id from `old` to `new`, as upstream's
+    /// remap loop in `handle_authoritative_space_snapshot` does for the remaps
+    /// it makes: the tree, whether the desktop is deactivated (SP-11), and the
+    /// screen it was last laid out for, which decides whether it is refitted
+    /// when next shown.
+    pub(super) fn remap_desktop(&mut self, old: SpaceId, new: SpaceId) {
+        if let Some(frame) = self.last_screen_frames.remove(&old) {
+            self.last_screen_frames.insert(new, frame);
+        }
+        self.space_activation_policy.on_space_remapped(old, new);
+        self.layout_manager.layout_engine.remap_space(&mut self.state.windows, old, new);
     }
 
     /// Runs after every event while a pass is in flight: once every window

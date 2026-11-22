@@ -1791,6 +1791,63 @@ fn spaces_mode_puts_a_destroyed_departed_desktop_back_on_replug() {
     spaces_cleanup(&f, &[]);
 }
 
+/// A desktop the user deactivated (SP-11) is still deactivated once the
+/// record has carried its tree onto the desktop its display comes back with,
+/// and onto the stand-in it was kept on meanwhile: the record's remaps move
+/// what upstream's own move, not the tree alone.
+#[test]
+fn a_deactivated_desktop_stays_deactivated_across_the_return() {
+    use crate::model::space_activation::{SpaceActivationConfig, ToggleSpaceContext};
+    let cfg = SpaceActivationConfig {
+        default_disable: false,
+        one_space: false,
+    };
+    for stand_in in [false, true] {
+        let mut f = spaces_fixture();
+        f.reactor
+            .space_activation_policy
+            .toggle_space_activated(cfg, ToggleSpaceContext {
+                space: space2(),
+                display_uuid: Some(DISPLAY2.to_string()),
+            });
+        let made = SpaceId::new(41);
+        if stand_in {
+            sa::set_next_created_space(Some(made.get()));
+            managed(vec![("test-display-0", vec![space1(), space2_extra()])]);
+        }
+        unplug(&mut f);
+        let active = |f: &Fixture, space: SpaceId, display: &str| {
+            f.reactor
+                .space_activation_policy
+                .compute_active_spaces(cfg, &[Some(space)], &[Some(display.to_string())])
+        };
+        if stand_in {
+            assert_eq!(
+                f.reactor.display_archive.record().expect("the record stands").made_desktops(),
+                vec![made]
+            );
+            assert_eq!(
+                active(&f, made, "test-display-0"),
+                vec![None],
+                "the stand-in was activated"
+            );
+        }
+        managed(vec![
+            ("test-display-0", vec![space1()]),
+            (DISPLAY2, vec![space2_returned()]),
+        ]);
+        replug(&mut f);
+        windows_land(&mut f);
+
+        assert_eq!(
+            active(&f, space2_returned(), DISPLAY2),
+            vec![None],
+            "the desktop came back activated (stand-in: {stand_in})"
+        );
+        spaces_cleanup(&f, &[]);
+    }
+}
+
 /// Drive the whole round trip and leave the pass finished, with the
 /// scripting addition log cleared so only what follows shows up in it.
 fn round_trip(f: &mut Fixture) {
