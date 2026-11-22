@@ -1,0 +1,127 @@
+# The [keys] table of the hotkeys-input fixture: every hotkey action the
+# fork's config accepts, bound once (several actions in more than one shape,
+# because each shape takes a different path to the reactor), plus the probes
+# the input and restart parts count with.
+#
+# run.py writes the whole fixture at run time: the guest's own
+# ~/.config/rift/config.toml with its [keys] replaced by this table, three app
+# rules for the test app put ahead of the developer's, and
+# [settings.ui.mission_control] enabled. The {PLACEHOLDERS} are filled in
+# once the test windows exist: {PID} keysink's pid, {IDX_n} the rift window
+# index of hk-n, {WSID_CLOSE} hk-2's window-server id, {OTHER_DISPLAY_INDEX}
+# the other display's position in `query displays`. This file is generated
+# from BINDINGS in run.py (run.py --write-fixture) and is not read by the run.
+
+[modifier_combinations]
+sa = "Shift + Alt"
+ca = "Ctrl + Alt"
+
+# app_rules prepended to the developer's:
+#   { app_name = "keysink", title_substring = "hk-unmanaged", manage = false },
+#   { app_name = "keysink", title_substring = "hk-float", floating = true },
+#   { app_name = "keysink", floating = false },
+
+[keys]
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+"Alt + S" = { focus_display = "left" }
+"Alt + G" = { focus_display = "right" }
+"Alt + W" = { focus_display = "up" }
+"sa + H" = { move_node = "left" }
+"sa + J" = { move_node = "down" }
+"sa + K" = { move_node = "up" }
+"sa + L" = { move_node = "right" }
+"sa + T" = { toggle_window_floating = { center = true, size = "smart" } }
+"sa + M" = "toggle_fullscreen_within_gaps"
+"sa + F" = "toggle_fullscreen"
+"Alt + 1" = { switch_to_space = 1 }
+"Alt + 2" = { switch_to_space = 2 }
+"Alt + 3" = { switch_to_space = 3 }
+"Alt + 4" = { switch_to_space = 4 }
+"Alt + 5" = { switch_to_space = 5 }
+"ca + Left" = { switch_space = "left" }
+"ca + Right" = { switch_space = "right" }
+"sa + 1" = { move_window_to_space = { index = 1 } }
+"sa + 2" = { move_window_to_space = { index = 2 } }
+"sa + 3" = { move_window_to_space = { index = 3 } }
+"ca + Shift + 1" = { move_window_to_space = { index = 1, follow = true } }
+"ca + Shift + 2" = { move_window_to_space = { index = 2, follow = true } }
+"ca + Shift + 3" = { move_window_to_space = { index = 3, follow = true } }
+"ca + N" = "create_space"
+"ca + Backspace" = "destroy_space"
+"Alt + N" = "next_window"
+"Alt + P" = "prev_window"
+"sa + Space" = { toggle_workspace_layout = ["bsp", "stack"] }
+"ca + 1" = { set_workspace_layout = { mode = "bsp" } }
+"ca + 2" = { set_workspace_layout = { mode = "stack" } }
+"Alt + Comma" = "toggle_stack"
+"Alt + Slash" = "toggle_orientation"
+"sa + R" = { rotate = "270" }
+"sa + Y" = { mirror = "y" }
+"sa + X" = { mirror = "x" }
+"sa + E" = "balance"
+"ca + Equal" = { resize_window_grow = "vertical" }
+"ca + Minus" = { resize_window_shrink = "vertical" }
+"Alt + Z" = "toggle_space_activated"
+"ca + Shift + Space" = "toggle_focus_floating"
+"ca + Shift + A" = "show_mission_control_all"
+"ca + Shift + B" = "ascend"
+"ca + Shift + C" = "show_mission_control_current"
+"ca + Shift + D" = "dismiss_mission_control"
+"ca + Shift + E" = { exec = ["/bin/sh", "-c", "echo exec-array >> /tmp/hotkeys-input/exec.log"] }
+"ca + Shift + F" = "descend"
+"ca + Shift + G" = { join_window = "down" }
+"ca + Shift + N" = { join_window = "right" }
+"ca + Shift + H" = "unjoin_windows"
+"ca + Shift + I" = { consume_or_expel_window = "right" }
+"ca + Shift + J" = "toggle_window_floating"
+"ca + Shift + K" = { toggle_window_floating_with_options = { center = true } }
+"ca + Shift + L" = { resize_window_by = { amount = 80.0 } }
+"ca + Shift + M" = { move_mouse_to_display = "left" }
+"ca + Shift + O" = "reload_config"
+"ca + Shift + P" = "promote_to_master"
+"ca + Shift + Q" = { close_window = { window_server_id = {WSID_CLOSE} } }
+"ca + Shift + R" = "restore_departure_layout"
+"ca + Shift + S" = { swap_windows = [[{PID}, {IDX_1}], [{PID}, {IDX_2}]] }
+"ca + Shift + T" = { focus_window = { window_id = [{PID}, {IDX_3}] } }
+"ca + Shift + V" = "swap_master_stack"
+"ca + Shift + W" = "close_window"
+"ca + Shift + X" = { exec = "/usr/bin/touch /tmp/hotkeys-input/exec-string.flag" }
+"ca + Shift + Z" = { move_window_to_display = { selector = "left" } }
+"ca + Shift + 4" = { move_workspace_to_display = { selector = "left" } }
+"ca + Shift + 5" = { move_window_to_display = { selector = {OTHER_DISPLAY_INDEX}, window_id = {IDX_3} } }
+"ca + Shift + 6" = "center_selection"
+"ca + Shift + 7" = "snap_strip"
+"ca + Shift + 8" = { scroll_strip = { delta = 0.5 } }
+"ca + Shift + 9" = { adjust_master_ratio = 0.1 }
+"ca + Shift + 0" = { adjust_master_count = { delta = 1 } }
+"ca + Shift + Comma" = { move_workspace_to_display = { selector = "right", wrap_around = true } }
+"ca + Shift + Period" = "debug"
+"ca + Shift + Slash" = "serialize"
+"ca + Shift + Semicolon" = "show_timing"
+"ca + Shift + Quote" = { save_layout = { path = "/tmp/hotkeys-input/save.ron" } }
+"ca + Shift + BracketLeft" = { autosave_layout = { path = "/tmp/hotkeys-input/autosave.ron" } }
+"ca + Shift + BracketRight" = { restore_layout = { path = "/tmp/hotkeys-input/save.ron", scope = "workspace" } }
+"ca + Shift + Backslash" = { dump_trace = { path = "/tmp/hotkeys-input/hotkey-dump.trace" } }
+"ca + Shift + Equal" = { record_trace = { path = "/tmp/hotkeys-input/hotkey-record.trace" } }
+"ca + Shift + Minus" = { record_trace = {} }
+"ca + Shift + F1" = "create_workspace"
+"ca + Shift + F2" = "next_workspace"
+"ca + Shift + F3" = "prev_workspace"
+"ca + Shift + F4" = { switch_to_workspace = 1 }
+"ca + Shift + F5" = { switch_to_workspace = 0 }
+"ca + Shift + F6" = "switch_to_last_workspace"
+"ca + Shift + F7" = { move_window_to_workspace = "next" }
+"ca + Shift + F8" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"ca + Shift + F9" = "destroy_workspace"
+"ca + Shift + F10" = { next_workspace = true }
+"ca + Shift + F11" = { prev_workspace = false }
+"ca + Shift + F12" = "save_and_exit"
+"ca + F9" = { exec = ["/bin/sh", "-c", "echo probe-a >> /tmp/hotkeys-input/exec.log"] }
+"ca + F10" = { exec = ["/bin/sh", "-c", "echo probe-b >> /tmp/hotkeys-input/exec.log"] }
+"ca + F11" = { exec = ["/bin/sh", "-c", "echo repeat >> /tmp/hotkeys-input/exec.log"] }
+"ca + F12" = { exec = ["/bin/sh", "-c", "echo burst >> /tmp/hotkeys-input/exec.log"] }
+"Cmd + Alt + F6" = { exec = ["/bin/sh", "-c", "echo drag >> /tmp/hotkeys-input/exec.log"] }
+"RAlt + F8" = { exec = ["/bin/sh", "-c", "echo ralt >> /tmp/hotkeys-input/exec.log"] }

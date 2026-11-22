@@ -1,0 +1,83 @@
+{
+ "cells": [
+  {
+   "acts": {
+    "display_churn_end": 3,
+    "display_reconfig": 12,
+    "fullscreen_slot": 5,
+    "layout_stale_cache": 33,
+    "litter_noted": 2,
+    "pass_done": 2,
+    "pre_churn": 4,
+    "reconcile": 1,
+    "record": 1,
+    "record_members": 1,
+    "resize_ignored_after_display_change": 1,
+    "resize_ignored_relocation": 1,
+    "settle": 1
+   },
+   "detail": "",
+   "expect_missing": [],
+   "faults": [],
+   "invariant": "",
+   "lat": {
+    "away_ms": [
+     686
+    ],
+    "back_ms": [
+     481
+    ],
+    "churn_ms": [
+     332,
+     670,
+     472
+    ],
+    "reconcile_ms": [
+     475
+    ],
+    "record_ms": [
+     673
+    ],
+    "settle_ms": [
+     676
+    ]
+   },
+   "mid_churn_writes": 2,
+   "mode": "spaces",
+   "new": true,
+   "observe": "PASS",
+   "rift_alive": true,
+   "scenario": "treeless-desktop",
+   "secs": 45.2,
+   "seq": [
+    "record_members",
+    "record",
+    "settle",
+    "pass_done:Away",
+    "reconcile",
+    "pass_done:Back"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "meta": {
+  "cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "command": "run",
+  "displaced_windows": "spaces",
+  "displays": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "97 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "harness": "display-churn",
+  "load": "{ 9.49 4.99 4.41 }",
+  "rift_answering": true,
+  "rift_running": true,
+  "sa": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "scenarios": [
+   "treeless-desktop"
+  ],
+  "started": "2026-11-22T15:50:08Z",
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "source": "/private/tmp/claude-501/-Users-eric--claude-spares-spare-Osdk5L/9f5a0d25-dc1c-4331-8e06-4aa4255458e2/scratchpad/runs/keep-w13.log"
+}

@@ -1,0 +1,179 @@
+{
+ "harness": "focus-warps",
+ "scenario": "dock-click",
+ "step": "other",
+ "trace": "dock-click-other.trace",
+ "catalogue": [
+  "FO-11"
+ ],
+ "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "recorded_at": "2026-11-22T11:25:50-0500",
+ "displays": [
+  {
+   "role": "builtin",
+   "name": "Apple Virtual",
+   "bounds": [
+    0,
+    0,
+    2147,
+    1168
+   ],
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "desktops": 16
+  },
+  {
+   "role": "probe",
+   "name": "rift-vm-probe",
+   "bounds": [
+    -1920,
+    0,
+    1920,
+    1080
+   ],
+   "frame": [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   "desktops": 1
+  }
+ ],
+ "flow": "Clicks on the Dock: another app's tile, the tile of the app in front, a folder stack.",
+ "desktops": {
+  "B1": 681,
+  "B2": 8,
+  "P1": 682
+ },
+ "windows": {
+  "doc3": {
+   "pid": 79186,
+   "idx": 14466,
+   "wsid": 14466,
+   "app": "TextEdit",
+   "title": "fw-3.txt"
+  },
+  "doc2": {
+   "pid": 79186,
+   "idx": 14467,
+   "wsid": 14467,
+   "app": "TextEdit",
+   "title": "fw-2.txt"
+  },
+  "doc1": {
+   "pid": 79186,
+   "idx": 14468,
+   "wsid": 14468,
+   "app": "TextEdit",
+   "title": "fw-1.txt"
+  },
+  "S1": {
+   "pid": 79202,
+   "idx": 14479,
+   "wsid": 14479,
+   "app": "Safari",
+   "title": "Start Page"
+  }
+ },
+ "outcome": {
+  "front": "TextEdit",
+  "rift_focus": "doc2",
+  "ax_focus": "doc3",
+  "agrees": false,
+  "ax_element": "doc3/AXTextArea",
+  "pointer": "centre:doc2",
+  "focused_visible": true,
+  "pointer_on": "builtin",
+  "at_display_centre": "",
+  "shown": "builtin=B1,probe=P1",
+  "cursor_visible": 1,
+  "warps": [
+   "centre:doc2"
+  ],
+  "raises": [],
+  "decisions": []
+ },
+ "expected_acts": [
+  {
+   "kind": "warp",
+   "near": [
+    -932.0,
+    555.5
+   ],
+   "tolerance_px": 4,
+   "must": true,
+   "window": {
+    "pid": 79186,
+    "idx": 14466
+   },
+   "why": "FO-10/FO-11: the pointer goes to doc3, the window the app has key"
+  },
+  {
+   "kind": "focus",
+   "window": {
+    "pid": 79186,
+    "idx": 14466
+   },
+   "must": true,
+   "why": "FO-16: rift's focused window is doc3, the app's own key window"
+  }
+ ],
+ "recorded_acts": [
+  [
+   0.245,
+   "warp",
+   [
+    1609.0,
+    316.5
+   ]
+  ]
+ ],
+ "recorded_events": [
+  [
+   -0.233,
+   "SpaceStateChanged"
+  ],
+  [
+   -0.233,
+   "ApplicationGloballyActivated"
+  ],
+  [
+   -0.233,
+   "WindowServerFocusChanged"
+  ],
+  [
+   0.225,
+   "MouseUp"
+  ],
+  [
+   0.234,
+   "ApplicationGloballyActivated"
+  ],
+  [
+   0.245,
+   "ApplicationGloballyDeactivated"
+  ],
+  [
+   0.249,
+   "WindowServerFocusChanged"
+  ],
+  [
+   0.265,
+   "ApplicationMainWindowChanged"
+  ],
+  [
+   0.265,
+   "ApplicationActivated"
+  ],
+  [
+   1.499,
+   "Command"
+  ]
+ ],
+ "note": "Act lines are replay-inert; these are for a golden trajectory to assert on, up to the trace's divergence point."
+}

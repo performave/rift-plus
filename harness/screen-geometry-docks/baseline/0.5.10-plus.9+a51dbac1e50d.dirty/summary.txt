@@ -1,0 +1,36 @@
+rift 0.5.10-plus.9+a51dbac1e50d.dirty
+displays: {'main': [2147, 1168], 'side': [1920, 1080]}
+
+ok    dock-bottom (13 checks)
+ok    dock-left-autohide (12 checks)
+ok    dock-left-large (13 checks)
+ok    dock-restored (11 checks)
+ok    dock-right (13 checks)
+FAIL  external-dock (90 checks)
+      guard: bar-grows.main.lands: bar-grows: main tiles span {'left': 57, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 81, 'top': 36, 'right': 5, 'bottom': 5} (dock left 76pt)
+      guard: bar-grows.main.settles: bar-grows: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms
+      guard: bar-grows.main.frame: bar-grows: rift's frame for main has insets {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}
+      guard: slide-out.main.lands: slide-out: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}
+      guard: slide-out.main.settles: slide-out: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms
+      guard: slide-out.main.frame: slide-out: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}
+      guard: slide-in.main.settles: slide-in: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms
+      guard: bar-back.main.lands: bar-back: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 57, 'top': 36, 'right': 5, 'bottom': 5} (dock left 52pt)
+      guard: bar-back.main.settles: bar-back: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms
+      guard: bar-back.main.frame: bar-back: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}
+      guard: quit.main.at-once: quit: main tiles moved 2472ms after the change; quitting the dock or changing the config applies at once, without the 700ms settle
+ok    gaps-global (11 checks)
+ok    gaps-per-display (11 checks)
+ok    geometry-as-found (11 checks)
+ok    menu-bar-extra (2 checks)
+ok    menubar-autohide (13 checks)
+      note: menu bar auto-hide applied
+      note: menu bar put back: applied
+ok    menubar-state-after-cue (3 checks)
+      note: window server auto-hide on after the cue
+      note: menu bar put back: applied
+ok    own-windows (1 checks)
+ok    panel-rebuilds (4 checks)
+FAIL  stack-line (12 checks)
+      guard: stack-of-one.hidden: stack-of-one: 1 stack line(s) on screen for a stack of 1 -- a stack of one has nothing to switch between
+ok    tile-halo (17 checks)
+      note: windows opened under the rule tiled on arrival: [True, True]

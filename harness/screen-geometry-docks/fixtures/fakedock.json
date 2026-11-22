@@ -1,0 +1,8 @@
+{
+  "_comment": "The fake dock's geometry, in points. The window is far thicker than the bar, as DockDoor Pro's is (221-254pt around a 42pt bar), so a build that reserved the window instead of the bar fails. inset + bar is the reservation: 52, then 76 grown.",
+  "window": 180,
+  "bar": 48,
+  "bar_grown": 72,
+  "inset": 4,
+  "level": 20
+}

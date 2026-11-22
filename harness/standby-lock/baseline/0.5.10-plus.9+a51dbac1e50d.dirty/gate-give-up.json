@@ -1,0 +1,114 @@
+{
+  "act_failures": [],
+  "covers": [
+    "DC-17",
+    "DC-18",
+    "DC-51"
+  ],
+  "expect": "PASS",
+  "facts": {
+    "gate": {
+      "engaged": true,
+      "first_snapshot_after_unlock": {
+        "display_set_changed": false,
+        "remaps": false,
+        "screens": 2,
+        "topology_changed": false
+      },
+      "gated_refreshes_seen": true,
+      "released_at_unlock": true,
+      "released_early": false,
+      "screens_seen_while_locked": [
+        1,
+        2
+      ],
+      "snapshots_while_locked": true
+    },
+    "monitor_desktops_before": 1,
+    "new_desktop_id_at_return": true,
+    "old_desktop_kept_while_away": false,
+    "record": {
+      "display_change_seen": true,
+      "display_set_change_seen": true,
+      "record_acts_present": [
+        "litter_destroyed",
+        "litter_noted",
+        "pass_done",
+        "reconcile",
+        "record",
+        "record_members",
+        "settle"
+      ],
+      "remap_seen": true
+    },
+    "return": {
+      "back_passes": 1,
+      "departure_recorded": true,
+      "gave_up": false,
+      "reconciled": true,
+      "record_missed_windows": false
+    }
+  },
+  "failures": [],
+  "geometry": {
+    "displays": [
+      {
+        "bounds": "2147x1168@0,0",
+        "id": 1,
+        "main": true
+      },
+      {
+        "bounds": "1920x1080@-1920,0",
+        "id": 28,
+        "main": false
+      }
+    ],
+    "dock": {
+      "autohide": "0",
+      "orientation": "left",
+      "tilesize": "36"
+    },
+    "visible_frames": [
+      {
+        "desktops": 7,
+        "name": "Apple Virtual",
+        "uuid": "53900107",
+        "visible_frame": [
+          0.0,
+          31.0,
+          2147.0,
+          1137.0
+        ]
+      },
+      {
+        "desktops": 1,
+        "name": "rift-vm-probe",
+        "uuid": "05645511",
+        "visible_frame": [
+          -1864.0,
+          31.0,
+          1864.0,
+          1049.0
+        ]
+      }
+    ]
+  },
+  "invalid": [],
+  "kind": "simulated-lock",
+  "notes": [
+    "record: record_members record settle pass_done:Away litter_noted litter_destroyed reconcile pass_done:Back"
+  ],
+  "scenario": "gate-give-up",
+  "seconds": 238.6,
+  "steps": [
+    "  66.2s reset: rift restarted; fullscreen clear ok; re-tiled 2; only 2 tiled; relaunched the apps and tiled 6",
+    "  86.5s fixture: monitor 05645511 desktop 134 (stack) holds 2 tiled, built-in desktop 133 holds 4 tiled; front app com.apple.TextEdit",
+    "  86.8s lock (posted com.apple.screenIsLocked)",
+    "  88.9s detach",
+    " 224.2s monitor away: held 135s; (window server, rift) display counts [(1, 1), (1, 2)]",
+    " 224.2s reattach (the same serial)",
+    " 226.0s monitor back on desktop(s) [138] (had [134])",
+    " 230.1s unlock (posted com.apple.screenIsUnlocked)"
+  ],
+  "verdict": "PASS"
+}

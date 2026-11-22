@@ -1,0 +1,6 @@
+# The `spaces` group's other value of `space_target`. The guest's config does
+# not set the key, so it runs the default, "pointer"; this overlay is the only
+# change, and the original bytes go back straight after.
+
+[settings]
+space_target = "focus"

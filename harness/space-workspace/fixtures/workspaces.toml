@@ -1,0 +1,33 @@
+# The multi-workspace fixture for the `workspaces` group.
+#
+# Overlaid onto the guest's own ~/.config/rift/config.toml, not used on its
+# own: every key below replaces the guest's line for it in the same table, and
+# the app rules go in at the head of the guest's `app_rules`, ahead of its
+# float-by-default catch-all. The rest of the developer's config -- keys,
+# gaps, the catch-all itself -- stays as the developer runs it. run.py checks
+# through `config get` that the reload took every key here and changed
+# nothing else, and puts the original bytes back before it exits.
+#
+# The format is deliberately narrow, because the guest's Python 3.9 has no
+# TOML reader: one `key = value` per line, and app rules one per line between
+# `app_rules = [` and a closing `]`.
+
+[virtual_workspaces]
+default_workspace_count = 4
+# Index 0 keeps the guest's own name, so the developer's single workspace on
+# every desktop is never renamed by this run.
+workspace_names = ["1", "sw-two", "sw-three", "sw-four"]
+# A rule naming a workspace by name: "sw-three" is created in stack mode, which
+# is what makes set-layout's per-workspace modes visible against the bsp
+# default.
+workspace_rules = [{ workspace = "sw-three", layout = "stack" }]
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+app_rules = [
+  { app_name = "swwin", title_substring = "sw-rule-index", workspace = 2, floating = false },
+  { app_name = "swwin", title_substring = "sw-rule-name", workspace = "sw-four", floating = false },
+  { app_name = "swwin", title_substring = "sw-float", floating = true },
+  { app_name = "swwin", title_substring = "sw-", floating = false },
+]

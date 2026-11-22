@@ -1,0 +1,6012 @@
+{
+ "trees": {
+  "rift": {
+   "": {
+    "about": "The rift tiling window manager",
+    "arguments": [],
+    "commands": {
+     "execute": "Execute commands in rift",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "query": "Query information from rift",
+     "sa": "Manage the scripting addition rift injects into Dock",
+     "service": "Manage the launchd service for rift",
+     "status": "Report whether rift, its launchd service and the scripting addition are healthy",
+     "subscribe": "Event subscription commands"
+    },
+    "exit": 0,
+    "options": {
+     "--config": {
+      "about": "Path to configuration file to use (overrides default)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<PATH>"
+     },
+     "--default-disable": {
+      "about": "Disable new spaces by default",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--no-animate": {
+      "about": "Disable animations",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--one": {
+      "about": "Only run the window manager on the current space",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--record": {
+      "about": "Record reactor events to the specified file path. Overwrites the file if exists",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<RECORD>"
+     },
+     "--restore": {
+      "about": "Restore the master layout file saved at shutdown, regardless of its age and of `settings.layout_restore.on_start`",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--validate": {
+      "about": "Check whether the saved layout snapshot can be loaded",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--version": {
+      "about": "Print version",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-V",
+      "value": null
+     }
+    },
+    "usage": "<BIN> [OPTIONS] [COMMAND]"
+   },
+   "execute": {
+    "about": "Execute commands in rift",
+    "arguments": [],
+    "commands": {
+     "config": "Configuration management commands",
+     "debug": "Print layout tree debugging output in the running rift instance",
+     "display": "Display/mouse commands",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "layout": "Layout commands",
+     "load-layout": "Restore a layout file to the current workspace or macOS Space",
+     "mission-control": "Mission control commands",
+     "save-and-exit": "Save the master file and exit Rift",
+     "save-layout": "Save Rift's current layout state without exiting",
+     "serialize": "Serialize and print runtime state",
+     "show-timing": "Show timing metrics",
+     "space": "macOS space commands (Mission Control spaces, not virtual workspaces)",
+     "toggle-space-activated": "this command is deprecated, use `rift execute space toggle-activated`",
+     "trace": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)",
+     "window": "Window management commands",
+     "workspace": "Virtual workspace commands"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute <COMMAND>"
+   },
+   "execute config": {
+    "about": "Configuration management commands",
+    "arguments": [],
+    "commands": {
+     "get": "Get current config",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "reload": "Reload config from file",
+     "save": "Save current config to file",
+     "set": "Generic set: set an arbitrary config key (dot-separated path) to a JSON value. Example: rift execute config set --key settings.animate --value true",
+     "set-animate": "Update animation settings",
+     "set-animation-duration": "",
+     "set-animation-easing": "",
+     "set-animation-fps": "",
+     "set-focus-follows-mouse": "",
+     "set-inner-gaps": "",
+     "set-mouse-follows-focus": "Update mouse settings",
+     "set-mouse-hides-on-focus": "",
+     "set-outer-gaps": "",
+     "set-stack-default-orientation": "Set the default stack orientation behavior. Value should be one of: \"perpendicular\", \"same\", \"horizontal\", or \"vertical\"",
+     "set-stack-offset": "Update layout settings",
+     "set-workspace-names": "Update workspace settings"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config <COMMAND>"
+   },
+   "execute config get": {
+    "about": "Get current config",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config get"
+   },
+   "execute config reload": {
+    "about": "Reload config from file",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config reload"
+   },
+   "execute config save": {
+    "about": "Save current config to file",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config save"
+   },
+   "execute config set": {
+    "about": "Generic set: set an arbitrary config key (dot-separated path) to a JSON value. Example: rift execute config set --key settings.animate --value true",
+    "arguments": [
+     {
+      "about": "Dot-separated key path (e.g. settings.animate or settings.layout.gaps.outer.top)",
+      "default": null,
+      "name": "KEY",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "Value should be valid JSON (true, 1, \"string\", {\"a\":1}), but if it's not valid JSON it will be treated as a string",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set <KEY> <VALUE>"
+   },
+   "execute config set-animate": {
+    "about": "Update animation settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animate <VALUE>"
+   },
+   "execute config set-animation-duration": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-duration <VALUE>"
+   },
+   "execute config set-animation-easing": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-easing <VALUE>"
+   },
+   "execute config set-animation-fps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-fps <VALUE>"
+   },
+   "execute config set-focus-follows-mouse": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-focus-follows-mouse [VALUE]"
+   },
+   "execute config set-inner-gaps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "HORIZONTAL",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "VERTICAL",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-inner-gaps <HORIZONTAL> <VERTICAL>"
+   },
+   "execute config set-mouse-follows-focus": {
+    "about": "Update mouse settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-mouse-follows-focus [VALUE]"
+   },
+   "execute config set-mouse-hides-on-focus": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-mouse-hides-on-focus [VALUE]"
+   },
+   "execute config set-outer-gaps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "TOP",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "LEFT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "BOTTOM",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "RIGHT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-outer-gaps <TOP> <LEFT> <BOTTOM> <RIGHT>"
+   },
+   "execute config set-stack-default-orientation": {
+    "about": "Set the default stack orientation behavior. Value should be one of: \"perpendicular\", \"same\", \"horizontal\", or \"vertical\"",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-stack-default-orientation <VALUE>"
+   },
+   "execute config set-stack-offset": {
+    "about": "Update layout settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-stack-offset <VALUE>"
+   },
+   "execute config set-workspace-names": {
+    "about": "Update workspace settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "NAMES",
+      "possible": null,
+      "required": false,
+      "variadic": true
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-workspace-names [NAMES]..."
+   },
+   "execute debug": {
+    "about": "Print layout tree debugging output in the running rift instance",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute debug"
+   },
+   "execute display": {
+    "about": "Display/mouse commands",
+    "arguments": [],
+    "commands": {
+     "focus": "Focus a display by direction, index, or UUID",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "move-mouse-to-index": "Move mouse cursor to a display by index (0-based)",
+     "move-mouse-to-uuid": "Move mouse cursor to a display by UUID",
+     "move-window": "Move a window to a display by direction, index, or UUID"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display <COMMAND>"
+   },
+   "execute display focus": {
+    "about": "Focus a display by direction, index, or UUID",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--direction": {
+      "about": "Direction relative to the current display (left, right, up, down)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<DIRECTION>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--index": {
+      "about": "Display index (0-based)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<INDEX>"
+     },
+     "--uuid": {
+      "about": "Display UUID",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<UUID>"
+     }
+    },
+    "usage": "<BIN> execute display focus [OPTIONS]"
+   },
+   "execute display move-mouse-to-index": {
+    "about": "Move mouse cursor to a display by index (0-based)",
+    "arguments": [
+     {
+      "about": "Display index (0-based)",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display move-mouse-to-index <INDEX>"
+   },
+   "execute display move-mouse-to-uuid": {
+    "about": "Move mouse cursor to a display by UUID",
+    "arguments": [
+     {
+      "about": "Display UUID",
+      "default": null,
+      "name": "UUID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display move-mouse-to-uuid <UUID>"
+   },
+   "execute display move-window": {
+    "about": "Move a window to a display by direction, index, or UUID",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--direction": {
+      "about": "Direction relative to the window's current display (left, right, up, down)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<DIRECTION>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--index": {
+      "about": "Display index (0-based)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<INDEX>"
+     },
+     "--uuid": {
+      "about": "Display UUID",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<UUID>"
+     },
+     "--window-id": {
+      "about": "Optional window id (window idx); defaults to the focused window if omitted",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     }
+    },
+    "usage": "<BIN> execute display move-window [OPTIONS]"
+   },
+   "execute layout": {
+    "about": "Layout commands",
+    "arguments": [],
+    "commands": {
+     "adjust-master-count": "Adjust master count by a delta (master/stack layout only)",
+     "adjust-master-ratio": "Adjust master ratio by a delta (master/stack layout only)",
+     "ascend": "Move selection up the tree",
+     "balance": "Reset every split in the active workspace to an even share",
+     "center-selection": "Toggle centering of the selected column in scrolling layout. If invoked again on the same selection, centering is removed",
+     "consume-or-expel-window": "Join with a neighbor, or unjoin when the selected window is already joined",
+     "descend": "Move selection down the tree",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "join-window": "Join the selected window with neighbor in a direction",
+     "mirror": "Mirror the whole tree across an axis (x or y)",
+     "move-node": "Move the selected node in a direction",
+     "next-window": "Focus the next window in the active workspace",
+     "prev-window": "Focus the previous window in the active workspace",
+     "promote-to-master": "Promote the selected window into the master area (master/stack layout only)",
+     "rotate": "Rotate the whole tree a quarter turn (90, 180 or 270)",
+     "scroll-strip": "Scroll the strip by a normalized delta (scrolling layout only)",
+     "snap-strip": "Snap the strip to the nearest column boundary (scrolling layout only)",
+     "swap-master-stack": "Swap the first master with the first stack window (master/stack layout only)",
+     "swap-windows": "Swap two windows by window id (`WindowId { pid: ..., idx: ... }`)",
+     "toggle-focus-float": "Toggle floating on the focused selection (tree focus)",
+     "toggle-orientation": "Global orientation toggle that works consistently across layout modes (and between splits/stacks)",
+     "toggle-stack": "Toggle stacked state for the selected container",
+     "unjoin": "Unjoin previously joined windows"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout <COMMAND>"
+   },
+   "execute layout adjust-master-count": {
+    "about": "Adjust master count by a delta (master/stack layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout adjust-master-count <DELTA>"
+   },
+   "execute layout adjust-master-ratio": {
+    "about": "Adjust master ratio by a delta (master/stack layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout adjust-master-ratio <DELTA>"
+   },
+   "execute layout ascend": {
+    "about": "Move selection up the tree",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout ascend"
+   },
+   "execute layout balance": {
+    "about": "Reset every split in the active workspace to an even share",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout balance"
+   },
+   "execute layout center-selection": {
+    "about": "Toggle centering of the selected column in scrolling layout. If invoked again on the same selection, centering is removed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout center-selection"
+   },
+   "execute layout consume-or-expel-window": {
+    "about": "Join with a neighbor, or unjoin when the selected window is already joined",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout consume-or-expel-window <DIRECTION>"
+   },
+   "execute layout descend": {
+    "about": "Move selection down the tree",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout descend"
+   },
+   "execute layout join-window": {
+    "about": "Join the selected window with neighbor in a direction",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout join-window <DIRECTION>"
+   },
+   "execute layout mirror": {
+    "about": "Mirror the whole tree across an axis (x or y)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "AXIS",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout mirror <AXIS>"
+   },
+   "execute layout move-node": {
+    "about": "Move the selected node in a direction",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout move-node <DIRECTION>"
+   },
+   "execute layout next-window": {
+    "about": "Focus the next window in the active workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout next-window"
+   },
+   "execute layout prev-window": {
+    "about": "Focus the previous window in the active workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout prev-window"
+   },
+   "execute layout promote-to-master": {
+    "about": "Promote the selected window into the master area (master/stack layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout promote-to-master"
+   },
+   "execute layout rotate": {
+    "about": "Rotate the whole tree a quarter turn (90, 180 or 270)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DEGREES",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout rotate <DEGREES>"
+   },
+   "execute layout scroll-strip": {
+    "about": "Scroll the strip by a normalized delta (scrolling layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout scroll-strip <DELTA>"
+   },
+   "execute layout snap-strip": {
+    "about": "Snap the strip to the nearest column boundary (scrolling layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout snap-strip"
+   },
+   "execute layout swap-master-stack": {
+    "about": "Swap the first master with the first stack window (master/stack layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout swap-master-stack"
+   },
+   "execute layout swap-windows": {
+    "about": "Swap two windows by window id (`WindowId { pid: ..., idx: ... }`)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "A",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "B",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout swap-windows <A> <B>"
+   },
+   "execute layout toggle-focus-float": {
+    "about": "Toggle floating on the focused selection (tree focus)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-focus-float"
+   },
+   "execute layout toggle-orientation": {
+    "about": "Global orientation toggle that works consistently across layout modes (and between splits/stacks)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-orientation"
+   },
+   "execute layout toggle-stack": {
+    "about": "Toggle stacked state for the selected container",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-stack"
+   },
+   "execute layout unjoin": {
+    "about": "Unjoin previously joined windows",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout unjoin"
+   },
+   "execute load-layout": {
+    "about": "Restore a layout file to the current workspace or macOS Space",
+    "arguments": [
+     {
+      "about": "Layout file path",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--master": {
+      "about": "Use Rift's master file (~/.rift/layout.ron)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": null
+     },
+     "--scope": {
+      "about": "Restore one workspace or all saved workspaces for the current macOS Space",
+      "aliases": null,
+      "default": "workspace",
+      "possible": [
+       "workspace",
+       "space"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<SCOPE>"
+     }
+    },
+    "usage": "<BIN> execute load-layout [OPTIONS] <PATH|--master>"
+   },
+   "execute mission-control": {
+    "about": "Mission control commands",
+    "arguments": [],
+    "commands": {
+     "dismiss": "Dismiss mission control",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "show-all": "Show all workspaces in mission control",
+     "show-current": "Show current workspace in mission control"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control <COMMAND>"
+   },
+   "execute mission-control dismiss": {
+    "about": "Dismiss mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control dismiss"
+   },
+   "execute mission-control show-all": {
+    "about": "Show all workspaces in mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control show-all"
+   },
+   "execute mission-control show-current": {
+    "about": "Show current workspace in mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control show-current"
+   },
+   "execute save-and-exit": {
+    "about": "Save the master file and exit Rift",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute save-and-exit"
+   },
+   "execute save-layout": {
+    "about": "Save Rift's current layout state without exiting",
+    "arguments": [
+     {
+      "about": "Layout file path",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--master": {
+      "about": "Use Rift's master file (~/.rift/layout.ron)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute save-layout <PATH|--master>"
+   },
+   "execute serialize": {
+    "about": "Serialize and print runtime state",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute serialize"
+   },
+   "execute show-timing": {
+    "about": "Show timing metrics",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute show-timing"
+   },
+   "execute space": {
+    "about": "macOS space commands (Mission Control spaces, not virtual workspaces)",
+    "arguments": [],
+    "commands": {
+     "create": "Create a space on the active display. Needs the scripting addition (`rift sa load`)",
+     "destroy": "Destroy the active space. Needs the scripting addition (`rift sa load`)",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "move-window": "Move the focused window to a macOS space by number (1-based). Needs the scripting addition (`rift sa load`)",
+     "restore-departure": "Put the active space's layout back the way it was when a display last departed",
+     "switch": "Switch to an adjacent macOS space (Mission Control spaces, not virtual workspaces)",
+     "switch-to": "Switch to a macOS space by number (1-based), instantly and without the slide animation",
+     "toggle-activated": "Toggle whether rift manages the current macOS space"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space <COMMAND>"
+   },
+   "execute space create": {
+    "about": "Create a space on the active display. Needs the scripting addition (`rift sa load`)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space create"
+   },
+   "execute space destroy": {
+    "about": "Destroy the active space. Needs the scripting addition (`rift sa load`)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space destroy"
+   },
+   "execute space move-window": {
+    "about": "Move the focused window to a macOS space by number (1-based). Needs the scripting addition (`rift sa load`)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--follow": {
+      "about": "Switch to the destination space after moving the window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space move-window [OPTIONS] <INDEX>"
+   },
+   "execute space restore-departure": {
+    "about": "Put the active space's layout back the way it was when a display last departed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space restore-departure"
+   },
+   "execute space switch": {
+    "about": "Switch to an adjacent macOS space (Mission Control spaces, not virtual workspaces)",
+    "arguments": [
+     {
+      "about": "Direction to switch (left, right, up, down)",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space switch <DIRECTION>"
+   },
+   "execute space switch-to": {
+    "about": "Switch to a macOS space by number (1-based), instantly and without the slide animation",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space switch-to <INDEX>"
+   },
+   "execute space toggle-activated": {
+    "about": "Toggle whether rift manages the current macOS space",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space toggle-activated"
+   },
+   "execute toggle-space-activated": {
+    "about": "this command is deprecated, use `rift execute space toggle-activated`",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute toggle-space-activated"
+   },
+   "execute trace": {
+    "about": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)",
+    "arguments": [],
+    "commands": {
+     "dump": "Dump the always-on flight recorder (the last minutes of everything rift saw and did) to PATH — retroactively, no Start needed",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "start": "Start recording to PATH (a `.trace` file)",
+     "stop": "Stop recording"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace <COMMAND>"
+   },
+   "execute trace dump": {
+    "about": "Dump the always-on flight recorder (the last minutes of everything rift saw and did) to PATH — retroactively, no Start needed",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace dump <PATH>"
+   },
+   "execute trace start": {
+    "about": "Start recording to PATH (a `.trace` file)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace start <PATH>"
+   },
+   "execute trace stop": {
+    "about": "Stop recording",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace stop"
+   },
+   "execute window": {
+    "about": "Window management commands",
+    "arguments": [],
+    "commands": {
+     "close": "Close a window as if Command-W was pressed",
+     "focus": "Focus a window by direction or by a specific window ID",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "next": "Focus the next window",
+     "prev": "Focus the previous window",
+     "resize-by": "Resize the selected window by a fractional amount. - Pass a signed floating value: positive to grow, negative to shrink. - The value is a fraction of the current size (e.g. `0.05` = 5%). Examples: rift execute window resize-by --amount 0.05 # grow by 5% rift execute window resize-by --amount -0.10 # shrink by 10%",
+     "resize-grow": "Grow the current window size (increments by ~5%)",
+     "resize-shrink": "Shrink the current window size (decrements by ~5%)",
+     "toggle-float": "Toggle window floating state",
+     "toggle-fullscreen": "Toggle fullscreen mode (fills the whole screen, ignores outer gaps)",
+     "toggle-fullscreen-within-gaps": "Toggle fullscreen within configured outer gaps (respects outer gaps / fills tiling area)"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window <COMMAND>"
+   },
+   "execute window close": {
+    "about": "Close a window as if Command-W was pressed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--window-id": {
+      "about": "Optional window server ID; defaults to the focused window",
+      "aliases": "--window-server-id",
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     }
+    },
+    "usage": "<BIN> execute window close [OPTIONS]"
+   },
+   "execute window focus": {
+    "about": "Focus a window by direction or by a specific window ID",
+    "arguments": [
+     {
+      "about": "Direction to focus (left, right, up, down)",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--window-id": {
+      "about": "Rift window ID as JSON (`{\"pid\":123,\"idx\":456}`) or debug text",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     },
+     "--window-server-id": {
+      "about": "Optional macOS window server ID for the target window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_SERVER_ID>"
+     }
+    },
+    "usage": "<BIN> execute window focus [OPTIONS] [DIRECTION]"
+   },
+   "execute window next": {
+    "about": "Focus the next window",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window next"
+   },
+   "execute window prev": {
+    "about": "Focus the previous window",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window prev"
+   },
+   "execute window resize-by": {
+    "about": "Resize the selected window by a fractional amount. - Pass a signed floating value: positive to grow, negative to shrink. - The value is a fraction of the current size (e.g. `0.05` = 5%). Examples: rift execute window resize-by --amount 0.05 # grow by 5% rift execute window resize-by --amount -0.10 # shrink by 10%",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "AMOUNT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window resize-by <AMOUNT>"
+   },
+   "execute window resize-grow": {
+    "about": "Grow the current window size (increments by ~5%)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--orientation": {
+      "about": "Axis to resize; smart chooses the nearest applicable split",
+      "aliases": null,
+      "default": "horizontal",
+      "possible": [
+       "horizontal",
+       "vertical",
+       "smart"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<ORIENTATION>"
+     }
+    },
+    "usage": "<BIN> execute window resize-grow [OPTIONS]"
+   },
+   "execute window resize-shrink": {
+    "about": "Shrink the current window size (decrements by ~5%)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--orientation": {
+      "about": "Axis to resize; smart chooses the nearest applicable split",
+      "aliases": null,
+      "default": "horizontal",
+      "possible": [
+       "horizontal",
+       "vertical",
+       "smart"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<ORIENTATION>"
+     }
+    },
+    "usage": "<BIN> execute window resize-shrink [OPTIONS]"
+   },
+   "execute window toggle-float": {
+    "about": "Toggle window floating state",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-float"
+   },
+   "execute window toggle-fullscreen": {
+    "about": "Toggle fullscreen mode (fills the whole screen, ignores outer gaps)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-fullscreen"
+   },
+   "execute window toggle-fullscreen-within-gaps": {
+    "about": "Toggle fullscreen within configured outer gaps (respects outer gaps / fills tiling area)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-fullscreen-within-gaps"
+   },
+   "execute workspace": {
+    "about": "Virtual workspace commands",
+    "arguments": [],
+    "commands": {
+     "create": "Create a new workspace",
+     "destroy": "Destroy the active workspace, moving its windows to the neighbouring one",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "last": "Switch to the last workspace",
+     "move-window": "Move current window to workspace",
+     "next": "Switch to next workspace",
+     "prev": "Switch to previous workspace",
+     "set-layout": "Set layout mode for a workspace (or active workspace when omitted)",
+     "switch": "Switch to specific workspace",
+     "toggle-layout": "Cycle the active workspace through layout modes, e.g. `toggle-layout bsp stack`"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace <COMMAND>"
+   },
+   "execute workspace create": {
+    "about": "Create a new workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace create"
+   },
+   "execute workspace destroy": {
+    "about": "Destroy the active workspace, moving its windows to the neighbouring one",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace destroy"
+   },
+   "execute workspace last": {
+    "about": "Switch to the last workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace last"
+   },
+   "execute workspace move-window": {
+    "about": "Move current window to workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WORKSPACE_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "WINDOW_ID",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--follow": {
+      "about": "Switch to the destination workspace after moving the window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace move-window [OPTIONS] <WORKSPACE_ID> [WINDOW_ID]"
+   },
+   "execute workspace next": {
+    "about": "Switch to next workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "SKIP_EMPTY",
+      "possible": [
+       "true",
+       "false"
+      ],
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace next [SKIP_EMPTY]"
+   },
+   "execute workspace prev": {
+    "about": "Switch to previous workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "SKIP_EMPTY",
+      "possible": [
+       "true",
+       "false"
+      ],
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace prev [SKIP_EMPTY]"
+   },
+   "execute workspace set-layout": {
+    "about": "Set layout mode for a workspace (or active workspace when omitted)",
+    "arguments": [
+     {
+      "about": "Layout mode: traditional, bsp, stack, master_stack, scrolling",
+      "default": null,
+      "name": "MODE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--workspace-id": {
+      "about": "Workspace index (0-based). Defaults to active workspace if omitted",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> execute workspace set-layout [OPTIONS] <MODE>"
+   },
+   "execute workspace switch": {
+    "about": "Switch to specific workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WORKSPACE_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace switch <WORKSPACE_ID>"
+   },
+   "execute workspace toggle-layout": {
+    "about": "Cycle the active workspace through layout modes, e.g. `toggle-layout bsp stack`",
+    "arguments": [
+     {
+      "about": "Two or more of: traditional, bsp, stack, master_stack, scrolling",
+      "default": null,
+      "name": "MODES",
+      "possible": null,
+      "required": true,
+      "variadic": true
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace toggle-layout <MODES>..."
+   },
+   "query": {
+    "about": "Query information from rift",
+    "arguments": [],
+    "commands": {
+     "applications": "List running applications",
+     "displays": "List connected displays",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "layout": "Get layout state and normalized container tree for a space",
+     "metrics": "Get performance metrics",
+     "window": "Get information about a specific window",
+     "windows": "List windows (optionally filtered by space)",
+     "workspace-layout": "Get workspace layout-engine mode(s)",
+     "workspaces": "List virtual workspaces (optionally for a specific MacOS space)"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query <COMMAND>"
+   },
+   "query applications": {
+    "about": "List running applications",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query applications"
+   },
+   "query displays": {
+    "about": "List connected displays",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query displays"
+   },
+   "query layout": {
+    "about": "Get layout state and normalized container tree for a space",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "macOS space ID; defaults to the active display space",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     },
+     "--workspace-id": {
+      "about": "Virtual workspace index; defaults to the active workspace",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query layout [OPTIONS]"
+   },
+   "query metrics": {
+    "about": "Get performance metrics",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query metrics"
+   },
+   "query window": {
+    "about": "Get information about a specific window",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WINDOW_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query window <WINDOW_ID>"
+   },
+   "query windows": {
+    "about": "List windows (optionally filtered by space)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query windows [OPTIONS]"
+   },
+   "query workspace-layout": {
+    "about": "Get workspace layout-engine mode(s)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     },
+     "--workspace-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query workspace-layout [OPTIONS]"
+   },
+   "query workspaces": {
+    "about": "List virtual workspaces (optionally for a specific MacOS space)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query workspaces [OPTIONS]"
+   },
+   "sa": {
+    "about": "Manage the scripting addition rift injects into Dock",
+    "arguments": [],
+    "commands": {
+     "help": "Print this message or the help of the given subcommand(s)",
+     "install": "Write the scripting addition to disk without injecting (requires root)",
+     "install-sudoers": "Allow passwordless `sudo rift sa load` for the invoking user",
+     "load": "Install the scripting addition and inject it into Dock (requires root)",
+     "status": "Report whether the payload inside Dock is loaded and healthy",
+     "uninstall": "Remove the scripting addition and its sudoers rule from disk (requires root)",
+     "uninstall-sudoers": "Remove the passwordless `sudo rift sa load` rule"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa <COMMAND>"
+   },
+   "sa install": {
+    "about": "Write the scripting addition to disk without injecting (requires root)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa install"
+   },
+   "sa install-sudoers": {
+    "about": "Allow passwordless `sudo rift sa load` for the invoking user",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa install-sudoers"
+   },
+   "sa load": {
+    "about": "Install the scripting addition and inject it into Dock (requires root)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa load"
+   },
+   "sa status": {
+    "about": "Report whether the payload inside Dock is loaded and healthy",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa status"
+   },
+   "sa uninstall": {
+    "about": "Remove the scripting addition and its sudoers rule from disk (requires root)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa uninstall"
+   },
+   "sa uninstall-sudoers": {
+    "about": "Remove the passwordless `sudo rift sa load` rule",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> sa uninstall-sudoers"
+   },
+   "service": {
+    "about": "Manage the launchd service for rift",
+    "arguments": [],
+    "commands": {
+     "help": "Print this message or the help of the given subcommand(s)",
+     "install": "Install the per-user launchd service",
+     "restart": "Restart the service (kickstart -k)",
+     "start": "Start (or bootstrap) the service",
+     "stop": "Stop (or bootout/kill) the service",
+     "uninstall": "Uninstall the per-user launchd service"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service <COMMAND>"
+   },
+   "service install": {
+    "about": "Install the per-user launchd service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service install"
+   },
+   "service restart": {
+    "about": "Restart the service (kickstart -k)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service restart"
+   },
+   "service start": {
+    "about": "Start (or bootstrap) the service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service start"
+   },
+   "service stop": {
+    "about": "Stop (or bootout/kill) the service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service stop"
+   },
+   "service uninstall": {
+    "about": "Uninstall the per-user launchd service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service uninstall"
+   },
+   "status": {
+    "about": "Report whether rift, its launchd service and the scripting addition are healthy",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--json": {
+      "about": "Print the report as JSON",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     }
+    },
+    "usage": "<BIN> status [OPTIONS]"
+   },
+   "subscribe": {
+    "about": "Event subscription commands",
+    "arguments": [],
+    "commands": {
+     "cli": "Subscribe to events via CLI command execution",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "list-cli": "List current CLI subscriptions",
+     "mach": "Subscribe to Mach IPC events",
+     "unsub-cli": "Unsubscribe from CLI events",
+     "unsub-mach": "Unsubscribe from Mach IPC events"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe <COMMAND>"
+   },
+   "subscribe cli": {
+    "about": "Subscribe to events via CLI command execution",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--args": {
+      "about": "Arguments to pass to command (event data will be appended as JSON)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<ARGS>"
+     },
+     "--command": {
+      "about": "Command to execute when event occurs",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": "<COMMAND>"
+     },
+     "--event": {
+      "about": "Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": "<EVENT>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe cli [OPTIONS] --event <EVENT> --command <COMMAND>"
+   },
+   "subscribe list-cli": {
+    "about": "List current CLI subscriptions",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe list-cli"
+   },
+   "subscribe mach": {
+    "about": "Subscribe to Mach IPC events",
+    "arguments": [
+     {
+      "about": "Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe mach <EVENT>"
+   },
+   "subscribe unsub-cli": {
+    "about": "Unsubscribe from CLI events",
+    "arguments": [
+     {
+      "about": "Event to unsubscribe from",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe unsub-cli <EVENT>"
+   },
+   "subscribe unsub-mach": {
+    "about": "Unsubscribe from Mach IPC events",
+    "arguments": [
+     {
+      "about": "Event to unsubscribe from",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe unsub-mach <EVENT>"
+   }
+  },
+  "rift-cli": {
+   "": {
+    "about": "Command-line interface for rift window manager",
+    "arguments": [],
+    "commands": {
+     "execute": "Execute commands in rift",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "query": "Query information from rift",
+     "service": "Manage the launchd service for rift",
+     "status": "Report whether rift, its launchd service and the scripting addition are healthy",
+     "subscribe": "Event subscription commands"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--version": {
+      "about": "Print version",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-V",
+      "value": null
+     }
+    },
+    "usage": "<BIN> <COMMAND>"
+   },
+   "execute": {
+    "about": "Execute commands in rift",
+    "arguments": [],
+    "commands": {
+     "config": "Configuration management commands",
+     "debug": "Print layout tree debugging output in the running rift instance",
+     "display": "Display/mouse commands",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "layout": "Layout commands",
+     "load-layout": "Restore a layout file to the current workspace or macOS Space",
+     "mission-control": "Mission control commands",
+     "save-and-exit": "Save the master file and exit Rift",
+     "save-layout": "Save Rift's current layout state without exiting",
+     "serialize": "Serialize and print runtime state",
+     "show-timing": "Show timing metrics",
+     "space": "macOS space commands (Mission Control spaces, not virtual workspaces)",
+     "toggle-space-activated": "this command is deprecated, use `rift execute space toggle-activated`",
+     "trace": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)",
+     "window": "Window management commands",
+     "workspace": "Virtual workspace commands"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute <COMMAND>"
+   },
+   "execute config": {
+    "about": "Configuration management commands",
+    "arguments": [],
+    "commands": {
+     "get": "Get current config",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "reload": "Reload config from file",
+     "save": "Save current config to file",
+     "set": "Generic set: set an arbitrary config key (dot-separated path) to a JSON value. Example: rift execute config set --key settings.animate --value true",
+     "set-animate": "Update animation settings",
+     "set-animation-duration": "",
+     "set-animation-easing": "",
+     "set-animation-fps": "",
+     "set-focus-follows-mouse": "",
+     "set-inner-gaps": "",
+     "set-mouse-follows-focus": "Update mouse settings",
+     "set-mouse-hides-on-focus": "",
+     "set-outer-gaps": "",
+     "set-stack-default-orientation": "Set the default stack orientation behavior. Value should be one of: \"perpendicular\", \"same\", \"horizontal\", or \"vertical\"",
+     "set-stack-offset": "Update layout settings",
+     "set-workspace-names": "Update workspace settings"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config <COMMAND>"
+   },
+   "execute config get": {
+    "about": "Get current config",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config get"
+   },
+   "execute config reload": {
+    "about": "Reload config from file",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config reload"
+   },
+   "execute config save": {
+    "about": "Save current config to file",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config save"
+   },
+   "execute config set": {
+    "about": "Generic set: set an arbitrary config key (dot-separated path) to a JSON value. Example: rift execute config set --key settings.animate --value true",
+    "arguments": [
+     {
+      "about": "Dot-separated key path (e.g. settings.animate or settings.layout.gaps.outer.top)",
+      "default": null,
+      "name": "KEY",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "Value should be valid JSON (true, 1, \"string\", {\"a\":1}), but if it's not valid JSON it will be treated as a string",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set <KEY> <VALUE>"
+   },
+   "execute config set-animate": {
+    "about": "Update animation settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animate <VALUE>"
+   },
+   "execute config set-animation-duration": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-duration <VALUE>"
+   },
+   "execute config set-animation-easing": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-easing <VALUE>"
+   },
+   "execute config set-animation-fps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-animation-fps <VALUE>"
+   },
+   "execute config set-focus-follows-mouse": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-focus-follows-mouse [VALUE]"
+   },
+   "execute config set-inner-gaps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "HORIZONTAL",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "VERTICAL",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-inner-gaps <HORIZONTAL> <VERTICAL>"
+   },
+   "execute config set-mouse-follows-focus": {
+    "about": "Update mouse settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-mouse-follows-focus [VALUE]"
+   },
+   "execute config set-mouse-hides-on-focus": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-mouse-hides-on-focus [VALUE]"
+   },
+   "execute config set-outer-gaps": {
+    "about": "",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "TOP",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "LEFT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "BOTTOM",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "RIGHT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-outer-gaps <TOP> <LEFT> <BOTTOM> <RIGHT>"
+   },
+   "execute config set-stack-default-orientation": {
+    "about": "Set the default stack orientation behavior. Value should be one of: \"perpendicular\", \"same\", \"horizontal\", or \"vertical\"",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-stack-default-orientation <VALUE>"
+   },
+   "execute config set-stack-offset": {
+    "about": "Update layout settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "VALUE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-stack-offset <VALUE>"
+   },
+   "execute config set-workspace-names": {
+    "about": "Update workspace settings",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "NAMES",
+      "possible": null,
+      "required": false,
+      "variadic": true
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute config set-workspace-names [NAMES]..."
+   },
+   "execute debug": {
+    "about": "Print layout tree debugging output in the running rift instance",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute debug"
+   },
+   "execute display": {
+    "about": "Display/mouse commands",
+    "arguments": [],
+    "commands": {
+     "focus": "Focus a display by direction, index, or UUID",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "move-mouse-to-index": "Move mouse cursor to a display by index (0-based)",
+     "move-mouse-to-uuid": "Move mouse cursor to a display by UUID",
+     "move-window": "Move a window to a display by direction, index, or UUID"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display <COMMAND>"
+   },
+   "execute display focus": {
+    "about": "Focus a display by direction, index, or UUID",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--direction": {
+      "about": "Direction relative to the current display (left, right, up, down)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<DIRECTION>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--index": {
+      "about": "Display index (0-based)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<INDEX>"
+     },
+     "--uuid": {
+      "about": "Display UUID",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<UUID>"
+     }
+    },
+    "usage": "<BIN> execute display focus [OPTIONS]"
+   },
+   "execute display move-mouse-to-index": {
+    "about": "Move mouse cursor to a display by index (0-based)",
+    "arguments": [
+     {
+      "about": "Display index (0-based)",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display move-mouse-to-index <INDEX>"
+   },
+   "execute display move-mouse-to-uuid": {
+    "about": "Move mouse cursor to a display by UUID",
+    "arguments": [
+     {
+      "about": "Display UUID",
+      "default": null,
+      "name": "UUID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute display move-mouse-to-uuid <UUID>"
+   },
+   "execute display move-window": {
+    "about": "Move a window to a display by direction, index, or UUID",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--direction": {
+      "about": "Direction relative to the window's current display (left, right, up, down)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<DIRECTION>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--index": {
+      "about": "Display index (0-based)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<INDEX>"
+     },
+     "--uuid": {
+      "about": "Display UUID",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<UUID>"
+     },
+     "--window-id": {
+      "about": "Optional window id (window idx); defaults to the focused window if omitted",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     }
+    },
+    "usage": "<BIN> execute display move-window [OPTIONS]"
+   },
+   "execute layout": {
+    "about": "Layout commands",
+    "arguments": [],
+    "commands": {
+     "adjust-master-count": "Adjust master count by a delta (master/stack layout only)",
+     "adjust-master-ratio": "Adjust master ratio by a delta (master/stack layout only)",
+     "ascend": "Move selection up the tree",
+     "balance": "Reset every split in the active workspace to an even share",
+     "center-selection": "Toggle centering of the selected column in scrolling layout. If invoked again on the same selection, centering is removed",
+     "consume-or-expel-window": "Join with a neighbor, or unjoin when the selected window is already joined",
+     "descend": "Move selection down the tree",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "join-window": "Join the selected window with neighbor in a direction",
+     "mirror": "Mirror the whole tree across an axis (x or y)",
+     "move-node": "Move the selected node in a direction",
+     "next-window": "Focus the next window in the active workspace",
+     "prev-window": "Focus the previous window in the active workspace",
+     "promote-to-master": "Promote the selected window into the master area (master/stack layout only)",
+     "rotate": "Rotate the whole tree a quarter turn (90, 180 or 270)",
+     "scroll-strip": "Scroll the strip by a normalized delta (scrolling layout only)",
+     "snap-strip": "Snap the strip to the nearest column boundary (scrolling layout only)",
+     "swap-master-stack": "Swap the first master with the first stack window (master/stack layout only)",
+     "swap-windows": "Swap two windows by window id (`WindowId { pid: ..., idx: ... }`)",
+     "toggle-focus-float": "Toggle floating on the focused selection (tree focus)",
+     "toggle-orientation": "Global orientation toggle that works consistently across layout modes (and between splits/stacks)",
+     "toggle-stack": "Toggle stacked state for the selected container",
+     "unjoin": "Unjoin previously joined windows"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout <COMMAND>"
+   },
+   "execute layout adjust-master-count": {
+    "about": "Adjust master count by a delta (master/stack layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout adjust-master-count <DELTA>"
+   },
+   "execute layout adjust-master-ratio": {
+    "about": "Adjust master ratio by a delta (master/stack layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout adjust-master-ratio <DELTA>"
+   },
+   "execute layout ascend": {
+    "about": "Move selection up the tree",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout ascend"
+   },
+   "execute layout balance": {
+    "about": "Reset every split in the active workspace to an even share",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout balance"
+   },
+   "execute layout center-selection": {
+    "about": "Toggle centering of the selected column in scrolling layout. If invoked again on the same selection, centering is removed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout center-selection"
+   },
+   "execute layout consume-or-expel-window": {
+    "about": "Join with a neighbor, or unjoin when the selected window is already joined",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout consume-or-expel-window <DIRECTION>"
+   },
+   "execute layout descend": {
+    "about": "Move selection down the tree",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout descend"
+   },
+   "execute layout join-window": {
+    "about": "Join the selected window with neighbor in a direction",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout join-window <DIRECTION>"
+   },
+   "execute layout mirror": {
+    "about": "Mirror the whole tree across an axis (x or y)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "AXIS",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout mirror <AXIS>"
+   },
+   "execute layout move-node": {
+    "about": "Move the selected node in a direction",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout move-node <DIRECTION>"
+   },
+   "execute layout next-window": {
+    "about": "Focus the next window in the active workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout next-window"
+   },
+   "execute layout prev-window": {
+    "about": "Focus the previous window in the active workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout prev-window"
+   },
+   "execute layout promote-to-master": {
+    "about": "Promote the selected window into the master area (master/stack layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout promote-to-master"
+   },
+   "execute layout rotate": {
+    "about": "Rotate the whole tree a quarter turn (90, 180 or 270)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DEGREES",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout rotate <DEGREES>"
+   },
+   "execute layout scroll-strip": {
+    "about": "Scroll the strip by a normalized delta (scrolling layout only)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "DELTA",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout scroll-strip <DELTA>"
+   },
+   "execute layout snap-strip": {
+    "about": "Snap the strip to the nearest column boundary (scrolling layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout snap-strip"
+   },
+   "execute layout swap-master-stack": {
+    "about": "Swap the first master with the first stack window (master/stack layout only)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout swap-master-stack"
+   },
+   "execute layout swap-windows": {
+    "about": "Swap two windows by window id (`WindowId { pid: ..., idx: ... }`)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "A",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "B",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout swap-windows <A> <B>"
+   },
+   "execute layout toggle-focus-float": {
+    "about": "Toggle floating on the focused selection (tree focus)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-focus-float"
+   },
+   "execute layout toggle-orientation": {
+    "about": "Global orientation toggle that works consistently across layout modes (and between splits/stacks)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-orientation"
+   },
+   "execute layout toggle-stack": {
+    "about": "Toggle stacked state for the selected container",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout toggle-stack"
+   },
+   "execute layout unjoin": {
+    "about": "Unjoin previously joined windows",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute layout unjoin"
+   },
+   "execute load-layout": {
+    "about": "Restore a layout file to the current workspace or macOS Space",
+    "arguments": [
+     {
+      "about": "Layout file path",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--master": {
+      "about": "Use Rift's master file (~/.rift/layout.ron)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": null
+     },
+     "--scope": {
+      "about": "Restore one workspace or all saved workspaces for the current macOS Space",
+      "aliases": null,
+      "default": "workspace",
+      "possible": [
+       "workspace",
+       "space"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<SCOPE>"
+     }
+    },
+    "usage": "<BIN> execute load-layout [OPTIONS] <PATH|--master>"
+   },
+   "execute mission-control": {
+    "about": "Mission control commands",
+    "arguments": [],
+    "commands": {
+     "dismiss": "Dismiss mission control",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "show-all": "Show all workspaces in mission control",
+     "show-current": "Show current workspace in mission control"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control <COMMAND>"
+   },
+   "execute mission-control dismiss": {
+    "about": "Dismiss mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control dismiss"
+   },
+   "execute mission-control show-all": {
+    "about": "Show all workspaces in mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control show-all"
+   },
+   "execute mission-control show-current": {
+    "about": "Show current workspace in mission control",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute mission-control show-current"
+   },
+   "execute save-and-exit": {
+    "about": "Save the master file and exit Rift",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute save-and-exit"
+   },
+   "execute save-layout": {
+    "about": "Save Rift's current layout state without exiting",
+    "arguments": [
+     {
+      "about": "Layout file path",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help (see more with '--help')",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--master": {
+      "about": "Use Rift's master file (~/.rift/layout.ron)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute save-layout <PATH|--master>"
+   },
+   "execute serialize": {
+    "about": "Serialize and print runtime state",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute serialize"
+   },
+   "execute show-timing": {
+    "about": "Show timing metrics",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute show-timing"
+   },
+   "execute space": {
+    "about": "macOS space commands (Mission Control spaces, not virtual workspaces)",
+    "arguments": [],
+    "commands": {
+     "create": "Create a space on the active display. Needs the scripting addition (`rift sa load`)",
+     "destroy": "Destroy the active space. Needs the scripting addition (`rift sa load`)",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "move-window": "Move the focused window to a macOS space by number (1-based). Needs the scripting addition (`rift sa load`)",
+     "restore-departure": "Put the active space's layout back the way it was when a display last departed",
+     "switch": "Switch to an adjacent macOS space (Mission Control spaces, not virtual workspaces)",
+     "switch-to": "Switch to a macOS space by number (1-based), instantly and without the slide animation",
+     "toggle-activated": "Toggle whether rift manages the current macOS space"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space <COMMAND>"
+   },
+   "execute space create": {
+    "about": "Create a space on the active display. Needs the scripting addition (`rift sa load`)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space create"
+   },
+   "execute space destroy": {
+    "about": "Destroy the active space. Needs the scripting addition (`rift sa load`)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space destroy"
+   },
+   "execute space move-window": {
+    "about": "Move the focused window to a macOS space by number (1-based). Needs the scripting addition (`rift sa load`)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--follow": {
+      "about": "Switch to the destination space after moving the window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space move-window [OPTIONS] <INDEX>"
+   },
+   "execute space restore-departure": {
+    "about": "Put the active space's layout back the way it was when a display last departed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space restore-departure"
+   },
+   "execute space switch": {
+    "about": "Switch to an adjacent macOS space (Mission Control spaces, not virtual workspaces)",
+    "arguments": [
+     {
+      "about": "Direction to switch (left, right, up, down)",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space switch <DIRECTION>"
+   },
+   "execute space switch-to": {
+    "about": "Switch to a macOS space by number (1-based), instantly and without the slide animation",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "INDEX",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space switch-to <INDEX>"
+   },
+   "execute space toggle-activated": {
+    "about": "Toggle whether rift manages the current macOS space",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute space toggle-activated"
+   },
+   "execute toggle-space-activated": {
+    "about": "this command is deprecated, use `rift execute space toggle-activated`",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute toggle-space-activated"
+   },
+   "execute trace": {
+    "about": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)",
+    "arguments": [],
+    "commands": {
+     "dump": "Dump the always-on flight recorder (the last minutes of everything rift saw and did) to PATH — retroactively, no Start needed",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "start": "Start recording to PATH (a `.trace` file)",
+     "stop": "Stop recording"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace <COMMAND>"
+   },
+   "execute trace dump": {
+    "about": "Dump the always-on flight recorder (the last minutes of everything rift saw and did) to PATH — retroactively, no Start needed",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace dump <PATH>"
+   },
+   "execute trace start": {
+    "about": "Start recording to PATH (a `.trace` file)",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "PATH",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace start <PATH>"
+   },
+   "execute trace stop": {
+    "about": "Stop recording",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute trace stop"
+   },
+   "execute window": {
+    "about": "Window management commands",
+    "arguments": [],
+    "commands": {
+     "close": "Close a window as if Command-W was pressed",
+     "focus": "Focus a window by direction or by a specific window ID",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "next": "Focus the next window",
+     "prev": "Focus the previous window",
+     "resize-by": "Resize the selected window by a fractional amount. - Pass a signed floating value: positive to grow, negative to shrink. - The value is a fraction of the current size (e.g. `0.05` = 5%). Examples: rift execute window resize-by --amount 0.05 # grow by 5% rift execute window resize-by --amount -0.10 # shrink by 10%",
+     "resize-grow": "Grow the current window size (increments by ~5%)",
+     "resize-shrink": "Shrink the current window size (decrements by ~5%)",
+     "toggle-float": "Toggle window floating state",
+     "toggle-fullscreen": "Toggle fullscreen mode (fills the whole screen, ignores outer gaps)",
+     "toggle-fullscreen-within-gaps": "Toggle fullscreen within configured outer gaps (respects outer gaps / fills tiling area)"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window <COMMAND>"
+   },
+   "execute window close": {
+    "about": "Close a window as if Command-W was pressed",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--window-id": {
+      "about": "Optional window server ID; defaults to the focused window",
+      "aliases": "--window-server-id",
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     }
+    },
+    "usage": "<BIN> execute window close [OPTIONS]"
+   },
+   "execute window focus": {
+    "about": "Focus a window by direction or by a specific window ID",
+    "arguments": [
+     {
+      "about": "Direction to focus (left, right, up, down)",
+      "default": null,
+      "name": "DIRECTION",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--window-id": {
+      "about": "Rift window ID as JSON (`{\"pid\":123,\"idx\":456}`) or debug text",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_ID>"
+     },
+     "--window-server-id": {
+      "about": "Optional macOS window server ID for the target window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WINDOW_SERVER_ID>"
+     }
+    },
+    "usage": "<BIN> execute window focus [OPTIONS] [DIRECTION]"
+   },
+   "execute window next": {
+    "about": "Focus the next window",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window next"
+   },
+   "execute window prev": {
+    "about": "Focus the previous window",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window prev"
+   },
+   "execute window resize-by": {
+    "about": "Resize the selected window by a fractional amount. - Pass a signed floating value: positive to grow, negative to shrink. - The value is a fraction of the current size (e.g. `0.05` = 5%). Examples: rift execute window resize-by --amount 0.05 # grow by 5% rift execute window resize-by --amount -0.10 # shrink by 10%",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "AMOUNT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window resize-by <AMOUNT>"
+   },
+   "execute window resize-grow": {
+    "about": "Grow the current window size (increments by ~5%)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--orientation": {
+      "about": "Axis to resize; smart chooses the nearest applicable split",
+      "aliases": null,
+      "default": "horizontal",
+      "possible": [
+       "horizontal",
+       "vertical",
+       "smart"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<ORIENTATION>"
+     }
+    },
+    "usage": "<BIN> execute window resize-grow [OPTIONS]"
+   },
+   "execute window resize-shrink": {
+    "about": "Shrink the current window size (decrements by ~5%)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--orientation": {
+      "about": "Axis to resize; smart chooses the nearest applicable split",
+      "aliases": null,
+      "default": "horizontal",
+      "possible": [
+       "horizontal",
+       "vertical",
+       "smart"
+      ],
+      "required": false,
+      "short": null,
+      "value": "<ORIENTATION>"
+     }
+    },
+    "usage": "<BIN> execute window resize-shrink [OPTIONS]"
+   },
+   "execute window toggle-float": {
+    "about": "Toggle window floating state",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-float"
+   },
+   "execute window toggle-fullscreen": {
+    "about": "Toggle fullscreen mode (fills the whole screen, ignores outer gaps)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-fullscreen"
+   },
+   "execute window toggle-fullscreen-within-gaps": {
+    "about": "Toggle fullscreen within configured outer gaps (respects outer gaps / fills tiling area)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute window toggle-fullscreen-within-gaps"
+   },
+   "execute workspace": {
+    "about": "Virtual workspace commands",
+    "arguments": [],
+    "commands": {
+     "create": "Create a new workspace",
+     "destroy": "Destroy the active workspace, moving its windows to the neighbouring one",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "last": "Switch to the last workspace",
+     "move-window": "Move current window to workspace",
+     "next": "Switch to next workspace",
+     "prev": "Switch to previous workspace",
+     "set-layout": "Set layout mode for a workspace (or active workspace when omitted)",
+     "switch": "Switch to specific workspace",
+     "toggle-layout": "Cycle the active workspace through layout modes, e.g. `toggle-layout bsp stack`"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace <COMMAND>"
+   },
+   "execute workspace create": {
+    "about": "Create a new workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace create"
+   },
+   "execute workspace destroy": {
+    "about": "Destroy the active workspace, moving its windows to the neighbouring one",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace destroy"
+   },
+   "execute workspace last": {
+    "about": "Switch to the last workspace",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace last"
+   },
+   "execute workspace move-window": {
+    "about": "Move current window to workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WORKSPACE_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     },
+     {
+      "about": "",
+      "default": null,
+      "name": "WINDOW_ID",
+      "possible": null,
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--follow": {
+      "about": "Switch to the destination workspace after moving the window",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace move-window [OPTIONS] <WORKSPACE_ID> [WINDOW_ID]"
+   },
+   "execute workspace next": {
+    "about": "Switch to next workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "SKIP_EMPTY",
+      "possible": [
+       "true",
+       "false"
+      ],
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace next [SKIP_EMPTY]"
+   },
+   "execute workspace prev": {
+    "about": "Switch to previous workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "SKIP_EMPTY",
+      "possible": [
+       "true",
+       "false"
+      ],
+      "required": false,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace prev [SKIP_EMPTY]"
+   },
+   "execute workspace set-layout": {
+    "about": "Set layout mode for a workspace (or active workspace when omitted)",
+    "arguments": [
+     {
+      "about": "Layout mode: traditional, bsp, stack, master_stack, scrolling",
+      "default": null,
+      "name": "MODE",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--workspace-id": {
+      "about": "Workspace index (0-based). Defaults to active workspace if omitted",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> execute workspace set-layout [OPTIONS] <MODE>"
+   },
+   "execute workspace switch": {
+    "about": "Switch to specific workspace",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WORKSPACE_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace switch <WORKSPACE_ID>"
+   },
+   "execute workspace toggle-layout": {
+    "about": "Cycle the active workspace through layout modes, e.g. `toggle-layout bsp stack`",
+    "arguments": [
+     {
+      "about": "Two or more of: traditional, bsp, stack, master_stack, scrolling",
+      "default": null,
+      "name": "MODES",
+      "possible": null,
+      "required": true,
+      "variadic": true
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> execute workspace toggle-layout <MODES>..."
+   },
+   "query": {
+    "about": "Query information from rift",
+    "arguments": [],
+    "commands": {
+     "applications": "List running applications",
+     "displays": "List connected displays",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "layout": "Get layout state and normalized container tree for a space",
+     "metrics": "Get performance metrics",
+     "window": "Get information about a specific window",
+     "windows": "List windows (optionally filtered by space)",
+     "workspace-layout": "Get workspace layout-engine mode(s)",
+     "workspaces": "List virtual workspaces (optionally for a specific MacOS space)"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query <COMMAND>"
+   },
+   "query applications": {
+    "about": "List running applications",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query applications"
+   },
+   "query displays": {
+    "about": "List connected displays",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query displays"
+   },
+   "query layout": {
+    "about": "Get layout state and normalized container tree for a space",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "macOS space ID; defaults to the active display space",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     },
+     "--workspace-id": {
+      "about": "Virtual workspace index; defaults to the active workspace",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query layout [OPTIONS]"
+   },
+   "query metrics": {
+    "about": "Get performance metrics",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query metrics"
+   },
+   "query window": {
+    "about": "Get information about a specific window",
+    "arguments": [
+     {
+      "about": "",
+      "default": null,
+      "name": "WINDOW_ID",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> query window <WINDOW_ID>"
+   },
+   "query windows": {
+    "about": "List windows (optionally filtered by space)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query windows [OPTIONS]"
+   },
+   "query workspace-layout": {
+    "about": "Get workspace layout-engine mode(s)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     },
+     "--workspace-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<WORKSPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query workspace-layout [OPTIONS]"
+   },
+   "query workspaces": {
+    "about": "List virtual workspaces (optionally for a specific MacOS space)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--space-id": {
+      "about": "",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<SPACE_ID>"
+     }
+    },
+    "usage": "<BIN> query workspaces [OPTIONS]"
+   },
+   "service": {
+    "about": "Manage the launchd service for rift",
+    "arguments": [],
+    "commands": {
+     "help": "Print this message or the help of the given subcommand(s)",
+     "install": "Install the per-user launchd service",
+     "restart": "Restart the service (kickstart -k)",
+     "start": "Start (or bootstrap) the service",
+     "stop": "Stop (or bootout/kill) the service",
+     "uninstall": "Uninstall the per-user launchd service"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service <COMMAND>"
+   },
+   "service install": {
+    "about": "Install the per-user launchd service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service install"
+   },
+   "service restart": {
+    "about": "Restart the service (kickstart -k)",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service restart"
+   },
+   "service start": {
+    "about": "Start (or bootstrap) the service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service start"
+   },
+   "service stop": {
+    "about": "Stop (or bootout/kill) the service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service stop"
+   },
+   "service uninstall": {
+    "about": "Uninstall the per-user launchd service",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> service uninstall"
+   },
+   "status": {
+    "about": "Report whether rift, its launchd service and the scripting addition are healthy",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     },
+     "--json": {
+      "about": "Print the report as JSON",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": null
+     }
+    },
+    "usage": "<BIN> status [OPTIONS]"
+   },
+   "subscribe": {
+    "about": "Event subscription commands",
+    "arguments": [],
+    "commands": {
+     "cli": "Subscribe to events via CLI command execution",
+     "help": "Print this message or the help of the given subcommand(s)",
+     "list-cli": "List current CLI subscriptions",
+     "mach": "Subscribe to Mach IPC events",
+     "unsub-cli": "Unsubscribe from CLI events",
+     "unsub-mach": "Unsubscribe from Mach IPC events"
+    },
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe <COMMAND>"
+   },
+   "subscribe cli": {
+    "about": "Subscribe to events via CLI command execution",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--args": {
+      "about": "Arguments to pass to command (event data will be appended as JSON)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": null,
+      "value": "<ARGS>"
+     },
+     "--command": {
+      "about": "Command to execute when event occurs",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": "<COMMAND>"
+     },
+     "--event": {
+      "about": "Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": true,
+      "short": null,
+      "value": "<EVENT>"
+     },
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe cli [OPTIONS] --event <EVENT> --command <COMMAND>"
+   },
+   "subscribe list-cli": {
+    "about": "List current CLI subscriptions",
+    "arguments": [],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe list-cli"
+   },
+   "subscribe mach": {
+    "about": "Subscribe to Mach IPC events",
+    "arguments": [
+     {
+      "about": "Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe mach <EVENT>"
+   },
+   "subscribe unsub-cli": {
+    "about": "Unsubscribe from CLI events",
+    "arguments": [
+     {
+      "about": "Event to unsubscribe from",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe unsub-cli <EVENT>"
+   },
+   "subscribe unsub-mach": {
+    "about": "Unsubscribe from Mach IPC events",
+    "arguments": [
+     {
+      "about": "Event to unsubscribe from",
+      "default": null,
+      "name": "EVENT",
+      "possible": null,
+      "required": true,
+      "variadic": false
+     }
+    ],
+    "commands": {},
+    "exit": 0,
+    "options": {
+     "--help": {
+      "about": "Print help",
+      "aliases": null,
+      "default": null,
+      "possible": null,
+      "required": false,
+      "short": "-h",
+      "value": null
+     }
+    },
+    "usage": "<BIN> subscribe unsub-mach <EVENT>"
+   }
+  }
+ },
+ "tty": {
+  "rift": {
+   "announces_deprecation_on_tty": false,
+   "stderr_silent_off_tty": true
+  },
+  "rift-cli": {
+   "announces_deprecation_on_tty": true,
+   "stderr_silent_off_tty": true
+  }
+ },
+ "versions": {
+  "rift": {
+   "exit": 0,
+   "format": "rift <VERSION>"
+  },
+  "rift-cli": {
+   "exit": 0,
+   "format": "rift-cli <VERSION>"
+  }
+ }
+}

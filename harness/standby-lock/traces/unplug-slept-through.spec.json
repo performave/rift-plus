@@ -1,0 +1,193 @@
+{
+  "case": "unplug-slept-through",
+  "covers": [
+    "DC-09",
+    "DC-06",
+    "DC-15"
+  ],
+  "description": "Unplug the external and close the lid within a second, so the Mac sleeps through the settle; open it a minute later. The first whole report after the wake must redo the settle, and windows that shared a desktop must still share one on the laptop.",
+  "recording": "traces/unplug-slept-through.trace",
+  "state_sidecar": "traces/unplug-slept-through.state.json",
+  "points": [
+    {
+      "id": "before",
+      "precondition": true,
+      "source": "input",
+      "why": "both displays at the start",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "removed",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "the unplug",
+      "match": {
+        "line": "Act",
+        "kind": "display_reconfig",
+        "where": {
+          "detail.1": {
+            "&": 32
+          }
+        }
+      }
+    },
+    {
+      "id": "woke",
+      "anchor": "removed",
+      "within_ms": [
+        0,
+        600000
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "a wake after it (the ring's clock does not count the sleep itself)",
+      "match": {
+        "line": "Ev",
+        "event": "SystemWoke"
+      }
+    },
+    {
+      "id": "resettled",
+      "anchor": "woke",
+      "within_ms": [
+        0,
+        30000
+      ],
+      "source": "decision",
+      "why": "DC-09: the settle is redone at the first whole report after the wake",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "woke",
+      "within_ms": [
+        0,
+        60000
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot within a minute of the wake",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged"
+      }
+    }
+  ],
+  "relations": [],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    }
+  ],
+  "state": {
+    "judge": "grouping"
+  }
+}

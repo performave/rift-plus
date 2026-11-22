@@ -46,19 +46,136 @@ SCRIPT="$1"; shift
 # directory, since a reboot under a running harness is the worst outcome.
 LOCK=/tmp/rift-vm-exec.lock
 ABLOCK=/tmp/rift-vm-ab.lock
+# Waiters queue in order. A bare mkdir race let whoever polled at the right
+# moment win, and one harness waited an hour behind runs that arrived after
+# it. Each waiter leaves a ticket named by its arrival time; only the oldest
+# ticket whose process is still alive may take the lock.
+QUEUE=/tmp/rift-vm-exec.queue
+mkdir -p "$QUEUE"
+TICKET="$QUEUE/$(python3 -c 'import time; print(int(time.time() * 1000))')-$$"
+printf '%s %s\n' "$$" "$SCRIPT" > "$TICKET"
+trap 'rm -f "$TICKET"' EXIT
+# The lead schedules the guest: /tmp/rift-vm-exec.reserve holds one line per
+# harness, "<substring of the script path> <until-epoch | +seconds>", in the
+# order they get their turn. The first line is in force: only tickets whose
+# script matches it may take the lock, in arrival order; everyone else keeps
+# their place. A "+seconds" entry is stamped with its expiry when it reaches
+# the head. The head is dropped when it lapses, or when nothing of its has
+# waited or held the lock for two minutes, so a harness that finishes early
+# hands the guest on. A baseline that needs several runs back to back could
+# not otherwise finish behind thirty other waiters.
+RESERVE=/tmp/rift-vm-exec.reserve
+reserved_for() {
+    [[ -f "$RESERVE" ]] || return 1
+    python3 - "$RESERVE" "$QUEUE" "$LOCK" <<'PYEOF'
+import os, sys, time
+reserve, queue, lock = sys.argv[1:4]
+now = int(time.time())
+try:
+    lines = [l.split() for l in open(reserve).read().splitlines() if l.strip()]
+except OSError:
+    sys.exit(1)
+def busy(tag):
+    try:
+        who = open(os.path.join(lock, "who")).read()
+    except OSError:
+        who = ""
+    if tag in who:
+        return True
+    for t in os.listdir(queue):
+        try:
+            pid = int(t.rsplit("-", 1)[1])
+            os.kill(pid, 0)
+            if tag in open(os.path.join(queue, t)).read():
+                return True
+        except (OSError, ValueError, IndexError):
+            continue
+    return False
+seen_path = reserve + ".lastseen"
+changed = False
+while lines:
+    tag, when = lines[0][0], (lines[0][1] if len(lines[0]) > 1 else "+1800")
+    if when.startswith("+"):
+        when = str(now + int(when[1:])); lines[0] = [tag, when]; changed = True
+        open(seen_path, "w").write(str(now))
+    if now > int(when):
+        lines.pop(0); changed = True; continue
+    if busy(tag):
+        open(seen_path, "w").write(str(now))
+        break
+    try:
+        last = int(open(seen_path).read().strip())
+    except (OSError, ValueError):
+        last = now; open(seen_path, "w").write(str(now))
+    if now - last > 120:
+        lines.pop(0); changed = True; continue
+    break
+if changed:
+    # Every waiter polls and may rewrite the file; a shared temp name let two
+    # of them race and one replace fail, which read as "no reservation" for
+    # that poll. Each writer uses its own temp name, and a lost race is not
+    # an error: the other writer wrote the same conclusion.
+    tmp = "%s.tmp.%d" % (reserve, os.getpid())
+    try:
+        open(tmp, "w").write("".join(" ".join(l) + "\n" for l in lines))
+        os.replace(tmp, reserve)
+    except OSError:
+        try: os.remove(tmp)
+        except OSError: pass
+if lines:
+    print(lines[0][0])
+else:
+    try: os.remove(reserve)
+    except OSError: pass
+    sys.exit(1)
+PYEOF
+}
+my_turn() {
+    local t pid tag script
+    tag="$(reserved_for)"
+    for t in "$QUEUE"/*; do
+        [[ -e "$t" ]] || continue
+        pid="${t##*-}"
+        if ! kill -0 "$pid" 2>/dev/null; then rm -f "$t"; continue; fi
+        if [[ -n "$tag" ]]; then
+            script="$(awk '{print $2}' "$t" 2>/dev/null)"
+            [[ "$script" == *"$tag"* ]] || continue
+        fi
+        [[ "$t" == "$TICKET" ]] && return 0
+        return 1
+    done
+    # Nothing eligible ahead of us; under a reservation that is not ours we
+    # still wait.
+    [[ -z "$tag" || "$SCRIPT" == *"$tag"* ]]
+}
+# Taking the lock is mkdir then writing `who` inside it. A waiter must never
+# treat a lock without a `who` as stale: between those two steps another
+# waiter did exactly that, removed the winner's lock and ran beside it. Only a
+# lock that is both tagless and older than a minute (its owner died between
+# the steps) is swept.
+take_lock() {
+    mkdir "$LOCK" 2>/dev/null || return 1
+    if [[ -d "$ABLOCK" ]]; then rmdir "$LOCK" 2>/dev/null; return 1; fi   # ours; vm-ab is busy
+    echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
+}
+sweep_stale_lock() {
+    [[ -d "$LOCK" && ! -f "$LOCK/who" ]] || return 0
+    local age=$(( $(date +%s) - $(stat -f %m "$LOCK" 2>/dev/null || echo 0) ))
+    (( age > 60 )) && rmdir "$LOCK" 2>/dev/null
+}
 WAITED=0
-until mkdir "$LOCK" 2>/dev/null && [[ ! -d "$ABLOCK" ]]; do
-    [[ -d "$LOCK" && ! -f "$LOCK/who" ]] && rmdir "$LOCK" 2>/dev/null   # ours, ab held
+until my_turn && take_lock; do
+    sweep_stale_lock
     if (( WAITED >= ${HX_LOCK_WAIT:-0} )); then
-        echo "  refusing to run: the guest is busy ($(cat "$LOCK/who" 2>/dev/null || echo "vm-ab holds $ABLOCK"))" >&2
+        echo "  refusing to run: the guest is busy ($(cat "$LOCK/who" 2>/dev/null || echo "vm-ab holds $ABLOCK"); $(ls "$QUEUE" | wc -l | tr -d ' ') waiting)" >&2
         echo "  set HX_LOCK_WAIT=<seconds> to queue, or remove a stale lock directory" >&2
         exit 2
     fi
-    (( WAITED == 0 )) && echo "  waiting for the guest ($(cat "$LOCK/who" 2>/dev/null || echo vm-ab))..." >&2
+    (( WAITED == 0 )) && echo "  waiting for the guest ($(cat "$LOCK/who" 2>/dev/null || echo vm-ab); $(( $(ls "$QUEUE" | wc -l) - 1 )) ahead)..." >&2
     sleep 10; WAITED=$(( WAITED + 10 ))
 done
-echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
-trap 'rm -rf "$LOCK"' EXIT
+rm -f "$TICKET"
+trap 'rm -rf "$LOCK"; rm -f "$TICKET"' EXIT
 
 GUEST_DIR="rift-harness/harness"
 # rsync keeps directories recursive and prunes files that were removed locally,
@@ -76,7 +193,12 @@ for p in "${PUSH[@]}"; do
 done
 
 BASE="$(basename "$SCRIPT")"
-LABEL="hx-$(printf '%s' "${BASE%.*}" | tr -c 'a-zA-Z0-9' '-')"
+# One label per invocation. Every harness names its entry point run.py, and
+# two jobs with the same label boot each other out of launchd while their
+# python processes carry on unlocked; the harness directory and this pid keep
+# the labels apart.
+HARNESS="$(basename "$(dirname "$SCRIPT")")"
+LABEL="hx-$(printf '%s-%s' "$HARNESS" "${BASE%.*}" | tr -c 'a-zA-Z0-9' '-')-$$"
 LOG="/tmp/$LABEL.log"
 case "$BASE" in
     *.py) RUNNER="/usr/bin/python3 /Users/${RIFT_VM_USER:-vm}/$GUEST_DIR/$BASE" ;;
@@ -119,11 +241,23 @@ launchctl bootstrap gui/\$U ~/Library/LaunchAgents/$LABEL.plist
 rm -f ~/Library/LaunchAgents/$LABEL.plist" || exit 3
 
 DEADLINE=$(( SECONDS + ${HX_TIMEOUT:-1800} ))
-SEEN=0; STATUS=124
+SEEN=0; STATUS=124; GONE=0
 while (( SECONDS < DEADLINE )); do
     OUT="$("$SC/vm-ssh" "cat $LOG 2>/dev/null; echo '---MARK---'; launchctl print gui/\$(id -u)/$LABEL 2>/dev/null | grep -E '^\s*(state|last exit code) = '")"
     BODY="${OUT%%---MARK---*}"
     STATE="${OUT##*---MARK---}"
+    # A job that launchd no longer knows did not finish: the guest rebooted
+    # under it (one harness did that to itself). Polling on would hold the
+    # lock until the timeout with nothing to wait for.
+    if [[ -z "${STATE//[[:space:]]/}" ]]; then
+        GONE=$(( GONE + 1 ))
+        if (( GONE >= 3 )); then
+            echo "vm-exec: the job vanished from launchd (the guest rebooted?); treating the run as failed" >&2
+            STATUS=125; break
+        fi
+    else
+        GONE=0
+    fi
     NEW="$(printf '%s' "$BODY" | tail -n +$((SEEN + 1)))"
     if [[ -n "$NEW" ]]; then
         printf '%s\n' "$NEW"

@@ -1,0 +1,1058 @@
+{
+ "entries": {
+  "leave-as-found.config-unchanged": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.desktops": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.desktops-destroyed": {
+   "kind": "guard",
+   "ok": true,
+   "value": []
+  },
+  "leave-as-found.layout-saves": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.no-test-apps": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.rift-forgot-the-apps": {
+   "kind": "guard",
+   "ok": true,
+   "value": 0
+  },
+  "leave-as-found.rift-same-process": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.shown": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.windows-closed": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.workspaces": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "leave-as-found.workspaces-pruned": {
+   "kind": "guard",
+   "ok": true,
+   "value": []
+  },
+  "ws.back-and-forth.current-goes-back": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    0
+   ]
+  },
+  "ws.back-and-forth.to-1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.create.active-after": {
+   "kind": "trait",
+   "ref": "SP-14",
+   "value": 0
+  },
+  "ws.create.appended": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": 5
+  },
+  "ws.create.mode": {
+   "kind": "trait",
+   "ref": "SP-14",
+   "value": "bsp"
+  },
+  "ws.create.name": {
+   "kind": "pinned",
+   "ref": "SP-14",
+   "value": "Workspace N"
+  },
+  "ws.destroy.every-window-kept": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": [
+    "sw-float",
+    "sw-rule-index",
+    "sw-rule-name",
+    "sw-w1",
+    "sw-w2",
+    "sw-w3"
+   ]
+  },
+  "ws.destroy.first.names": {
+   "kind": "pinned",
+   "ref": "SP-14",
+   "value": [
+    "sw-two",
+    "sw-three",
+    "sw-four"
+   ]
+  },
+  "ws.destroy.first.windows-to-right-neighbour": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": {
+    "sw-four": [
+     "sw-rule-name",
+     "sw-w2"
+    ],
+    "sw-three": [
+     "sw-rule-index"
+    ],
+    "sw-two": [
+     "sw-float",
+     "sw-w1",
+     "sw-w3"
+    ]
+   }
+  },
+  "ws.destroy.last-forgets-it": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": [
+    3,
+    3
+   ]
+  },
+  "ws.destroy.layout-still-saves": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": null
+  },
+  "ws.destroy.neighbour-active": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": 3
+  },
+  "ws.destroy.never-the-last": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": 1
+  },
+  "ws.destroy.never-the-last.reply": {
+   "kind": "trait",
+   "ref": "SP-14",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "ws.destroy.window-on-screen": {
+   "detail": "the rehomed window is at (2146, 1136, 2137, 561)",
+   "kind": "guard",
+   "ok": false,
+   "ref": "SP-14",
+   "value": null
+  },
+  "ws.destroy.windows-to-left-neighbour": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-14",
+   "value": 3
+  },
+  "ws.fixture.every-desktop": {
+   "kind": "trait",
+   "value": {
+    "found": [
+     [
+      [
+       "1",
+       "bsp"
+      ],
+      [
+       "sw-two",
+       "bsp"
+      ],
+      [
+       "sw-three",
+       "stack"
+      ],
+      [
+       "sw-four",
+       "bsp"
+      ]
+     ]
+    ],
+    "ws-home": [
+     [
+      [
+       "1",
+       "bsp"
+      ],
+      [
+       "sw-two",
+       "bsp"
+      ],
+      [
+       "sw-three",
+       "stack"
+      ],
+      [
+       "sw-four",
+       "bsp"
+      ]
+     ]
+    ]
+   }
+  },
+  "ws.fixture.modes": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "bsp",
+    "bsp",
+    "stack",
+    "bsp"
+   ]
+  },
+  "ws.fixture.names": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "1",
+    "sw-two",
+    "sw-three",
+    "sw-four"
+   ]
+  },
+  "ws.fixture.reload-took": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "workspaces.toml"
+   ]
+  },
+  "ws.focus-memory.off": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "sw-w3"
+   ]
+  },
+  "ws.focus-memory.on": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "sw-float"
+   ]
+  },
+  "ws.home.before-fixture": {
+   "kind": "trait",
+   "value": [
+    [
+     0,
+     "1",
+     "bsp",
+     true,
+     []
+    ]
+   ]
+  },
+  "ws.last.back": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    0
+   ]
+  },
+  "ws.last.forth": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.last.to-1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.membership.after-moves": {
+   "kind": "trait",
+   "value": {
+    "1": [
+     "sw-float",
+     "sw-w3"
+    ],
+    "sw-four": [],
+    "sw-three": [
+     "sw-w2"
+    ],
+    "sw-two": [
+     "sw-w1"
+    ]
+   }
+  },
+  "ws.membership.after-rules": {
+   "kind": "trait",
+   "value": {
+    "1": [
+     "sw-float",
+     "sw-w3"
+    ],
+    "sw-four": [
+     "sw-rule-name"
+    ],
+    "sw-three": [
+     "sw-rule-index",
+     "sw-w2"
+    ],
+    "sw-two": [
+     "sw-w1"
+    ]
+   }
+  },
+  "ws.move.by-id.back": {
+   "kind": "guard",
+   "ok": true,
+   "value": 0
+  },
+  "ws.move.by-id.there": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "ws.move.float-kept-its-frame.sw-float": {
+   "detail": "sw-float came back at (2146, 1136, 640, 420), was (330, 301, 640, 420)",
+   "kind": "guard",
+   "ok": false,
+   "ref": "inventory",
+   "value": null
+  },
+  "ws.move.follow.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "value": 2
+  },
+  "ws.move.follow.followed": {
+   "kind": "guard",
+   "ok": true,
+   "value": 2
+  },
+  "ws.move.follow.on-screen": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "ws.move.follow.parked.sw-float": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.move.follow.parked.sw-w1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.move.follow.parked.sw-w3": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.move.follow.tree-there": {
+   "kind": "trait",
+   "value": null
+  },
+  "ws.move.home-again": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    2,
+    0
+   ]
+  },
+  "ws.move.no-follow.arrived": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "ws.move.no-follow.parked.sw-w1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.move.no-follow.reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "ws.move.no-follow.stayed": {
+   "kind": "guard",
+   "ok": true,
+   "value": 0
+  },
+  "ws.move.no-follow.tree-left-in-order": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "sw-w2",
+    "sw-w3"
+   ]
+  },
+  "ws.nav.1-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.nav.2-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    2
+   ]
+  },
+  "ws.nav.3-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    2,
+    3
+   ]
+  },
+  "ws.nav.4-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    3,
+    0
+   ]
+  },
+  "ws.nav.5-prev": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    3
+   ]
+  },
+  "ws.nav.6-prev": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    3,
+    2
+   ]
+  },
+  "ws.no-wrap.next-at-the-end": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    3,
+    3
+   ]
+  },
+  "ws.no-wrap.prev-at-the-start": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    0
+   ]
+  },
+  "ws.no-wrap.skip-empty": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    2
+   ]
+  },
+  "ws.open.rules-applied": {
+   "kind": "guard",
+   "ok": true,
+   "value": {
+    "sw-float": [
+     false,
+     true
+    ],
+    "sw-w1": [
+     true,
+     false
+    ],
+    "sw-w2": [
+     true,
+     false
+    ],
+    "sw-w3": [
+     true,
+     false
+    ]
+   }
+  },
+  "ws.open.sw-float": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "ws-home",
+    0
+   ]
+  },
+  "ws.open.sw-w1": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "ws-home",
+    0
+   ]
+  },
+  "ws.open.sw-w2": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "ws-home",
+    0
+   ]
+  },
+  "ws.open.sw-w3": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "ws-home",
+    0
+   ]
+  },
+  "ws.open.tree": {
+   "kind": "trait",
+   "value": {
+    "floating": [
+     "sw-float"
+    ],
+    "leaves": [
+     "sw-w1",
+     "sw-w2",
+     "sw-w3"
+    ],
+    "mode": "bsp",
+    "shape": {
+     "children": [
+      "sw-w1",
+      {
+       "children": [
+        "sw-w2",
+        "sw-w3"
+       ],
+       "kind": "vertical"
+      }
+     ],
+     "kind": "horizontal"
+    },
+    "tiled": [
+     "sw-w1",
+     "sw-w2",
+     "sw-w3"
+    ]
+   }
+  },
+  "ws.restored.config-bytes": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "ws.restored.config-running": {
+   "kind": "guard",
+   "ok": true,
+   "value": null
+  },
+  "ws.rules.sw-rule-index.active-workspace-after": {
+   "kind": "trait",
+   "value": 0
+  },
+  "ws.rules.sw-rule-index.filed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "ws-home",
+    2
+   ]
+  },
+  "ws.rules.sw-rule-index.on-screen-while-filed": {
+   "kind": "trait",
+   "value": {
+    "on-screen": 0,
+    "samples": 12
+   }
+  },
+  "ws.rules.sw-rule-index.parked.sw-rule-index": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.rules.sw-rule-name.active-workspace-after": {
+   "kind": "trait",
+   "value": 0
+  },
+  "ws.rules.sw-rule-name.filed": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "ws-home",
+    3
+   ]
+  },
+  "ws.rules.sw-rule-name.on-screen-while-filed": {
+   "kind": "trait",
+   "value": {
+    "on-screen": 0,
+    "samples": 15
+   }
+  },
+  "ws.rules.sw-rule-name.parked.sw-rule-name": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.selftest.frames.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 4
+  },
+  "ws.selftest.parked.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "ws.selftest.switch.caught": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "ws.set-layout.missing-workspace-changes-nothing": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "bsp",
+    "bsp",
+    "stack",
+    "bsp"
+   ]
+  },
+  "ws.set-layout.missing-workspace-reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "ws.set-layout.per-workspace": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "bsp",
+    "master_stack",
+    "stack",
+    "bsp"
+   ]
+  },
+  "ws.set-layout.unknown-mode-refused": {
+   "kind": "guard",
+   "ok": true,
+   "value": 1
+  },
+  "ws.set-layout.unknown-mode-reply": {
+   "kind": "pinned",
+   "value": {
+    "code": 1,
+    "message": "Error: Invalid layout mode 'bogus'; must be traditional, bsp, stack, master_stack, or scrolling"
+   }
+  },
+  "ws.setup.display": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "A"
+  },
+  "ws.setup.other-displays": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": {
+    "A": "ws-home",
+    "B": "found"
+   }
+  },
+  "ws.setup.reply": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "ws.setup.rift-agrees": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": null
+  },
+  "ws.setup.right-after": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "found"
+  },
+  "ws.setup.shown": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "SP-09",
+   "value": "ws-home"
+  },
+  "ws.setup.topology": {
+   "kind": "trait",
+   "ref": "SP-09",
+   "value": {
+    "A": [
+     "found",
+     "ws-home",
+     "found"
+    ],
+    "B": [
+     "found"
+    ]
+   }
+  },
+  "ws.skip-empty.1-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.skip-empty.2-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    2
+   ]
+  },
+  "ws.skip-empty.3-next": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    2,
+    0
+   ]
+  },
+  "ws.skip-empty.4-prev": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    2
+   ]
+  },
+  "ws.switch.current-is-no-op": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    0
+   ]
+  },
+  "ws.switch.past-the-end-is-no-op": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    0
+   ]
+  },
+  "ws.switch.to-0": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    1,
+    0
+   ]
+  },
+  "ws.switch.to-0.restored.sw-float": {
+   "detail": "sw-float came back at (2146, 1136, 640, 420), was (330, 301, 640, 420)",
+   "kind": "guard",
+   "ok": false,
+   "ref": "inventory",
+   "value": null
+  },
+  "ws.switch.to-0.restored.sw-w1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": null
+  },
+  "ws.switch.to-0.restored.sw-w2": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": null
+  },
+  "ws.switch.to-0.restored.sw-w3": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": null
+  },
+  "ws.switch.to-1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    0,
+    1
+   ]
+  },
+  "ws.switch.to-1.layout": {
+   "kind": "trait",
+   "value": null
+  },
+  "ws.switch.to-1.parked.sw-float": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.switch.to-1.parked.sw-w1": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.switch.to-1.parked.sw-w2": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.switch.to-1.parked.sw-w3": {
+   "kind": "guard",
+   "ok": true,
+   "ref": "inventory",
+   "value": [
+    "right of A",
+    -1.0,
+    -32.0
+   ]
+  },
+  "ws.switch.to-1.query-windows": {
+   "kind": "trait",
+   "value": []
+  },
+  "ws.toggle-layout.1": {
+   "kind": "guard",
+   "ok": true,
+   "value": "stack"
+  },
+  "ws.toggle-layout.2": {
+   "kind": "guard",
+   "ok": true,
+   "value": "bsp"
+  },
+  "ws.toggle-layout.3": {
+   "kind": "guard",
+   "ok": true,
+   "value": "traditional"
+  },
+  "ws.toggle-layout.4": {
+   "kind": "guard",
+   "ok": true,
+   "value": "scrolling"
+  },
+  "ws.toggle-layout.one-mode-reply": {
+   "kind": "trait",
+   "value": {
+    "code": 0,
+    "message": "Command executed successfully"
+   }
+  },
+  "ws.variant.reload-took": {
+   "kind": "guard",
+   "ok": true,
+   "value": [
+    "workspaces.toml",
+    "workspaces-variant.toml"
+   ]
+  }
+ },
+ "meta": {
+  "canonical-start": {
+   "A": "A1",
+   "B": "B1"
+  },
+  "date": "2026-11-22 08:46:55",
+  "displays": {
+   "A": [
+    0.0,
+    0.0,
+    2147.0,
+    1168.0
+   ],
+   "B": [
+    -1920.0,
+    0.0,
+    1920.0,
+    1080.0
+   ]
+  },
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  },
+  "group": "workspaces",
+  "macos": "27.2",
+  "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "scripting_addition": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "seconds": 77,
+  "start": {
+   "desktops": {
+    "A": [
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "A11",
+     "A12"
+    ],
+    "B": [
+     "B1"
+    ]
+   },
+   "showing": {
+    "A": "A11",
+    "B": "B1"
+   }
+  },
+  "visible": {
+   "A": [
+    0.0,
+    31.0,
+    2147.0,
+    1137.0
+   ],
+   "B": [
+    -1864.0,
+    31.0,
+    1864.0,
+    1049.0
+   ]
+  }
+ },
+ "notes": []
+}

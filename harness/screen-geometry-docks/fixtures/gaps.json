@@ -1,0 +1,11 @@
+{
+  "_comment": "Gap values the gap scenarios set at runtime. Different on every side, so a gap applied to the wrong edge cannot pass, and none equal to the guest's own 5.",
+  "global": {
+    "outer": {"top": 20, "left": 30, "bottom": 40, "right": 50},
+    "inner": {"horizontal": 15, "vertical": 25}
+  },
+  "per_display": {
+    "outer": {"top": 44, "left": 36, "bottom": 28, "right": 52},
+    "inner": {"horizontal": 22, "vertical": 12}
+  }
+}

@@ -1,0 +1,2761 @@
+{
+ "displays": {
+  "main": [
+   2147,
+   1168
+  ],
+  "side": [
+   1920,
+   1080
+  ]
+ },
+ "inject": [],
+ "rejudged": "2026-11-22T06:00:20",
+ "scenarios": {
+  "dock-bottom": {
+   "catalogue": [
+    "LE-19"
+   ],
+   "checks": [
+    {
+     "id": "env.dock_autohide",
+     "kind": "precondition",
+     "msg": "asked for dock_autohide=False, the guest reports False",
+     "ok": true
+    },
+    {
+     "id": "env.dock_side",
+     "kind": "precondition",
+     "msg": "asked for dock_side='bottom', the guest reports 'bottom'",
+     "ok": true
+    },
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 56}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 56} (menu bar 30+1 unless hidden, Dock bottom shown on main)",
+     "ok": true
+    },
+    {
+     "id": "main.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the bottom; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 61}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 61} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock bottom shown on main)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "main",
+     "dock_side": "bottom",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 56,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 56,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 61,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "dock-left-autohide": {
+   "catalogue": [
+    "LE-19"
+   ],
+   "checks": [
+    {
+     "id": "env.dock_autohide",
+     "kind": "precondition",
+     "msg": "asked for dock_autohide=True, the guest reports True",
+     "ok": true
+    },
+    {
+     "id": "env.dock_side",
+     "kind": "precondition",
+     "msg": "asked for dock_side='left', the guest reports 'left'",
+     "ok": true
+    },
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left hidden on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left hidden on side)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": true,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "dock-left-large": {
+   "catalogue": [
+    "LE-19"
+   ],
+   "checks": [
+    {
+     "id": "env.dock_autohide",
+     "kind": "precondition",
+     "msg": "asked for dock_autohide=False, the guest reports False",
+     "ok": true
+    },
+    {
+     "id": "env.dock_side",
+     "kind": "precondition",
+     "msg": "asked for dock_side='left', the guest reports 'left'",
+     "ok": true
+    },
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 90, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 90, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 90pt for the Dock on the left; AppKit's visibleFrame reserves 90pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 95, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 95, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 90,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 90,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 95,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "dock-restored": {
+   "catalogue": [
+    "LE-19"
+   ],
+   "checks": [
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the left; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 61, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 61,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "dock-right": {
+   "catalogue": [
+    "LE-19"
+   ],
+   "checks": [
+    {
+     "id": "env.dock_autohide",
+     "kind": "precondition",
+     "msg": "asked for dock_autohide=False, the guest reports False",
+     "ok": true
+    },
+    {
+     "id": "env.dock_side",
+     "kind": "precondition",
+     "msg": "asked for dock_side='right', the guest reports 'right'",
+     "ok": true
+    },
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 56, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 56, 'bottom': 0} (menu bar 30+1 unless hidden, Dock right shown on main)",
+     "ok": true
+    },
+    {
+     "id": "main.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the right; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 61, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 61, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock right shown on main)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "main",
+     "dock_side": "right",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 56,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 56,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 61,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "external-dock": {
+   "catalogue": [
+    "LE-18"
+   ],
+   "checks": [
+    {
+     "id": "detected",
+     "kind": "precondition",
+     "msg": "rift sees fakedock's bundle id as 'dev.rift-harness.fakedock', expected 'dev.rift-harness.fakedock'",
+     "ok": true
+    },
+    {
+     "id": "appear.main.lands",
+     "kind": "guard",
+     "msg": "appear: main tiles span {'left': 57, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 57, 'top': 36, 'right': 5, 'bottom': 5} (dock left 52pt)",
+     "ok": true
+    },
+    {
+     "id": "appear.main.settles",
+     "kind": "guard",
+     "msg": "appear: main tiles moved 3271ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "appear.side.lands",
+     "kind": "guard",
+     "msg": "appear: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "appear.side.still",
+     "kind": "guard",
+     "msg": "appear: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "appear.main.frame",
+     "kind": "guard",
+     "msg": "appear: rift's frame for main has insets {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "appear.side.frame",
+     "kind": "guard",
+     "msg": "appear: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "hover-label.main.still",
+     "kind": "guard",
+     "msg": "hover-label: main tiles stayed put -- nothing that holds for the settle should move them",
+     "ok": true
+    },
+    {
+     "id": "hover-label.side.still",
+     "kind": "guard",
+     "msg": "hover-label: side tiles stayed put -- nothing that holds for the settle should move them",
+     "ok": true
+    },
+    {
+     "id": "bar-grows.main.lands",
+     "kind": "guard",
+     "msg": "bar-grows: main tiles span {'left': 57, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 81, 'top': 36, 'right': 5, 'bottom': 5} (dock left 76pt)",
+     "ok": false
+    },
+    {
+     "id": "bar-grows.main.settles",
+     "kind": "guard",
+     "msg": "bar-grows: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": false
+    },
+    {
+     "id": "bar-grows.side.lands",
+     "kind": "guard",
+     "msg": "bar-grows: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "bar-grows.side.still",
+     "kind": "guard",
+     "msg": "bar-grows: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "bar-grows.main.frame",
+     "kind": "guard",
+     "msg": "bar-grows: rift's frame for main has insets {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": false
+    },
+    {
+     "id": "bar-grows.side.frame",
+     "kind": "guard",
+     "msg": "bar-grows: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "blip.main.still",
+     "kind": "guard",
+     "msg": "blip: main tiles stayed put -- nothing that holds for the settle should move them",
+     "ok": true
+    },
+    {
+     "id": "blip.side.still",
+     "kind": "guard",
+     "msg": "blip: side tiles stayed put -- nothing that holds for the settle should move them",
+     "ok": true
+    },
+    {
+     "id": "hide.main.lands",
+     "kind": "guard",
+     "msg": "hide: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "hide.main.settles",
+     "kind": "guard",
+     "msg": "hide: main tiles moved 2022ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "hide.side.lands",
+     "kind": "guard",
+     "msg": "hide: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "hide.side.still",
+     "kind": "guard",
+     "msg": "hide: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "hide.main.frame",
+     "kind": "guard",
+     "msg": "hide: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "hide.side.frame",
+     "kind": "guard",
+     "msg": "hide: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "show.main.lands",
+     "kind": "guard",
+     "msg": "show: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 81, 'top': 36, 'right': 5, 'bottom': 5} (dock left 76pt)",
+     "ok": true
+    },
+    {
+     "id": "show.main.settles",
+     "kind": "guard",
+     "msg": "show: main tiles moved 2964ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "show.side.lands",
+     "kind": "guard",
+     "msg": "show: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "show.side.still",
+     "kind": "guard",
+     "msg": "show: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "show.main.frame",
+     "kind": "guard",
+     "msg": "show: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "show.side.frame",
+     "kind": "guard",
+     "msg": "show: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "slide-out.main.lands",
+     "kind": "guard",
+     "msg": "slide-out: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": false
+    },
+    {
+     "id": "slide-out.main.settles",
+     "kind": "guard",
+     "msg": "slide-out: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": false
+    },
+    {
+     "id": "slide-out.side.lands",
+     "kind": "guard",
+     "msg": "slide-out: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "slide-out.side.still",
+     "kind": "guard",
+     "msg": "slide-out: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "slide-out.main.frame",
+     "kind": "guard",
+     "msg": "slide-out: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": false
+    },
+    {
+     "id": "slide-out.side.frame",
+     "kind": "guard",
+     "msg": "slide-out: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "slide-in.main.lands",
+     "kind": "guard",
+     "msg": "slide-in: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 81, 'top': 36, 'right': 5, 'bottom': 5} (dock left 76pt)",
+     "ok": true
+    },
+    {
+     "id": "slide-in.main.settles",
+     "kind": "guard",
+     "msg": "slide-in: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": false
+    },
+    {
+     "id": "slide-in.side.lands",
+     "kind": "guard",
+     "msg": "slide-in: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "slide-in.side.still",
+     "kind": "guard",
+     "msg": "slide-in: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "slide-in.main.frame",
+     "kind": "guard",
+     "msg": "slide-in: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "slide-in.side.frame",
+     "kind": "guard",
+     "msg": "slide-in: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "bar-back.main.lands",
+     "kind": "guard",
+     "msg": "bar-back: main tiles span {'left': 81, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 57, 'top': 36, 'right': 5, 'bottom': 5} (dock left 52pt)",
+     "ok": false
+    },
+    {
+     "id": "bar-back.main.settles",
+     "kind": "guard",
+     "msg": "bar-back: main tiles moved never after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": false
+    },
+    {
+     "id": "bar-back.side.lands",
+     "kind": "guard",
+     "msg": "bar-back: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "bar-back.side.still",
+     "kind": "guard",
+     "msg": "bar-back: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "bar-back.main.frame",
+     "kind": "guard",
+     "msg": "bar-back: rift's frame for main has insets {'left': 76, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 52, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": false
+    },
+    {
+     "id": "bar-back.side.frame",
+     "kind": "guard",
+     "msg": "bar-back: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "side-right.main.lands",
+     "kind": "guard",
+     "msg": "side-right: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "side-right.main.still",
+     "kind": "guard",
+     "msg": "side-right: main tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "side-right.side.lands",
+     "kind": "guard",
+     "msg": "side-right: side tiles span {'left': 61, 'top': 36, 'right': 57, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 57, 'bottom': 5} (dock right 52pt)",
+     "ok": true
+    },
+    {
+     "id": "side-right.side.settles",
+     "kind": "guard",
+     "msg": "side-right: side tiles moved 1273ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "side-right.main.frame",
+     "kind": "guard",
+     "msg": "side-right: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "side-right.side.frame",
+     "kind": "guard",
+     "msg": "side-right: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 52, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 52, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.main.lands",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.main.still",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: main tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.side.lands",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5} (dock left 52pt)",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.side.settles",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: side tiles moved 2331ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.main.frame",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "side-left-under-apple-dock.side.frame",
+     "kind": "guard",
+     "msg": "side-left-under-apple-dock: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.main.lands",
+     "kind": "guard",
+     "msg": "main-bottom: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 57}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 57} (dock bottom 52pt)",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.main.settles",
+     "kind": "guard",
+     "msg": "main-bottom: main tiles moved 1266ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.side.lands",
+     "kind": "guard",
+     "msg": "main-bottom: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.side.still",
+     "kind": "guard",
+     "msg": "main-bottom: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.main.frame",
+     "kind": "guard",
+     "msg": "main-bottom: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 52}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 52}",
+     "ok": true
+    },
+    {
+     "id": "main-bottom.side.frame",
+     "kind": "guard",
+     "msg": "main-bottom: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "main-top.main.lands",
+     "kind": "guard",
+     "msg": "main-top: main tiles span {'left': 5, 'top': 87, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 87, 'right': 5, 'bottom': 5} (dock top 82pt)",
+     "ok": true
+    },
+    {
+     "id": "main-top.main.settles",
+     "kind": "guard",
+     "msg": "main-top: main tiles moved 2320ms after the change; a dock change must hold 700ms first and is found within 4500ms",
+     "ok": true
+    },
+    {
+     "id": "main-top.side.lands",
+     "kind": "guard",
+     "msg": "main-top: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "main-top.side.still",
+     "kind": "guard",
+     "msg": "main-top: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "main-top.main.frame",
+     "kind": "guard",
+     "msg": "main-top: rift's frame for main has insets {'left': 0, 'top': 82, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 82, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "main-top.side.frame",
+     "kind": "guard",
+     "msg": "main-top: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "config-off.main.lands",
+     "kind": "guard",
+     "msg": "config-off: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "config-off.main.at-once",
+     "kind": "guard",
+     "msg": "config-off: main tiles moved 194ms after the change; quitting the dock or changing the config applies at once, without the 700ms settle",
+     "ok": true
+    },
+    {
+     "id": "config-off.side.lands",
+     "kind": "guard",
+     "msg": "config-off: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "config-off.side.still",
+     "kind": "guard",
+     "msg": "config-off: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "config-off.main.frame",
+     "kind": "guard",
+     "msg": "config-off: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "config-off.side.frame",
+     "kind": "guard",
+     "msg": "config-off: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "config-on.main.lands",
+     "kind": "guard",
+     "msg": "config-on: main tiles span {'left': 5, 'top': 87, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 87, 'right': 5, 'bottom': 5} (dock top 82pt)",
+     "ok": true
+    },
+    {
+     "id": "config-on.main.at-once",
+     "kind": "guard",
+     "msg": "config-on: main tiles moved 212ms after the change; quitting the dock or changing the config applies at once, without the 700ms settle",
+     "ok": true
+    },
+    {
+     "id": "config-on.side.lands",
+     "kind": "guard",
+     "msg": "config-on: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "config-on.side.still",
+     "kind": "guard",
+     "msg": "config-on: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "config-on.main.frame",
+     "kind": "guard",
+     "msg": "config-on: rift's frame for main has insets {'left': 0, 'top': 82, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 82, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "config-on.side.frame",
+     "kind": "guard",
+     "msg": "config-on: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "quit.main.lands",
+     "kind": "guard",
+     "msg": "quit: main tiles span {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "quit.main.at-once",
+     "kind": "guard",
+     "msg": "quit: main tiles moved 2472ms after the change; quitting the dock or changing the config applies at once, without the 700ms settle",
+     "ok": false
+    },
+    {
+     "id": "quit.side.lands",
+     "kind": "guard",
+     "msg": "quit: side tiles span {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, expected {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}",
+     "ok": true
+    },
+    {
+     "id": "quit.side.still",
+     "kind": "guard",
+     "msg": "quit: side tiles stayed put",
+     "ok": true
+    },
+    {
+     "id": "quit.main.frame",
+     "kind": "guard",
+     "msg": "quit: rift's frame for main has insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "quit.side.frame",
+     "kind": "guard",
+     "msg": "quit: rift's frame for side has insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}",
+     "ok": true
+    },
+    {
+     "id": "dock-not-admitted",
+     "kind": "guard",
+     "msg": "rift lists the fake dock's panel as a window: []",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "docksteps",
+   "notes": [],
+   "observed": {
+    "appear": {
+     "main": {
+      "info_delay_ms": 3271,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 57,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 52
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "bar-back": {
+     "main": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 81,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 52
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "bar-grows": {
+     "main": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 57,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 76
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "blip": {
+     "main": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 57,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 76
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "config-off": {
+     "main": {
+      "info_delay_ms": 194,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "at-once"
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "config-on": {
+     "main": {
+      "info_delay_ms": 212,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 87
+      },
+      "timing": "at-once"
+     },
+     "reservation": {
+      "edge": "top",
+      "on": "main",
+      "thickness": 82
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "hide": {
+     "main": {
+      "info_delay_ms": 2022,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "hover-label": {
+     "main": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 57,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 52
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "jump-to-side-left": {
+     "main": {
+      "info_delay_ms": 2347,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "side",
+      "thickness": 52
+     },
+     "side": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "main-bottom": {
+     "main": {
+      "info_delay_ms": 1266,
+      "tile_insets": {
+       "bottom": 57,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "reservation": {
+      "edge": "bottom",
+      "on": "main",
+      "thickness": 52
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "main-top": {
+     "main": {
+      "info_delay_ms": 2320,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 87
+      },
+      "timing": "settled"
+     },
+     "reservation": {
+      "edge": "top",
+      "on": "main",
+      "thickness": 82
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "quit": {
+     "main": {
+      "info_delay_ms": 2472,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "show": {
+     "main": {
+      "info_delay_ms": 2964,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 81,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 76
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "side-left-under-apple-dock": {
+     "main": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "side",
+      "thickness": 52
+     },
+     "side": {
+      "info_delay_ms": 2331,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "settled"
+     }
+    },
+    "side-right": {
+     "main": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 5,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "right",
+      "on": "side",
+      "thickness": 52
+     },
+     "side": {
+      "info_delay_ms": 1273,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 57,
+       "top": 36
+      },
+      "timing": "settled"
+     }
+    },
+    "slide-in": {
+     "main": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 81,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "reservation": {
+      "edge": "left",
+      "on": "main",
+      "thickness": 76
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "slide-out": {
+     "main": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 81,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "side": {
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    },
+    "slide-out-silent": {
+     "main": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 81,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     },
+     "side": {
+      "info_delay_ms": null,
+      "tile_insets": {
+       "bottom": 5,
+       "left": 61,
+       "right": 5,
+       "top": 36
+      },
+      "timing": "none"
+     }
+    }
+   }
+  },
+  "gaps-global": {
+   "catalogue": [
+    "LE gaps"
+   ],
+   "checks": [
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 30, 'top': 51, 'right': 50, 'bottom': 40}, the tiling area is {'left': 30, 'top': 51, 'right': 50, 'bottom': 40} (rift's frame less outer gaps {'bottom': 40.0, 'left': 30.0, 'right': 50.0, 'top': 20.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 15pt apart, inner.horizontal is 15.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 25pt apart, inner.vertical is 25.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the left; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 86, 'top': 51, 'right': 50, 'bottom': 40}, the tiling area is {'left': 86, 'top': 51, 'right': 50, 'bottom': 40} (rift's frame less outer gaps {'bottom': 40.0, 'left': 30.0, 'right': 50.0, 'top': 20.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 15pt apart, inner.horizontal is 15.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 15,
+     "vertical": 25
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 40,
+     "left": 30,
+     "right": 50,
+     "top": 51
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 15,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 40,
+     "left": 86,
+     "right": 50,
+     "top": 51
+    }
+   }
+  },
+  "gaps-per-display": {
+   "catalogue": [
+    "LE gaps per_display"
+   ],
+   "checks": [
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the left; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 92, 'top': 75, 'right': 52, 'bottom': 28}, the tiling area is {'left': 92, 'top': 75, 'right': 52, 'bottom': 28} (rift's frame less outer gaps {'bottom': 28.0, 'left': 36.0, 'right': 52.0, 'top': 44.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 22pt apart, inner.horizontal is 22.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 22,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 28,
+     "left": 92,
+     "right": 52,
+     "top": 75
+    }
+   }
+  },
+  "geometry-as-found": {
+   "catalogue": [
+    "LE-19",
+    "DC visible frame"
+   ],
+   "checks": [
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 56, 'top': 31, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 31, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the left; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 61, 'top': 36, 'right': 5, 'bottom': 5}, the tiling area is {'left': 61, 'top': 36, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.1s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": false
+    },
+    "info_latency_s": 0.1,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 30
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 61,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "menu-bar-extra": {
+   "catalogue": [
+    "UI menu bar"
+   ],
+   "checks": [
+    {
+     "id": "enabled.not-admitted",
+     "kind": "guard",
+     "msg": "rift lists 0 of its own windows as managed while the status item shows: []",
+     "ok": true
+    },
+    {
+     "id": "disabled.gone",
+     "kind": "guard",
+     "msg": "0 status item window(s) still on screen after menu_bar.enabled = false",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "menubar",
+   "notes": [],
+   "observed": {
+    "enabled.status_item_window": "none"
+   }
+  },
+  "menubar-autohide": {
+   "catalogue": [
+    "DC visible frame",
+    "menu bar inset"
+   ],
+   "checks": [
+    {
+     "id": "env.menubar_autohide",
+     "kind": "precondition",
+     "msg": "asked for menubar_autohide=True, the guest reports True",
+     "ok": true
+    },
+    {
+     "id": "main.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, expected {'left': 0, 'top': 0, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 5, 'top': 5, 'right': 5, 'bottom': 5}, the tiling area is {'left': 5, 'top': 5, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "main.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "main.inner-vertical",
+     "kind": "guard",
+     "msg": "tiles one above another are 5pt apart, inner.vertical is 5.0",
+     "ok": true
+    },
+    {
+     "id": "side.frame",
+     "kind": "guard",
+     "msg": "rift's usable frame insets {'left': 56, 'top': 0, 'right': 0, 'bottom': 0}, expected {'left': 56, 'top': 0, 'right': 0, 'bottom': 0} (menu bar 30+1 unless hidden, Dock left shown on side)",
+     "ok": true
+    },
+    {
+     "id": "side.dock-matches-appkit",
+     "kind": "guard",
+     "msg": "rift reserves 56pt for the Dock on the left; AppKit's visibleFrame reserves 56pt (LE-19)",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-fill-area",
+     "kind": "guard",
+     "msg": "tiles span insets {'left': 61, 'top': 5, 'right': 5, 'bottom': 5}, the tiling area is {'left': 61, 'top': 5, 'right': 5, 'bottom': 5} (rift's frame less outer gaps {'bottom': 5.0, 'left': 5.0, 'right': 5.0, 'top': 5.0})",
+     "ok": true
+    },
+    {
+     "id": "side.inner-horizontal",
+     "kind": "guard",
+     "msg": "tiles side by side are 5pt apart, inner.horizontal is 5.0",
+     "ok": true
+    },
+    {
+     "id": "followed-back",
+     "kind": "guard",
+     "msg": "after the menu bar was shown again, rift's frames came back in 0.1s",
+     "ok": true
+    },
+    {
+     "id": "converged",
+     "kind": "guard",
+     "msg": "rift's frames and the tiles reached the expected tiling area in 0.2s",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [
+    "menu bar auto-hide applied",
+    "menu bar put back: applied"
+   ],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": true
+    },
+    "info_latency_s": 0.2,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 5
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 61,
+     "right": 5,
+     "top": 5
+    }
+   }
+  },
+  "menubar-state-after-cue": {
+   "catalogue": [
+    "menu bar inset"
+   ],
+   "checks": [
+    {
+     "id": "env.menubar_autohide",
+     "kind": "precondition",
+     "msg": "asked for menubar_autohide=True, the guest reports True",
+     "ok": true
+    },
+    {
+     "id": "main.tiles-tiled",
+     "kind": "precondition",
+     "msg": "3 of 3 test windows tiled on main",
+     "ok": true
+    },
+    {
+     "id": "side.tiles-tiled",
+     "kind": "precondition",
+     "msg": "2 of 2 test windows tiled on side",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "geometry",
+   "notes": [
+    "window server auto-hide on after the cue",
+    "menu bar put back: applied"
+   ],
+   "observed": {
+    "env": {
+     "dock_autohide": false,
+     "dock_on": "side",
+     "dock_side": "left",
+     "menubar_autohide": true
+    },
+    "followed": false,
+    "info_latency_s": 10.6,
+    "main.info_apple_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 0
+    },
+    "main.inner_gaps": {
+     "horizontal": 5,
+     "vertical": 5
+    },
+    "main.rift_insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main.tile_insets": {
+     "bottom": 5,
+     "left": 5,
+     "right": 5,
+     "top": 36
+    },
+    "side.info_apple_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 0
+    },
+    "side.inner_gaps": {
+     "horizontal": 5,
+     "vertical": null
+    },
+    "side.rift_insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "side.tile_insets": {
+     "bottom": 5,
+     "left": 61,
+     "right": 5,
+     "top": 36
+    }
+   }
+  },
+  "own-windows": {
+   "catalogue": [
+    "UI",
+    "WL admission"
+   ],
+   "checks": [
+    {
+     "id": "never-listed",
+     "kind": "guard",
+     "msg": "rift lists 0 of its own windows as windows it manages: []",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "admission",
+   "notes": [],
+   "observed": {
+    "rift_owned_windows": "some",
+    "rift_windows_listed": 0
+   }
+  },
+  "panel-rebuilds": {
+   "catalogue": [
+    "UI-03",
+    "IC-11"
+   ],
+   "checks": [
+    {
+     "id": "rest.nothing-on-screen",
+     "kind": "guard",
+     "msg": "0 of rift's level-25 panels on screen at rest: []",
+     "ok": true
+    },
+    {
+     "id": "rebuild.flashes",
+     "kind": "precondition",
+     "msg": "6 of 6 flashes after a config set showed a panel",
+     "ok": true
+    },
+    {
+     "id": "rebuild.rebuilt",
+     "kind": "guard",
+     "msg": "panels used across 6 config sets: [7714, 7715, 7716, 7717, 7718, 7719]; a runtime config set drops the halo window, so each flash after one needs a new panel (IC-11)",
+     "ok": true
+    },
+    {
+     "id": "rebuild.no-leak",
+     "kind": "guard",
+     "msg": "rift owned 0 windows before 6 rebuilds and 1 after (new: [7719]); old panels must be destroyed, not ordered out and kept",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "panels",
+   "notes": [],
+   "observed": {
+    "rebuild.growth": 1,
+    "rebuild.new_panel_each_time": true,
+    "rest.level25": []
+   }
+  },
+  "stack-line": {
+   "catalogue": [
+    "UI stack line"
+   ],
+   "checks": [
+    {
+     "id": "stack-vertical.not-admitted",
+     "kind": "guard",
+     "msg": "stack-vertical: rift lists 0 of its own windows as managed: []",
+     "ok": true
+    },
+    {
+     "id": "stack-vertical.is-a-stack",
+     "kind": "precondition",
+     "msg": "stack-vertical: the desktop's tree is 'vertical_stack', not a stack",
+     "ok": true
+    },
+    {
+     "id": "stack-vertical.shown",
+     "kind": "guard",
+     "msg": "stack-vertical: 1 stack line(s) on screen for a stack of 3",
+     "ok": true
+    },
+    {
+     "id": "stack-vertical.orientation",
+     "kind": "guard",
+     "msg": "stack-vertical: the stack line is vertical ([4, 36, 20, 1127]) for a vertical stack",
+     "ok": true
+    },
+    {
+     "id": "stack-vertical.placed",
+     "kind": "guard",
+     "msg": "stack-vertical: stack line at [4, 36, 20, 1127], stack at [25, 36, 2117, 1127]; it should lie left of the stack and run its length",
+     "ok": true
+    },
+    {
+     "id": "stack-horizontal.not-admitted",
+     "kind": "guard",
+     "msg": "stack-horizontal: rift lists 0 of its own windows as managed: []",
+     "ok": true
+    },
+    {
+     "id": "stack-horizontal.is-a-stack",
+     "kind": "precondition",
+     "msg": "stack-horizontal: the desktop's tree is 'horizontal_stack', not a stack",
+     "ok": true
+    },
+    {
+     "id": "stack-horizontal.shown",
+     "kind": "guard",
+     "msg": "stack-horizontal: 1 stack line(s) on screen for a stack of 3",
+     "ok": true
+    },
+    {
+     "id": "stack-horizontal.orientation",
+     "kind": "guard",
+     "msg": "stack-horizontal: the stack line is horizontal ([5, 35, 2137, 20]) for a horizontal stack",
+     "ok": true
+    },
+    {
+     "id": "stack-horizontal.placed",
+     "kind": "guard",
+     "msg": "stack-horizontal: stack line at [5, 35, 2137, 20], stack at [5, 56, 2137, 1107]; it should lie above the stack and run its length",
+     "ok": true
+    },
+    {
+     "id": "stack-of-one.not-admitted",
+     "kind": "guard",
+     "msg": "stack-of-one: rift lists 0 of its own windows as managed: []",
+     "ok": true
+    },
+    {
+     "id": "stack-of-one.hidden",
+     "kind": "guard",
+     "msg": "stack-of-one: 1 stack line(s) on screen for a stack of 1 -- a stack of one has nothing to switch between",
+     "ok": false
+    }
+   ],
+   "error": null,
+   "judge": "stackline",
+   "notes": [],
+   "observed": {
+    "stack-horizontal": {
+     "bars": 1,
+     "info_orientation_of_stack": "horizontal",
+     "offset": {
+      "dx": 0,
+      "dy": -21,
+      "h": 20,
+      "stack_h": 1107,
+      "stack_w": 2137,
+      "w": 2137
+     },
+     "orientation": "horizontal",
+     "stack_insets": {
+      "bottom": 0,
+      "left": 0,
+      "right": 0,
+      "top": 20
+     }
+    },
+    "stack-of-one": {
+     "bars": 1,
+     "info_orientation_of_stack": "horizontal"
+    },
+    "stack-vertical": {
+     "bars": 1,
+     "info_orientation_of_stack": "vertical",
+     "offset": {
+      "dx": -21,
+      "dy": 0,
+      "h": 1127,
+      "stack_h": 1127,
+      "stack_w": 2117,
+      "w": 20
+     },
+     "orientation": "vertical",
+     "stack_insets": {
+      "bottom": 0,
+      "left": 20,
+      "right": 0,
+      "top": 0
+     }
+    }
+   }
+  },
+  "tile-halo": {
+   "catalogue": [
+    "UI-06",
+    "UI-07"
+   ],
+   "checks": [
+    {
+     "id": "focus-change.quiet",
+     "kind": "guard",
+     "msg": "focus-change: no halo appeared -- the halo confirms the float toggle and an opening window, not focus",
+     "ok": true
+    },
+    {
+     "id": "float.appears",
+     "kind": "guard",
+     "msg": "float: the halo came on screen 44ms after the command",
+     "ok": true
+    },
+    {
+     "id": "float.goes",
+     "kind": "guard",
+     "msg": "float: the halo was on screen 677ms (duration_ms 420.0, plus up to 400ms of AppKit's close animation) and has gone",
+     "ok": true
+    },
+    {
+     "id": "float.level",
+     "kind": "guard",
+     "msg": "float: halo panel levels [25], expected [25] (NSStatusWindowLevel)",
+     "ok": true
+    },
+    {
+     "id": "float.covers-display",
+     "kind": "guard",
+     "msg": "float: the halo panel's bounds [[16, 39, 2115, 1121]]... never matched the usable frame [0.0, 31.0, 2147.0, 1137.0] of the display the window is on",
+     "ok": true
+    },
+    {
+     "id": "float.window-inside",
+     "kind": "guard",
+     "msg": "float: the window [5, 36, 1066, 1127] lies inside the panel [0.0, 31.0, 2147.0, 1137.0]",
+     "ok": true
+    },
+    {
+     "id": "tile.appears",
+     "kind": "guard",
+     "msg": "tile: the halo came on screen 14ms after the command",
+     "ok": true
+    },
+    {
+     "id": "tile.goes",
+     "kind": "guard",
+     "msg": "tile: the halo was on screen 741ms (duration_ms 420.0, plus up to 400ms of AppKit's close animation) and has gone",
+     "ok": true
+    },
+    {
+     "id": "tile.level",
+     "kind": "guard",
+     "msg": "tile: halo panel levels [25], expected [25] (NSStatusWindowLevel)",
+     "ok": true
+    },
+    {
+     "id": "tile.covers-display",
+     "kind": "guard",
+     "msg": "tile: the halo panel's bounds [[19, 41, 2109, 1117]]... never matched the usable frame [0.0, 31.0, 2147.0, 1137.0] of the display the window is on",
+     "ok": true
+    },
+    {
+     "id": "tile.window-inside",
+     "kind": "guard",
+     "msg": "tile: the window [5, 319, 2137, 278] lies inside the panel [0.0, 31.0, 2147.0, 1137.0]",
+     "ok": true
+    },
+    {
+     "id": "open.appears",
+     "kind": "guard",
+     "msg": "open: the halo came on screen 68ms after the command",
+     "ok": true
+    },
+    {
+     "id": "open.goes",
+     "kind": "guard",
+     "msg": "open: the halo was on screen 772ms (duration_ms 420.0, plus up to 400ms of AppKit's close animation) and has gone",
+     "ok": true
+    },
+    {
+     "id": "open.level",
+     "kind": "guard",
+     "msg": "open: halo panel levels [25], expected [25] (NSStatusWindowLevel)",
+     "ok": true
+    },
+    {
+     "id": "open.covers-display",
+     "kind": "guard",
+     "msg": "open: the halo panel's bounds [[19, 41, 2109, 1117]]... never matched the usable frame [0.0, 31.0, 2147.0, 1137.0] of the display the window is on",
+     "ok": true
+    },
+    {
+     "id": "open.window-inside",
+     "kind": "guard",
+     "msg": "open: the window [1076, 319, 1066, 278] lies inside the panel [0.0, 31.0, 2147.0, 1137.0]",
+     "ok": true
+    },
+    {
+     "id": "open-quiet.quiet",
+     "kind": "guard",
+     "msg": "open-quiet: no halo appeared -- tile_halo.on_open is false",
+     "ok": true
+    }
+   ],
+   "error": null,
+   "judge": "halo",
+   "notes": [
+    "windows opened under the rule tiled on arrival: [True, True]"
+   ],
+   "observed": {
+    "float": {
+     "closes_fading": true,
+     "covers_display_frame": true,
+     "flashed": true,
+     "info_span_ms": 677,
+     "levels": [
+      25
+     ],
+     "opens_scaled": true,
+     "span": "duration-and-close-animation"
+    },
+    "focus-change": {
+     "flashed": false
+    },
+    "open": {
+     "closes_fading": true,
+     "covers_display_frame": true,
+     "flashed": true,
+     "info_span_ms": 772,
+     "levels": [
+      25
+     ],
+     "opens_scaled": true,
+     "span": "duration-and-close-animation"
+    },
+    "open-quiet": {
+     "flashed": false
+    },
+    "tile": {
+     "closes_fading": true,
+     "covers_display_frame": true,
+     "flashed": true,
+     "info_span_ms": 741,
+     "levels": [
+      25
+     ],
+     "opens_scaled": true,
+     "span": "duration-and-close-animation"
+    }
+   }
+  }
+ },
+ "start": {
+  "displays": {
+   "main": {
+    "appkit_visible": [
+     0,
+     30,
+     2147,
+     1138
+    ],
+    "bounds": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "rift_frame": [
+     0.0,
+     31.0,
+     2147.0,
+     1137.0
+    ],
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   "side": {
+    "appkit_visible": [
+     -1864,
+     0,
+     1864,
+     1080
+    ],
+    "bounds": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "rift_frame": [
+     -1864.0,
+     31.0,
+     1864.0,
+     1049.0
+    ],
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  },
+  "dock": {
+   "autohide": false,
+   "on": "side",
+   "rect": [
+    -1920,
+    429,
+    56,
+    252
+   ],
+   "side": "left"
+  },
+  "dock_prefs": {
+   "autohide": {
+    "present": false
+   },
+   "orientation": {
+    "present": true,
+    "type": "string",
+    "value": "left"
+   },
+   "tilesize": {
+    "present": true,
+    "type": "float",
+    "value": "36"
+   }
+  },
+  "menubar_autohide": false,
+  "menubar_pref": {
+   "present": false
+  }
+ },
+ "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+}

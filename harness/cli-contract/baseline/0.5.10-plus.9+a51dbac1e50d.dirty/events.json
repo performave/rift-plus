@@ -1,0 +1,1277 @@
+{
+ "by_command": {
+  "execute config set-inner-gaps": [
+   "layout_changed"
+  ],
+  "execute config set-inner-gaps [restore]": [
+   "layout_changed"
+  ],
+  "execute config set-outer-gaps": [
+   "layout_changed"
+  ],
+  "execute config set-outer-gaps [restore]": [
+   "layout_changed"
+  ],
+  "execute display focus [--direction]": [
+   "focused_window_changed"
+  ],
+  "execute display focus [--index]": [
+   "focused_window_changed"
+  ],
+  "execute display focus [--uuid]": [
+   "focused_window_changed"
+  ],
+  "execute display move-window [--index]": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute display move-window [--uuid, back]": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute layout adjust-master-count [+]": [
+   "layout_changed"
+  ],
+  "execute layout adjust-master-count [-]": [
+   "layout_changed"
+  ],
+  "execute layout adjust-master-ratio [+]": [
+   "layout_changed"
+  ],
+  "execute layout adjust-master-ratio [-]": [
+   "layout_changed"
+  ],
+  "execute layout ascend": [
+   "selection_changed"
+  ],
+  "execute layout balance": [
+   "layout_changed"
+  ],
+  "execute layout center-selection [off]": [
+   "layout_changed"
+  ],
+  "execute layout center-selection [on]": [
+   "layout_changed"
+  ],
+  "execute layout consume-or-expel-window [consume]": [
+   "layout_changed"
+  ],
+  "execute layout consume-or-expel-window [expel]": [
+   "layout_changed"
+  ],
+  "execute layout descend": [
+   "selection_changed"
+  ],
+  "execute layout join-window": [
+   "layout_changed"
+  ],
+  "execute layout mirror [y again]": [
+   "layout_changed"
+  ],
+  "execute layout mirror [y]": [
+   "layout_changed"
+  ],
+  "execute layout move-node": [
+   "layout_changed"
+  ],
+  "execute layout next-window": [
+   "focused_window_changed",
+   "stacks_changed"
+  ],
+  "execute layout prev-window": [
+   "focused_window_changed",
+   "stacks_changed"
+  ],
+  "execute layout promote-to-master": [
+   "layout_changed"
+  ],
+  "execute layout rotate [270]": [
+   "layout_changed"
+  ],
+  "execute layout rotate [90]": [
+   "layout_changed"
+  ],
+  "execute layout scroll-strip": [
+   "layout_changed"
+  ],
+  "execute layout snap-strip": [
+   "layout_changed"
+  ],
+  "execute layout swap-master-stack": [
+   "layout_changed"
+  ],
+  "execute layout swap-windows": [
+   "layout_changed"
+  ],
+  "execute layout swap-windows [back]": [
+   "layout_changed"
+  ],
+  "execute layout toggle-focus-float [to floating]": [
+   "focused_window_changed"
+  ],
+  "execute layout toggle-focus-float [to tiled]": [
+   "focused_window_changed"
+  ],
+  "execute layout toggle-orientation": [
+   "layout_changed"
+  ],
+  "execute layout toggle-orientation [back]": [
+   "layout_changed"
+  ],
+  "execute layout toggle-stack [stack]": [
+   "layout_changed",
+   "selection_changed",
+   "stacks_changed"
+  ],
+  "execute layout toggle-stack [unstack]": [
+   "focused_window_changed",
+   "layout_changed"
+  ],
+  "execute layout unjoin": [
+   "layout_changed"
+  ],
+  "execute load-layout [path]": [
+   "layout_changed"
+  ],
+  "execute space create": [
+   "workspace_changed"
+  ],
+  "execute space destroy": [
+   "workspace_changed"
+  ],
+  "execute space move-window": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute space move-window [--follow]": [
+   "focused_window_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute space switch [back]": [
+   "workspace_changed"
+  ],
+  "execute space switch [direction]": [
+   "workspace_changed"
+  ],
+  "execute space switch-to": [
+   "workspace_changed"
+  ],
+  "execute space switch-to [back]": [
+   "workspace_changed"
+  ],
+  "execute trace stop": [
+   "layout_changed"
+  ],
+  "execute window close [--window-id]": [
+   "focused_window_changed",
+   "windows_changed"
+  ],
+  "execute window focus [--window-id]": [
+   "focused_window_changed"
+  ],
+  "execute window focus [direction]": [
+   "focused_window_changed"
+  ],
+  "execute window next": [
+   "focused_window_changed",
+   "stacks_changed"
+  ],
+  "execute window prev": [
+   "focused_window_changed",
+   "stacks_changed"
+  ],
+  "execute window resize-by": [
+   "layout_changed"
+  ],
+  "execute window resize-grow": [
+   "layout_changed"
+  ],
+  "execute window resize-grow [--orientation smart]": [
+   "layout_changed"
+  ],
+  "execute window resize-shrink": [
+   "layout_changed"
+  ],
+  "execute window toggle-float [float]": [
+   "layout_changed"
+  ],
+  "execute window toggle-float [tile again]": [
+   "layout_changed"
+  ],
+  "execute window toggle-fullscreen [off]": [
+   "layout_changed"
+  ],
+  "execute window toggle-fullscreen [on]": [
+   "layout_changed"
+  ],
+  "execute window toggle-fullscreen-within-gaps [off]": [
+   "layout_changed"
+  ],
+  "execute window toggle-fullscreen-within-gaps [on]": [
+   "layout_changed"
+  ],
+  "execute workspace create": [
+   "workspace_changed"
+  ],
+  "execute workspace destroy": [
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace last": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace move-window": [
+   "focused_window_changed",
+   "layout_changed",
+   "windows_changed"
+  ],
+  "execute workspace move-window [--follow]": [
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace next": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace prev": [
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace set-layout [bsp]": [
+   "focused_window_changed",
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace set-layout [master_stack]": [
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace set-layout [scrolling]": [
+   "focused_window_changed",
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace set-layout [stack]": [
+   "focused_window_changed",
+   "layout_changed",
+   "stacks_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace set-layout [traditional]": [
+   "focused_window_changed",
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace switch": [
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace switch [back]": [
+   "layout_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "execute workspace toggle-layout [back]": [
+   "layout_changed",
+   "workspace_changed"
+  ],
+  "execute workspace toggle-layout [to stack]": [
+   "layout_changed",
+   "stacks_changed",
+   "workspace_changed"
+  ]
+ },
+ "cli_subscription": {
+  "env_always": {
+   "focused_window_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_WINDOW_ID",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_INDEX",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "layout_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_INDEX",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "selection_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_INDEX",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "stacks_changed": [
+    "RIFT_ACTIVE_WORKSPACE_HAS_FULLSCREEN",
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_STACK_COUNT",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_INDEX",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "window_title_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_PREVIOUS_WINDOW_TITLE",
+    "RIFT_SPACE_ID",
+    "RIFT_WINDOW_ID",
+    "RIFT_WINDOW_TITLE",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_INDEX",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "windows_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_WINDOWS",
+    "RIFT_WINDOW_COUNT",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_NAME"
+   ],
+   "workspace_changed": [
+    "RIFT_DISPLAY_UUID",
+    "RIFT_EVENT_JSON",
+    "RIFT_EVENT_TYPE",
+    "RIFT_SPACE_ID",
+    "RIFT_WORKSPACE_ID",
+    "RIFT_WORKSPACE_NAME"
+   ]
+  },
+  "env_sometimes": {},
+  "kinds": [
+   "focused_window_changed",
+   "layout_changed",
+   "selection_changed",
+   "stacks_changed",
+   "window_title_changed",
+   "windows_changed",
+   "workspace_changed"
+  ],
+  "payload_matches_mach": {
+   "focused_window_changed": true,
+   "layout_changed": true,
+   "selection_changed": true,
+   "stacks_changed": true,
+   "window_title_changed": true,
+   "windows_changed": true,
+   "workspace_changed": true
+  }
+ },
+ "filtered_subscription": {
+  "kinds": [
+   "focused_window_changed"
+  ],
+  "received": true
+ },
+ "kinds": [
+  "focused_window_changed",
+  "layout_changed",
+  "selection_changed",
+  "stacks_changed",
+  "window_title_changed",
+  "windows_changed",
+  "workspace_changed"
+ ],
+ "shapes": {
+  "focused_window_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "focused_window_changed"
+    ]
+   },
+   "$.window_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.window_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.window_id.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "layout_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.layout": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.children": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.container_tree.frame": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.origin": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.origin.x": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.origin.y": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.size": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.size.height": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.size.width": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.is_fullscreen": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.is_fullscreen_within_gaps": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.is_selected": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.layout_kind": {
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "horizontal",
+     "vertical",
+     "vertical_stack"
+    ]
+   },
+   "$.layout.container_tree.node_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.container_tree.node_type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "container",
+     "window"
+    ]
+   },
+   "$.layout.container_tree.pending_split": {
+    "types": [
+     "null"
+    ]
+   },
+   "$.layout.container_tree.role": {
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "column",
+     "master",
+     "stack"
+    ]
+   },
+   "$.layout.container_tree.weight": {
+    "types": [
+     "float",
+     "null"
+    ]
+   },
+   "$.layout.container_tree.window_id": {
+    "types": [
+     "null",
+     "object"
+    ]
+   },
+   "$.layout.container_tree.window_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.container_tree.window_id.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.floating_windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.floating_windows[]": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.floating_windows[].idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.floating_windows[].pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.focused_window": {
+    "types": [
+     "null",
+     "object"
+    ]
+   },
+   "$.layout.focused_window.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.focused_window.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.is_active_workspace": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.mode": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "bsp",
+     "master_stack",
+     "scrolling",
+     "stack",
+     "traditional"
+    ]
+   },
+   "$.layout.selected_window": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.selected_window.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.selected_window.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.tiled_windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.tiled_windows[]": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.tiled_windows[].idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.tiled_windows[].pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.workspace_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "layout_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "selection_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.layout": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.children": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.container_tree.frame": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.origin": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.origin.x": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.origin.y": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.size": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.container_tree.frame.size.height": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.frame.size.width": {
+    "types": [
+     "float"
+    ]
+   },
+   "$.layout.container_tree.is_fullscreen": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.is_fullscreen_within_gaps": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.is_selected": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.container_tree.layout_kind": {
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "horizontal"
+    ]
+   },
+   "$.layout.container_tree.node_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.container_tree.node_type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "container",
+     "window"
+    ]
+   },
+   "$.layout.container_tree.pending_split": {
+    "types": [
+     "null"
+    ]
+   },
+   "$.layout.container_tree.role": {
+    "types": [
+     "null"
+    ]
+   },
+   "$.layout.container_tree.weight": {
+    "types": [
+     "float",
+     "null"
+    ]
+   },
+   "$.layout.container_tree.window_id": {
+    "types": [
+     "null",
+     "object"
+    ]
+   },
+   "$.layout.container_tree.window_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.container_tree.window_id.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.floating_windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.floating_windows[]": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.floating_windows[].idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.floating_windows[].pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.focused_window": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.focused_window.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.focused_window.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.is_active_workspace": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.layout.mode": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "traditional"
+    ]
+   },
+   "$.layout.selected_window": {
+    "types": [
+     "null",
+     "object"
+    ]
+   },
+   "$.layout.selected_window.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.selected_window.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.tiled_windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.layout.tiled_windows[]": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.layout.tiled_windows[].idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.tiled_windows[].pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.layout.workspace_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "selection_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "stacks_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.active_workspace_has_fullscreen": {
+    "types": [
+     "bool"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.stacks": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.stacks[]": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.stacks[].container_kind": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "vertical_stack"
+    ]
+   },
+   "$.stacks[].selected_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.stacks[].total_count": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.stacks[].windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.stacks[].windows[]": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "stacks_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "window_title_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.new_title": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.previous_title": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "window_title_changed"
+    ]
+   },
+   "$.window_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.window_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.window_id.pid": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_index": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "windows_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "windows_changed"
+    ]
+   },
+   "$.windows": {
+    "types": [
+     "array"
+    ]
+   },
+   "$.windows[]": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  },
+  "workspace_changed": {
+   "$": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.display_uuid": {
+    "types": [
+     "str"
+    ]
+   },
+   "$.space_id": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.type": {
+    "types": [
+     "str"
+    ],
+    "values": [
+     "workspace_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "types": [
+     "object"
+    ]
+   },
+   "$.workspace_id.idx": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_id.version": {
+    "types": [
+     "int"
+    ]
+   },
+   "$.workspace_name": {
+    "types": [
+     "str"
+    ]
+   }
+  }
+ },
+ "subscriber_alive_at_end": true
+}

@@ -1,0 +1,221 @@
+{
+  "case": "wake-stand-in-destroyed",
+  "covers": [
+    "DC-11",
+    "DC-14"
+  ],
+  "description": "recheck_after_wake: with a display away, destroy by hand the stand-in desktop rift made for it, then sleep and wake with no display change. The record forgets the stand-in, and the wake recheck must not make it again or reorder the desktops.",
+  "recording": "traces/wake-stand-in-destroyed.trace",
+  "state_sidecar": null,
+  "points": [
+    {
+      "id": "forget",
+      "precondition": true,
+      "source": "decision",
+      "why": "DC-11's fix: the record forgets a desktop destroyed while a display is away (missing means the destroy was not seen, or the fix is gone)",
+      "match": {
+        "line": "Act",
+        "kind": "record_forget"
+      }
+    },
+    {
+      "id": "wake",
+      "anchor": "forget",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "a wake after the forget",
+      "match": {
+        "line": "Ev",
+        "event": "SystemWoke"
+      }
+    },
+    {
+      "id": "pre_wake",
+      "anchor": "wake",
+      "within_ms": [
+        -3600000,
+        0
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot before the wake",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged"
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "wake",
+      "within_ms": [
+        0,
+        60000
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot within a minute of the wake",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged"
+      }
+    }
+  ],
+  "forbid": [
+    {
+      "between": [
+        "wake",
+        "settled"
+      ],
+      "why": "the wake recheck moved desktops (settle with desktop moves)",
+      "match": {
+        "line": "Act",
+        "kind": "settle",
+        "where": {
+          "detail.0": {
+            ">": 0
+          }
+        }
+      }
+    },
+    {
+      "between": [
+        "wake",
+        "settled"
+      ],
+      "why": "the wake recheck sent windows (settle with windows sent)",
+      "match": {
+        "line": "Act",
+        "kind": "settle",
+        "where": {
+          "detail.1": {
+            ">": 0
+          }
+        }
+      }
+    },
+    {
+      "between": [
+        "wake",
+        "settled"
+      ],
+      "precondition": true,
+      "why": "a display came or went at the wake: this recording is not the no-change case",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "display_set_changed": true
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "desktops_unchanged",
+      "from": "pre_wake",
+      "to": "settled",
+      "why": "no new stand-in, no reordered desktops"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "forget",
+        "settled"
+      ]
+    }
+  ]
+}

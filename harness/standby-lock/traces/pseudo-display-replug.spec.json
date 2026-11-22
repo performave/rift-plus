@@ -1,0 +1,183 @@
+{
+  "case": "pseudo-display-replug",
+  "covers": [
+    "DC-21",
+    "DC-05"
+  ],
+  "description": "Opportunistic: a replug whose single report carries both a departure and a return, as a pseudo display appearing and going again does (seen with a Dell U2724D and a P2419HC). The settle must be skipped once every recorded display is back.",
+  "recording": "traces/pseudo-display-replug.trace",
+  "state_sidecar": "traces/pseudo-display-replug.state.json",
+  "points": [
+    {
+      "id": "before",
+      "precondition": true,
+      "source": "input",
+      "why": "both displays at the start",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "returned",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "decision",
+      "why": "a return was reconciled",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "returned",
+      "within_ms": [
+        0,
+        30000
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot with both displays after it",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    }
+  ],
+  "forbid": [
+    {
+      "near": "returned",
+      "within_ms": [
+        -150,
+        0
+      ],
+      "why": "a settle in the same report as the return: the stand-in becomes permanent (DC-21)",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "same_display_membership",
+      "from": "before",
+      "to": "settled"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    }
+  ],
+  "state": {
+    "judge": "return"
+  }
+}

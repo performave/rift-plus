@@ -485,4 +485,84 @@ mod tests {
         }];
         assert_eq!(apply(frame, display(), &reservations), frame);
     }
+
+    // The tests below pin the mirrored arithmetic of the edges DockDoor Pro was
+    // never measured on, which the VM harness (harness/screen-geometry-docks)
+    // also drives live with a fake dock on every edge.
+
+    #[test]
+    fn a_dock_on_the_right_reserves_its_bar_from_the_right_edge() {
+        // DockDoor Pro's left-hand measurements, mirrored.
+        let window = rect(1258.0, 33.0, 254.0, 949.0);
+        let elements = [
+            window,
+            rect(1466.0, 169.5, 42.0, 675.5),
+            rect(1471.0, 207.0, 32.0, 32.0),
+        ];
+        assert_eq!(docked_edge(window, display(), 33.0), Some(Edge::Right));
+        assert_eq!(
+            bar_thickness(Edge::Right, display(), window, &elements),
+            Some(46.0)
+        );
+    }
+
+    #[test]
+    fn a_dock_at_the_top_is_measured_from_the_display_edge() {
+        // Under a 33pt menu bar, a 42pt bar set 4pt in reaches 79pt.
+        let window = rect(100.0, 33.0, 1300.0, 200.0);
+        let bar = rect(150.0, 37.0, 1200.0, 42.0);
+        assert_eq!(docked_edge(window, display(), 33.0), Some(Edge::Top));
+        assert_eq!(bar_thickness(Edge::Top, display(), window, &[bar]), Some(79.0));
+    }
+
+    #[test]
+    fn of_two_bars_the_same_length_the_one_reaching_further_counts() {
+        let window = rect(0.0, 100.0, 200.0, 700.0);
+        let elements = [
+            rect(4.0, 150.0, 42.0, 600.0),
+            rect(9.0, 160.0, 32.0, 32.0),
+            rect(4.0, 150.0, 50.0, 600.4),
+        ];
+        assert_eq!(
+            bar_thickness(Edge::Left, display(), window, &elements),
+            Some(54.0)
+        );
+    }
+
+    #[test]
+    fn apply_on_the_far_edges_does_not_stack_on_space_already_cleared() {
+        // Apple's Dock has taken 70pt on the right, or 90pt at the bottom.
+        let right = rect(0.0, 34.0, 1442.0, 948.0);
+        let bottom = rect(0.0, 34.0, 1512.0, 858.0);
+        let reserve = |edge, thickness| {
+            [Reservation {
+                display: display(),
+                edge,
+                thickness,
+            }]
+        };
+        assert_eq!(apply(right, display(), &reserve(Edge::Right, 46.0)), right);
+        assert_eq!(apply(bottom, display(), &reserve(Edge::Bottom, 82.0)), bottom);
+    }
+
+    #[test]
+    fn reservations_on_two_edges_of_one_display_both_apply() {
+        let frame = rect(0.0, 34.0, 1512.0, 948.0);
+        let reservations = [
+            Reservation {
+                display: display(),
+                edge: Edge::Left,
+                thickness: 46.0,
+            },
+            Reservation {
+                display: display(),
+                edge: Edge::Bottom,
+                thickness: 82.0,
+            },
+        ];
+        assert_eq!(
+            apply(frame, display(), &reservations),
+            rect(46.0, 34.0, 1466.0, 866.0)
+        );
+    }
 }

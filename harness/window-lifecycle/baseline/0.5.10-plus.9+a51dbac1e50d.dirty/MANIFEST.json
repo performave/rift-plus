@@ -1,0 +1,243 @@
+{
+ "cases": {
+  "appkit-hide/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357501,
+   "status": "ok"
+  },
+  "appkit-hide/stack": {
+   "failures": 0,
+   "recorded_at": 1795357516,
+   "status": "ok"
+  },
+  "axclose/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357612,
+   "status": "ok"
+  },
+  "axclose/stack": {
+   "failures": 0,
+   "recorded_at": 1795357628,
+   "status": "ok"
+  },
+  "axdestroy/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357583,
+   "status": "ok"
+  },
+  "axdestroy/stack": {
+   "failures": 0,
+   "recorded_at": 1795357599,
+   "status": "ok"
+  },
+  "axrecreate/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358639,
+   "status": "ok"
+  },
+  "axrecreate/stack": {
+   "failures": 0,
+   "recorded_at": 1795358659,
+   "status": "ok"
+  },
+  "axrevive/bsp": {
+   "failures": 3,
+   "recorded_at": 1795359114,
+   "status": "ok"
+  },
+  "axrevive/stack": {
+   "failures": 2,
+   "recorded_at": 1795359135,
+   "status": "ok"
+  },
+  "close/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357474,
+   "status": "ok"
+  },
+  "close/stack": {
+   "failures": 0,
+   "recorded_at": 1795357487,
+   "status": "ok"
+  },
+  "finder-tabs/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358050,
+   "status": "ok"
+  },
+  "finder-tabs/stack": {
+   "failures": 0,
+   "recorded_at": 1795358074,
+   "status": "ok"
+  },
+  "preview-close/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358013,
+   "status": "ok"
+  },
+  "preview-close/stack": {
+   "failures": 0,
+   "recorded_at": 1795358028,
+   "status": "ok"
+  },
+  "relaunch-stalled/bsp": {
+   "failures": 2,
+   "recorded_at": 1795357939,
+   "status": "ok"
+  },
+  "relaunch-stalled/stack": {
+   "failures": 0,
+   "recorded_at": 1795357960,
+   "status": "ok"
+  },
+  "relaunch/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357903,
+   "status": "ok"
+  },
+  "relaunch/stack": {
+   "failures": 0,
+   "recorded_at": 1795357920,
+   "status": "ok"
+  },
+  "retitle/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357713,
+   "status": "ok"
+  },
+  "retitle/stack": {
+   "failures": 0,
+   "recorded_at": 1795357727,
+   "status": "ok"
+  },
+  "spotify-hide/bsp": {
+   "failures": 4,
+   "recorded_at": 1795357541,
+   "status": "ok"
+  },
+  "spotify-hide/stack": {
+   "failures": 3,
+   "recorded_at": 1795357569,
+   "status": "ok"
+  },
+  "tab-close/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357801,
+   "status": "ok"
+  },
+  "tab-close/stack": {
+   "failures": 0,
+   "recorded_at": 1795357822,
+   "status": "ok"
+  },
+  "tab-merge/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357869,
+   "status": "ok"
+  },
+  "tab-merge/stack": {
+   "failures": 0,
+   "recorded_at": 1795357887,
+   "status": "ok"
+  },
+  "tab-moveout/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358725,
+   "status": "ok"
+  },
+  "tab-moveout/stack": {
+   "failures": 0,
+   "recorded_at": 1795358743,
+   "status": "ok"
+  },
+  "tab-small-slot/bsp": {
+   "failures": 3,
+   "recorded_at": 1795358709,
+   "status": "ok"
+  },
+  "tab-switch/bsp": {
+   "failures": 0,
+   "recorded_at": 1795357745,
+   "status": "ok"
+  },
+  "tab-switch/stack": {
+   "failures": 0,
+   "recorded_at": 1795357764,
+   "status": "ok"
+  },
+  "terminal-tabs/bsp": {
+   "failures": 9,
+   "recorded_at": 1795358096,
+   "status": "ok"
+  },
+  "terminal-tabs/stack": {
+   "failures": 5,
+   "recorded_at": 1795358121,
+   "status": "ok"
+  },
+  "textedit-relaunch/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358762,
+   "status": "ok"
+  },
+  "textedit-relaunch/stack": {
+   "failures": 0,
+   "recorded_at": 1795358782,
+   "status": "ok"
+  },
+  "wsterm/bsp": {
+   "failures": 0,
+   "recorded_at": 1795358675,
+   "status": "ok"
+  },
+  "wsterm/stack": {
+   "failures": 0,
+   "recorded_at": 1795358692,
+   "status": "ok"
+  }
+ },
+ "display": {
+  "displays": 2,
+  "name": "Apple Virtual",
+  "size": [
+   2147,
+   1137
+  ]
+ },
+ "geometry": {
+  "bounds": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "10 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "displays": [
+   {
+    "name": "Apple Virtual",
+    "screen_id": 1,
+    "visible_frame": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   },
+   {
+    "name": "rift-vm-probe",
+    "screen_id": 10,
+    "visible_frame": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   }
+  ],
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  }
+ },
+ "harness": "window-lifecycle",
+ "recorded_at": 1795359135,
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}

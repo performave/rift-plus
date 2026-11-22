@@ -1,0 +1,311 @@
+{
+  "case": "lock-standby-long",
+  "covers": [
+    "DC-51",
+    "DC-17",
+    "DC-18",
+    "DC-01"
+  ],
+  "description": "The same cycle with the lock held for ten minutes or more, past GIVE_UP_ON_DISPLAY: an overnight lock with the monitor asleep is the common real case. A give-up during it is reported, not failed (DC-18 revives the record); the end state is the guarantee.",
+  "recording": "traces/lock-standby-long.trace",
+  "state_sidecar": "traces/lock-standby-long.state.json",
+  "points": [
+    {
+      "id": "lock",
+      "precondition": true,
+      "source": "input",
+      "why": "loginwindow came to the front: the session locked",
+      "match": {
+        "line": "Ev",
+        "event": "ApplicationGloballyActivated",
+        "where": {
+          "": {
+            "pid_of": "com.apple.loginwindow"
+          }
+        }
+      }
+    },
+    {
+      "id": "before",
+      "anchor": "lock",
+      "within_ms": [
+        -3600000,
+        0
+      ],
+      "occurrence": "last",
+      "precondition": true,
+      "source": "input",
+      "why": "rift's last snapshot of both displays before the lock",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "removed",
+      "anchor": "lock",
+      "within_ms": [
+        0,
+        7200000
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "macOS reported a display removed behind the lock: issue 633's premise, that standby reads as an unplug",
+      "match": {
+        "line": "Act",
+        "kind": "display_reconfig",
+        "where": {
+          "detail.1": {
+            "&": 32
+          }
+        }
+      }
+    },
+    {
+      "id": "unlock",
+      "anchor": "removed",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "an app other than loginwindow came to the front after the removal: the session unlocked, with the monitor already reported gone",
+      "match": {
+        "line": "Ev",
+        "event": "ApplicationGloballyActivated",
+        "where": {
+          "": {
+            "!=": {
+              "pid_of": "com.apple.loginwindow"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "long_enough",
+      "anchor": "removed",
+      "within_ms": [
+        600000,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "the unlock came at least ten minutes after the removal: past GIVE_UP_ON_DISPLAY (120 s) with a margin",
+      "match": {
+        "line": "Ev",
+        "event": "ApplicationGloballyActivated",
+        "where": {
+          "": {
+            "!=": {
+              "pid_of": "com.apple.loginwindow"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "added",
+      "anchor": "removed",
+      "within_ms": [
+        0,
+        7200000
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "and added again, behind the lock or as the displays woke at the unlock",
+      "match": {
+        "line": "Act",
+        "kind": "display_reconfig",
+        "where": {
+          "detail.1": {
+            "&": 16
+          }
+        }
+      }
+    },
+    {
+      "id": "back",
+      "anchor": "unlock",
+      "within_ms": [
+        0,
+        120000
+      ],
+      "source": "input",
+      "why": "rift's first snapshot listing both displays after the unlock and the return, whichever came later",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      },
+      "after_all": [
+        "added"
+      ]
+    },
+    {
+      "id": "settled",
+      "anchor": "back",
+      "within_ms": [
+        0,
+        20000
+      ],
+      "inclusive": true,
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot within 20 s of that: where everything ended up",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "return_pass",
+      "anchor": "back",
+      "within_ms": [
+        -120000,
+        20000
+      ],
+      "optional": true,
+      "source": "decision",
+      "why": "the fork's return pass. Optional: the guarantee is the end state, and behind a real lock rift may never see the departure at all, so a correct restoration may not need one",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      }
+    }
+  ],
+  "forbid": [],
+  "relations": [
+    {
+      "type": "new_desktop_at_return",
+      "from": "before",
+      "to": "settled",
+      "precondition": true,
+      "why": "the monitor came back on a desktop id it did not have: without this the recording did not test issue 633"
+    },
+    {
+      "type": "same_display_membership",
+      "from": "before",
+      "to": "settled",
+      "why": "every window shown on a display before the lock is shown on the same display after it"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "lock",
+        "settled"
+      ]
+    }
+  ],
+  "state": {
+    "judge": "return"
+  }
+}

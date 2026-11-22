@@ -1,0 +1,19 @@
+{
+ "display_count": 2,
+ "displays": [
+  [
+   1864,
+   1049
+  ],
+  [
+   2147,
+   1137
+  ]
+ ],
+ "exercise": true,
+ "macos": "27.2",
+ "macos_build": "26B123",
+ "rift_cli_version": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "running_version": "0.5.10-plus.9"
+}

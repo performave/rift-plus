@@ -1,0 +1,57 @@
+{
+ "floating": [
+  "5"
+ ],
+ "shown": {
+  "s1": {
+   "floating": [
+    "5"
+   ],
+   "mode": "bsp",
+   "selected": "3",
+   "shape": "horizontal(1,vertical(2,horizontal(3,4)))",
+   "tiled": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "weights": [
+    0.408,
+    0.592,
+    0.45,
+    0.55,
+    0.5,
+    0.5
+   ]
+  },
+  "s2": {
+   "floating": [
+    "x",
+    "x"
+   ],
+   "mode": "stack",
+   "selected": "7",
+   "shape": "vertical_stack(6,7,8)",
+   "tiled": [
+    "6",
+    "7",
+    "8"
+   ],
+   "weights": [
+    1.0,
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "tiled": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "6",
+  "7",
+  "8"
+ ]
+}

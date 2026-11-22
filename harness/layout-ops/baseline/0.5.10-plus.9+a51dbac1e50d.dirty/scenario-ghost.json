@@ -1,0 +1,74 @@
+{
+ "body": {
+  "before": {"floating": [], "focused": "B", "frames": {"A": [5, 5, 1066, 1127], "B": [1076, 5, 1066, 561], "C": [1076, 571, 531, 561], "D": [1612, 571, 530, 561]}, "mode": "bsp", "selected": "B", "tree": {"children": [{"type": "window", "weight": 0.5, "window": "A"}, {"children": [{"selected": true, "type": "window", "weight": 0.5, "window": "B"}, {"children": [{"type": "window", "weight": 0.5, "window": "C"}, {"type": "window", "weight": 0.5, "window": "D"}], "kind": "horizontal", "type": "container", "weight": 0.5}], "kind": "vertical", "type": "container", "weight": 0.5}], "kind": "horizontal", "type": "container"}},
+  "ordered-in": {"floating": ["C"], "focused": "B", "frames": {"A": [5, 5, 1066, 1127], "B": [1076, 5, 1066, 561], "C": [1076, 571, 531, 561], "D": [1076, 571, 1066, 561]}, "mode": "bsp", "selected": "B", "tree": {"children": [{"type": "window", "weight": 0.5, "window": "A"}, {"children": [{"selected": true, "type": "window", "weight": 0.5, "window": "B"}, {"type": "window", "weight": 0.5, "window": "D"}], "kind": "vertical", "type": "container", "weight": 0.5}], "kind": "horizontal", "type": "container"}},
+  "ordered-out": {"floating": [], "focused": "B", "frames": {"A": [5, 5, 1066, 1127], "B": [1076, 5, 1066, 561], "D": [1076, 571, 1066, 561]}, "mode": "bsp", "selected": "B", "tree": {"children": [{"type": "window", "weight": 0.5, "window": "A"}, {"children": [{"selected": true, "type": "window", "weight": 0.5, "window": "B"}, {"type": "window", "weight": 0.5, "window": "D"}], "kind": "vertical", "type": "container", "weight": 0.5}], "kind": "horizontal", "type": "container"}},
+  "toggled-back": {"floating": [], "focused": "B", "frames": {"A": [5, 5, 1066, 1127], "B": [1076, 5, 1066, 561], "D": [1076, 571, 1066, 561]}, "mode": "bsp", "selected": "B", "tree": {"children": [{"type": "window", "weight": 0.5, "window": "A"}, {"children": [{"selected": true, "type": "window", "weight": 0.5, "window": "B"}, {"type": "window", "weight": 0.5, "window": "D"}], "kind": "vertical", "type": "container", "weight": 0.5}], "kind": "horizontal", "type": "container"}},
+  "toggled-to-stack": {"floating": [], "focused": "B", "frames": {"A": [5, 5, 2137, 1127], "B": [5, 5, 2137, 1127], "D": [5, 5, 2137, 1127]}, "mode": "stack", "selected": "B", "tree": {"children": [{"type": "window", "weight": 1.0, "window": "A"}, {"selected": true, "type": "window", "weight": 0.5, "window": "B"}, {"type": "window", "weight": 0.5, "window": "D"}], "kind": "vertical_stack", "type": "container"}}
+ },
+ "chunk": "scenario-ghost",
+ "complete": true,
+ "format": 1,
+ "harness": "layout-ops",
+ "header": {
+  "config": {
+   "animate": false,
+   "gaps": {
+    "inner": {
+     "horizontal": 5.0,
+     "vertical": 5.0
+    },
+    "outer": {
+     "bottom": 5.0,
+     "left": 5.0,
+     "right": 5.0,
+     "top": 5.0
+    },
+    "per_display": {}
+   },
+   "master_stack": {
+    "master_arrangement": null,
+    "master_count": 1,
+    "master_ratio": 0.6,
+    "master_side": "left",
+    "new_window_placement": "master",
+    "stack_arrangement": null,
+    "window_insertion_point": null
+   },
+   "mode": "bsp",
+   "scrolling": {
+    "alignment": "center",
+    "animate": null,
+    "column_width_ratio": 0.7,
+    "focus_navigation_style": "niri",
+    "max_column_width_ratio": 0.9,
+    "min_column_width_ratio": 0.3,
+    "window_insertion_point": null
+   },
+   "stack": {
+    "default_orientation": "perpendicular",
+    "stack_offset": 0.0,
+    "window_insertion_point": null
+   },
+   "traditional": {
+    "equalize_nodes": true,
+    "window_insertion_point": null
+   },
+   "window_insertion_point": "next_to_selection"
+  },
+  "display": {
+   "mode": "2147x1168",
+   "name": "Apple Virtual",
+   "others": [
+    "1920x1080@-1920,0"
+   ],
+   "visible": [
+    2147,
+    1137
+   ]
+  },
+  "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "kind": "scenario",
+ "size": "2147x1168"
+}

@@ -1,0 +1,8 @@
+# The second half of the `workspaces` group, overlaid on top of
+# workspaces.toml: every navigation setting flipped from its default at once.
+# They are independent of each other, so one reload covers all three.
+
+[virtual_workspaces]
+prevent_wrapping = true
+preserve_focus_per_workspace = false
+workspace_auto_back_and_forth = true

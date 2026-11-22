@@ -1,0 +1,3575 @@
+{
+ "desktops": {
+  "B1": 681,
+  "B2": 8,
+  "P1": 682
+ },
+ "displays": [
+  {
+   "bounds": [
+    0,
+    0,
+    2147,
+    1168
+   ],
+   "desktops": 16,
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "name": "Apple Virtual",
+   "role": "builtin"
+  },
+  {
+   "bounds": [
+    -1920,
+    0,
+    1920,
+    1080
+   ],
+   "desktops": 1,
+   "frame": [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   "name": "rift-vm-probe",
+   "role": "probe"
+  }
+ ],
+ "group": "lifecycle",
+ "harness": "focus-warps",
+ "harness_rev": "8a4fa2d16115",
+ "live_proof": null,
+ "mode": "baseline",
+ "notes": [],
+ "only": null,
+ "recorded_at": "2026-11-22T11:32:26-0500",
+ "recorded_unix": 1795365146.799608,
+ "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "scenarios": {
+  "child-sheet": {
+   "covers": [
+    "FO-14"
+   ],
+   "doc": "B1 in stack layout (doc1, doc2, S1 on one frame); the print sheet opened on the document that is not first in the stack; Escape; cmd-tab away and back.",
+   "guarantees": [
+    {
+     "entry": "FO-14",
+     "got": "doc2",
+     "holds": true,
+     "id": "sh-focus",
+     "key": "sheet.rift_focus",
+     "op": "same_as",
+     "value": "stack.target",
+     "why": "focus inside a child is credited to its real parent, not to the first sibling"
+    },
+    {
+     "entry": "FO-14",
+     "got": true,
+     "holds": true,
+     "id": "sh-appeared",
+     "key": "sheet.appeared",
+     "op": "eq",
+     "value": true,
+     "why": "the sheet was there to be focused"
+    },
+    {
+     "entry": "FO-14",
+     "got": "doc2",
+     "holds": true,
+     "id": "sh-dismissed",
+     "key": "dismissed.rift_focus",
+     "op": "same_as",
+     "value": "stack.target",
+     "why": "still after it closes"
+    },
+    {
+     "entry": "FO-14",
+     "got": "doc2",
+     "holds": true,
+     "id": "sh-back",
+     "key": "back.rift_focus",
+     "op": "same_as",
+     "value": "stack.target",
+     "why": "and switching back raises the right document"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "away-agrees",
+     "key": "away.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "back-agrees",
+     "key": "back.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "dismissed-agrees",
+     "key": "dismissed.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": null,
+     "holds": true,
+     "id": "sheet-agrees",
+     "key": "sheet.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "away.agrees": true,
+    "away.at_display_centre": "",
+    "away.ax_element": "S1/AXTextField",
+    "away.ax_focus": "S1",
+    "away.cursor_visible": 1,
+    "away.decisions": [],
+    "away.focused_visible": true,
+    "away.front": "Safari",
+    "away.pointer": "inside:S1",
+    "away.pointer_on": "builtin",
+    "away.raises": [],
+    "away.rift_focus": "S1",
+    "away.shown": "builtin=B1,probe=P1",
+    "away.warps": [],
+    "back.agrees": true,
+    "back.at_display_centre": "",
+    "back.ax_element": "doc2/AXTextArea",
+    "back.ax_focus": "doc2",
+    "back.cursor_visible": 1,
+    "back.decisions": [],
+    "back.focused_visible": true,
+    "back.front": "TextEdit",
+    "back.pointer": "inside:S1",
+    "back.pointer_on": "builtin",
+    "back.raises": [],
+    "back.rift_focus": "doc2",
+    "back.shown": "builtin=B1,probe=P1",
+    "back.warps": [],
+    "dismissed.agrees": true,
+    "dismissed.at_display_centre": "",
+    "dismissed.ax_element": "doc2/AXTextArea",
+    "dismissed.ax_focus": "doc2",
+    "dismissed.cursor_visible": 0,
+    "dismissed.decisions": [],
+    "dismissed.focused_visible": true,
+    "dismissed.front": "TextEdit",
+    "dismissed.pointer": "inside:S1",
+    "dismissed.pointer_on": "builtin",
+    "dismissed.raises": [],
+    "dismissed.rift_focus": "doc2",
+    "dismissed.shown": "builtin=B1,probe=P1",
+    "dismissed.warps": [],
+    "sheet.agrees": null,
+    "sheet.appeared": true,
+    "sheet.at_display_centre": "",
+    "sheet.ax_element": "doc2+sheet/AXTextField",
+    "sheet.ax_focus": "AXSheet/",
+    "sheet.cursor_visible": 1,
+    "sheet.decisions": [],
+    "sheet.focused_visible": true,
+    "sheet.front": "TextEdit",
+    "sheet.kind": "sheet",
+    "sheet.pointer": "inside:S1",
+    "sheet.pointer_on": "builtin",
+    "sheet.raises": [],
+    "sheet.rift_focus": "doc2",
+    "sheet.shown": "builtin=B1,probe=P1",
+    "sheet.warps": [],
+    "stack.order": [
+     "doc1",
+     "doc2",
+     "S1"
+    ],
+    "stack.target": "doc2"
+   },
+   "raw": {
+    "away": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextField",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "front": {
+       "bundle": "com.apple.Safari",
+       "name": "Safari",
+       "pid": 86124
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.238,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.238,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.238,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.37,
+       "SpaceStateChanged"
+      ],
+      [
+       0.658,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.676,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.676,
+       "ApplicationActivated"
+      ],
+      [
+       0.712,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.91,
+       "SpaceStateChanged"
+      ],
+      [
+       1.787,
+       "Command"
+      ]
+     ],
+     "focused": "S1",
+     "frames": {
+      "S1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc2": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      599
+     ],
+     "start": null
+    },
+    "back": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.188,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.188,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.188,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.272,
+       "SpaceStateChanged"
+      ],
+      [
+       0.548,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.592,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.592,
+       "ApplicationActivated"
+      ],
+      [
+       0.611,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.793,
+       "SpaceStateChanged"
+      ],
+      [
+       1.712,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc2": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      599
+     ],
+     "start": null
+    },
+    "dismissed": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.239,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.239,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.239,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.137,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.431,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.081,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc2": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      599
+     ],
+     "start": null
+    },
+    "sheet": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextField",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": true,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        684,
+        234,
+        780,
+        731
+       ],
+       "has_sheet": false,
+       "role": "AXSheet",
+       "subrole": "",
+       "title": ""
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": true,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.17,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.17,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.17,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.462,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.73,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc2": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      599
+     ],
+     "start": null
+    }
+   },
+   "reason": "",
+   "seconds": 16.0,
+   "status": "ok"
+  },
+  "close-in-stack": {
+   "covers": [
+    "FO-08"
+   ],
+   "doc": "Three temporary documents stacked on B2 (stack layout); the middle one closed, then the last, then the only one left.",
+   "guarantees": [
+    {
+     "entry": "FO-08",
+     "got": "prev",
+     "holds": true,
+     "id": "cs-middle",
+     "key": "close-middle.became",
+     "op": "in",
+     "value": [
+      "prev",
+      "next"
+     ],
+     "why": "focus stays in the stack, on a neighbour of the closed window"
+    },
+    {
+     "entry": "FO-08",
+     "got": "TextEdit",
+     "holds": true,
+     "id": "cs-middle-front",
+     "key": "close-middle.front",
+     "op": "eq",
+     "value": "TextEdit",
+     "why": "in the same app"
+    },
+    {
+     "entry": "FO-08",
+     "got": "remaining",
+     "holds": true,
+     "id": "cs-last",
+     "key": "close-last.became",
+     "op": "eq",
+     "value": "remaining",
+     "why": "then on the one left"
+    },
+    {
+     "entry": "FO-08",
+     "got": "doc3",
+     "holds": true,
+     "id": "cs-only-notclosed",
+     "key": "close-only.rift_focus",
+     "op": "notin",
+     "value": [
+      "t1",
+      "t2",
+      "t3"
+     ],
+     "why": "never a closed window"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "close-last-agrees",
+     "key": "close-last.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "close-middle-agrees",
+     "key": "close-middle.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "close-only-agrees",
+     "key": "close-only.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "close-last.agrees": true,
+    "close-last.at_display_centre": "",
+    "close-last.ax_element": "t1/AXTextArea",
+    "close-last.ax_focus": "t1",
+    "close-last.became": "remaining",
+    "close-last.cursor_visible": 1,
+    "close-last.decisions": [],
+    "close-last.focused_visible": true,
+    "close-last.front": "TextEdit",
+    "close-last.pointer": "unmoved",
+    "close-last.pointer_on": "builtin",
+    "close-last.raises": [],
+    "close-last.rift_focus": "t1",
+    "close-last.shown": "builtin=B2,probe=P1",
+    "close-last.warps": [],
+    "close-middle.agrees": true,
+    "close-middle.at_display_centre": "",
+    "close-middle.ax_element": "t1/AXTextArea",
+    "close-middle.ax_focus": "t1",
+    "close-middle.became": "prev",
+    "close-middle.cursor_visible": 1,
+    "close-middle.decisions": [],
+    "close-middle.focused_visible": true,
+    "close-middle.front": "TextEdit",
+    "close-middle.pointer": "unmoved",
+    "close-middle.pointer_on": "builtin",
+    "close-middle.raises": [],
+    "close-middle.rift_focus": "t1",
+    "close-middle.shown": "builtin=B2,probe=P1",
+    "close-middle.warps": [],
+    "close-only.agrees": true,
+    "close-only.at_display_centre": "probe",
+    "close-only.ax_element": "doc3/AXTextArea",
+    "close-only.ax_focus": "doc3",
+    "close-only.cursor_visible": 1,
+    "close-only.decisions": [],
+    "close-only.focused_visible": true,
+    "close-only.front": "TextEdit",
+    "close-only.pointer": "centre:doc3",
+    "close-only.pointer_on": "probe",
+    "close-only.raises": [],
+    "close-only.rift_focus": "doc3",
+    "close-only.shown": "builtin=B2,probe=P1",
+    "close-only.warps": [
+     "centre:doc3"
+    ],
+    "stack.order": [
+     "t1",
+     "t2",
+     "t3"
+    ]
+   },
+   "raw": {
+    "close-last": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.216,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.216,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.216,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.286,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.305,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.554,
+       "WindowServerFocusChanged"
+      ],
+      [
+       1.919,
+       "Command"
+      ]
+     ],
+     "focused": "t1",
+     "frames": {
+      "S1": [
+       1076.0,
+       602.0,
+       1066.0,
+       561.0
+      ],
+      "doc1": [
+       5.0,
+       36.0,
+       1066.0,
+       1127.0
+      ],
+      "doc2": [
+       1076.0,
+       36.0,
+       1066.0,
+       561.0
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ],
+      "t1": [
+       5,
+       36,
+       2137,
+       1127
+      ]
+     },
+     "pointer": [
+      646,
+      374
+     ],
+     "start": [
+      646,
+      374
+     ]
+    },
+    "close-middle": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        2137,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-t1.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.24,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.24,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.24,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.346,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.429,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.614,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.184,
+       "Command"
+      ]
+     ],
+     "focused": "t1",
+     "frames": {
+      "S1": [
+       1076.0,
+       602.0,
+       1066.0,
+       561.0
+      ],
+      "doc1": [
+       5.0,
+       36.0,
+       1066.0,
+       1127.0
+      ],
+      "doc2": [
+       1076.0,
+       36.0,
+       1066.0,
+       561.0
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ],
+      "t1": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "t3": [
+       5,
+       36,
+       2137,
+       1127
+      ]
+     },
+     "pointer": [
+      646,
+      374
+     ],
+     "start": [
+      646,
+      374
+     ]
+    },
+    "close-only": {
+     "acts": [
+      [
+       0.277,
+       "warp",
+       [
+        -932.0,
+        555.5
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "focused": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.211,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.211,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.211,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.237,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.276,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.521,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.187,
+       "Command"
+      ]
+     ],
+     "focused": "doc3",
+     "frames": {
+      "S1": [
+       1076.0,
+       602.0,
+       1066.0,
+       561.0
+      ],
+      "doc1": [
+       5.0,
+       36.0,
+       1066.0,
+       1127.0
+      ],
+      "doc2": [
+       1076.0,
+       36.0,
+       1066.0,
+       561.0
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      -932,
+      555
+     ],
+     "start": [
+      646,
+      374
+     ]
+    }
+   },
+   "reason": "",
+   "seconds": 26.4,
+   "status": "ok"
+  },
+  "close-last-window": {
+   "covers": [
+    "FO-08"
+   ],
+   "doc": "Preview's only window (PV) closed with Cmd-W after doc1 was used: focus and the pointer go back to doc1.",
+   "guarantees": [
+    {
+     "entry": "FO-08",
+     "got": "TextEdit",
+     "holds": true,
+     "id": "cl-front",
+     "key": "close.front",
+     "op": "eq",
+     "value": "TextEdit",
+     "why": "not left on an app with nothing to show"
+    },
+    {
+     "entry": "FO-08",
+     "got": "doc1",
+     "holds": true,
+     "id": "cl-focus",
+     "key": "close.rift_focus",
+     "op": "eq",
+     "value": "doc1",
+     "why": "the most recent window still visible"
+    },
+    {
+     "entry": "FO-08",
+     "got": "doc1",
+     "holds": true,
+     "id": "cl-notclosed",
+     "key": "close.rift_focus",
+     "op": "ne",
+     "value": "PV",
+     "why": "never the window that closed"
+    },
+    {
+     "entry": "FO-08",
+     "got": "centre:doc1",
+     "holds": true,
+     "id": "cl-warp",
+     "key": "close.pointer",
+     "op": "eq",
+     "value": "centre:doc1",
+     "why": "with mouse_follows_focus, the pointer too"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "close-agrees",
+     "key": "close.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "close.agrees": true,
+    "close.at_display_centre": "",
+    "close.ax_element": "doc1/AXTextArea",
+    "close.ax_focus": "doc1",
+    "close.cursor_visible": 1,
+    "close.decisions": [],
+    "close.focused_visible": true,
+    "close.front": "TextEdit",
+    "close.pointer": "centre:doc1",
+    "close.pointer_on": "builtin",
+    "close.raises": [
+     "doc1"
+    ],
+    "close.rift_focus": "doc1",
+    "close.shown": "builtin=B1,probe=P1",
+    "close.warps": [
+     "centre:doc1"
+    ]
+   },
+   "raw": {
+    "close": {
+     "acts": [
+      [
+       0.563,
+       "warp",
+       [
+        538.0,
+        599.5
+       ]
+      ],
+      [
+       0.563,
+       "raise",
+       [
+        {
+         "idx": 14781,
+         "pid": 86108
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.2,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.2,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.2,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.567,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.567,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.567,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.567,
+       "ApplicationActivated"
+      ],
+      [
+       1.954,
+       "Command"
+      ]
+     ],
+     "focused": "doc1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      599
+     ],
+     "start": [
+      1396,
+      939
+     ]
+    }
+   },
+   "reason": "",
+   "seconds": 8.6,
+   "status": "ok"
+  },
+  "close-one-of-two": {
+   "covers": [
+    "FO-08",
+    "FO-10"
+   ],
+   "doc": "A fourth TextEdit document (t1) closed while the app keeps others: left to macOS.",
+   "guarantees": [
+    {
+     "entry": "FO-08",
+     "got": "TextEdit",
+     "holds": true,
+     "id": "c2-front",
+     "key": "close.front",
+     "op": "eq",
+     "value": "TextEdit",
+     "why": "the app keeps focus"
+    },
+    {
+     "entry": "FO-08",
+     "got": "doc2",
+     "holds": true,
+     "id": "c2-focus",
+     "key": "close.rift_focus",
+     "op": "in",
+     "value": [
+      "doc1",
+      "doc2",
+      "doc3"
+     ],
+     "why": "on one of its windows"
+    },
+    {
+     "entry": "FO-08",
+     "got": [],
+     "holds": true,
+     "id": "c2-noraise",
+     "key": "close.raises",
+     "op": "empty",
+     "value": null,
+     "why": "rift raises nothing: macOS's pick stands"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "close-agrees",
+     "key": "close.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "close.agrees": true,
+    "close.at_display_centre": "",
+    "close.ax_element": "doc2/AXTextArea",
+    "close.ax_focus": "doc2",
+    "close.cursor_visible": 1,
+    "close.decisions": [],
+    "close.focused_visible": true,
+    "close.front": "TextEdit",
+    "close.pointer": "centre:doc2",
+    "close.pointer_on": "builtin",
+    "close.raises": [],
+    "close.rift_focus": "doc2",
+    "close.shown": "builtin=B1,probe=P1",
+    "close.warps": [
+     "centre:doc2"
+    ]
+   },
+   "raw": {
+    "close": {
+     "acts": [
+      [
+       0.24,
+       "warp",
+       [
+        1609.0,
+        316.5
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.237,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.237,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.236,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.234,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.24,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.516,
+       "WindowServerFocusChanged"
+      ],
+      [
+       1.857,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      316
+     ],
+     "start": [
+      1396,
+      939
+     ]
+    }
+   },
+   "reason": "",
+   "seconds": 6.3,
+   "status": "ok"
+  },
+  "dialog-and-new-window": {
+   "covers": [
+    "FO-15",
+    "FO-09"
+   ],
+   "doc": "Safari's Open dialog (a window rift does not manage) opened and cancelled; then a fresh TextEdit document (N1) from Cmd-N, focused before rift has discovered it, with the pointer parked on the probe.",
+   "guarantees": [
+    {
+     "entry": "FO-15",
+     "got": "Safari",
+     "holds": true,
+     "id": "dl-front",
+     "key": "dialog.front",
+     "op": "eq",
+     "value": "Safari",
+     "why": "the dialog belongs to Safari"
+    },
+    {
+     "entry": "FO-15",
+     "got": true,
+     "holds": true,
+     "id": "dl-appeared",
+     "key": "dialog.appeared",
+     "op": "eq",
+     "value": true,
+     "why": "the dialog was there"
+    },
+    {
+     "entry": "FO-15",
+     "got": "S1",
+     "holds": true,
+     "id": "dl-dismissed",
+     "key": "dismissed.rift_focus",
+     "op": "eq",
+     "value": "S1",
+     "why": "S1 again once it is gone"
+    },
+    {
+     "entry": "FO-15",
+     "got": "N1",
+     "holds": true,
+     "id": "nw-not-sibling",
+     "key": "new.rift_focus",
+     "op": "notin",
+     "value": [
+      "doc1",
+      "doc2",
+      "doc3"
+     ],
+     "why": "focus on a window not yet admitted is never remapped onto a sibling"
+    },
+    {
+     "entry": "FO-15",
+     "got": "N1",
+     "holds": true,
+     "id": "nw-focus",
+     "key": "new.rift_focus",
+     "op": "eq",
+     "value": "N1",
+     "why": "the new document has focus once rift has it"
+    },
+    {
+     "entry": "FO-09",
+     "got": "centre:N1",
+     "holds": true,
+     "id": "nw-warp",
+     "key": "new.pointer",
+     "op": "eq",
+     "value": "centre:N1",
+     "why": "a window focused before rift discovers it is warped to once it is known"
+    },
+    {
+     "entry": "FO-16",
+     "got": null,
+     "holds": true,
+     "id": "dialog-agrees",
+     "key": "dialog.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "dismissed-agrees",
+     "key": "dismissed.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "new-agrees",
+     "key": "new.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "dialog.agrees": null,
+    "dialog.appeared": true,
+    "dialog.at_display_centre": "",
+    "dialog.ax_element": "none/AXList",
+    "dialog.ax_focus": "AXWindow/AXDialog",
+    "dialog.cursor_visible": 1,
+    "dialog.decisions": [],
+    "dialog.focused_visible": true,
+    "dialog.front": "Safari",
+    "dialog.pointer": "centre:S1",
+    "dialog.pointer_on": "builtin",
+    "dialog.raises": [],
+    "dialog.rift_focus": "S1",
+    "dialog.shown": "builtin=B1,probe=P1",
+    "dialog.warps": [],
+    "dismissed.agrees": true,
+    "dismissed.at_display_centre": "",
+    "dismissed.ax_element": "S1/AXTextField",
+    "dismissed.ax_focus": "S1",
+    "dismissed.cursor_visible": 1,
+    "dismissed.decisions": [],
+    "dismissed.focused_visible": true,
+    "dismissed.front": "Safari",
+    "dismissed.pointer": "centre:S1",
+    "dismissed.pointer_on": "builtin",
+    "dismissed.raises": [],
+    "dismissed.rift_focus": "S1",
+    "dismissed.shown": "builtin=B1,probe=P1",
+    "dismissed.warps": [],
+    "new.agrees": true,
+    "new.at_display_centre": "",
+    "new.ax_element": "N1/AXTextArea",
+    "new.ax_focus": "N1",
+    "new.cursor_visible": 1,
+    "new.decisions": [],
+    "new.focused_visible": true,
+    "new.front": "TextEdit",
+    "new.pointer": "centre:N1",
+    "new.pointer_on": "builtin",
+    "new.raises": [],
+    "new.rift_focus": "N1",
+    "new.seq": [
+     "N1"
+    ],
+    "new.shown": "builtin=B1,probe=P1",
+    "new.warps": [
+     "centre:N1"
+    ]
+   },
+   "raw": {
+    "dialog": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXList",
+      "element_window": null,
+      "focused": {
+       "frame": [
+        633,
+        203,
+        880,
+        448
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXDialog",
+       "title": "Open"
+      },
+      "front": {
+       "bundle": "com.apple.Safari",
+       "name": "Safari",
+       "pid": 86124
+      },
+      "main": {
+       "frame": [
+        633,
+        203,
+        880,
+        448
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXDialog",
+       "title": "Open"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.181,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.181,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.181,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.517,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.518,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.769,
+       "Command"
+      ]
+     ],
+     "focused": "S1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      882
+     ],
+     "start": null
+    },
+    "dismissed": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextField",
+      "element_window": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "front": {
+       "bundle": "com.apple.Safari",
+       "name": "Safari",
+       "pid": 86124
+      },
+      "main": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.206,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.206,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.206,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.142,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.29,
+       "WindowServerFocusChanged"
+      ],
+      [
+       1.906,
+       "Command"
+      ]
+     ],
+     "focused": "S1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      882
+     ],
+     "start": null
+    },
+    "new": {
+     "acts": [
+      [
+       0.295,
+       "warp",
+       [
+        635.5,
+        423.5
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        334,
+        171,
+        603,
+        505
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Untitled"
+      },
+      "focused": {
+       "frame": [
+        334,
+        171,
+        603,
+        505
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Untitled"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        334,
+        171,
+        603,
+        505
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Untitled"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.24,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.24,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.235,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.289,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.289,
+       "WindowCreated"
+      ],
+      [
+       0.292,
+       "WindowServerFocusChanged"
+      ],
+      [
+       3.174,
+       "Command"
+      ]
+     ],
+     "focused": "N1",
+     "frames": {
+      "N1": [
+       334,
+       171,
+       603,
+       505
+      ],
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      635,
+      423
+     ],
+     "start": [
+      -1303,
+      348
+     ]
+    }
+   },
+   "reason": "",
+   "seconds": 14.7,
+   "status": "ok"
+  },
+  "focus-follows-mouse": {
+   "covers": [
+    "FO-10",
+    "inv:focus_follows_mouse"
+   ],
+   "doc": "focus_follows_mouse = true: the pointer glides over each tile and onto the probe; then over another tile while a sheet is open, while a context menu is open, and while Safari's Open dialog is up.",
+   "guarantees": [
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "doc2",
+     "holds": true,
+     "id": "ffm-doc2",
+     "key": "over-doc2.rift_focus",
+     "op": "eq",
+     "value": "doc2",
+     "why": "focus follows the pointer"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "Safari",
+     "holds": true,
+     "id": "ffm-s1",
+     "key": "over-S1.front",
+     "op": "eq",
+     "value": "Safari",
+     "why": "into another app"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "doc1",
+     "holds": true,
+     "id": "ffm-doc1",
+     "key": "over-doc1.rift_focus",
+     "op": "eq",
+     "value": "doc1",
+     "why": "and back"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "doc3",
+     "holds": true,
+     "id": "ffm-doc3",
+     "key": "over-doc3.rift_focus",
+     "op": "eq",
+     "value": "doc3",
+     "why": "onto the other display"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "Safari",
+     "holds": false,
+     "id": "ffm-sheet",
+     "key": "sheet-over-S1.front",
+     "op": "eq",
+     "value": "TextEdit",
+     "why": "it does not take focus from an open sheet"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "doc2",
+     "holds": true,
+     "id": "ffm-menu",
+     "key": "menu-over-doc1.rift_focus",
+     "op": "eq",
+     "value": "doc2",
+     "why": "nor while a context menu is open"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "doc1",
+     "holds": true,
+     "id": "ffm-after-menu",
+     "key": "after-menu.rift_focus",
+     "op": "eq",
+     "value": "doc1",
+     "why": "and resumes once it closes"
+    },
+    {
+     "entry": "inv:focus_follows_mouse",
+     "got": "TextEdit",
+     "holds": false,
+     "id": "ffm-dialog",
+     "key": "dialog-over-doc2.front",
+     "op": "eq",
+     "value": "Safari",
+     "why": "nor from a dialog"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "after-menu-agrees",
+     "key": "after-menu.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "dialog-over-doc2-agrees",
+     "key": "dialog-over-doc2.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "menu-over-doc1-agrees",
+     "key": "menu-over-doc1.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "over-S1-agrees",
+     "key": "over-S1.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "over-doc1-agrees",
+     "key": "over-doc1.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "over-doc2-agrees",
+     "key": "over-doc2.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "over-doc3-agrees",
+     "key": "over-doc3.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    },
+    {
+     "entry": "FO-16",
+     "got": true,
+     "holds": true,
+     "id": "sheet-over-S1-agrees",
+     "key": "sheet-over-S1.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "after-menu.agrees": true,
+    "after-menu.at_display_centre": "",
+    "after-menu.ax_element": "doc1/AXTextArea",
+    "after-menu.ax_focus": "doc1",
+    "after-menu.cursor_visible": 1,
+    "after-menu.decisions": [],
+    "after-menu.focused_visible": true,
+    "after-menu.front": "TextEdit",
+    "after-menu.pointer": "inside:doc1",
+    "after-menu.pointer_on": "builtin",
+    "after-menu.raises": [
+     "doc1"
+    ],
+    "after-menu.rift_focus": "doc1",
+    "after-menu.shown": "builtin=B1,probe=P1",
+    "after-menu.warps": [],
+    "dialog-over-doc2.agrees": true,
+    "dialog-over-doc2.at_display_centre": "",
+    "dialog-over-doc2.ax_element": "doc2/AXTextArea",
+    "dialog-over-doc2.ax_focus": "doc2",
+    "dialog-over-doc2.cursor_visible": 1,
+    "dialog-over-doc2.decisions": [],
+    "dialog-over-doc2.focused_visible": true,
+    "dialog-over-doc2.front": "TextEdit",
+    "dialog-over-doc2.pointer": "centre:doc2",
+    "dialog-over-doc2.pointer_on": "builtin",
+    "dialog-over-doc2.raises": [
+     "doc2"
+    ],
+    "dialog-over-doc2.rift_focus": "doc2",
+    "dialog-over-doc2.shown": "builtin=B1,probe=P1",
+    "dialog-over-doc2.warps": [],
+    "dialog.appeared": true,
+    "menu-over-doc1.agrees": true,
+    "menu-over-doc1.at_display_centre": "",
+    "menu-over-doc1.ax_element": "doc2/AXTextArea",
+    "menu-over-doc1.ax_focus": "doc2",
+    "menu-over-doc1.cursor_visible": 1,
+    "menu-over-doc1.decisions": [],
+    "menu-over-doc1.focused_visible": true,
+    "menu-over-doc1.front": "TextEdit",
+    "menu-over-doc1.pointer": "centre:doc1",
+    "menu-over-doc1.pointer_on": "builtin",
+    "menu-over-doc1.raises": [],
+    "menu-over-doc1.rift_focus": "doc2",
+    "menu-over-doc1.shown": "builtin=B1,probe=P1",
+    "menu-over-doc1.warps": [],
+    "over-S1.agrees": true,
+    "over-S1.at_display_centre": "",
+    "over-S1.ax_element": "S1/AXTextField",
+    "over-S1.ax_focus": "S1",
+    "over-S1.cursor_visible": 1,
+    "over-S1.decisions": [],
+    "over-S1.focused_visible": true,
+    "over-S1.front": "Safari",
+    "over-S1.pointer": "centre:S1",
+    "over-S1.pointer_on": "builtin",
+    "over-S1.raises": [
+     "S1"
+    ],
+    "over-S1.rift_focus": "S1",
+    "over-S1.shown": "builtin=B1,probe=P1",
+    "over-S1.warps": [],
+    "over-doc1.agrees": true,
+    "over-doc1.at_display_centre": "",
+    "over-doc1.ax_element": "doc1/AXTextArea",
+    "over-doc1.ax_focus": "doc1",
+    "over-doc1.cursor_visible": 1,
+    "over-doc1.decisions": [],
+    "over-doc1.focused_visible": true,
+    "over-doc1.front": "TextEdit",
+    "over-doc1.pointer": "centre:doc1",
+    "over-doc1.pointer_on": "builtin",
+    "over-doc1.raises": [
+     "doc1"
+    ],
+    "over-doc1.rift_focus": "doc1",
+    "over-doc1.shown": "builtin=B1,probe=P1",
+    "over-doc1.warps": [
+     "centre:doc2",
+     "centre:doc1"
+    ],
+    "over-doc2.agrees": true,
+    "over-doc2.at_display_centre": "",
+    "over-doc2.ax_element": "doc2/AXTextArea",
+    "over-doc2.ax_focus": "doc2",
+    "over-doc2.cursor_visible": 1,
+    "over-doc2.decisions": [],
+    "over-doc2.focused_visible": true,
+    "over-doc2.front": "TextEdit",
+    "over-doc2.pointer": "centre:doc2",
+    "over-doc2.pointer_on": "builtin",
+    "over-doc2.raises": [
+     "doc2"
+    ],
+    "over-doc2.rift_focus": "doc2",
+    "over-doc2.shown": "builtin=B1,probe=P1",
+    "over-doc2.warps": [],
+    "over-doc3.agrees": true,
+    "over-doc3.at_display_centre": "probe",
+    "over-doc3.ax_element": "doc3/AXTextArea",
+    "over-doc3.ax_focus": "doc3",
+    "over-doc3.cursor_visible": 1,
+    "over-doc3.decisions": [],
+    "over-doc3.focused_visible": true,
+    "over-doc3.front": "TextEdit",
+    "over-doc3.pointer": "centre:doc3",
+    "over-doc3.pointer_on": "probe",
+    "over-doc3.raises": [
+     "doc3"
+    ],
+    "over-doc3.rift_focus": "doc3",
+    "over-doc3.shown": "builtin=B1,probe=P1",
+    "over-doc3.warps": [],
+    "sheet-over-S1.agrees": true,
+    "sheet-over-S1.at_display_centre": "",
+    "sheet-over-S1.ax_element": "S1/AXTextField",
+    "sheet-over-S1.ax_focus": "S1",
+    "sheet-over-S1.cursor_visible": 1,
+    "sheet-over-S1.decisions": [],
+    "sheet-over-S1.focused_visible": true,
+    "sheet-over-S1.front": "Safari",
+    "sheet-over-S1.pointer": "centre:S1",
+    "sheet-over-S1.pointer_on": "builtin",
+    "sheet-over-S1.raises": [
+     "S1"
+    ],
+    "sheet-over-S1.rift_focus": "S1",
+    "sheet-over-S1.shown": "builtin=B1,probe=P1",
+    "sheet-over-S1.warps": [],
+    "sheet.appeared": true
+   },
+   "raw": {
+    "after-menu": {
+     "acts": [
+      [
+       0.109,
+       "raise",
+       [
+        {
+         "idx": 14781,
+         "pid": 86108
+        }
+       ]
+      ],
+      [
+       0.134,
+       "raise",
+       [
+        {
+         "idx": 14781,
+         "pid": 86108
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.184,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.184,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.184,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.113,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.155,
+       "WindowServerFocusChanged"
+      ],
+      [
+       1.914,
+       "Command"
+      ]
+     ],
+     "focused": "doc1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      485,
+      543
+     ],
+     "start": null
+    },
+    "dialog-over-doc2": {
+     "acts": [
+      [
+       0.479,
+       "raise",
+       [
+        {
+         "idx": 14782,
+         "pid": 86108
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.222,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.222,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.216,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.491,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.491,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.493,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.493,
+       "ApplicationActivated"
+      ],
+      [
+       0.539,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.556,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.57,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      316
+     ],
+     "start": null
+    },
+    "menu-over-doc1": {
+     "acts": [],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.204,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.204,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.204,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.538,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      600
+     ],
+     "start": null
+    },
+    "over-S1": {
+     "acts": [
+      [
+       0.481,
+       "raise",
+       [
+        {
+         "idx": 14794,
+         "pid": 86124
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextField",
+      "element_window": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "front": {
+       "bundle": "com.apple.Safari",
+       "name": "Safari",
+       "pid": 86124
+      },
+      "main": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.179,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.179,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.179,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.502,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.503,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.503,
+       "ApplicationActivated"
+      ],
+      [
+       0.551,
+       "WindowServerFocusChanged"
+      ],
+      [
+       1.653,
+       "Command"
+      ],
+      [
+       2.124,
+       "Command"
+      ]
+     ],
+     "focused": "S1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      882
+     ],
+     "start": null
+    },
+    "over-doc1": {
+     "acts": [
+      [
+       0.447,
+       "raise",
+       [
+        {
+         "idx": 14781,
+         "pid": 86108
+        }
+       ]
+      ],
+      [
+       0.47,
+       "warp",
+       [
+        1609.0,
+        316.5
+       ]
+      ],
+      [
+       0.476,
+       "warp",
+       [
+        538.0,
+        599.5
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "focused": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        5,
+        36,
+        1066,
+        1127
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-1.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.176,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.176,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.176,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.464,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.47,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.476,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.476,
+       "ApplicationActivated"
+      ],
+      [
+       0.529,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.094,
+       "Command"
+      ]
+     ],
+     "focused": "doc1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      538,
+      600
+     ],
+     "start": null
+    },
+    "over-doc2": {
+     "acts": [
+      [
+       0.365,
+       "raise",
+       [
+        {
+         "idx": 14782,
+         "pid": 86108
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        1076,
+        36,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-2.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.234,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.234,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.234,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.381,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.407,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.153,
+       "Command"
+      ]
+     ],
+     "focused": "doc2",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      316
+     ],
+     "start": null
+    },
+    "over-doc3": {
+     "acts": [
+      [
+       0.296,
+       "raise",
+       [
+        {
+         "idx": 14783,
+         "pid": 86108
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextArea",
+      "element_window": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "focused": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "front": {
+       "bundle": "com.apple.TextEdit",
+       "name": "TextEdit",
+       "pid": 86108
+      },
+      "main": {
+       "frame": [
+        -1859,
+        36,
+        1854,
+        1039
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "fw-3.txt"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.233,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.233,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.233,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.307,
+       "ApplicationMainWindowChanged"
+      ],
+      [
+       0.331,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.004,
+       "Command"
+      ]
+     ],
+     "focused": "doc3",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      -932,
+      556
+     ],
+     "start": null
+    },
+    "sheet-over-S1": {
+     "acts": [
+      [
+       0.462,
+       "raise",
+       [
+        {
+         "idx": 14794,
+         "pid": 86124
+        }
+       ]
+      ]
+     ],
+     "ax": {
+      "element_role": "AXTextField",
+      "element_window": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "focused": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "front": {
+       "bundle": "com.apple.Safari",
+       "name": "Safari",
+       "pid": 86124
+      },
+      "main": {
+       "frame": [
+        1076,
+        602,
+        1066,
+        561
+       ],
+       "has_sheet": false,
+       "role": "AXWindow",
+       "subrole": "AXStandardWindow",
+       "title": "Start Page"
+      },
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.17,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.17,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.17,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.469,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       0.47,
+       "ApplicationGloballyDeactivated"
+      ],
+      [
+       0.47,
+       "ApplicationActivated"
+      ],
+      [
+       0.561,
+       "WindowServerFocusChanged"
+      ],
+      [
+       2.587,
+       "Command"
+      ]
+     ],
+     "focused": "S1",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1609,
+      882
+     ],
+     "start": null
+    }
+   },
+   "reason": "",
+   "seconds": 36.2,
+   "status": "ok"
+  },
+  "minimise-last-window": {
+   "covers": [
+    "FO-08"
+   ],
+   "doc": "Preview's only window minimised with Cmd-M: rift hands nothing back.",
+   "guarantees": [
+    {
+     "entry": "FO-08",
+     "got": [],
+     "holds": true,
+     "id": "min-noraise",
+     "key": "minimise.raises",
+     "op": "empty",
+     "value": null,
+     "why": "minimising does not trigger the hand-back"
+    },
+    {
+     "entry": "FO-08",
+     "got": [],
+     "holds": true,
+     "id": "min-nowarp",
+     "key": "minimise.warps",
+     "op": "empty",
+     "value": null,
+     "why": "nor a warp"
+    },
+    {
+     "entry": "FO-16",
+     "got": null,
+     "holds": true,
+     "id": "minimise-agrees",
+     "key": "minimise.agrees",
+     "op": "in",
+     "value": [
+      true,
+      null
+     ],
+     "why": "rift's focused window is the one the app itself has key"
+    }
+   ],
+   "observed": {
+    "minimise.agrees": null,
+    "minimise.at_display_centre": "",
+    "minimise.ax_element": "none/",
+    "minimise.ax_focus": "none",
+    "minimise.cursor_visible": 1,
+    "minimise.decisions": [],
+    "minimise.focused_visible": null,
+    "minimise.front": "Preview",
+    "minimise.pointer": "unmoved",
+    "minimise.pointer_on": "builtin",
+    "minimise.raises": [],
+    "minimise.rift_focus": "none",
+    "minimise.shown": "builtin=B1,probe=P1",
+    "minimise.warps": []
+   },
+   "raw": {
+    "minimise": {
+     "acts": [],
+     "ax": {
+      "element_role": "",
+      "element_window": null,
+      "focused": null,
+      "front": {
+       "bundle": "com.apple.Preview",
+       "name": "Preview",
+       "pid": 86651
+      },
+      "main": null,
+      "trusted": true
+     },
+     "events": [
+      [
+       -0.178,
+       "SpaceStateChanged"
+      ],
+      [
+       -0.178,
+       "ApplicationGloballyActivated"
+      ],
+      [
+       -0.178,
+       "WindowServerFocusChanged"
+      ],
+      [
+       0.223,
+       "SpaceStateChanged"
+      ],
+      [
+       0.764,
+       "SpaceStateChanged"
+      ],
+      [
+       2.447,
+       "Command"
+      ]
+     ],
+     "focused": "none",
+     "frames": {
+      "S1": [
+       1076,
+       602,
+       1066,
+       561
+      ],
+      "doc1": [
+       5,
+       36,
+       1066,
+       1127
+      ],
+      "doc2": [
+       1076,
+       36,
+       1066,
+       561
+      ],
+      "doc3": [
+       -1859,
+       36,
+       1854,
+       1039
+      ]
+     },
+     "pointer": [
+      1396,
+      939
+     ],
+     "start": [
+      1396,
+      939
+     ]
+    }
+   },
+   "reason": "",
+   "seconds": 8.5,
+   "status": "ok"
+  }
+ }
+}

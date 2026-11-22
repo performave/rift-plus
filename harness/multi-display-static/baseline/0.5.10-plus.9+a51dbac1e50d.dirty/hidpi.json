@@ -1,0 +1,368 @@
+{
+ "aborted": "stopped: the 2x display came up as [2147, 0, 2560, 1440] at None, not 1280x720 at 2x; nothing here would test 2x",
+ "group": "hidpi",
+ "meta": {
+  "environment": {
+   "displays": {
+    "A": {
+     "at": [
+      0,
+      0
+     ],
+     "main": true,
+     "scale": "1x",
+     "size": [
+      2147,
+      1168
+     ],
+     "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008",
+     "visible": [
+      0,
+      31,
+      2147,
+      1137
+     ]
+    },
+    "B": {
+     "at": [
+      -1920,
+      0
+     ],
+     "main": false,
+     "scale": "1x",
+     "size": [
+      1920,
+      1080
+     ],
+     "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5",
+     "visible": [
+      56,
+      31,
+      1864,
+      1049
+     ]
+    }
+   },
+   "dock": {
+    "autohide": "0",
+    "orientation": "left"
+   },
+   "menu_bar_autohide": "0"
+  },
+  "found": {
+   "arrangement": {
+    "A": [
+     0,
+     0,
+     2147,
+     1168,
+     true,
+     1.0
+    ],
+    "B": [
+     -1920,
+     0,
+     1920,
+     1080,
+     false,
+     1.0
+    ]
+   },
+   "config": {
+    "settings.layout.move_across_displays": false
+   },
+   "frames": {
+    "A": [
+     0,
+     31,
+     2147,
+     1137
+    ],
+    "B": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   },
+   "modes": {
+    "A": "bsp",
+    "B": "bsp"
+   },
+   "persistent": {
+    "A": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "B": [
+     -1920.0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "versions": {
+   "macos": "27.2 (26B123)",
+   "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "rift_cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+   "running": "0.5.10-plus.9"
+  }
+ },
+ "problems": [],
+ "rift_restarted_before": false,
+ "seconds": 12,
+ "steps": [
+  {
+   "checks": [
+    {
+     "detail": "",
+     "name": "tiled-a",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-b",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiled-c",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "SETUP",
+   "notes": [],
+   "result": {
+    "placements": {
+     "a": "A",
+     "b": "A",
+     "c": "A",
+     "d": "A"
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "windows a on A, b on A, c on A, d on A, tiled a,b,c"
+  },
+  {
+   "checks": [
+    {
+     "detail": "None",
+     "name": "C-is-2x",
+     "ok": false
+    },
+    {
+     "detail": "window server bounds [2147, 0, 2560, 1440]",
+     "name": "C-sized-in-points",
+     "ok": false
+    },
+    {
+     "detail": "",
+     "name": "rift-frame-in-points",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "A-B-unmoved",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "a-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "b-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "c-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "d-still-on-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-on-their-slots-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "tiles-inside-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-overlap-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-hole-A",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "no-placeholder-A",
+     "ok": true
+    }
+   ],
+   "cmd": null,
+   "error": null,
+   "exit": null,
+   "id": "HD-attach",
+   "notes": [],
+   "result": {
+    "C": {
+     "cg": [
+      0,
+      0,
+      2560,
+      1440
+     ],
+     "frame": [
+      0,
+      31,
+      2560,
+      1409
+     ],
+     "scale": null
+    },
+    "trees": {
+     "A": {
+      "floating": [
+       "d"
+      ],
+      "frames": {
+       "a": [
+        5,
+        5,
+        1066,
+        1127
+       ],
+       "b": [
+        1076,
+        5,
+        1066,
+        561
+       ],
+       "c": [
+        1076,
+        571,
+        1066,
+        561
+       ]
+      },
+      "mode": "bsp",
+      "placeholders": 0,
+      "tree": "h(a,v(b,c))"
+     },
+     "B": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     },
+     "C": {
+      "floating": [],
+      "frames": {},
+      "mode": "bsp",
+      "placeholders": 1,
+      "tree": "_"
+     }
+    }
+   },
+   "title": "a 1280x720 display at 2x attached right of A"
+  }
+ ]
+}

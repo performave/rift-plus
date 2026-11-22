@@ -1,0 +1,187 @@
+{
+  "case": "sleep-renumber",
+  "covers": [
+    "SP-03",
+    "SP-04",
+    "SP-05"
+  ],
+  "description": "A long sleep with every display attached, after which macOS has replaced a desktop (space 155, stacked, came back as 257 in bsp). The remap must run without a topology change and carry the layout. macOS does not do this on demand: record across an overnight sleep, and keep the recording only if a desktop id changed.",
+  "recording": "traces/sleep-renumber.trace",
+  "state_sidecar": "traces/sleep-renumber.state.json",
+  "points": [
+    {
+      "id": "before",
+      "precondition": true,
+      "source": "input",
+      "why": "the displays at the start",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged"
+      }
+    },
+    {
+      "id": "woke",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "a wake",
+      "match": {
+        "line": "Ev",
+        "event": "SystemWoke"
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "woke",
+      "within_ms": [
+        0,
+        300000
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot within five minutes of the wake",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged"
+      }
+    },
+    {
+      "id": "remap",
+      "anchor": "woke",
+      "within_ms": [
+        0,
+        300000
+      ],
+      "source": "decision",
+      "why": "SP-03's fix: the spaces actor remaps the replaced desktop with no topology change. A decision of the spaces actor, which replay does not re-run: judge it on a fresh recording",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "space_remaps#": {
+            ">=": 1
+          },
+          "topology_changed": false
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "desktop_renumbered",
+      "from": "before",
+      "to": "settled",
+      "precondition": true,
+      "why": "a desktop was replaced while the displays stayed the same"
+    },
+    {
+      "type": "same_display_membership",
+      "from": "before",
+      "to": "settled"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "woke",
+        "settled"
+      ]
+    }
+  ],
+  "state": {
+    "judge": "return"
+  }
+}

@@ -1,0 +1,1105 @@
+{
+ "case": "close",
+ "display": {
+  "displays": 2,
+  "name": "Apple Virtual",
+  "size": [
+   2147,
+   1137
+  ]
+ },
+ "doc": "An ordinary close takes the tile away at once and the neighbours fill it.",
+ "elapsed_s": 13.6,
+ "foreign_at_start": [],
+ "geometry": {
+  "bounds": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "10 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "displays": [
+   {
+    "name": "Apple Virtual",
+    "screen_id": 1,
+    "visible_frame": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   },
+   {
+    "name": "rift-vm-probe",
+    "screen_id": 10,
+    "visible_frame": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   }
+  ],
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  }
+ },
+ "group": "core",
+ "ids": [
+  "WL-07",
+  "WL-10",
+  "TR-03"
+ ],
+ "mode": "stack",
+ "notes": [],
+ "phases": [
+  {
+   "acts": [],
+   "events": [
+    "ApplicationGloballyActivated \"pid:g1\"",
+    "WindowServerAppeared [\"g1.w1\",\"S\",\"User\"]",
+    "WindowServerAppeared [\"g1.w2\",\"S\",\"User\"]",
+    "WindowServerAppeared [\"g1.w3\",\"S\",\"User\"]",
+    "ApplicationLaunched {\"info\":{},\"is_frontmost\":true,\"main_window\":\"g1.w3\",\"pid\":\"pid:g1\",\"visible_windows\":[[\"g1.w3\",\"info:g1.w3\"],[\"g1.w2\",\"info:g1.w2\"],[\"g1.w1\",\"info:g1.w1\"]],\"window_server_info\":[{\"id\":\"g1.w3\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:g1\"},{\"id\":\"g1.w2\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:g1\"},{\"id\":\"g1.w1\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:g1\"}]}",
+    "WindowServerVisibilityChanged [\"g1.w1\",true]",
+    "WindowServerVisibilityChanged [\"g1.w3\",true]",
+    "WindowServerVisibilityChanged [\"g1.w2\",true]",
+    "WindowServerVisibilityChanged [\"g1.w1\",true]",
+    "WindowServerVisibilityChanged [\"g1.w2\",true]",
+    "WindowServerVisibilityChanged [\"g1.w3\",true]"
+   ],
+   "evidence": [],
+   "flight": true,
+   "guards": [
+    [
+     "leaf_count",
+     3,
+     null
+    ],
+    [
+     "flight"
+    ],
+    [
+     "identity",
+     "g1.w1",
+     {
+      "ax_role": "AXWindow",
+      "ax_subrole": "AXStandardWindow",
+      "is_root": true,
+      "is_standard": true
+     }
+    ]
+   ],
+   "identity": {
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    },
+    "g1.w3": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w3"
+    }
+   },
+   "labels": {
+    "9125": "g1.w1",
+    "9126": "g1.w2",
+    "9127": "g1.w3"
+   },
+   "name": "tiled",
+   "noise": {
+    "layout_skip": 3
+   },
+   "pre": [],
+   "procs": {
+    "g1": 48654
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48564
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48430
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48349
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48654
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ],
+     "9125": [
+      5,
+      36,
+      2137,
+      1127
+     ],
+     "9126": [
+      5,
+      36,
+      2137,
+      1127
+     ],
+     "9127": [
+      5,
+      36,
+      2137,
+      1127
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 2137.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 98784247811,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 1.0,
+        "window_id": {
+         "idx": 9125,
+         "pid": 48654
+        }
+       },
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 2137.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 115964116994,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 9126,
+         "pid": 48654
+        }
+       },
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 2137.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": true,
+        "layout_kind": null,
+        "node_id": 38654705668,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 9127,
+         "pid": 48654
+        }
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "vertical_stack",
+      "node_id": 4294967297,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [],
+     "focused_window": {
+      "idx": 9127,
+      "pid": 48654
+     },
+     "is_active_workspace": true,
+     "mode": "stack",
+     "selected_window": {
+      "idx": 9127,
+      "pid": 48654
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 9125,
+       "pid": 48654
+      },
+      {
+       "idx": 9126,
+       "pid": 48654
+      },
+      {
+       "idx": 9127,
+       "pid": 48654
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 9125,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w2",
+      "number": 9126,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w2",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w3",
+      "number": 9127,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w3",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 9125,
+       "pid": 48654
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 9125
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 9126,
+       "pid": 48654
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": 9126
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 9127,
+       "pid": 48654
+      },
+      "is_floating": false,
+      "is_focused": true,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w3",
+      "window_server_id": 9127
+     }
+    ],
+    "ws": {
+     "9125": {
+      "exists": true,
+      "onscreen": true
+     },
+     "9126": {
+      "exists": true,
+      "onscreen": true
+     },
+     "9127": {
+      "exists": true,
+      "onscreen": true
+     }
+    }
+   },
+   "since": 1795357474.268739,
+   "summary": {
+    "adopted": {
+     "g1": true
+    },
+    "coverage": 1.0,
+    "focused": "g1.w3",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w2",
+     "g1.w3"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w2",
+     "g1.w3"
+    ],
+    "mode": "stack",
+    "procs": {
+     "g1": 48654
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "type": "window",
+       "window": "g1.w2"
+      },
+      {
+       "type": "window",
+       "window": "g1.w3"
+      }
+     ],
+     "kind": "vertical_stack",
+     "type": "container"
+    },
+    "windows": {
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w2"
+     },
+     "g1.w3": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w3"
+     }
+    }
+   },
+   "t": 1795357482.311061,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "3 leaves ['g1.w1', 'g1.w2', 'g1.w3']",
+     "guard": [
+      "leaf_count",
+      3,
+      null
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "3 of this harness's windows hold leaves"
+    },
+    {
+     "detail": "dumped",
+     "guard": [
+      "flight"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the flight recorder dumps, starting with a Flight line (TR-01)"
+    },
+    {
+     "detail": "{\"ax_role\": \"AXWindow\", \"ax_subrole\": \"AXStandardWindow\", \"is_root\": true, \"is_standard\": true, \"title\": \"lifeapp g1 w1\"}",
+     "guard": [
+      "identity",
+      "g1.w1",
+      {
+       "ax_role": "AXWindow",
+       "ax_subrole": "AXStandardWindow",
+       "is_root": true,
+       "is_standard": true
+      }
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the dump carries g1.w1's AX identity, ax_role=AXWindow, ax_subrole=AXStandardWindow, is_root=True, is_standard=True (TR-01, TR-03)"
+    }
+   ]
+  },
+  {
+   "acts": [
+    "ax_destroyed_retired \"g1.w2\""
+   ],
+   "events": [
+    "WindowInvalidated [\"g1.w2\",\"AxDestroyedNotification\"]",
+    "WindowsDiscovered {\"known_visible\":[\"g1.w3\",\"g1.w1\"],\"new\":[[\"g1.w3\",\"info:g1.w3\"],[\"g1.w1\",\"info:g1.w1\"]],\"pid\":\"pid:g1\",\"successful\":true}",
+    "WindowServerVisibilityChanged [\"g1.w2\",false]",
+    "WindowServerDestroyed [\"g1.w2\",\"S\",\"User\"]"
+   ],
+   "evidence": [],
+   "flight": true,
+   "guards": [
+    [
+     "gone",
+     "g1.w2"
+    ],
+    [
+     "leaf",
+     "g1.w1"
+    ],
+    [
+     "leaf",
+     "g1.w3"
+    ],
+    [
+     "leaf_count",
+     2,
+     null
+    ],
+    [
+     "event",
+     "WindowServerDestroyed",
+     "g1.w2",
+     null
+    ]
+   ],
+   "identity": {
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    },
+    "g1.w3": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w3"
+    }
+   },
+   "labels": {
+    "9125": "g1.w1",
+    "9126": "g1.w2",
+    "9127": "g1.w3"
+   },
+   "name": "closed",
+   "noise": {
+    "layout_skip": 5
+   },
+   "pre": [
+    [
+     "ws_exists",
+     "g1.w2",
+     false
+    ]
+   ],
+   "procs": {
+    "g1": 48654
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48564
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48430
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48349
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 48654
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ],
+     "9125": [
+      5,
+      36,
+      2137,
+      1127
+     ],
+     "9127": [
+      5,
+      36,
+      2137,
+      1127
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 2137.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 47244640260,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 1.0,
+        "window_id": {
+         "idx": 9125,
+         "pid": 48654
+        }
+       },
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 2137.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": true,
+        "layout_kind": null,
+        "node_id": 107374182403,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 1.0,
+        "window_id": {
+         "idx": 9127,
+         "pid": 48654
+        }
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "vertical_stack",
+      "node_id": 4294967297,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [],
+     "focused_window": {
+      "idx": 9127,
+      "pid": 48654
+     },
+     "is_active_workspace": true,
+     "mode": "stack",
+     "selected_window": {
+      "idx": 9127,
+      "pid": 48654
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 9125,
+       "pid": 48654
+      },
+      {
+       "idx": 9127,
+       "pid": 48654
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 9125,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w3",
+      "number": 9127,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w3",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 9125,
+       "pid": 48654
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 9125
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 9127,
+       "pid": 48654
+      },
+      "is_floating": false,
+      "is_focused": true,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w3",
+      "window_server_id": 9127
+     }
+    ],
+    "ws": {
+     "9125": {
+      "exists": true,
+      "onscreen": true
+     },
+     "9126": {
+      "exists": false,
+      "onscreen": null
+     },
+     "9127": {
+      "exists": true,
+      "onscreen": true
+     }
+    }
+   },
+   "since": 1795357482.311061,
+   "summary": {
+    "adopted": {
+     "g1": true
+    },
+    "coverage": 1.0,
+    "focused": "g1.w3",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w3"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w3"
+    ],
+    "mode": "stack",
+    "procs": {
+     "g1": 48654
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "type": "window",
+       "window": "g1.w3"
+      }
+     ],
+     "kind": "vertical_stack",
+     "type": "container"
+    },
+    "windows": {
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": false,
+      "exists": false,
+      "floating": false,
+      "leaf": false,
+      "listed": false,
+      "tiled": false,
+      "title": null
+     },
+     "g1.w3": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w3"
+     }
+    }
+   },
+   "t": 1795357483.7132359,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "g1.w2: gone from the window server",
+     "guard": [
+      "gone",
+      "g1.w2"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "g1.w2 has left rift's record and its tree"
+    },
+    {
+     "detail": "g1.w1: listed, leaf, tiled, drawn",
+     "guard": [
+      "leaf",
+      "g1.w1"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "g1.w1 holds a leaf"
+    },
+    {
+     "detail": "g1.w3: listed, leaf, tiled, drawn",
+     "guard": [
+      "leaf",
+      "g1.w3"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "g1.w3 holds a leaf"
+    },
+    {
+     "detail": "2 leaves ['g1.w1', 'g1.w3']",
+     "guard": [
+      "leaf_count",
+      2,
+      null
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "2 of this harness's windows hold leaves"
+    },
+    {
+     "detail": "WindowServerDestroyed [\"g1.w2\",\"S\",\"User\"]",
+     "guard": [
+      "event",
+      "WindowServerDestroyed",
+      "g1.w2",
+      null
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the recorder saw WindowServerDestroyed for g1.w2"
+    },
+    {
+     "detail": "window server: does not have it",
+     "guard": [
+      "ws_exists",
+      "g1.w2",
+      false
+     ],
+     "ok": true,
+     "severity": "INVALID",
+     "what": "the window server has destroyed g1.w2"
+    }
+   ]
+  }
+ ],
+ "reason": null,
+ "recorded_at": 1795357487,
+ "status": "ok",
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}

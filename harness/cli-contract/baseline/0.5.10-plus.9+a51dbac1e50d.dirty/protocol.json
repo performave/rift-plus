@@ -1,0 +1,2959 @@
+{
+ "events": {
+  "focused_window_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "focused_window_changed"
+    ]
+   },
+   "$.window_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.window_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.window_id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "layout_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.children": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_fullscreen": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_fullscreen_within_gaps": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_selected": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.layout_kind": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "horizontal",
+     "horizontal_stack",
+     "vertical",
+     "vertical_stack"
+    ]
+   },
+   "$.layout.container_tree.node_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.node_type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "container",
+     "placeholder",
+     "window"
+    ]
+   },
+   "$.layout.container_tree.pending_split": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "down",
+     "left",
+     "right",
+     "up"
+    ]
+   },
+   "$.layout.container_tree.role": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.weight": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float",
+     "null"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.is_active_workspace": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.mode": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "layout_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "selection_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.children": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_fullscreen": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_fullscreen_within_gaps": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.is_selected": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.layout_kind": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "horizontal",
+     "horizontal_stack",
+     "vertical",
+     "vertical_stack"
+    ]
+   },
+   "$.layout.container_tree.node_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.node_type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "container",
+     "placeholder",
+     "window"
+    ]
+   },
+   "$.layout.container_tree.pending_split": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "down",
+     "left",
+     "right",
+     "up"
+    ]
+   },
+   "$.layout.container_tree.role": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.weight": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float",
+     "null"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.container_tree.window_id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.floating_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.focused_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.is_active_workspace": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout.mode": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.selected_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.tiled_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "selection_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "stacks_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.active_workspace_has_fullscreen": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.stacks": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.stacks[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.stacks[].container_kind": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "horizontal",
+     "horizontal_stack",
+     "vertical",
+     "vertical_stack"
+    ]
+   },
+   "$.stacks[].selected_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.stacks[].total_count": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.stacks[].windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.stacks[].windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "stacks_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "window_title_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.new_title": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.previous_title": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "window_title_changed"
+    ]
+   },
+   "$.window_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.window_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.window_id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "windows_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "windows_changed"
+    ]
+   },
+   "$.windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "workspace_changed": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.display_uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "workspace_changed"
+    ]
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.workspace_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id.version": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  }
+ },
+ "responses": {
+  "query applications": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].bundle_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].is_frontmost": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].window_count": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   }
+  },
+  "query displays": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].active_space_ids": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[].active_space_ids[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].inactive_space_ids": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[].inactive_space_ids[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].is_active_context": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].is_active_space": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].screen_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].space": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   },
+   "$[].space_ids": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[].space_ids[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].uuid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "query layout": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree.children": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.container_tree.frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.container_tree.is_fullscreen": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.container_tree.is_fullscreen_within_gaps": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.container_tree.is_selected": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.container_tree.layout_kind": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "horizontal",
+     "horizontal_stack",
+     "vertical",
+     "vertical_stack"
+    ]
+   },
+   "$.container_tree.node_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.container_tree.node_type": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "container",
+     "placeholder",
+     "window"
+    ]
+   },
+   "$.container_tree.pending_split": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": [
+     "down",
+     "left",
+     "right",
+     "up"
+    ]
+   },
+   "$.container_tree.role": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.container_tree.weight": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float",
+     "null"
+    ],
+    "values": []
+   },
+   "$.container_tree.window_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.container_tree.window_id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.container_tree.window_id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.floating_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.floating_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.floating_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.floating_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.focused_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.focused_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.focused_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.is_active_workspace": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.mode": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.selected_window": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.selected_window.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.selected_window.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.space_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.tiled_windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.tiled_windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.tiled_windows[].idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.tiled_windows[].pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.workspace_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   }
+  },
+  "query window": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.app_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.bundle_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$.frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$.id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.is_floating": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.is_focused": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.is_tiled": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$.layout_position": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$.layout_position.column": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.layout_position.row": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$.title": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.window_server_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   }
+  },
+  "query windows": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].app_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].bundle_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].is_floating": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].is_focused": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].is_tiled": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].layout_position": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$[].layout_position.column": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].layout_position.row": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].title": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].window_server_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   }
+  },
+  "query workspace-layout": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].is_active": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].layout_mode": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  },
+  "query workspaces": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].index": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].is_active": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].layout_mode": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].window_count": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].windows": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$[].windows[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].app_name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].windows[].bundle_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "str"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.origin": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.origin.x": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.origin.y": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.size": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.size.height": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].windows[].frame.size.width": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "float"
+    ],
+    "values": []
+   },
+   "$[].windows[].id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].id.idx": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].windows[].id.pid": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].windows[].is_floating": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].windows[].is_focused": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].windows[].is_tiled": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "bool"
+    ],
+    "values": []
+   },
+   "$[].windows[].layout_position": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "null",
+     "object"
+    ],
+    "values": []
+   },
+   "$[].windows[].layout_position.column": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].windows[].layout_position.row": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int"
+    ],
+    "values": []
+   },
+   "$[].windows[].title": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$[].windows[].window_server_id": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "int",
+     "null"
+    ],
+    "values": []
+   }
+  },
+  "status": {
+   "$": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.checks": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "array"
+    ],
+    "values": []
+   },
+   "$.checks[]": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "object"
+    ],
+    "values": []
+   },
+   "$.checks[].detail": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   },
+   "$.checks[].health": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": [
+     "degraded",
+     "down",
+     "ok"
+    ]
+   },
+   "$.checks[].name": {
+    "dynamic": false,
+    "optional": false,
+    "types": [
+     "str"
+    ],
+    "values": []
+   }
+  }
+ },
+ "source": {
+  "commit": "2cb2dff97baf",
+  "dirty": false
+ },
+ "undocumented": {
+  "config get": "the Config struct in src/common/config.rs, not a protocol type",
+  "query metrics": "built ad hoc with json!() in src/actor/reactor/query.rs",
+  "subscribe list-cli": "built ad hoc with json!() in src/ipc/subscriptions.rs"
+ },
+ "vocabulary": {
+  "AnimationEasing": {
+   "ease_in_circ": "",
+   "ease_in_cubic": "",
+   "ease_in_expo": "",
+   "ease_in_out": "",
+   "ease_in_out_circ": "",
+   "ease_in_out_cubic": "",
+   "ease_in_out_expo": "",
+   "ease_in_out_quad": "",
+   "ease_in_out_quart": "",
+   "ease_in_out_quint": "",
+   "ease_in_out_sine": "",
+   "ease_in_quad": "",
+   "ease_in_quart": "",
+   "ease_in_quint": "",
+   "ease_in_sine": "",
+   "ease_out_circ": "",
+   "ease_out_cubic": "",
+   "ease_out_expo": "",
+   "ease_out_quad": "",
+   "ease_out_quart": "",
+   "ease_out_quint": "",
+   "ease_out_sine": "",
+   "linear": ""
+  },
+  "ConfigCommand": {
+   "get_config": "",
+   "reload_config": "",
+   "save_config": "",
+   "set": "{key: String, value: Value}",
+   "set_animate": "(bool)",
+   "set_animation_duration": "(f64)",
+   "set_animation_easing": "(AnimationEasing)",
+   "set_animation_fps": "(f64)",
+   "set_focus_follows_mouse": "(bool)",
+   "set_inner_gaps": "{horizontal: f64, vertical: f64}",
+   "set_mouse_follows_focus": "(bool)",
+   "set_mouse_hides_on_focus": "(bool)",
+   "set_outer_gaps": "{bottom: f64, left: f64, right: f64, top: f64}",
+   "set_stack_offset": "(f64)",
+   "set_workspace_names": "(Vec<String>)"
+  },
+  "ContainerNodeType": {
+   "container": "",
+   "placeholder": "",
+   "window": ""
+  },
+  "Direction": {
+   "down": "",
+   "left": "",
+   "right": "",
+   "up": ""
+  },
+  "EventKind": {
+   "*": "",
+   "focused_window_changed": "",
+   "layout_changed": "",
+   "selection_changed": "",
+   "stacks_changed": "",
+   "window_title_changed": "",
+   "windows_changed": "",
+   "workspace_changed": ""
+  },
+  "LayoutCommand": {
+   "adjust_master_count": "{delta: i32}",
+   "adjust_master_ratio": "(f64)",
+   "ascend": "",
+   "balance": "",
+   "center_selection": "",
+   "consume_or_expel_window": "(Direction)",
+   "create_workspace": "",
+   "descend": "",
+   "destroy_workspace": "",
+   "join_window": "(Direction)",
+   "mirror": "(MirrorAxis)",
+   "move_focus": "(Direction)",
+   "move_node": "(Direction)",
+   "move_window_to_workspace": "{follow: bool, window_id: Option<u32>, workspace: WorkspaceSelector}",
+   "next_window": "",
+   "next_workspace": "(Option<bool>)",
+   "prev_window": "",
+   "prev_workspace": "(Option<bool>)",
+   "promote_to_master": "",
+   "resize_window_by": "{amount: f64}",
+   "resize_window_grow": "(ResizeOrientation)",
+   "resize_window_shrink": "(ResizeOrientation)",
+   "rotate": "(RotateDegrees)",
+   "scroll_strip": "{delta: f64}",
+   "set_workspace_layout": "{mode: LayoutMode, workspace: Option<usize>}",
+   "snap_strip": "",
+   "swap_master_stack": "",
+   "swap_windows": "(WindowId, WindowId)",
+   "switch_to_last_workspace": "",
+   "switch_to_workspace": "(usize)",
+   "toggle_focus_floating": "",
+   "toggle_fullscreen": "",
+   "toggle_fullscreen_within_gaps": "",
+   "toggle_orientation": "",
+   "toggle_stack": "",
+   "toggle_window_floating": "",
+   "toggle_window_floating_with_options": "(ToggleWindowFloatingOptions)",
+   "toggle_workspace_layout": "(Vec<LayoutMode>)",
+   "unjoin_windows": ""
+  },
+  "LayoutKind": {
+   "horizontal": "",
+   "horizontal_stack": "",
+   "vertical": "",
+   "vertical_stack": ""
+  },
+  "LayoutMode": {
+   "bsp": "",
+   "floating": "",
+   "master_stack": "",
+   "scrolling": "",
+   "stack": "",
+   "traditional": ""
+  },
+  "MetricsCommand": {
+   "show_timing": ""
+  },
+  "ReactorCommand": {
+   "autosave_layout": "{path: PathBuf}",
+   "close_window": "{window_server_id: Option<u32>}",
+   "create_space": "",
+   "debug": "",
+   "destroy_space": "",
+   "dismiss_mission_control": "",
+   "dump_trace": "{path: PathBuf}",
+   "focus_display": "(DisplaySelector)",
+   "focus_window": "{window_id: WindowId, window_server_id: Option<u32>}",
+   "move_mouse_to_display": "(DisplaySelector)",
+   "move_window_to_display": "{selector: DisplaySelector, window_id: Option<u32>}",
+   "move_window_to_space": "{follow: bool, index: usize}",
+   "move_workspace_to_display": "{selector: DisplaySelector, wrap_around: bool}",
+   "record_trace": "{path: Option<PathBuf>}",
+   "restore_departure_layout": "",
+   "restore_layout": "{path: PathBuf, scope: RestoreScope, source: RestoreSource}",
+   "save_and_exit": "",
+   "save_layout": "{path: PathBuf}",
+   "serialize": "",
+   "show_mission_control_all": "",
+   "show_mission_control_current": "",
+   "switch_space": "(Direction)",
+   "switch_to_space": "(usize)",
+   "toggle_space_activated": ""
+  },
+  "RestoreScope": {
+   "space": "",
+   "workspace": ""
+  },
+  "RestoreSource": {
+   "current_space": "",
+   "saved_active_space": ""
+  },
+  "RiftCommand": {
+   "config": "(ConfigCommand)",
+   "layout": "(LayoutCommand)",
+   "metrics": "(MetricsCommand)",
+   "reactor": "(ReactorCommand)"
+  },
+  "RiftEvent": {
+   "focused_window_changed": "{display_uuid: Option<String>, space_id: u64, window_id: WindowId, workspace_id: WorkspaceId, workspace_index: Option<u64>, workspace_name: String}",
+   "layout_changed": "{display_uuid: Option<String>, layout: LayoutStateData, space_id: u64, workspace_id: WorkspaceId, workspace_index: Option<u64>, workspace_name: String}",
+   "selection_changed": "{display_uuid: Option<String>, layout: LayoutStateData, space_id: u64, workspace_id: WorkspaceId, workspace_index: Option<u64>, workspace_name: String}",
+   "stacks_changed": "{active_workspace_has_fullscreen: bool, display_uuid: Option<String>, space_id: u64, stacks: Vec<StackInfo>, workspace_id: WorkspaceId, workspace_index: Option<u64>, workspace_name: String}",
+   "window_title_changed": "{display_uuid: Option<String>, new_title: String, previous_title: String, space_id: u64, window_id: WindowId, workspace_id: WorkspaceId, workspace_index: Option<u64>, workspace_name: String}",
+   "windows_changed": "{display_uuid: Option<String>, space_id: u64, windows: Vec<String>, workspace_id: WorkspaceId, workspace_name: String}",
+   "workspace_changed": "{display_uuid: Option<String>, space_id: u64, workspace_id: WorkspaceId, workspace_name: String}"
+  },
+  "RiftRequest": {
+   "execute_command": "{command: RiftCommand}",
+   "get_applications": "",
+   "get_config": "",
+   "get_displays": "",
+   "get_layout_state": "{space_id: Option<u64>, workspace_id: Option<usize>}",
+   "get_layout_state_for_display": "{display_uuid: String, workspace_id: Option<usize>}",
+   "get_metrics": "",
+   "get_window_info": "{window_id: WindowId}",
+   "get_windows": "{space_id: Option<u64>}",
+   "get_windows_for_display": "{display_uuid: String}",
+   "get_workspace_layouts": "{space_id: Option<u64>, workspace_id: Option<usize>}",
+   "get_workspace_layouts_for_display": "{display_uuid: String, workspace_id: Option<usize>}",
+   "get_workspaces": "{space_id: Option<u64>}",
+   "get_workspaces_for_display": "{display_uuid: String}",
+   "list_cli_subscriptions": "",
+   "subscribe": "{event: EventKind}",
+   "subscribe_cli": "{args: Vec<String>, command: String, event: EventKind}",
+   "unsubscribe": "{event: EventKind}",
+   "unsubscribe_cli": "{event: EventKind}"
+  },
+  "RiftResponse": {
+   "Error": "{error: Value}",
+   "Success": "{data: T}"
+  }
+ },
+ "xref": {
+  "query applications": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "query displays": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "query layout": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "query window": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [
+    "$.layout_position.column",
+    "$.layout_position.row"
+   ],
+   "value_mismatch": []
+  },
+  "query windows": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [
+    "$[].layout_position.column",
+    "$[].layout_position.row"
+   ],
+   "value_mismatch": []
+  },
+  "query workspace-layout": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "query workspaces": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "status": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  }
+ },
+ "xref_events": {
+  "focused_window_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "layout_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "selection_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "stacks_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "window_title_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "windows_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  },
+  "workspace_changed": {
+   "extra": [],
+   "type_mismatch": [],
+   "unobserved": [],
+   "value_mismatch": []
+  }
+ }
+}

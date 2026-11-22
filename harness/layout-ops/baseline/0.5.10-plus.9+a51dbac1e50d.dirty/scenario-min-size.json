@@ -1,0 +1,71 @@
+{
+ "body": {
+  "calculator": {"balanced": {"floating": ["C"], "focused": "A", "frames": {"A": [5, 5, 2137, 235], "B": [5, 245, 2137, 234], "C": [240, 445, 640, 452], "D": [5, 897, 2137, 235], "calc": [5, 484, 230, 408]}, "mode": "traditional", "selected": "A", "tree": {"children": [{"selected": true, "type": "window", "weight": 1.0, "window": "A"}, {"type": "window", "weight": 1.0, "window": "B"}, {"type": "window", "weight": 1.0, "window": "calc"}, {"type": "window", "weight": 1.0, "window": "D"}], "kind": "vertical", "type": "container"}}, "column": {"floating": ["C"], "focused": "A", "frames": {"A": [5, 5, 2137, 235], "B": [5, 245, 2137, 234], "C": [240, 445, 640, 452], "D": [5, 897, 2137, 235], "calc": [5, 484, 230, 408]}, "mode": "traditional", "selected": "A", "tree": {"children": [{"selected": true, "type": "window", "weight": 1.0, "window": "A"}, {"type": "window", "weight": 1.0, "window": "B"}, {"type": "window", "weight": 1.0, "window": "calc"}, {"type": "window", "weight": 1.0, "window": "D"}], "kind": "vertical", "type": "container"}}, "column-later": {"floating": ["C"], "focused": "A", "frames": {"A": [5, 5, 2137, 235], "B": [5, 245, 2137, 234], "C": [240, 445, 640, 452], "D": [5, 897, 2137, 235], "calc": [5, 484, 230, 408]}, "mode": "traditional", "selected": "A", "tree": {"children": [{"selected": true, "type": "window", "weight": 1.0, "window": "A"}, {"type": "window", "weight": 1.0, "window": "B"}, {"type": "window", "weight": 1.0, "window": "calc"}, {"type": "window", "weight": 1.0, "window": "D"}], "kind": "vertical", "type": "container"}}, "min_size": {}, "row": {"floating": ["C"], "focused": "D", "frames": {"A": [5, 5, 631, 1127], "B": [641, 5, 630, 1127], "C": [240, 445, 640, 452], "D": [1511, 5, 631, 1127], "calc": [1276, 5, 230, 408]}, "mode": "traditional", "selected": "D", "tree": {"children": [{"type": "window", "weight": 1.0, "window": "A"}, {"type": "window", "weight": 1.0, "window": "B"}, {"type": "window", "weight": 1.0, "window": "calc"}, {"selected": true, "type": "window", "weight": 1.0, "window": "D"}], "kind": "horizontal", "type": "container"}}},
+  "slow-app": {"after-resizes": {"floating": ["C", "D", "calc"], "focused": "slow", "frames": {"A": [5, 5, 853, 1127], "B": [863, 5, 1279, 673], "C": [240, 445, 640, 452], "D": [1076, 571, 1066, 561], "calc": [5, 484, 230, 408], "slow": [863, 683, 1279, 449]}, "mode": "bsp", "selected": "slow", "tree": {"children": [{"type": "window", "weight": 0.4, "window": "A"}, {"children": [{"type": "window", "weight": 0.6, "window": "B"}, {"selected": true, "type": "window", "weight": 0.4, "window": "slow"}], "kind": "vertical", "type": "container", "weight": 0.6}], "kind": "horizontal", "type": "container"}}, "min_size": {}, "tiled": {"floating": ["C", "D", "calc"], "focused": "slow", "frames": {"A": [5, 5, 1066, 1127], "B": [1076, 5, 1066, 561], "C": [240, 445, 640, 452], "D": [1076, 571, 1066, 561], "calc": [5, 484, 230, 408], "slow": [1076, 571, 1066, 561]}, "mode": "bsp", "selected": "slow", "tree": {"children": [{"type": "window", "weight": 0.5, "window": "A"}, {"children": [{"type": "window", "weight": 0.5, "window": "B"}, {"selected": true, "type": "window", "weight": 0.5, "window": "slow"}], "kind": "vertical", "type": "container", "weight": 0.5}], "kind": "horizontal", "type": "container"}}}
+ },
+ "chunk": "scenario-min-size",
+ "complete": true,
+ "format": 1,
+ "harness": "layout-ops",
+ "header": {
+  "config": {
+   "animate": false,
+   "gaps": {
+    "inner": {
+     "horizontal": 5.0,
+     "vertical": 5.0
+    },
+    "outer": {
+     "bottom": 5.0,
+     "left": 5.0,
+     "right": 5.0,
+     "top": 5.0
+    },
+    "per_display": {}
+   },
+   "master_stack": {
+    "master_arrangement": null,
+    "master_count": 1,
+    "master_ratio": 0.6,
+    "master_side": "left",
+    "new_window_placement": "master",
+    "stack_arrangement": null,
+    "window_insertion_point": null
+   },
+   "mode": "bsp",
+   "scrolling": {
+    "alignment": "center",
+    "animate": null,
+    "column_width_ratio": 0.7,
+    "focus_navigation_style": "niri",
+    "max_column_width_ratio": 0.9,
+    "min_column_width_ratio": 0.3,
+    "window_insertion_point": null
+   },
+   "stack": {
+    "default_orientation": "perpendicular",
+    "stack_offset": 0.0,
+    "window_insertion_point": null
+   },
+   "traditional": {
+    "equalize_nodes": true,
+    "window_insertion_point": null
+   },
+   "window_insertion_point": "next_to_selection"
+  },
+  "display": {
+   "mode": "2147x1168",
+   "name": "Apple Virtual",
+   "others": [
+    "1920x1080@-1920,0"
+   ],
+   "visible": [
+    2147,
+    1137
+   ]
+  },
+  "rift": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "kind": "scenario",
+ "size": "2147x1168"
+}
