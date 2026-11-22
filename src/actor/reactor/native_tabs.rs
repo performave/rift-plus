@@ -129,7 +129,13 @@ impl Reactor {
                                 }
                             })
                             .is_some_and(|frame| same_tab_frame(window.frame_monotonic, frame)))
-                    || !(window_server::window_ordered_in(wsid) == Some(false)
+                    // Not on screen any more: ordered out, or gone altogether --
+                    // AppKit tears down a deselected tab's window-server window
+                    // in the guest, which then answers neither way. Requiring
+                    // "ordered out" left the newcomer untiled and the old slot
+                    // standing empty (window-lifecycle's tab cases), where
+                    // 0.5.10-plus.9 swapped it in.
+                    || !(window_server::window_ordered_in(wsid) != Some(true)
                         // AppKit can announce the incoming tab before ordering
                         // out the focused tab. Do not tile it provisionally.
                         || (info.has_native_tabs

@@ -8132,9 +8132,17 @@ fn native_tab_creation_and_close_preserve_layout_slot_and_other_windows() {
         LayoutMode::Scrolling,
         LayoutMode::Floating,
     ];
+    // The old tab's window as the window server answers for it once the new
+    // tab is in front: still ordered in, ordered out, or gone (`None`), which
+    // is what a deselected AppKit tab is in the guest.
     for (mode, departure_first, old_ordered_in) in modes.into_iter().flat_map(|mode| {
-        [(false, true), (false, false), (true, false)]
-            .map(|(departure, ordered)| (mode, departure, ordered))
+        [
+            (false, Some(true)),
+            (false, Some(false)),
+            (true, Some(false)),
+            (true, None),
+        ]
+        .map(|(departure, ordered)| (mode, departure, ordered))
     }) {
         let (mut apps, mut reactor, screen, space, old, separate) = native_tab_layout_fixture();
         reactor.handle_test_layout_command(LayoutCommand::SetWorkspaceLayout {
@@ -8153,7 +8161,7 @@ fn native_tab_creation_and_close_preserve_layout_slot_and_other_windows() {
         new_info.frame = frame;
         new_info.sys_id = Some(new_wsid);
         new_info.has_native_tabs = true;
-        window_server::set_window_ordered_in_override(old_wsid, Some(old_ordered_in));
+        window_server::set_window_ordered_in_override(old_wsid, old_ordered_in);
         if departure_first {
             reactor.native_tab_successor = Some((WindowId::new(2, 20_003), frame));
             reactor.handle_event(Event::WindowServerHidden(old_wsid));
@@ -8216,6 +8224,49 @@ fn native_tab_creation_and_close_preserve_layout_slot_and_other_windows() {
         );
         assert!(!reactor.state.windows.contains_window(new));
     }
+}
+
+/// AppKit in the guest tears a deselected tab's window-server window down
+/// rather than ordering it out, and its windows carry no AX tab group: the
+/// only sign of the switch is the destroy, and a window of the same app at the
+/// same frame brought forward. The new tab still takes the old one's slot,
+/// where the merged build left the slot empty and the tab untiled
+/// (window-lifecycle's tab cases).
+#[test]
+fn a_tab_whose_predecessor_was_torn_down_takes_its_slot() {
+    let (mut apps, mut reactor, screen, space, old, separate) = native_tab_layout_fixture();
+    reactor.handle_test_layout_command(LayoutCommand::SetWorkspaceLayout {
+        workspace: None,
+        mode: LayoutMode::Bsp,
+    });
+    apps.simulate_until_quiet(&mut reactor);
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, old));
+    let before = test_layout(&mut reactor, space, screen);
+    let old_info = reactor.state.windows.window(old).unwrap().info.clone();
+    assert!(!old_info.has_native_tabs);
+    let frame = reactor.state.windows.window(old).unwrap().frame_monotonic;
+    let old_wsid = old_info.sys_id.unwrap();
+    let new = WindowId::new(2, 3);
+    let new_wsid = WindowServerId::new(20_003);
+    let mut new_info = old_info.clone();
+    new_info.frame = frame;
+    new_info.sys_id = Some(new_wsid);
+
+    window_server::set_window_ordered_in_override(old_wsid, Some(false));
+    reactor.native_tab_successor = Some((WindowId::new(2, 20_003), frame));
+    reactor.handle_event(Event::WindowServerDestroyed(
+        old_wsid,
+        space,
+        SpaceEventKind::User,
+    ));
+    reactor.discover_test_windows(2, vec![(new, new_info)], vec![new, separate]);
+    window_server::set_window_ordered_in_override(old_wsid, None);
+
+    let expected: Vec<_> = before
+        .iter()
+        .map(|(wid, frame)| (if *wid == old { new } else { *wid }, *frame))
+        .collect();
+    assert_eq!(test_layout(&mut reactor, space, screen), expected);
 }
 
 #[test]

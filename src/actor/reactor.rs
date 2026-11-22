@@ -1953,6 +1953,13 @@ impl Reactor {
                     return Ok(());
                 }
                 let tracked_window = self.state.windows.tracked_window_id(wsid);
+                // A tab switch can tear the deselected tab's window down
+                // rather than order it out -- AppKit does in the guest, with
+                // no AX tab group to go on -- and the departure is the evidence
+                // the tab brought forward takes its slot by (decision 15).
+                if matches!(kind, SpaceEventKind::User) && tracked_window.is_some() {
+                    self.note_native_tab_departure(wsid);
+                }
                 if matches!(kind, SpaceEventKind::User)
                     && tracked_window
                         .is_some_and(|wid| self.retain_native_tab_slot_on_departure(wid))
