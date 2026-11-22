@@ -177,6 +177,24 @@ From this fork:
   which can now hold one: `join_window` gathers windows into a single tile
   there, as it does in the other tree layouts. Outside a stack the keys still
   do nothing.
+- **A `[settings.mouse]` modifier move of a tiled window carries it** with
+  the pointer and drops it where you let go, as dragging it by its title bar
+  does: onto another tile's middle to swap, near an edge to split. It used to
+  move nothing until the button came up. Modifier moves of floats, modifier
+  and edge resizes, the float-strip takeover and the exact modifier match
+  behave as before.
+- **Dropping a window near a tile's edge swaps the two when the split would
+  leave the window where it already is**, such as the left of two windows
+  dropped on the right one's left edge, as upstream has it. It used to
+  perform the split, which changed nothing.
+- **With `[settings.ui.drop_overlay]` off, the default, a drag shows
+  upstream's drop preview**, which `[settings.drag_drop] preview = false`
+  turns off; it used to show nothing. With the overlay on, only the overlay
+  draws, as before.
+- **A tile its app resizes on its own is put back in its slot.** Only your
+  drag of a tile's edge moves the split now, as upstream reads frame
+  changes; an app or another tool resizing a tile by one edge used to move
+  the split too.
 
 ### Fixed
 
@@ -237,7 +255,6 @@ when its part lands.
   does not get its desktops and windows back yet.
 - **`space restore-departure`**, putting back a departed display's layout,
   which needs the display record. It answers that it is not ported yet.
-- **The `[settings.mouse]` modifier drags and the drop overlay.**
 - **Saving from the Settings window** (see Added).
 
 ### Declined from upstream

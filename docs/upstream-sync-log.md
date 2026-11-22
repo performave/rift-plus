@@ -2340,3 +2340,266 @@ saves (port 3).
   `display_churn::since_display_change`, which only the window server's
   clock feeds until port 9 calls `note_began`/`note_ended`. LE-08 resends
   any write after a second, so the record's aftercare need not.
+
+## 2026-11-22: Port 8: input, drag and overlays
+
+In `.claude/worktrees/port-8` (branch `sync/port-8`, cut from
+`sync/upstream-0.8.6` at `0899fac8`), with `cargo +1.100.0`. Plan section
+(a); decisions 7, 8 and 9. Nothing here ran rift: the pointer-resize,
+drag-drop and hotkeys-input harnesses and `scripts/handson.py` are still to
+run against a deployed build in the VM. Every commit was made with
+`--no-gpg-sign` from the start and needs re-signing (`git rebase --exec 'git
+commit --amend --no-edit -S'`), which rewrites the hashes below.
+
+| commit | what |
+| --- | --- |
+| `028018c8` `feat(input)` | step 1: the tap's mask, the button state it feeds, IN-02's constant |
+| `8d68bd12` `feat(input)` | step 2: `[settings.mouse]` modifier drags, edge resize, the takeover, DR-16 to DR-25, the seam watch, DC-44's hook |
+| `83692742` `feat(drag)` | step 3: the drop rules on upstream's zones |
+| `dac6fd8e` `feat(drag)` | step 4: the glass overlay, the `drop` and `frame_change` acts, the halo during a drag |
+| `2f03e7b6` `test(drag)` | step 5: the gated tests, two drop fixes they found |
+| `3f751061` `test(trace)` | step 6: the replay of the fork's resizes and edge drags |
+| `2d3f798e` `perf(drag)` | the overlay's class check asked once |
+| this entry | `docs` |
+
+### Where the fork's pieces live now
+
+Upstream's drag model carries every gesture: a session in `DragActor`
+(`actor/drag.rs`), pointer positions from the tap's `DragMotionPublisher`,
+`DragMotion`, `MouseUp(button)` and `DragCancel`. The fork's events
+(`MouseModifierDragBegin`, `MouseModifierDrag`, `MouseEdgeDragBegin`, the
+unit `MouseUp`, `MouseDragged`) exist only in the trace reader.
+
+- **The tap** (`actor/input.rs`): the mask; `note_button_state` (the button
+  state, FO-11, IN-03); `fork_modifier_drag`, the exact match;
+  `mouse_window_hint`; `tile_edge_at` over the `SetTileFrames` table;
+  `maybe_begin_float_takeover` over `SetFloatDragStrips`;
+  `publish_captured_motion`, the 8 ms pacing.
+- **The model**: `DragKind::ModifierResize(ResizeEdges)` and `ResizeEdges`
+  (`from_press`, `apply`) in `model/drag.rs`; `DragCommit::pointer`.
+  `DragActor` gains `begin_resize`, `resize_update`, `pointer`, a zone dwell,
+  `classify_edge`, and `begin_modifier` takes the fork's `MouseDragAction`
+  (upstream's `MouseAction` converts into it).
+- **New events**: `ModifierMouseDown` carries a `MouseDragAction` and the
+  window the tap named (`window`, `serde(default)`); `EdgeMouseDown` is new.
+  Both are recorded.
+- **`reactor/pointer_drags.rs`** (fork-owned): `window_for_press` (DR-25),
+  `begin_modifier_resize`, `begin_edge_resize`, `continue_rift_resize`,
+  `movable_edges` (DR-19), `forget_inferred_minimums_for_resize`,
+  `origin_frame_for_drag` and `note_rift_drag_left` (DR-21),
+  `relocated_not_resized` (DC-44's hook), `sync_input_drag_tables`, and the
+  `PointerDrags` state the merged `DragManager` carries.
+- **`reactor/drops.rs`** (fork-owned): `dropped_float_frame` (DR-10), the
+  seam watch (`watch_seam_drop`, `assert_seam_finish`, `seam_fitted`, DR-12),
+  `DropPin` (DR-07), `sync_drag_notification_silence` and
+  `sync_dragged_float_space` (DR-11), `hold_if_dragged_across_spaces`
+  (DR-09), the inventory deferral (DR-14), `sync_drop_overlay` (UI-01,
+  UI-02, decision 9), and the `drop` and `frame_change` acts.
+- **Hooks in upstream's code**, each a line or a few: `handle_event_inner`
+  (`sync_input_drag_tables`, `after_drag_event`); the `ModifierMouseDown`,
+  `EdgeMouseDown` and `DragMotion` arms; `request_window_inventories`;
+  `reassign_window_to_authoritative_space` (the hold and the pin);
+  `finish_drag` (the act, the resize release, the target's tree, the drop
+  across displays, the pin, the float frame, the seam watch);
+  `handle_window_frame_changed` (echoes, the pointer's display, DC-44);
+  `LayoutManager::commit` (a resized tile is not skipped); `animate_layout`
+  (one write in flight); `drop_scene_windows` and `drop_preview_frame` in the
+  engine; `SetDragNotificationSilence` in the app actor; the halo hold in
+  `halo.rs`; the overlay reset in `update_service_config`.
+
+### Ported, by entry
+
+| entry | how, on the merged model |
+| --- | --- |
+| DR-01 | upstream's `classify_zone` at the default 0.25 is the fork's middle half and edge triangles; an insert that leaves the window where it is on screen swaps (upstream's same-slot rule, now judged by frame: see the fixes) |
+| DR-02 | own slot never a target, edges included; the nearest-target fallback only within the 24 px grace band; scene targets are the tree's shown tiles |
+| DR-03 | `drop_scene_windows` offers none of the dragged window's own stack |
+| DR-04, DR-05 | upstream's: the drop arranges the owner; taking hold invalidates the pending write; `LayoutEdit::Drop` never removes first |
+| DR-06 | the pointer's display picks the tree for a title-bar drag too; across displays every point over a target is an insert (`classify_edge`), previewed on a copy of that tree, dropped in one step by `relocate_window_with_drop`; a 150 ms dwell on a zone change of the same target |
+| DR-07, DR-08 | a drop on a target lands in the target's tree whatever the frame says; `DropPin` holds off stale reports and snapshots for 1.5 s |
+| DR-09 | a window the window server moves with the button down is held as a native drag |
+| DR-10 | a float's drop is the window server's frame, then rift's record (a modifier move's own aim) |
+| DR-11 | a dragged float's notifications stopped (`drag_silence`), its desktop matched to its display every 100 ms (`drag_space_sync`); it stays floating across displays (upstream's relocation) |
+| DR-12 | the seam watch and finish, as the fork had them |
+| DR-13 | the takeover in the tap |
+| DR-14 | every-app inventories wait for the drop, one owed |
+| DR-15 | exact match in the tap, both buttons, the window named at the press; INFO for every way a press starts no drag |
+| DR-16 | `ResizeEdges`, measured from the press against the frame captured then, the 100 px floor |
+| DR-17, DR-20 | each step goes to bsp as `WindowResized` (port 5's `resize_window`), arranged unanimated and not deferred for the drag; the resized tile is not skipped |
+| DR-18 | the session's own echoes are not a native drag or a resize; which edge moved is judged against the last step |
+| DR-19 | `movable_edges`, `c70ddfe` |
+| DR-21 | base from the layout for a tile, from where the last drag left a float; one write in flight per window; the release's arrange writes the end |
+| DR-22 | the 8 ms pacing of wakes in the tap, every sample kept; resize arranges unanimated |
+| DR-23 | `tile_edge_at` over pushed tile frames, `edge_grab_px` |
+| DR-24 | the mask |
+| DR-25 | `window_for_press` |
+| IN-01 | upstream's `hotkey.rs` (taken by phase 1); unchanged |
+| IN-02 | head insertion (phase 1), now `INPUT_TAP_PLACEMENT` with a test |
+| IN-03 | `note_key_pressed` at a real KeyDown, `note_mouse_up` at every release |
+| UI-01, UI-02 | `sync_drop_overlay` after every event; only a validated drop is shown, on the target's display; a resize never |
+| UI-03 to UI-05 | the fork's UI file, unchanged; a config change re-aims after the panels are rebuilt |
+| DC-44 (hook) | `relocated_not_resized` keeps a whole-frame move from a native resize |
+
+Already upstream's: re-enabling a tap the system disabled (the trampoline,
+with the fork's reconcile plus a button-state resync now); key repeat
+suppressed, a binding firing mid-drag, a wrong modifier set passing through
+(pinned by a new test); DR-04, DR-05; a float staying floating across
+displays; the transfer fence for late snapshots after a cross-display drop;
+`cbc526b`'s deferral of layout events during a drag, which stands beside the
+resize exception.
+
+### The tap, as it stands
+
+- **Placement**: `HeadInsertEventTap` at `kCGHIDEventTap`, named
+  `INPUT_TAP_PLACEMENT` (IN-02's wording, `kCGSessionEventTap`, is stale, as
+  the hotkeys-input README found).
+- **Mask**: KeyDown always (upstream's wake guard), both buttons' presses and
+  releases always (`BUTTON_MASK` 0x1E), both drags whenever processing is on
+  (`DRAG_MASK` 0xC0): **0x41E** with nothing on, **0x4DE** once processing
+  is on, plus FlagsChanged with hotkeys bound (the guest's 0x14de), and
+  upstream's conditions for MouseMoved, KeyUp, the gestures and the overview.
+- `get_mouse_state` reads the tap's state again, for both buttons; phase 1's
+  HID read is gone. The tap resyncs it from HID when the system re-enables
+  the tap.
+
+### Judgement calls and deviations
+
+- **`[settings.mouse]` stays the user's table** (decision 8) and upstream's
+  `[settings.drag_drop]` binding stays beside it, off by default, matched the
+  way upstream matches. The fork's binding is tried first; a reactor drop of
+  `drag_drop.enabled` no longer gates the fork's drags.
+- **A modifier move of a tile now carries it** with the pointer and drops it
+  like a title-bar drag: upstream's modifier move. In 0.5.10-plus.9 it moved
+  nothing until the release. pointer-resize's `move-button-on-tile` expects
+  the tiles still once settled, which a drag ending in its own tile keeps.
+- **An insert that keeps the window's place swaps**, as upstream has it, with
+  the place judged by the projected frame rather than the tree path. With two
+  windows side by side the path rule turned putting one above the other into
+  a swap, the case DR-01 exists for; a window in no tree previews nothing.
+  The fork performed such no-op inserts.
+- **The drop overlay's fallback.** With `[settings.ui.drop_overlay]` off (the
+  fork's default) upstream's preview draws if `drag_drop.preview` is on, which
+  it is by default; 0.5.10-plus.9 drew nothing. With the glass on, upstream's
+  is off.
+- **An app's own resize of a tile with the button up is not folded into the
+  splits**: upstream reads no frame change as a resize without a drag behind
+  it, and puts the tile back. The fork folded a one-edge change in unless it
+  came right after a display change (DC-43) or moved as a whole (DC-44).
+  `a_window_resized_by_one_edge_is_still_a_resize` is retargeted onto the
+  user's own drag of the edge.
+- **The modifier drag act** keeps `cursor_x`, `dx`, `edges`, `origin`, `old`,
+  `new`, `space`; the fork's `in_drag` is gone (the session is the drag).
+  **The `drop` act** reports the session's current desktop where the fork
+  reported its settled one. **`frame_change`** has two branches, `moved` and
+  `settled`, for the fork's several.
+- **The halo during a drag**: a float toggle given mid-drag flashes once the
+  drag's arrange has placed the window. The fork had no drag hook of its own
+  for the halo; this is the merged arrange's deferral asking for one.
+- **Edge resize and the takeover push their tables after every event**, from
+  the shown desktops' participating tiles and every float, as the fork did.
+
+### Not done, and whose
+
+- **DR-21 at a slow app's rate is unit-tested only**, and so is DR-22's 8 ms;
+  `laggyapp` spam and thrash are the hands-on pass's. Port 7's
+  `refresh_floating_frames_from_window_server` asks the window server for
+  every float at every arrange, which is every resize step now.
+- **The display-change half of DC-43/DC-44** (no write while the change is
+  under way, the arrange after it settles) is the display record's (port
+  9), as port 7 said; `relocated_not_resized` is the hook.
+- **The harness READMEs and greps** (pointer-resize, drag-drop,
+  hotkeys-input) live in the main checkout and were not touched; see below.
+
+### Tests
+
+- **Back at their ids: 35.** The 28 top-level drag, drop and resize tests,
+  `fullscreen_slots`' DR-19 pair, `floating_placement`'s
+  `a_drop_follows_the_float_instead_of_replacing_it`,
+  `a_seam_straddling_drop_is_finished_onto_the_pointer_display` and
+  `a_placement_the_app_answers_differently_is_not_reissued`, and
+  `drag_swap`'s two under `drag::tests` (a `[[moved]]` rule in
+  `retired.toml`). `floating_placement` is ungated, its twelve port 9 tests
+  and three helpers gated one by one.
+- **Retired: none.**
+- **Retargeted upstream tests**, each failing against upstream's behaviour:
+  `mask_tracks_mouse_feature_enablement` (the mask); in `drag::tests`,
+  `original_tile_edges_offer_keyboard_equivalent_moves`,
+  `source_tile_edge_is_preview_only_until_pointer_enters_neighbor` and
+  `unavailable_source_tile_edge_does_not_retry_the_same_move`, renamed
+  `the_dragged_tiles_own_edges_offer_no_move`,
+  `the_dragged_tiles_own_slot_previews_nothing` and
+  `the_dragged_tiles_own_edges_leave_nothing_to_retry`, and
+  `modifier_space_change_invalidates_origin_drop_state`; four more had their
+  fixtures moved inside the grace band or off the dragged tile, and pass
+  either way. Port 6's `walkers::a_stack_member_set_aside_is_no_drop_target`
+  is retargeted onto DR-03.
+- **New: 16.** Input 8 (the button state, synthetic events, exact hotkeys
+  and a binding mid-drag, exact modifier drags, the edge grab, the takeover,
+  and `mask_tracks_enabled_features_without_a_mouse_baseline` and
+  `releases_only_wake_the_reactor_once_for_an_active_drag` at the ids DR-24
+  and DR-22 cite, now about the mask's literals and the pacing), the tap's
+  placement, drag 3 (the grace band, cross-display inserts, the dwell), and
+  `reactor/tests/pointer_drags.rs` 4 (the edge grab's resize, an untracked
+  surface, a float's resize edges, one write in flight).
+- **Mutation checks**, each failing its tests: the mask (two ways), the tap's
+  state feed, the pacing, a superset match, one write in flight, the
+  movable edges, the skipped resized tile, the float drop frame, the overlay
+  hide, the dwell, the hold, the inventory deferral, stack siblings, the path
+  same-slot rule, the target's tree, the pin.
+
+### Gates
+
+- `RUST_TEST_THREADS=1 cargo +1.100.0 test --locked --workspace`: **1075 lib**
+  (1024 at `0899fac8`), 11 client, 11 protocol, 1 config_compat; 0 failed.
+  `check --all-targets`: 17 lib warnings and 2 lib test, as before.
+- `ledger.py --check --static`: **97 failing** (132), **0 to review**, every
+  one port 9's: `display_archive` 62, `spaces` 7, `virtual_workspace` 1,
+  `floating_placement` 12, `fullscreen_slots` 11, and the four top-level
+  display tests.
+- `config-compat --check` offline: **0 regressions**, 679 to review, 1187
+  dumps. `[settings.mouse]` loads unchanged; nothing added to
+  `documented.json`.
+- `trace-golden --check`: 36 FAIL, 5 REVIEW, 81 NOTE (36, 4, 83 at
+  `0899fac8`, rebuilt in a scratch copy for the comparison); `--selftest`
+  passes. The drag traces, against the `main` baseline:
+
+| trace | baseline diverges | `0899fac8` | port 8 | writes made of the baseline's |
+| --- | --- | --- | --- | --- |
+| `user_altdrag2` | 9628 ms, line 2721 | 9628 ms | **9628 ms**, line 2721 | 54 of 165 (44 at `0899fac8`, 38 with the resizes skipped) |
+| `xdrag3` | 1166 ms | 0 ms, line 15 | 0 ms, line 15 | 6 of 11 (the prelude, unchanged) |
+| `user_float` | 4170 ms | 0 ms, line 17 | 0 ms, line 17 | 0 of 2 (the prelude, unchanged) |
+| `seam_drops_after_fix` | 9909 ms, line 717 | 13317 ms | **9909 ms**, line 717 | 5 of 5 (2) |
+| `seam_drops_tiled_premiere` | 10085 ms, line 766 | 9993 ms | **10085 ms**, line 766 | 6 of 9 (4) |
+
+  The resizes replay: `user_altdrag2` skips none of its 18 begins and 62
+  drags. Both seam traces now part where the baseline did, at the drop
+  (line 717): the pointer is on the LG, the frame mostly over the laptop, and
+  the drop keeps the window on the pointer's display as 0.5.10-plus.9 does;
+  `0899fac8`'s frame rule had moved it, which matched the older build that
+  recorded the trace a little longer. `xdrag3` and `user_float` part in the
+  prelude at `0899fac8` already. No merged baseline is recorded.
+
+### What port 9 and the hands-on VM pass must know
+
+- **Port 9**: `reassign_window_to_authoritative_space` now asks
+  `hold_if_dragged_across_spaces` and `drop_pin_holds` first; a record that
+  reassigns windows should go through it, or ask both. The DC-43/DC-44
+  display-change halves hook at `relocated_not_resized` and
+  `handle_window_frame_changed`. `assert_seam_finish` and
+  `sync_dragged_float_space` call `scripting_addition::move_window_to_space`
+  and `note_window_sent_to_space`. `after_drag_event` runs after every event
+  and is where per-event drag upkeep lives.
+- **Harnesses, whose greps the merged events break**: `MouseModifierDragBegin`
+  is `ModifierMouseDown` (`action` `"move"`/`"resize"`, `window`), a grab is
+  `EdgeMouseDown`, a step `DragMotion {point}`, the release
+  `{"MouseUp":"Left"}` or `"Right"`. pointer-resize's `begin=` and update
+  counts and drag-drop's `drop` and `held` readings need updating; `drop` is
+  logged once per release the reactor handles, `held` is always null (a held
+  window is a native drag session).
+- **The hands-on pass**: Cmd+Alt left and right on floats and tiles; a tile's
+  modifier move now drags the tile; edge grab (the guest's `edge_resize`);
+  the takeover with `takeover_float_drags`; `laggyapp` spam and thrash for
+  DR-21; a cross-display tile drop onto a tile; the seam float drop; the
+  overlay up exactly while a drop is pending, on the target's display, and
+  upstream's preview never alongside it; `config set` rebuilding the panels
+  mid-drag.
