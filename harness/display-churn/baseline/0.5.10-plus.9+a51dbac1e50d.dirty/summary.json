@@ -1,0 +1,134 @@
+{
+ "cells": {
+  "reaped-standin|spaces": {
+   "acts": {
+    "display_churn_end": {
+     "max": 3,
+     "min": 3,
+     "present": 1
+    },
+    "display_reconfig": {
+     "max": 12,
+     "min": 12,
+     "present": 1
+    },
+    "fullscreen_slot": {
+     "max": 9,
+     "min": 9,
+     "present": 1
+    },
+    "layout_stale_cache": {
+     "max": 32,
+     "min": 32,
+     "present": 1
+    },
+    "litter_noted": {
+     "max": 2,
+     "min": 2,
+     "present": 1
+    },
+    "pass_done": {
+     "max": 3,
+     "min": 3,
+     "present": 1
+    },
+    "pre_churn": {
+     "max": 4,
+     "min": 4,
+     "present": 1
+    },
+    "reconcile": {
+     "max": 2,
+     "min": 2,
+     "present": 1
+    },
+    "record": {
+     "max": 1,
+     "min": 1,
+     "present": 1
+    },
+    "record_aftercare": {
+     "max": 1,
+     "min": 1,
+     "present": 1
+    },
+    "record_arrival": {
+     "max": 1,
+     "min": 1,
+     "present": 1
+    },
+    "record_members": {
+     "max": 1,
+     "min": 1,
+     "present": 1
+    },
+    "resize_ignored_relocation": {
+     "max": 5,
+     "min": 5,
+     "present": 1
+    },
+    "settle": {
+     "max": 1,
+     "min": 1,
+     "present": 1
+    }
+   },
+   "invariants": {},
+   "labels": {
+    "pass_done:Away": 1,
+    "pass_done:Back": 1
+   },
+   "lat": {
+    "arrival_ms": [
+     592,
+     592
+    ],
+    "away_ms": [
+     523,
+     523
+    ],
+    "back_ms": [
+     595,
+     595
+    ],
+    "churn_ms": [
+     591,
+     591
+    ],
+    "reconcile_ms": [
+     594,
+     594
+    ],
+    "record_ms": [
+     473,
+     473
+    ],
+    "settle_ms": [
+     475,
+     475
+    ]
+   },
+   "mid_churn_writes": [
+    7,
+    7
+   ],
+   "observe": {
+    "PASS": 1
+   },
+   "observed": 1,
+   "runs": 1,
+   "secs": [
+    32.3,
+    32.3
+   ],
+   "verdicts": {
+    "PASS": 1
+   }
+  }
+ },
+ "display": "2147x1168",
+ "harness": "display-churn",
+ "recorded": "2026-11-22T12:16:11Z",
+ "runs": 1,
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}

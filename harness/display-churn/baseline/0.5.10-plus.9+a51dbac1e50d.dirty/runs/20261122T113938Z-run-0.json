@@ -1,0 +1,93 @@
+{
+ "cells": [
+  {
+   "acts": {
+    "display_churn_end": 3,
+    "display_reconfig": 12,
+    "fullscreen_slot": 9,
+    "layout_stale_cache": 32,
+    "litter_noted": 2,
+    "pass_done": 3,
+    "pre_churn": 4,
+    "reconcile": 2,
+    "record": 1,
+    "record_aftercare": 1,
+    "record_arrival": 1,
+    "record_members": 1,
+    "resize_ignored_relocation": 5,
+    "settle": 1
+   },
+   "detail": "",
+   "expect_missing": [],
+   "faults": [],
+   "invariant": "",
+   "lat": {
+    "arrival_ms": [
+     592
+    ],
+    "away_ms": [
+     523
+    ],
+    "back_ms": [
+     595,
+     476
+    ],
+    "churn_ms": [
+     591,
+     472,
+     460
+    ],
+    "reconcile_ms": [
+     594,
+     463
+    ],
+    "record_ms": [
+     473
+    ],
+    "settle_ms": [
+     475
+    ]
+   },
+   "mid_churn_writes": 7,
+   "mode": "spaces",
+   "new": true,
+   "observe": "PASS",
+   "rift_alive": true,
+   "scenario": "reaped-standin",
+   "secs": 32.3,
+   "seq": [
+    "record_arrival",
+    "reconcile",
+    "pass_done:Back",
+    "record_members",
+    "record",
+    "settle",
+    "pass_done:Away",
+    "reconcile",
+    "pass_done:Back",
+    "record_aftercare"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "meta": {
+  "cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "command": "run",
+  "displaced_windows": "spaces",
+  "displays": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "2 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "harness": "display-churn",
+  "load": "{ 1.37 1.96 2.23 }",
+  "rift_answering": true,
+  "rift_running": true,
+  "sa": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "scenarios": [
+   "reaped-standin"
+  ],
+  "started": "2026-11-22T11:39:38Z",
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "source": "/private/tmp/claude-501/-Users-eric--claude-spares-spare-Osdk5L/9f5a0d25-dc1c-4331-8e06-4aa4255458e2/scratchpad/runs/reaped-3.log"
+}
