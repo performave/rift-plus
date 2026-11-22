@@ -125,6 +125,73 @@ good proxy for "merges without argument":
   reasoning this codebase borrowed. Attribution is cheap to keep.
 - `7a59369b` reverts `6baa565a`; take both or neither.
 
+## Standing decision: keep the fork's display restoration
+
+Decided 2026-11-22, with upstream at v0.8.6 (262 commits past the v0.5.10
+sync; a trial merge gives 85 conflicted files and 388 hunks, and upstream
+needs Rust 1.100 to build). Revisit it at every sync, but the default is set.
+
+**Keep `display_record`, `display_archive`, `restore_display_layouts` and the
+arrival/departure pass. Do not replace them with upstream's display handling.**
+
+Upstream's model since v0.7 is shared ("global") workspaces: one numbered set
+for the whole machine, each workspace pinned to a display by UUID and to a home
+desktop by space id, redistributed by `balance_display_workspaces` whenever the
+display set changes. That is a cleaner anchor than per-desktop sets and worth
+moving toward. But it has no record of what a departing display took with it
+and no act of bringing it back. If the display returns on the same space id,
+the home-space pin re-attaches its workspaces; if macOS mints a new desktop,
+which it does for the LG every time and which macOS 27 makes routine by
+reaping desktops, the workspaces are simply rebalanced like any others.
+
+Upstream knows. Issue 633 ("Windows stay on built-in display after external
+monitor wakes from standby", v0.7.2, reproducible every time, new space id on
+every return) was closed *not planned* on 2026-11-08 with "switch to shared
+mode" as the answer, and the reporter never confirmed it helped. PR 634, a
+contributor's record-and-return fix that reads like a sketch of this fork's
+design, was closed unmerged on 2026-11-17. Sleep-related reports 588 and 589
+were closed completed without a confirmation in the thread.
+
+So at a merge: take upstream's UUID pinning, display rules and churn
+quarantine where they merge cleanly, and port the fork's record-and-return
+machinery onto them. Pin `virtual_workspaces.mode = "per_display"` unless the
+record logic has been checked under shared mode, since both want to own where
+a desktop's tree lives after an unplug. Drop this decision only if upstream
+lands a fix that survives a display returning on a new desktop; the test is
+the lock-screen standby cycle in issue 633, run in the VM battery.
+
+## Standing decision: take upstream's slot preservation
+
+Decided 2026-11-22, same day as the display decision above, and it goes the
+other way: **the fork adopts upstream's design for keeping a window's layout
+slot across minimize, Cmd+H hide and native fullscreen**, replacing
+`src/actor/reactor/fullscreen_slots.rs` and the minimize slot restore in
+`events/window.rs`.
+
+Upstream's `0677b05 feat: preserve window position across hides/minimizes/
+fullscreens (#647)` keeps the window's leaf in the tree and marks it
+non-participating (`window_participates` / `set_window_participation` on every
+layout system; bsp keeps an `inactive` set). The geometry pass skips leaves
+with no participating window, and splits whose children were all skipped, so
+the sibling takes the whole area and no empty tile is drawn. On return the bit
+flips and the window is back in its exact slot with its old ratios. One source
+of truth, the tree.
+
+The fork's approach removes the node, keeps a side snapshot, and re-matches it
+against a tree that may have moved, with a fallback that can drop the window
+into a neighbouring stack. Cmd+H has no slot restore at all, so hidden windows
+re-enter at the insertion point. Two sources that can drift is the class of
+bug behind this autumn's ghost tiles and limbo windows.
+
+It is a port of the idea, not of the diff: the commit is 20 files and 1,592
+insertions on upstream's reworked layout engine and will not cherry-pick onto
+v0.5.10. When porting, every fork feature that walks the tree must skip
+non-participating leaves or it will target invisible windows: tile halo,
+directional focus, drop targets, display archive and restore, and the ghost
+rule in `update_layout`. This changes what happens once rift has decided a
+window is gone for now; it does not decide that, so the ghost-tile tracking
+question stays open on its own.
+
 ## The workflows come too
 
 Easy to miss, because they are not conflicts and they do not fail until the

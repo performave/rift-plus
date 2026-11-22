@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# vm-exec [--push PATH]... SCRIPT [ARGS...] -- push a harness script (and any
+# files or directories it needs) into the guest and run it inside the Aqua
+# login session, streaming its log back and exiting with its exit status.
+#
+# This is `vm-run` generalised past chaos.py. Everything is pushed into
+# ~/rift-harness/harness/ in the guest, keeping each argument's basename, so a
+# script can `import chaos` (chaos.py is pushed alongside every time) and a
+# directory pushed with --push is reachable next to it. The script runs as a
+# throwaway LaunchAgent in gui/<uid>, because rift-cli resolves rift by mach
+# bootstrap lookup and an SSH session cannot reach it; the plist is deleted the
+# moment it is loaded, so a reboot never re-fires it.
+#
+#   scripts/vm-exec harness/foo/run.py --baseline     # push and run
+#   scripts/vm-exec --push harness/foo/lib harness/foo/run.py check
+#   HX_TIMEOUT=3600 scripts/vm-exec harness/foo/soak.py
+#
+# A .py runs under /usr/bin/python3 (3.9 in the guest), a .sh under bash, and
+# anything else is executed directly. One harness at a time: the guest has one
+# rift and one display set, so two scripts driving it at once measure each
+# other. The lock is advisory and names the holder.
+set -uo pipefail
+SC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="${RIFT_REPO:-$(cd "$SC/.." && pwd)}"
+HOSTSPEC="${RIFT_VM_USER:-vm}@${RIFT_VM_IP:-192.168.64.6}"
+SSHOPTS=(-i "$HOME/.ssh/id_rift_vm" -o IdentitiesOnly=yes
+         -o UserKnownHostsFile="$HOME/.ssh/known_hosts_rift_vm"
+         -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=10)
+
+PUSH=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --push) PUSH+=("$2"); shift 2 ;;
+        --) shift; break ;;
+        -*) echo "vm-exec: unknown option $1" >&2; exit 2 ;;
+        *) break ;;
+    esac
+done
+[[ $# -ge 1 ]] || { echo "usage: vm-exec [--push PATH]... SCRIPT [ARGS...]" >&2; exit 2; }
+SCRIPT="$1"; shift
+[[ -f "$SCRIPT" ]] || { echo "vm-exec: $SCRIPT is not a file" >&2; exit 2; }
+
+LOCK=/tmp/rift-vm-exec.lock
+if ! mkdir "$LOCK" 2>/dev/null; then
+    echo "  refusing to run: another vm-exec holds $LOCK ($(cat "$LOCK/who" 2>/dev/null))" >&2
+    echo "  wait for it, or remove the directory if it is stale" >&2
+    exit 2
+fi
+echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
+trap 'rm -rf "$LOCK"' EXIT
+
+GUEST_DIR="rift-harness/harness"
+# rsync keeps directories recursive and prunes files that were removed locally,
+# so a renamed module does not linger in the guest and shadow its replacement.
+PUSH+=("$SCRIPT" "$REPO/scripts/chaos.py")
+for p in "${PUSH[@]}"; do
+    [[ -e "$p" ]] || { echo "vm-exec: nothing at $p" >&2; exit 2; }
+    if [[ -d "$p" ]]; then
+        rsync -az --delete -e "ssh ${SSHOPTS[*]}" "${p%/}/" "$HOSTSPEC:$GUEST_DIR/$(basename "${p%/}")/" \
+            || { echo "vm-exec: could not push $p" >&2; exit 3; }
+    else
+        rsync -az -e "ssh ${SSHOPTS[*]}" "$p" "$HOSTSPEC:$GUEST_DIR/" \
+            || { echo "vm-exec: could not push $p" >&2; exit 3; }
+    fi
+done
+
+BASE="$(basename "$SCRIPT")"
+LABEL="hx-$(printf '%s' "${BASE%.*}" | tr -c 'a-zA-Z0-9' '-')"
+LOG="/tmp/$LABEL.log"
+case "$BASE" in
+    *.py) RUNNER="/usr/bin/python3 /Users/${RIFT_VM_USER:-vm}/$GUEST_DIR/$BASE" ;;
+    *.sh) RUNNER="/bin/bash /Users/${RIFT_VM_USER:-vm}/$GUEST_DIR/$BASE" ;;
+    *)    RUNNER="/Users/${RIFT_VM_USER:-vm}/$GUEST_DIR/$BASE" ;;
+esac
+# Arguments go through the plist as one shell string; quote each for the
+# guest's bash so spaces and JSON survive.
+ARGS=""
+for a in "$@"; do ARGS+=" $(printf '%q' "$a")"; done
+
+"$SC/vm-ssh" "U=\$(id -u)
+mkdir -p ~/$GUEST_DIR
+launchctl bootout gui/\$U/$LABEL 2>/dev/null
+rm -f ~/Library/LaunchAgents/$LABEL.plist
+: > $LOG
+cat > ~/Library/LaunchAgents/$LABEL.plist <<PLIST
+<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<plist version=\"1.0\"><dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/bash</string><string>-lc</string>
+    <string>cd ~/$GUEST_DIR && $RUNNER$ARGS</string>
+  </array>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><false/>
+  <key>AbandonProcessGroup</key><true/>
+  <key>StandardOutPath</key><string>$LOG</string>
+  <key>StandardErrorPath</key><string>$LOG</string>
+</dict></plist>
+PLIST
+launchctl bootstrap gui/\$U ~/Library/LaunchAgents/$LABEL.plist
+rm -f ~/Library/LaunchAgents/$LABEL.plist" || exit 3
+
+DEADLINE=$(( SECONDS + ${HX_TIMEOUT:-1800} ))
+SEEN=0; STATUS=124
+while (( SECONDS < DEADLINE )); do
+    OUT="$("$SC/vm-ssh" "cat $LOG 2>/dev/null; echo '---MARK---'; launchctl print gui/\$(id -u)/$LABEL 2>/dev/null | grep -E '^\s*(state|last exit code) = '")"
+    BODY="${OUT%%---MARK---*}"
+    STATE="${OUT##*---MARK---}"
+    NEW="$(printf '%s' "$BODY" | tail -n +$((SEEN + 1)))"
+    if [[ -n "$NEW" ]]; then
+        printf '%s\n' "$NEW"
+        SEEN=$(printf '%s' "$BODY" | wc -l | tr -d ' ')
+    fi
+    if [[ "$STATE" == *"not running"* ]]; then
+        CODE="$(printf '%s' "$STATE" | sed -nE 's/.*last exit code = ([0-9]+).*/\1/p' | head -1)"
+        STATUS="${CODE:-0}"
+        break
+    fi
+    sleep 3
+done
+"$SC/vm-ssh" "launchctl bootout gui/\$(id -u)/$LABEL 2>/dev/null" >/dev/null 2>&1
+(( STATUS == 124 )) && echo "vm-exec: timed out after ${HX_TIMEOUT:-1800}s; the job may still be running in the guest" >&2
+exit "$STATUS"
