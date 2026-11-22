@@ -439,6 +439,11 @@ def ev_kind(body):
     return "?"
 
 
+# `--keep-traces DIR`: the flight-recorder dumps a run reads are moved to DIR
+# in the guest instead of deleted, for reading a failure by hand.
+KEEP_TRACES = None
+
+
 class Trace:
     """One flight-recorder dump, parsed, with the ring's clock tied to the wall
     clock. The ring is always on and is a ring: it is sliced by time, never by
@@ -493,6 +498,15 @@ class Trace:
                         continue
                     if floor is None or o.get("ms", 0) >= floor:
                         self.outs.append(o)
+        if KEEP_TRACES:
+            # Kept for reading by hand: one file per dump, in the guest.
+            kept = os.path.join(KEEP_TRACES, f"{int(time.time() * 1000)}-{os.path.basename(path)}")
+            try:
+                os.makedirs(KEEP_TRACES, exist_ok=True)
+                os.replace(path, kept)
+            except OSError:
+                pass
+            return
         try:
             os.remove(path)
         except OSError:
@@ -2568,12 +2582,16 @@ def main():
     modes.add_argument("--judge", metavar="LOG")
     modes.add_argument("--list", action="store_true")
     ap.add_argument("--only", help="comma-separated scenarios")
+    ap.add_argument("--keep-traces", metavar="DIR",
+                    help="keep the flight-recorder dumps in DIR in the guest instead of deleting them")
     ap.add_argument("--against", help="baseline directory name to check against")
     ap.add_argument("--faults", action="store_true",
                     help="with --check or --baseline: run the live selftest's injected faults "
                          "afterwards, in the same locked run")
     args = ap.parse_args()
     only = set(args.only.split(",")) if args.only else None
+    global KEEP_TRACES
+    KEEP_TRACES = args.keep_traces
 
     if args.list:
         for name, dr, doc, _ in SCENARIOS:
