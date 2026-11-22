@@ -9,11 +9,13 @@ use std::sync::{Arc, Mutex};
 use objc2_core_foundation::{CGPoint, CGRect};
 
 use crate::actor::app::WindowId;
-use crate::common::config::{DragDropSettings, MouseAction, MouseDropAction};
+#[cfg(test)]
+use crate::common::config::MouseAction;
+use crate::common::config::{DragDropSettings, MouseDragAction, MouseDropAction};
 use crate::layout_engine::{Direction, WindowDropAction};
 pub use crate::model::drag::{
     DragCancel, DragCommit, DragKind, DragScene, DragSceneTarget, DragSource, DropIntent,
-    DropTarget, DropZone,
+    DropTarget, DropZone, ResizeEdges,
 };
 use crate::sys::geometry::SameAs;
 use crate::sys::screen::SpaceId;
@@ -51,6 +53,14 @@ impl DragMotionPublisher {
         !self.0.wake_queued.swap(true, Ordering::AcqRel)
     }
 
+    /// Keep a sample without asking for a wake: the next wake, or the
+    /// release's, carries it. How the tap paces a captured drag's updates to
+    /// one every `MODIFIER_DRAG_INTERVAL` without losing any movement, since
+    /// every sample is a position rather than a step (DR-22).
+    pub fn store(&self, motion: DragMotion) {
+        *self.0.latest.lock().expect("drag motion mutex poisoned") = Some(motion);
+    }
+
     /// Consume the newest sample and re-arm publication atomically with respect
     /// to the value mutex, so a concurrent publication cannot be stranded.
     pub fn take_latest(&self) -> Option<DragMotion> {
@@ -73,6 +83,10 @@ pub struct Session {
     target: TargetState,
     unavailable: Vec<(WindowId, DropZone, WindowDropAction)>,
     pub kind: DragKind,
+    /// For a rift-driven resize, the frame the last update handed on. Which
+    /// edges an update moved is read against it, not against the window's
+    /// report, which trails the write (DR-18).
+    applied: CGRect,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -109,6 +123,7 @@ impl Session {
         kind: DragKind,
     ) -> Self {
         Self {
+            applied: source.origin_frame,
             source,
             button,
             pointer,
@@ -147,6 +162,10 @@ impl DragActor {
 
     pub fn preview_target(&self) -> Option<DropTarget> {
         let session = self.session()?;
+        // A resize is not a drop, wherever it leaves the pointer (UI-02).
+        if session.kind.resize_edges().is_some() {
+            return None;
+        }
         if let Some(target) = session.target.validated() {
             return (session.source.tiled || target.intent.action == WindowDropAction::Stack)
                 .then_some(target);
@@ -172,6 +191,11 @@ impl DragActor {
     pub fn intent(&self) -> Option<DropIntent> { self.session()?.target.intent() }
 
     pub fn kind(&self) -> Option<DragKind> { self.session().map(|session| session.kind) }
+
+    /// Where the pointer is, and where the press that began the drag was.
+    pub fn pointer(&self) -> Option<(CGPoint, CGPoint)> {
+        self.session().map(|session| (session.pointer, session.anchor_point))
+    }
 
     /// Update reactor-resolved space membership and invalidate destination state.
     pub fn update_current_space(&mut self, current_space: Option<SpaceId>) -> bool {
@@ -309,17 +333,37 @@ impl DragActor {
         source: DragSource,
         button: MouseButton,
         point: CGPoint,
-        action: MouseAction,
+        action: impl Into<MouseDragAction>,
         scene: DragScene,
     ) {
         if self.is_active() {
             return;
         }
-        let kind = match action {
-            MouseAction::Move => DragKind::ModifierMove,
-            MouseAction::None => return,
+        let kind = match action.into() {
+            MouseDragAction::Move => DragKind::ModifierMove,
+            MouseDragAction::Resize => {
+                DragKind::ModifierResize(ResizeEdges::from_press(source.origin_frame, point))
+            }
+            MouseDragAction::None => return,
         };
         self.session = Some(Session::new(source, button, point, scene, kind));
+    }
+
+    /// A rift-driven resize moving `edges`, for a modifier press whose edges
+    /// the reactor has turned where one cannot move (DR-19) or a grab of a
+    /// tile boundary (DR-23). It has no drop targets.
+    pub fn begin_resize(
+        &mut self,
+        source: DragSource,
+        button: MouseButton,
+        point: CGPoint,
+        edges: ResizeEdges,
+    ) {
+        if self.is_active() {
+            return;
+        }
+        let kind = DragKind::ModifierResize(edges);
+        self.session = Some(Session::new(source, button, point, DragScene::default(), kind));
     }
 
     pub fn motion(&mut self, motion: DragMotion) -> bool {
@@ -329,9 +373,11 @@ impl DragActor {
         let home_preview_changed = contains(session.source.origin_frame, session.pointer, 0.0)
             != contains(session.source.origin_frame, motion.point, 0.0);
         session.pointer = motion.point;
+        // Measured from the press, against the frame captured then, so a
+        // long drag cannot drift from the cursor (DR-16).
+        let dx = motion.point.x - session.anchor_point.x;
+        let dy = motion.point.y - session.anchor_point.y;
         if session.kind == DragKind::ModifierMove {
-            let dx = motion.point.x - session.anchor_point.x;
-            let dy = motion.point.y - session.anchor_point.y;
             session.source.last_frame = CGRect::new(
                 CGPoint::new(
                     session.source.origin_frame.origin.x + dx,
@@ -339,9 +385,12 @@ impl DragActor {
                 ),
                 session.source.origin_frame.size,
             );
+        } else if let Some(edges) = session.kind.resize_edges() {
+            session.source.last_frame = edges.apply(session.source.origin_frame, dx, dy);
         }
         let next = if !self.settings.enabled
             || session.kind == DragKind::NativeResize
+            || session.kind.resize_edges().is_some()
             || !session.source.tiled
             || session.source.origin_space != session.source.current_space
         {
@@ -373,6 +422,20 @@ impl DragActor {
             .then_some((session.source.window, session.source.last_frame))
     }
 
+    /// A rift-driven resize's next step: the window, the frame the last step
+    /// handed on and the one the pointer asks for now. `None` when nothing
+    /// changed since, or when this is no resize.
+    pub fn resize_update(&mut self) -> Option<(WindowId, CGRect, CGRect)> {
+        let session = self.session.as_mut()?;
+        session.kind.resize_edges()?;
+        let (from, to) = (session.applied, session.source.last_frame);
+        if from.same_as(to) {
+            return None;
+        }
+        session.applied = to;
+        Some((session.source.window, from, to))
+    }
+
     pub fn owns_button(&self, button: MouseButton) -> bool {
         self.session().is_some_and(|session| session.button == button)
     }
@@ -385,6 +448,7 @@ impl DragActor {
         Some(DragCommit {
             source: session.source,
             target: session.target.validated(),
+            pointer: session.pointer,
         })
     }
 

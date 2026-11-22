@@ -505,7 +505,11 @@ impl LegacyReader {
                 Ok(Recorded::Event(Event::ModifierMouseDown {
                     button: crate::actor::drag::MouseButton::Left,
                     point: at,
-                    action: crate::common::config::MouseAction::Move,
+                    action: crate::common::config::MouseDragAction::Move,
+                    window: fields
+                        .get("window")
+                        .and_then(Value::as_u64)
+                        .map(|id| WindowServerId::new(id as u32)),
                 }))
             }
             "MouseModifierDrag" => match self.modifier_drag {

@@ -1102,6 +1102,11 @@ impl AnimationManager {
         };
         anim.display = screen.id.as_u32();
         let mut any_frame_changed = camera;
+        let rift_resizing = reactor
+            .drag_manager
+            .actor
+            .kind()
+            .is_some_and(|kind| kind.resize_edges().is_some());
 
         for &(wid, target_frame) in layout {
             if presented.contains(&wid) {
@@ -1135,6 +1140,19 @@ impl AnimationManager {
             let unverified = reactor.state.windows.frame_needs_reasserting(wid);
             note_resend_if_unanswered(wid, write, target_frame);
             if write.covers(target_frame, current_frame) && !unverified {
+                continue;
+            }
+            // While rift resizes from the pointer, one write in flight per
+            // window. The drag writes every 8ms, and an app that applies
+            // twenty frames a second builds a queue that outlives the gesture:
+            // the window goes on moving after the pointer has stopped and lands
+            // wherever the backlog runs out. Nothing is lost by waiting: the
+            // drag sends a fresher frame in another 8ms, and the arrange after
+            // the release is no drag update, so the final frame always goes
+            // out (DR-21, `7445cc0`).
+            if rift_resizing && write.target().is_some_and(|pending| !pending.same_as(target_frame))
+            {
+                crate::sys::trace::act("layout_skip", &(wid.idx.get(), "write still outstanding"));
                 continue;
             }
             if unverified {

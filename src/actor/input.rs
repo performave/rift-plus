@@ -14,7 +14,7 @@ use objc2_core_graphics::{
     CGEventSourceStateID, CGEventTapLocation as CGTapLoc, CGEventTapOptions as CGTapOpt,
     CGEventTapProxy, CGEventType,
 };
-use tracing::{debug, error, trace, warn};
+use tracing::{debug, error, info, trace, warn};
 
 use super::reactor::{self, Event};
 use crate::actor;
@@ -23,7 +23,7 @@ use crate::actor::wm_controller::{self, WmCommand, WmEvent};
 use crate::common::collections::{HashMap, HashSet};
 use crate::common::config::{
     BindingModeSpecs, Config, DragDropSettings, HorizontalMouseWarp, MissionControlSettings,
-    MouseAction, MouseModifier, OverviewCommand,
+    MouseAction, MouseDragAction, MouseDragButton, MouseModifier, MouseSettings, OverviewCommand,
 };
 use crate::sys::event::{self, Hotkey, KeyCode};
 use crate::sys::hotkey::{
@@ -32,6 +32,7 @@ use crate::sys::hotkey::{
 };
 use crate::sys::screen::{CoordinateConverter, SpaceId};
 use crate::sys::timer::Timer;
+use crate::sys::window_server::WindowServerId;
 use crate::sys::{gesture, power, window_server};
 
 const MOUSE_MOVE_MIN_INTERVAL_NS_NORMAL: u64 = 16_000_000; // 16ms ~= 62 Hz
@@ -43,6 +44,27 @@ const BUTTON_MASK: CGEventMask = 0x1E;
 /// `LeftMouseDragged` and `RightMouseDragged`, which the fork's gestures are
 /// driven by (DR-24).
 const DRAG_MASK: CGEventMask = 0xC0;
+
+/// Minimum gap between the wakes a captured drag sends the reactor (DR-22).
+///
+/// The tap sees drag events at the pointer's full report rate, and each
+/// update lays out the workspace. yabai's 68ms was slow enough for the
+/// reactor to keep up, at the cost of a visibly stepped 15Hz gesture. The
+/// publisher keeps only the newest position and never queues a second wake,
+/// so an update the reactor cannot keep up with is replaced rather than
+/// queued and the gesture clocks itself; what is left to limit is how often
+/// the reactor is asked to arrange. No movement is lost in between: every
+/// sample is a position measured against the press, and the newest one is
+/// always the one handled.
+const MODIFIER_DRAG_INTERVAL: Duration = Duration::from_millis(8);
+
+/// How far a press on a float's grab strip has to travel before rift takes
+/// the drag over from the app (DR-13); short of it, it is a click.
+const TAKEOVER_THRESHOLD: f64 = 12.0;
+
+/// The strip along a float's top that counts as its grab strip (title or tab
+/// bar), for the takeover.
+pub(crate) const FLOAT_STRIP_HEIGHT: f64 = 44.0;
 
 #[derive(Debug)]
 pub enum Request {
@@ -66,6 +88,12 @@ pub enum Request {
     SetLowPowerMode(bool),
     SetMissionControlActive(bool, Vec<CGRect>),
     ReleaseMissionControl,
+    /// The grab strips (title or tab bars) of the floating windows, for the
+    /// plain-drag takeover (DR-13): `(window server id, pid, strip)`.
+    SetFloatDragStrips(Vec<(u32, i32, CGRect)>),
+    /// Where the tiled windows are, for the edge-resize hit test (DR-23):
+    /// `(window server id, pid, frame)`.
+    SetTileFrames(Vec<(u32, i32, CGRect)>),
 }
 
 // The IPC acknowledgement is sent only after this store. The input tap therefore
@@ -113,6 +141,16 @@ pub struct Input {
     warp_screens: RefCell<Vec<CGRect>>,
     mouse_focus_publisher: reactor::MouseFocusPublisher,
     drag_motion_publisher: crate::actor::drag::DragMotionPublisher,
+    /// When a captured drag last woke the reactor (`MODIFIER_DRAG_INTERVAL`).
+    captured_motion_woke: Cell<Option<std::time::Instant>>,
+    /// See `Request::SetFloatDragStrips`.
+    float_strips: RefCell<Vec<(u32, i32, CGRect)>>,
+    /// See `Request::SetTileFrames`.
+    tile_frames: RefCell<Vec<(u32, i32, CGRect)>>,
+    /// A press that landed on a float's grab strip: `(down point, window
+    /// server id, pid)`. It becomes a takeover once the pointer has moved
+    /// past `TAKEOVER_THRESHOLD`, and is forgotten at the release (a click).
+    pending_float_grab: Cell<Option<(CGPoint, u32, i32)>>,
     native_motion_active: Arc<AtomicBool>,
     gesture_control: super::gesture::Control,
     gesture_filter: RefCell<gesture::Filter>,
@@ -152,6 +190,10 @@ struct State {
     layout_mode_by_space: HashMap<SpaceId, crate::common::config::LayoutMode>,
     mouse_features_enabled: bool,
     mouse_settings: DragDropSettings,
+    /// The fork's `[settings.mouse]`: modifier drags matched exactly, move or
+    /// resize on either button, the tile-edge grab and the float-strip
+    /// takeover (decision 8).
+    mouse: MouseSettings,
     captured_button: Option<crate::actor::drag::MouseButton>,
     gesture_settings: super::gesture::Settings,
 }
@@ -174,6 +216,7 @@ impl Default for State {
             layout_mode_by_space: HashMap::default(),
             mouse_features_enabled: false,
             mouse_settings: DragDropSettings::default(),
+            mouse: MouseSettings::default(),
             captured_button: None,
             gesture_settings: super::gesture::Settings::new(&Config::default()),
         }
@@ -361,6 +404,7 @@ impl Input {
         state.focus_follows_mouse_config_enabled = config.settings.focus_follows_mouse;
         state.mouse_features_enabled = config.settings.drag_drop.enabled;
         state.mouse_settings = config.settings.drag_drop;
+        state.mouse = config.settings.mouse;
         state.disable_hotkey_active = disable_hotkey
             .as_ref()
             .map(|target| state.compute_disable_hotkey_active(target))
@@ -388,6 +432,10 @@ impl Input {
             warp_screens: RefCell::new(Vec::new()),
             mouse_focus_publisher: reactor::MouseFocusPublisher::default(),
             drag_motion_publisher: crate::actor::drag::DragMotionPublisher::default(),
+            captured_motion_woke: Cell::new(None),
+            float_strips: RefCell::new(Vec::new()),
+            tile_frames: RefCell::new(Vec::new()),
+            pending_float_grab: Cell::new(None),
             native_motion_active,
             gesture_control,
             gesture_filter: RefCell::new(gesture::Filter::default()),
@@ -579,6 +627,7 @@ impl Input {
                 state.converter = converter;
             }
             Request::SetEventProcessing(enabled) => {
+                self.pending_float_grab.set(None);
                 if state.captured_button.take().is_some() {
                     self.events_tx.send(Event::DragCancel);
                 }
@@ -623,7 +672,9 @@ impl Input {
                 }
                 let cancel_captured_drag = state.captured_button.is_some()
                     && (!new_config.settings.drag_drop.enabled
-                        || new_config.settings.drag_drop != state.mouse_settings);
+                        || new_config.settings.drag_drop != state.mouse_settings
+                        || new_config.settings.mouse != state.mouse);
+                self.pending_float_grab.set(None);
                 if cancel_captured_drag {
                     state.captured_button = None;
                     self.events_tx.send(Event::DragCancel);
@@ -650,6 +701,7 @@ impl Input {
                     }
                     state.mouse_features_enabled = mouse_features_enabled;
                     state.mouse_settings = new_config.settings.drag_drop;
+                    state.mouse = new_config.settings.mouse;
                     let prev_active = state.disable_hotkey_active;
                     state.disable_hotkey_active = self
                         .disable_hotkey
@@ -675,6 +727,8 @@ impl Input {
                 }
                 should_rebuild_mask = true;
             }
+            Request::SetFloatDragStrips(strips) => *self.float_strips.borrow_mut() = strips,
+            Request::SetTileFrames(frames) => *self.tile_frames.borrow_mut() = frames,
             Request::LayoutModesChanged(modes) => {
                 state.layout_mode_by_space.clear();
                 for (space, mode) in modes {
@@ -742,6 +796,7 @@ impl Input {
         let mut state = self.state.borrow_mut();
         self.reset_gestures();
         state.captured_button = None;
+        self.pending_float_grab.set(None);
         self.events_tx.send(Event::DragCancel);
         let flags = CGEventSource::flags_state(CGEventSourceStateID::HIDSystemState);
         debug!(?flags, "Event tap was re-enabled; reconciling pressed keys");
@@ -931,10 +986,16 @@ impl Input {
                 let point = self
                     .maybe_horizontal_mouse_warp(event)
                     .unwrap_or_else(|| CGEvent::location(Some(event)));
+                if button == crate::actor::drag::MouseButton::Left
+                    && self.maybe_begin_float_takeover(point)
+                {
+                    return false;
+                }
                 let captured = self.state.borrow().captured_button == Some(button);
-                if captured
-                    || (button == crate::actor::drag::MouseButton::Left
-                        && self.native_motion_active.load(Ordering::Acquire))
+                if captured {
+                    self.publish_captured_motion(point, false);
+                } else if button == crate::actor::drag::MouseButton::Left
+                    && self.native_motion_active.load(Ordering::Acquire)
                 {
                     let publisher = &self.drag_motion_publisher;
                     if publisher.publish(crate::actor::drag::DragMotion { point }) {
@@ -965,6 +1026,41 @@ impl Input {
                 } else {
                     crate::actor::drag::MouseButton::Right
                 };
+                let point = CGEvent::location(Some(event));
+                let flags = CGEvent::flags(Some(event));
+                self.pending_float_grab.set(None);
+                // The fork's modifier drags claim the whole gesture, so the
+                // press must not reach the application: otherwise it sees a
+                // click (and often a focus or selection change) under every
+                // drag. The window is resolved once, here, and held for the
+                // gesture (DR-15).
+                if let Some(action) = fork_modifier_drag(&state, button, flags) {
+                    // The under-pointer field is populated for left-button
+                    // events but comes back empty for right-button ones,
+                    // which is why a right-drag looked like it was never
+                    // captured at all: ask the window server instead.
+                    match mouse_window_hint(event).or_else(window_server::window_under_cursor) {
+                        Some(window) => {
+                            info!(?button, ?action, ?window, "Modifier drag: beginning");
+                            state.captured_button = Some(button);
+                            self.captured_motion_woke.set(None);
+                            self.events_tx.send(Event::ModifierMouseDown {
+                                button,
+                                point,
+                                action,
+                                window: Some(window),
+                            });
+                            return false;
+                        }
+                        None => info!(
+                            ?button,
+                            "Modifier drag: nothing under the pointer that the window server \
+                             will name; no drag started"
+                        ),
+                    }
+                }
+                // Upstream's own `[settings.drag_drop]` binding, off by default
+                // in this fork (decision 8), with upstream's matching.
                 let action = if button == crate::actor::drag::MouseButton::Left {
                     state.mouse_settings.action1
                 } else {
@@ -973,18 +1069,60 @@ impl Input {
                 if state.event_processing_enabled
                     && state.mouse_features_enabled
                     && action != MouseAction::None
-                    && mouse_modifier_held(
-                        state.mouse_settings.modifier,
-                        CGEvent::flags(Some(event)),
-                    )
+                    && mouse_modifier_held(state.mouse_settings.modifier, flags)
                 {
                     state.captured_button = Some(button);
+                    self.captured_motion_woke.set(None);
                     self.events_tx.send(Event::ModifierMouseDown {
                         button,
-                        point: CGEvent::location(Some(event)),
-                        action,
+                        point,
+                        action: action.into(),
+                        window: None,
                     });
                     return false;
+                }
+                if button != crate::actor::drag::MouseButton::Left
+                    || !state.event_processing_enabled
+                {
+                    return true;
+                }
+                // A press on the boundary between two tiles: rift takes the
+                // whole gesture, swallowed outright rather than deferred to a
+                // drag threshold, or the app would start its own edge resize
+                // on the press and fight the layout for the length of the
+                // drag (DR-23). The settings are passed in: this arm already
+                // holds the state mutably, and borrowing it again panicked
+                // the input thread on the first click.
+                if let Some((wsid, horizontal, vertical)) =
+                    tile_edge_at(&self.tile_frames.borrow(), point, &state.mouse)
+                {
+                    debug!(wsid, ?horizontal, ?vertical, "grabbing a tile edge");
+                    state.captured_button = Some(button);
+                    self.captured_motion_woke.set(None);
+                    self.events_tx.send(Event::EdgeMouseDown {
+                        window: WindowServerId::new(wsid),
+                        point,
+                        horizontal,
+                        vertical,
+                    });
+                    return false;
+                }
+                // A press on a float's grab strip is remembered, and reaches
+                // the app: it is a click until it travels (DR-13). The window
+                // under the point comes from the window server, because the
+                // strips alone ignore which float is in front.
+                if state.mouse.takeover_float_drags
+                    && let Some(wsid) =
+                        mouse_window_hint(event).or_else(window_server::window_under_cursor)
+                    && let Some(&(id, pid, _)) =
+                        self.float_strips.borrow().iter().find(|(id, ..)| *id == wsid.as_u32())
+                    && let Some(frame) = window_server::live_window_frame(wsid)
+                    && point.x >= frame.origin.x
+                    && point.x < frame.origin.x + frame.size.width
+                    && point.y >= frame.origin.y
+                    && point.y < frame.origin.y + FLOAT_STRIP_HEIGHT.min(frame.size.height)
+                {
+                    self.pending_float_grab.set(Some((point, id, pid)));
                 }
                 true
             }
@@ -1007,6 +1145,16 @@ impl Input {
                     crate::actor::drag::MouseButton::Right
                 };
                 let captured = self.state.borrow().captured_button == Some(button);
+                // A release before the takeover threshold was a click, and the
+                // app already has it.
+                self.pending_float_grab.set(None);
+                if captured {
+                    // The gesture's last position reaches the reactor before
+                    // the release does, never paced away: the reactor ends the
+                    // drag at the release, and a position after it would find
+                    // no drag to apply it to (DR-21).
+                    self.publish_captured_motion(CGEvent::location(Some(event)), true);
+                }
                 // Native AX moves/resizes acquire drag state even with drag/drop disabled.
                 // Always deliver releases so that state cannot keep layout writes blocked.
                 self.events_tx.send(Event::MouseUp(button));
@@ -1017,6 +1165,60 @@ impl Input {
             }
             _ => true,
         }
+    }
+
+    /// Hands a captured drag's pointer to the reactor, waking it at most once
+    /// every `MODIFIER_DRAG_INTERVAL`; a sample in between is kept for the
+    /// next wake. `last` is the release, which always goes.
+    fn publish_captured_motion(&self, point: CGPoint, last: bool) {
+        let publisher = &self.drag_motion_publisher;
+        let motion = crate::actor::drag::DragMotion { point };
+        let due = last
+            || self
+                .captured_motion_woke
+                .get()
+                .is_none_or(|at| at.elapsed() >= MODIFIER_DRAG_INTERVAL);
+        if !due {
+            publisher.store(motion);
+            return;
+        }
+        if publisher.publish(motion) {
+            self.events_tx.send(Event::DragMotionPending(publisher.clone()));
+            self.captured_motion_woke.set(Some(std::time::Instant::now()));
+        }
+    }
+
+    /// Turns a pending float-strip grab into a rift-driven move once the
+    /// pointer has travelled past the click threshold (DR-13).
+    ///
+    /// The app keeps the press as a completed click -- a synthetic release
+    /// is posted at the press point -- and never sees the drag; rift moves
+    /// the window through the modifier-drag machinery. An app that animates
+    /// its own drag (Warp's tab bar) otherwise fights macOS over the display
+    /// seam -- the vibrating, snapping drag -- while rift's moves cross it
+    /// cleanly.
+    fn maybe_begin_float_takeover(&self, point: CGPoint) -> bool {
+        let Some((down, wsid, pid)) = self.pending_float_grab.get() else {
+            return false;
+        };
+        if (point.x - down.x).abs() + (point.y - down.y).abs() < TAKEOVER_THRESHOLD {
+            return false;
+        }
+        self.pending_float_grab.set(None);
+        debug!(wsid, ?down, "taking over a float drag from its grab strip");
+        let _ = event::post_synthetic_left_mouse_up(pid, down);
+        self.state.borrow_mut().captured_button = Some(crate::actor::drag::MouseButton::Left);
+        self.captured_motion_woke.set(None);
+        self.events_tx.send(Event::ModifierMouseDown {
+            button: crate::actor::drag::MouseButton::Left,
+            point: down,
+            action: MouseDragAction::Move,
+            window: Some(WindowServerId::new(wsid)),
+        });
+        // The movement already made, so the window catches up to the pointer
+        // instead of starting from the press point.
+        self.publish_captured_motion(point, true);
+        true
     }
 
     fn finish_overview_hotkey(&self) {
@@ -1564,6 +1766,127 @@ fn mouse_modifier_held(modifier: MouseModifier, flags: CGEventFlags) -> bool {
             }
         }
     }
+}
+
+/// The `[settings.mouse]` action this press starts, if it is one.
+///
+/// The held modifiers must match the configured set exactly. A subset would
+/// fire on a bare click; a superset would steal, say, Cmd+Alt+click from the
+/// application underneath (DR-15). The ways a press can fail to start a drag
+/// are one symptom from the outside -- the gesture sometimes does nothing --
+/// so each is said at INFO; a press is rare enough to say something about.
+fn fork_modifier_drag(
+    state: &State,
+    button: crate::actor::drag::MouseButton,
+    flags: CGEventFlags,
+) -> Option<MouseDragAction> {
+    let modifier = state.mouse.modifier?.0;
+    let held = modifiers_from_flags(flags);
+    if held != modifier {
+        if held != Modifiers::empty() {
+            info!(
+                ?held,
+                want = ?modifier,
+                "Modifier drag: held modifiers do not match the configured set"
+            );
+        }
+        return None;
+    }
+    if !state.event_processing_enabled {
+        info!("Modifier drag: event processing is disabled; no drag started");
+        return None;
+    }
+    let button = match button {
+        crate::actor::drag::MouseButton::Left => MouseDragButton::Left,
+        crate::actor::drag::MouseButton::Right => MouseDragButton::Right,
+    };
+    let Some((_, action)) = state.mouse.action_for(button) else {
+        info!(
+            ?button,
+            "Modifier drag: no action configured for this button; no drag started"
+        );
+        return None;
+    };
+    Some(action)
+}
+
+/// The window the event says is under the pointer, which the window server
+/// fills in for left-button events.
+#[inline]
+fn mouse_window_hint(event: &CGEvent) -> Option<WindowServerId> {
+    let field_value =
+        CGEvent::integer_value_field(Some(event), CGEventField::MouseEventWindowUnderMousePointer);
+    u32::try_from(field_value).ok().filter(|id| *id != 0).map(WindowServerId::new)
+}
+
+/// Which tile edge, if any, a press grabbed: the window and the edges to
+/// move, `Some(true)` on an axis for the near edge (left, top), `Some(false)`
+/// for the far one, `None` for an axis not dragged. A press near a corner
+/// grabs both.
+///
+/// Only *interior* boundaries count, ones with another tile across the
+/// gutter. The outer rim of the layout has nothing to trade space with, so
+/// grabbing it would only swallow the app's own edge resize. The press is
+/// tested against the frames the reactor pushed, because with inner gaps the
+/// press that grabs a boundary usually lands in the gutter, inside neither
+/// window.
+fn tile_edge_at(
+    frames: &[(u32, i32, CGRect)],
+    loc: CGPoint,
+    mouse: &MouseSettings,
+) -> Option<(u32, Option<bool>, Option<bool>)> {
+    if !mouse.edge_resize {
+        return None;
+    }
+    let tol = mouse.edge_grab_px;
+    // A boundary is interior when some other tile's opposite edge sits across
+    // the gutter from it. The gutter is whatever the inner gap is, so rather
+    // than read the config here, accept any neighbour within a generous span:
+    // a false negative only means the drag is left to the app.
+    const NEIGHBOUR_SPAN: f64 = 64.0;
+    let faces = |a: f64, b: f64| (a - b).abs() <= NEIGHBOUR_SPAN;
+
+    for &(wsid, _, f) in frames {
+        let (l, r) = (f.origin.x, f.origin.x + f.size.width);
+        let (t, b) = (f.origin.y, f.origin.y + f.size.height);
+        // The pointer has to be beside the window on the other axis, or every
+        // press in a distant corner of the screen would match.
+        let within_y = loc.y >= t - tol && loc.y <= b + tol;
+        let within_x = loc.x >= l - tol && loc.x <= r + tol;
+
+        let mut horizontal = None;
+        if within_y {
+            if (loc.x - l).abs() <= tol
+                && frames.iter().any(|&(o, _, g)| o != wsid && faces(g.origin.x + g.size.width, l))
+            {
+                horizontal = Some(true);
+            } else if (loc.x - r).abs() <= tol
+                && frames.iter().any(|&(o, _, g)| o != wsid && faces(g.origin.x, r))
+            {
+                horizontal = Some(false);
+            }
+        }
+
+        let mut vertical = None;
+        if within_x {
+            if (loc.y - t).abs() <= tol
+                && frames
+                    .iter()
+                    .any(|&(o, _, g)| o != wsid && faces(g.origin.y + g.size.height, t))
+            {
+                vertical = Some(true);
+            } else if (loc.y - b).abs() <= tol
+                && frames.iter().any(|&(o, _, g)| o != wsid && faces(g.origin.y, b))
+            {
+                vertical = Some(false);
+            }
+        }
+
+        if horizontal.is_some() || vertical.is_some() {
+            return Some((wsid, horizontal, vertical));
+        }
+    }
+    None
 }
 
 /// The button a mouse event is of, for the press, drag and release of both
@@ -2883,6 +3206,258 @@ mod tests {
         // Upstream's own drag features neither add nor take away a drag.
         input.state.borrow_mut().mouse_features_enabled = true;
         assert_eq!(input.desired_event_mask(), 0x4DE);
+        // Nor do the fork's, each of which needs the whole press, drag and
+        // release: with `drag_drop` off, every one of them alone still has
+        // both buttons' drags.
+        input.state.borrow_mut().mouse_features_enabled = false;
+        for enable in [
+            |mouse: &mut MouseSettings| mouse.edge_resize = true,
+            |mouse: &mut MouseSettings| mouse.takeover_float_drags = true,
+            |mouse: &mut MouseSettings| {
+                mouse.modifier = Some(crate::common::config::MouseDragModifier(
+                    crate::sys::hotkey::modifiers_from_str("Cmd + Alt").unwrap(),
+                ));
+                mouse.action2 = MouseDragAction::Resize;
+            },
+        ] {
+            let mut mouse = MouseSettings::default();
+            enable(&mut mouse);
+            input.state.borrow_mut().mouse = mouse;
+            assert_eq!(input.desired_event_mask() & 0xDE, 0xDE);
+        }
+    }
+
+    fn configure_modifier_drags(input: &Input, modifier: Modifiers) {
+        let mut state = input.state.borrow_mut();
+        state.event_processing_enabled = true;
+        state.mouse.modifier = Some(crate::common::config::MouseDragModifier(modifier));
+        state.mouse.action1 = MouseDragAction::Move;
+        state.mouse.action2 = MouseDragAction::Resize;
+    }
+
+    fn mouse_event(
+        ty: CGEventType,
+        at: CGPoint,
+        flags: CGEventFlags,
+        hint: Option<u32>,
+    ) -> objc2_core_foundation::CFRetained<CGEvent> {
+        let button = if matches!(
+            ty,
+            CGEventType::RightMouseDown
+                | CGEventType::RightMouseDragged
+                | CGEventType::RightMouseUp
+        ) {
+            objc2_core_graphics::CGMouseButton::Right
+        } else {
+            objc2_core_graphics::CGMouseButton::Left
+        };
+        let event = CGEvent::new_mouse_event(None, ty, at, button).unwrap();
+        CGEvent::set_flags(Some(&event), flags);
+        if let Some(wsid) = hint {
+            CGEvent::set_integer_value_field(
+                Some(&event),
+                CGEventField::MouseEventWindowUnderMousePointer,
+                wsid.into(),
+            );
+        }
+        event
+    }
+
+    /// DR-15: the configured modifiers held exactly, no more and no fewer,
+    /// claim the press, the drag and the release, so the app never sees half a
+    /// click; anything else is the app's. The window is the one the press
+    /// landed on, named once.
+    #[test]
+    fn a_modifier_drag_needs_its_modifiers_exactly_and_claims_the_whole_gesture() {
+        let (input, _, mut events_rx) = input();
+        // As the developer's config has it.
+        configure_modifier_drags(
+            &input,
+            crate::sys::hotkey::modifiers_from_str("Cmd + Alt").unwrap(),
+        );
+        let at = CGPoint::new(200.0, 300.0);
+        for flags in [
+            CGEventFlags::MaskAlternate,
+            CGEventFlags::MaskCommand,
+            CGEventFlags::MaskCommand | CGEventFlags::MaskAlternate | CGEventFlags::MaskShift,
+            CGEventFlags::MaskControl | CGEventFlags::MaskAlternate,
+            CGEventFlags::empty(),
+        ] {
+            let down = mouse_event(CGEventType::RightMouseDown, at, flags, Some(42));
+            assert!(
+                input.on_event(CGEventType::RightMouseDown, &down, None),
+                "{flags:?}"
+            );
+            assert!(events_rx.try_recv().is_err(), "{flags:?} started a drag");
+            let up = mouse_event(CGEventType::RightMouseUp, at, flags, None);
+            input.on_event(CGEventType::RightMouseUp, &up, None);
+            while events_rx.try_recv().is_ok() {}
+        }
+
+        let flags = CGEventFlags::MaskCommand | CGEventFlags::MaskAlternate;
+        let down = mouse_event(CGEventType::RightMouseDown, at, flags, Some(42));
+        assert!(!input.on_event(CGEventType::RightMouseDown, &down, None));
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::ModifierMouseDown {
+                button: crate::actor::drag::MouseButton::Right,
+                action: MouseDragAction::Resize,
+                window: Some(window),
+                ..
+            } if window == WindowServerId::new(42)
+        ));
+        let drag = mouse_event(CGEventType::RightMouseDragged, at, flags, None);
+        assert!(!input.on_event(CGEventType::RightMouseDragged, &drag, None));
+        let up = mouse_event(CGEventType::RightMouseUp, at, flags, None);
+        assert!(!input.on_event(CGEventType::RightMouseUp, &up, None));
+        let events: Vec<_> = std::iter::from_fn(|| events_rx.try_recv().ok()).collect();
+        assert!(matches!(
+            events.last().unwrap().1,
+            Event::MouseUp(crate::actor::drag::MouseButton::Right)
+        ));
+        assert_eq!(input.state.borrow().captured_button, None);
+    }
+
+    /// DR-21, DR-22: a captured drag wakes the reactor at most once every
+    /// `MODIFIER_DRAG_INTERVAL`, and a sample in between is kept, not lost;
+    /// the release hands on the gesture's last position before the release
+    /// itself, and wakes the reactor once for it.
+    #[test]
+    fn releases_only_wake_the_reactor_once_for_an_active_drag() {
+        let (input, _, mut events_rx) = input();
+        input.state.borrow_mut().captured_button = Some(crate::actor::drag::MouseButton::Left);
+        let drag = |x: f64| {
+            mouse_event(
+                CGEventType::LeftMouseDragged,
+                CGPoint::new(x, 10.0),
+                CGEventFlags::empty(),
+                None,
+            )
+        };
+
+        assert!(!input.on_event(CGEventType::LeftMouseDragged, &drag(10.0), None));
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::DragMotionPending(_)
+        ));
+        // The reactor takes it, and the next sample comes inside the interval.
+        assert_eq!(input.drag_motion_publisher.take_latest().unwrap().point.x, 10.0);
+        input.captured_motion_woke.set(Some(std::time::Instant::now()));
+        assert!(!input.on_event(CGEventType::LeftMouseDragged, &drag(20.0), None));
+        assert!(events_rx.try_recv().is_err(), "paced, not woken");
+
+        let up = mouse_event(
+            CGEventType::LeftMouseUp,
+            CGPoint::new(30.0, 10.0),
+            CGEventFlags::empty(),
+            None,
+        );
+        assert!(!input.on_event(CGEventType::LeftMouseUp, &up, None));
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::DragMotionPending(_)
+        ));
+        assert_eq!(input.drag_motion_publisher.take_latest().unwrap().point.x, 30.0);
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::MouseUp(crate::actor::drag::MouseButton::Left)
+        ));
+        assert!(events_rx.try_recv().is_err(), "one release, one wake");
+    }
+
+    /// DR-23: with `edge_resize`, a plain press within `edge_grab_px` of the
+    /// boundary between two tiles is claimed as a resize of that edge; the
+    /// middle of a tile and the outer rim are the app's.
+    #[test]
+    fn a_press_on_a_tile_boundary_is_grabbed_and_the_rest_is_left_to_the_app() {
+        let (input, _, mut events_rx) = input();
+        input.state.borrow_mut().event_processing_enabled = true;
+        input.state.borrow_mut().mouse.edge_resize = true;
+        let rect = |x: f64, w: f64| {
+            CGRect::new(
+                CGPoint::new(x, 0.0),
+                objc2_core_foundation::CGSize::new(w, 900.0),
+            )
+        };
+        *input.tile_frames.borrow_mut() =
+            vec![(1, 7, rect(0.0, 716.0)), (2, 7, rect(724.0, 716.0))];
+        let press = |x: f64| {
+            let down = mouse_event(
+                CGEventType::LeftMouseDown,
+                CGPoint::new(x, 450.0),
+                CGEventFlags::empty(),
+                None,
+            );
+            input.on_event(CGEventType::LeftMouseDown, &down, None)
+        };
+
+        assert!(!press(720.0), "the gutter between the two is the boundary");
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::EdgeMouseDown { window, horizontal: Some(false), vertical: None, .. }
+                if window == WindowServerId::new(1)
+        ));
+        input.state.borrow_mut().captured_button = None;
+        for x in [360.0, 2.0, 1438.0, 740.0] {
+            assert!(press(x), "a press at {x} is the app's");
+            assert!(events_rx.try_recv().is_err());
+        }
+        input.state.borrow_mut().mouse.edge_resize = false;
+        assert!(press(720.0), "and all of them with edge_resize off");
+    }
+
+    /// DR-13: with `takeover_float_drags`, a press on a float's grab strip is
+    /// the app's until it travels past the click threshold; then rift claims
+    /// the drag and moves the window from where the press was.
+    #[test]
+    fn a_float_strip_drag_is_taken_over_past_the_click_threshold() {
+        let (input, _, mut events_rx) = input();
+        input.state.borrow_mut().event_processing_enabled = true;
+        input.state.borrow_mut().mouse.takeover_float_drags = true;
+        let frame = CGRect::new(
+            CGPoint::new(100.0, 100.0),
+            objc2_core_foundation::CGSize::new(600.0, 400.0),
+        );
+        let wsid = WindowServerId::new(42);
+        *input.float_strips.borrow_mut() = vec![(42, 7, frame)];
+        window_server::set_live_frame_override(wsid, Some(frame));
+        let down_at = CGPoint::new(300.0, 110.0);
+        let down = mouse_event(
+            CGEventType::LeftMouseDown,
+            down_at,
+            CGEventFlags::empty(),
+            Some(42),
+        );
+        assert!(
+            input.on_event(CGEventType::LeftMouseDown, &down, None),
+            "a click so far"
+        );
+        window_server::set_live_frame_override(wsid, None);
+
+        let drag = |dx: f64| {
+            mouse_event(
+                CGEventType::LeftMouseDragged,
+                CGPoint::new(down_at.x + dx, down_at.y),
+                CGEventFlags::empty(),
+                None,
+            )
+        };
+        assert!(input.on_event(CGEventType::LeftMouseDragged, &drag(5.0), None));
+        assert!(events_rx.try_recv().is_err(), "short of the threshold");
+        assert!(!input.on_event(CGEventType::LeftMouseDragged, &drag(20.0), None));
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::ModifierMouseDown { action: MouseDragAction::Move, window: Some(window), point, .. }
+                if window == wsid && point == down_at
+        ));
+        assert!(matches!(
+            events_rx.try_recv().unwrap().1,
+            Event::DragMotionPending(_)
+        ));
+        assert_eq!(
+            input.state.borrow().captured_button,
+            Some(crate::actor::drag::MouseButton::Left)
+        );
     }
 
     /// The tap keeps the button state the reactor and the app actors read,

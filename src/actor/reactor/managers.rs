@@ -51,6 +51,8 @@ pub struct DragManager {
     pub(super) haptics_enabled: bool,
     // Layouts suppressed across native drag events resume when the drag ends.
     pub(super) deferred_layouts: Vec<(Option<SpaceId>, Presentation, bool)>,
+    /// The fork's pointer drags (`reactor::pointer_drags`).
+    pub(super) pointer_drags: super::pointer_drags::PointerDrags,
 }
 
 impl DragManager {
@@ -339,7 +341,16 @@ impl LayoutManager {
         };
         let has_windows = reactor.state.windows.tracked_window_count() != 0;
         let mut any_frame_changed = false;
-        let skip_wid = reactor.drag_manager.actor.source().map(|source| source.window);
+        // A window rift is resizing from the pointer is not left out: its
+        // frame is the layout's, and the arrange is what moves it (DR-17).
+        let skip_wid = reactor
+            .drag_manager
+            .actor
+            .source()
+            .filter(|_| {
+                reactor.drag_manager.actor.kind().and_then(|kind| kind.resize_edges()).is_none()
+            })
+            .map(|source| source.window);
         let mut inline = [None, None];
         let mut rest = Vec::new();
 

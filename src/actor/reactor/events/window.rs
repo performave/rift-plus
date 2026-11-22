@@ -125,10 +125,14 @@ impl Reactor {
             }
             return;
         }
-        // An adjusted acknowledgement of our own frame write is not a new native drag.
+        // An adjusted acknowledgement of our own frame write is not a new native
+        // drag, nor, while rift resizes the window, the user resizing it (DR-18).
         if matches!(
             self.drag_manager.actor.kind(),
-            Some(crate::actor::drag::DragKind::ModifierMove)
+            Some(
+                crate::actor::drag::DragKind::ModifierMove
+                    | crate::actor::drag::DragKind::ModifierResize(_)
+            )
         ) && self.drag_manager.actor.source().is_some_and(|source| source.window == wid)
         {
             return;
@@ -152,7 +156,10 @@ impl Reactor {
 
         if self.drag_manager.actor.update_native(wid, new_frame, new_space) {
             self.drag_manager.sync_preview();
-            if !old_frame.size.same_as(new_frame.size) && active_resize_space.is_some() {
+            if !old_frame.size.same_as(new_frame.size)
+                && active_resize_space.is_some()
+                && !self.relocated_not_resized(wid, old_frame, new_frame)
+            {
                 self.reconcile_layout_event(changes, LayoutEvent::WindowResized {
                     wid,
                     old_frame,

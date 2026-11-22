@@ -207,6 +207,11 @@ pub fn is_rift_synthetic_event(event: &CGEvent) -> bool {
 /// rift-synthetic so the event tap passes it through untouched.
 pub fn post_synthetic_left_mouse_up(pid: crate::sys::app::pid_t, at: CGPoint) -> bool {
     use objc2_core_graphics::{CGEventType, CGMouseButton};
+    // A test's pid is nobody's, or worse, somebody else's.
+    if cfg!(test) {
+        let _ = (pid, at);
+        return true;
+    }
     let Some(up) =
         CGEvent::new_mouse_event(None, CGEventType::LeftMouseUp, at, CGMouseButton::Left)
     else {

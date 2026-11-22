@@ -184,6 +184,17 @@ pub enum MouseDragAction {
     Resize,
 }
 
+/// Upstream's `[settings.drag_drop]` bindings travel the merged drag model in
+/// this vocabulary too; they can only move.
+impl From<super::MouseAction> for MouseDragAction {
+    fn from(action: super::MouseAction) -> Self {
+        match action {
+            super::MouseAction::None => Self::None,
+            super::MouseAction::Move => Self::Move,
+        }
+    }
+}
+
 /// A modifier-only spec, e.g. "Alt" or "Ctrl + Alt", held exactly.
 ///
 /// Deserialized from a string rather than reusing `Modifiers` directly, whose

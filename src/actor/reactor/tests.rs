@@ -12696,6 +12696,7 @@ mod commands;
 mod focus_rules;
 mod frame_path;
 mod ipc_contract;
+mod pointer_drags;
 mod slots;
 mod walkers;
 
@@ -14183,37 +14184,40 @@ fn a_desktop_destroyed_on_command_is_not_remapped_onto_the_one_landed_on() {
     sa::set_available(false);
 }
 
-#[cfg(feature = "pending-port")]
 /// A frame the window server moved as a whole is not a resize. As a display
 /// arrives, macOS moves windows to where they last were on it -- cascaded,
 /// resized, partly off the display they are still on -- a beat before the
 /// display change reaches rift. Read as the user dragging tile edges, those
 /// frames moved the splits to x=2930 and 2988 on a 2494-wide screen, and the
-/// next arrange handed a TextEdit a 115px slot.
+/// next arrange handed a TextEdit a 115px slot (DC-44). On the merged frame
+/// path a report with the button up is never a resize; one that starts a drag
+/// is still not, when the frame moved as a whole.
 #[test]
 fn a_window_moved_as_a_whole_is_not_taken_for_a_resize() {
-    let (mut reactor, wid, _wsid, _space1, _space2, _screen) = reactor_with_window_on_space1();
-    let tile = CGRect::new(CGPoint::new(0., 0.), CGSize::new(720., 900.));
-    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = tile;
-    let relocated = CGRect::new(CGPoint::new(1300., 125.), CGSize::new(673., 439.));
-
-    let outcome = reactor
-        .dispatch_workflow(Event::WindowFrameChanged(
-            wid,
+    for button in [MouseState::Up, MouseState::Down] {
+        let (mut reactor, left, _right, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
+        let screen = reactor.space_state.screen_by_space(space).unwrap().frame;
+        let before = test_layout(&mut reactor, space, screen);
+        let tile = before.iter().find(|(w, _)| *w == left).unwrap().1;
+        reactor.state.windows.window_mut(left).unwrap().frame_monotonic = tile;
+        let relocated = CGRect::new(CGPoint::new(1300., 125.), CGSize::new(673., 439.));
+        crate::sys::event::set_mouse_state_override(Some(button));
+        crate::sys::window_server::set_cursor_location_override(Some(relocated.mid()));
+        reactor.handle_event(Event::WindowFrameChanged(
+            left,
             relocated,
             None,
             Requested(false),
-            Some(MouseState::Up),
-        ))
-        .unwrap();
-
-    assert!(
-        !outcome
-            .layout_events
-            .iter()
-            .any(|e| matches!(e, LayoutEvent::WindowResized { .. })),
-        "a window macOS moved as a whole was folded into the split ratios"
-    );
+            Some(button),
+        ));
+        crate::sys::window_server::set_cursor_location_override(None);
+        crate::sys::event::set_mouse_state_override(Some(MouseState::Up));
+        assert_eq!(
+            test_layout(&mut reactor, space, screen),
+            before,
+            "a window macOS moved as a whole was folded into the split ratios ({button:?})"
+        );
+    }
 }
 
 /// A window growing to cover its screen is going fullscreen, even though both
@@ -14241,69 +14245,75 @@ fn a_window_going_fullscreen_is_not_put_back_as_a_relocation() {
     );
 }
 
-#[cfg(feature = "pending-port")]
-/// The same window dragged by one edge is still a resize.
+/// The same window dragged by one edge is still a resize: the user's native
+/// drag of a tile's edge moves the split.
 #[test]
 fn a_window_resized_by_one_edge_is_still_a_resize() {
-    let (mut reactor, wid, _wsid, _space1, _space2, _screen) = reactor_with_window_on_space1();
-    let tile = CGRect::new(CGPoint::new(0., 0.), CGSize::new(720., 900.));
-    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = tile;
-    let wider = CGRect::new(CGPoint::new(0., 0.), CGSize::new(800., 900.));
+    let (mut reactor, left, _right, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
+    let screen = reactor.space_state.screen_by_space(space).unwrap().frame;
+    let tile = test_layout(&mut reactor, space, screen)
+        .into_iter()
+        .find(|(w, _)| *w == left)
+        .unwrap()
+        .1;
+    reactor.state.windows.window_mut(left).unwrap().frame_monotonic = tile;
+    let wider = CGRect::new(tile.origin, CGSize::new(tile.size.width + 80., tile.size.height));
+    crate::sys::event::set_mouse_state_override(Some(MouseState::Down));
+    reactor.handle_event(Event::WindowFrameChanged(
+        left,
+        wider,
+        None,
+        Requested(false),
+        Some(MouseState::Down),
+    ));
+    crate::sys::event::set_mouse_state_override(Some(MouseState::Up));
 
-    let outcome = reactor
-        .dispatch_workflow(Event::WindowFrameChanged(
-            wid,
-            wider,
-            None,
-            Requested(false),
-            Some(MouseState::Up),
-        ))
-        .unwrap();
-
+    let after = test_layout(&mut reactor, space, screen)
+        .into_iter()
+        .find(|(w, _)| *w == left)
+        .unwrap()
+        .1;
     assert!(
-        outcome
-            .layout_events
-            .iter()
-            .any(|e| matches!(e, LayoutEvent::WindowResized { .. }))
+        after.size.width > tile.size.width + 40.,
+        "the split followed the edge: {tile:?} -> {after:?}"
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// But not in the seconds after a display change, when a size report with no
 /// drag behind it is an echo: a late answer to a full-width write, made
 /// while a window was alone on its desktop, arrived after its neighbour came
-/// back and marked it fullscreen-within-gaps over the neighbour (`commute`).
-/// The window goes back in its tile instead.
+/// back and marked it fullscreen-within-gaps over the neighbour (`commute`,
+/// DC-43). The window goes back in its tile instead. On the merged frame path
+/// that holds for any report with no drag behind it.
 #[test]
 fn a_size_report_right_after_a_display_change_is_not_a_resize() {
-    let (mut reactor, wid, _wsid, _space1, _space2, _screen) = reactor_with_window_on_space1();
-    let tile = CGRect::new(CGPoint::new(0., 0.), CGSize::new(720., 900.));
-    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = tile;
-    let wider = CGRect::new(CGPoint::new(0., 0.), CGSize::new(800., 900.));
+    let (mut reactor, left, _right, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
+    let screen = reactor.space_state.screen_by_space(space).unwrap().frame;
+    let before = test_layout(&mut reactor, space, screen);
+    let tile = before.iter().find(|(w, _)| *w == left).unwrap().1;
+    reactor.state.windows.window_mut(left).unwrap().frame_monotonic = tile;
+    let wider = CGRect::new(tile.origin, CGSize::new(tile.size.width + 80., tile.size.height));
     crate::sys::display_churn::set_since_windows_last_moved(Some(std::time::Duration::from_secs(
         1,
     )));
+    reactor.layout_calculations.clear();
 
-    let outcome = reactor
-        .dispatch_workflow(Event::WindowFrameChanged(
-            wid,
-            wider,
-            None,
-            Requested(false),
-            Some(MouseState::Up),
-        ))
-        .unwrap();
+    reactor.handle_event(Event::WindowFrameChanged(
+        left,
+        wider,
+        None,
+        Requested(false),
+        Some(MouseState::Up),
+    ));
     crate::sys::display_churn::set_since_windows_last_moved(None);
 
-    assert!(
-        !outcome
-            .layout_events
-            .iter()
-            .any(|e| matches!(e, LayoutEvent::WindowResized { .. })),
+    assert_eq!(
+        test_layout(&mut reactor, space, screen),
+        before,
         "an echo after a display change was read as the user resizing"
     );
     assert!(
-        outcome.arrange.passes > 0,
+        reactor.layout_calculations.contains(&space),
         "and the window was not put back in its tile"
     );
 }
@@ -14404,14 +14414,13 @@ fn drop_after_a_drag_writes_the_slot_even_when_that_write_was_still_pending() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A modifier resize moves the edges the press landed nearest, so the window
 /// follows the cursor. Growing from the origin instead moves the right and
 /// bottom edges whichever way the cursor goes, which reads as the window
 /// resizing backwards.
 #[test]
 fn modifier_resize_moves_the_edges_the_press_landed_on() {
-    use crate::actor::reactor::ResizeEdges;
+    use crate::actor::drag::ResizeEdges;
 
     let frame = CGRect::new(CGPoint::new(100., 100.), CGSize::new(400., 400.));
 
@@ -14846,11 +14855,12 @@ fn ordering_in_a_window_on_another_desktop_leaves_its_tiles_alone() {
     set_window_spaces_override(wsid, None);
 }
 
-#[cfg(feature = "pending-port")]
 /// During a modifier (alt-drag) resize rift writes the window's frame from
 /// the pointer, and the app echoes each write with the button down. Those
 /// echoes are not the user dragging the window: holding it on their account
 /// left it out of every arrange while its neighbours followed the pointer.
+/// On the merged model the resize is a drag session of its own, and an echo
+/// neither turns it into a native drag nor ends it; the release does.
 #[test]
 fn modifier_drag_echoes_do_not_hold_the_window() {
     let (mut reactor, wid, wsid, space1, _space2, initial_frame, _screen2) =
@@ -14858,20 +14868,19 @@ fn modifier_drag_echoes_do_not_hold_the_window() {
     reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
     reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space1, wid));
 
-    reactor.handle_event(Event::MouseModifierDragBegin {
-        window: wsid,
-        at: CGPoint::new(
-            initial_frame.origin.x + initial_frame.size.width - 5.0,
-            initial_frame.origin.y + initial_frame.size.height / 2.0,
-        ),
-        action: crate::common::config::MouseAction::Resize,
+    let at = CGPoint::new(
+        initial_frame.origin.x + initial_frame.size.width - 5.0,
+        initial_frame.origin.y + initial_frame.size.height / 2.0,
+    );
+    reactor.handle_event(Event::ModifierMouseDown {
+        button: crate::actor::drag::MouseButton::Right,
+        point: at,
+        action: crate::common::config::MouseDragAction::Resize,
+        window: Some(wsid),
     });
-    reactor.handle_event(Event::MouseModifierDrag {
-        dx: -40.0,
-        dy: 0.0,
-        last: false,
-        at_x: 0.0,
-    });
+    reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+        point: CGPoint::new(at.x - 40.0, at.y),
+    }));
 
     let mut echoed = initial_frame;
     echoed.size.width -= 40.0;
@@ -14884,18 +14893,17 @@ fn modifier_drag_echoes_do_not_hold_the_window() {
         Some(crate::sys::event::MouseState::Down),
     ));
 
-    assert_eq!(
-        reactor.window_in_drag(),
-        None,
+    assert!(
+        matches!(
+            reactor.drag_manager.actor.kind(),
+            Some(crate::actor::drag::DragKind::ModifierResize(_))
+        ),
         "an echo of rift's own resize is not the user dragging the window"
     );
-    assert!(matches!(reactor.drag_manager.drag_state, DragState::Inactive));
+    assert!(reactor.is_dragging_window(wid));
 
-    reactor.handle_event(Event::MouseUp);
-    assert!(
-        reactor.modifier_drag.is_none(),
-        "the modifier drag ends with the button"
-    );
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Right));
+    assert!(!reactor.is_in_drag(), "the modifier drag ends with the button");
 }
 
 #[cfg(feature = "pending-port")]
@@ -16427,9 +16435,8 @@ fn a_toggle_that_moves_nothing_still_flashes() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// An alt-drag resize of a tile has to move the boundary with the pointer and
-/// leave no gap behind it.
+/// leave no gap behind it (DR-17, DR-18).
 ///
 /// Every write rift makes is followed, a few milliseconds later, by the app's
 /// own move/resize notification carrying the frame the window had *before* it
@@ -16451,21 +16458,20 @@ fn a_modifier_resize_carries_the_neighbour_with_it() {
     let wsid = reactor.test_window_server_id(right);
 
     // Pressed just inside the right tile's left edge, as the user does.
-    reactor.handle_event(Event::MouseModifierDragBegin {
-        window: wsid,
-        at: CGPoint::new(start.origin.x + 60., start.mid().y),
-        action: crate::common::config::MouseAction::Resize,
+    let at = CGPoint::new(start.origin.x + 60., start.mid().y);
+    reactor.handle_event(Event::ModifierMouseDown {
+        button: crate::actor::drag::MouseButton::Right,
+        point: at,
+        action: crate::common::config::MouseDragAction::Resize,
+        window: Some(wsid),
     });
 
-    // The tap reports movement measured from the press, not per step.
+    // The tap hands on the pointer, measured from the press by the drag.
     for dx in [-1.3, 58.7, 153.0, 200.0] {
         let before = apps.windows[&right].frame;
-        reactor.handle_event(Event::MouseModifierDrag {
-            dx,
-            dy: 0.,
-            last: false,
-            at_x: 0.,
-        });
+        reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+            point: CGPoint::new(at.x + dx, at.y),
+        }));
         apps.simulate_until_quiet(&mut reactor);
         let txid = reactor.transaction_manager.get_last_sent_txid(wsid);
         reactor.handle_event(Event::WindowFrameChanged(
@@ -16489,7 +16495,7 @@ fn a_modifier_resize_carries_the_neighbour_with_it() {
         );
     }
 
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Right));
     apps.simulate_until_quiet(&mut reactor);
 
     // The last notification the app queued lands after the release.
@@ -16515,7 +16521,6 @@ fn a_modifier_resize_carries_the_neighbour_with_it() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// And it has to survive an app that applies none of it until after the
 /// release.
 ///
@@ -16547,24 +16552,23 @@ fn a_slow_apps_report_delivered_after_the_release_is_not_a_refusal() {
     let start = apps.windows[&right].frame;
     let wsid = reactor.test_window_server_id(right);
 
-    reactor.handle_event(Event::MouseModifierDragBegin {
-        window: wsid,
-        at: CGPoint::new(start.origin.x + 60., start.mid().y),
-        action: crate::common::config::MouseAction::Resize,
+    let at = CGPoint::new(start.origin.x + 60., start.mid().y);
+    reactor.handle_event(Event::ModifierMouseDown {
+        button: crate::actor::drag::MouseButton::Right,
+        point: at,
+        action: crate::common::config::MouseDragAction::Resize,
+        window: Some(wsid),
     });
     // The app applies nothing and answers nothing while the drag runs:
     // dropping every request on the floor is what an app whose writes are
     // superseding each other looks like from here.
     for dx in [20., 120., 200.] {
-        reactor.handle_event(Event::MouseModifierDrag {
-            dx,
-            dy: 0.,
-            last: false,
-            at_x: 0.,
-        });
+        reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+            point: CGPoint::new(at.x + dx, at.y),
+        }));
         let _ = apps.requests();
     }
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Right));
     let _ = apps.requests();
 
     // Only now does it answer rift's last write — carrying the frame it still
@@ -16578,18 +16582,7 @@ fn a_slow_apps_report_delivered_after_the_release_is_not_a_refusal() {
         Some(crate::sys::event::MouseState::Up),
     ));
 
-    let settings = reactor.config.settings.clone();
-    let laid_out = reactor
-        .layout_manager
-        .layout_engine
-        .calculate_layout(
-            space,
-            screen,
-            &settings.layout.gaps,
-            settings.ui.stack_line.thickness,
-            settings.ui.stack_line.horiz_placement,
-            settings.ui.stack_line.vert_placement,
-        )
+    let laid_out = test_layout(&mut reactor, space, screen)
         .into_iter()
         .find(|(wid, _)| *wid == right)
         .map(|(_, frame)| frame)
@@ -18719,36 +18712,28 @@ mod fullscreen_slots {
         (reactor, screen, space, wids, wsids)
     }
 
-    #[cfg(feature = "pending-port")]
     fn press_and_drag(reactor: &mut Reactor, wsid: WindowServerId, at: CGPoint, dx: f64) {
-        reactor.handle_event(Event::MouseModifierDragBegin {
-            window: wsid,
-            at,
-            action: crate::common::config::MouseAction::Resize,
+        reactor.handle_event(Event::ModifierMouseDown {
+            button: crate::actor::drag::MouseButton::Right,
+            point: at,
+            action: crate::common::config::MouseDragAction::Resize,
+            window: Some(wsid),
         });
-        reactor.handle_event(Event::MouseModifierDrag {
-            dx,
-            dy: 0.0,
-            last: false,
-            at_x: at.x + dx,
-        });
+        reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+            point: CGPoint::new(at.x + dx, at.y),
+        }));
     }
 
-    #[cfg(feature = "pending-port")]
     fn laid_out(reactor: &mut Reactor, space: SpaceId) -> Vec<(WindowId, CGRect)> {
-        LayoutManager::calculate_layout(reactor, Some(space))
-            .into_iter()
-            .find(|(s, _)| *s == space)
-            .map(|(_, frames)| frames)
-            .unwrap_or_default()
+        let screen = reactor.space_state.screen_by_space(space).unwrap().frame;
+        test_layout(reactor, space, screen)
     }
 
-    #[cfg(feature = "pending-port")]
     /// A tiled window's edge against the screen cannot move, and the layout
     /// took a drag of it out of the opposite edge, the opposite way: pressed
     /// in the right half of the rightmost window, a drag to the left moved its
     /// left edge right. The press takes the edge that can move instead, and
-    /// that edge follows the pointer.
+    /// that edge follows the pointer (DR-19).
     #[test]
     fn a_press_beside_the_screen_edge_moves_the_edge_that_can_follow_the_pointer() {
         let (mut reactor, _screen, space, wids, wsids) = bsp_reactor_with_three_tiled();
@@ -18767,10 +18752,9 @@ mod fullscreen_slots {
             moved.min().x < frame.min().x - 50.0,
             "the pointer went left and the window's left edge did not follow it: {frame:?} -> {moved:?}"
         );
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Right));
     }
 
-    #[cfg(feature = "pending-port")]
     /// With a neighbour on the side it chose, the press keeps that edge.
     #[test]
     fn a_press_beside_a_neighbour_keeps_the_edge_it_chose() {
@@ -18790,7 +18774,7 @@ mod fullscreen_slots {
             moved.max().x < frame.max().x - 50.0 && (moved.min().x - frame.min().x).abs() < 1.0,
             "the right edge should have followed the pointer left: {frame:?} -> {moved:?}"
         );
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Right));
     }
 
     fn fullscreen_space(space: SpaceId) -> SpaceId { SpaceId::new(0x400000000 + space.get()) }
@@ -19462,87 +19446,92 @@ mod fullscreen_slots {
     }
 }
 
-#[cfg(feature = "pending-port")]
+/// Where floats are laid out and left: the drop and seam rules are back
+/// (port 8); the display-change rescues and the minted desktops are the
+/// display record's (port 9), gated one by one.
 mod floating_placement {
     use test_log::test;
 
     use super::*;
 
     /// A placement rift intends is laid out once; when the app answers with
-    /// a different frame (it refused the size), the intent is spent and the
-    /// window is left where the app put it — not re-placed forever.
+    /// a different frame, the window is left where the app put it -- not
+    /// re-placed forever (DR-10). On the merged reactor the frame a float is
+    /// laid out at follows the window server before every arrange; a size the
+    /// app refuses is LE-05's, asked once more and then learnt.
     #[test]
     fn a_placement_the_app_answers_differently_is_not_reissued() {
-        let mut reactor = test_reactor();
+        let (mut apps, mut reactor) = test_context();
         let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
         let space = SpaceId::new(1);
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        reactor.add_test_app(1);
+        apps.make_app_and_settle_on_screen(&mut reactor, screen, space, 1, make_windows(1));
         let wid = WindowId::new(1, 1);
-        let before = CGRect::new(CGPoint::new(1000., 600.), CGSize::new(300., 200.));
-        reactor.add_test_window(wid, WindowServerId::new(101), Some(space), before);
-        let workspace = reactor.test_workspace(space, 0);
-        assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
+        let wsid = reactor.test_window_server_id(wid);
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, wid));
+        reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+        apps.simulate_until_quiet(&mut reactor);
+        assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
+        let workspace = reactor.state.windows.workspace_for_window(wid).unwrap();
+        let writes = |apps: &mut Apps| {
+            apps.requests()
+                .into_iter()
+                .filter_map(|request| match request {
+                    Request::SetWindowFrames(frames, ..) => {
+                        frames.into_iter().find(|(w, _)| *w == wid).map(|(_, f)| f)
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
 
         let wanted = CGRect::new(CGPoint::new(420., 250.), CGSize::new(600., 400.));
         reactor
             .layout_manager
             .layout_engine
-            .store_floating_position(space, workspace, wid, wanted);
+            .store_floating_position(workspace, wid, wanted);
+        let _ = writes(&mut apps);
+        let _ = reactor.arrange_test(false, Some(space));
+        assert_eq!(writes(&mut apps), vec![wanted], "the intent is laid out");
 
-        let gaps = reactor.config.settings.layout.gaps.clone();
-        let lay_out = |reactor: &mut Reactor, live: CGRect| {
-            reactor
-                .layout_manager
-                .layout_engine
-                .calculate_layout_with_virtual_workspaces(
-                    &reactor.state.windows,
-                    space,
-                    screen,
-                    &gaps,
-                    0.0,
-                    Default::default(),
-                    Default::default(),
-                    |_| Some(live),
-                    &[screen],
-                )
-                .into_iter()
-                .find(|(w, _)| *w == wid)
-                .map(|(_, f)| f)
-        };
-        assert_eq!(
-            lay_out(&mut reactor, before),
-            Some(wanted),
-            "the intent is laid out"
-        );
-        assert_eq!(
-            lay_out(&mut reactor, before),
-            Some(wanted),
-            "and held while the app has not answered"
-        );
+        // The app answers with its own idea of where the window goes.
+        let answered = CGRect::new(CGPoint::new(380., 200.), wanted.size);
+        let txid = reactor.transaction_manager.get_last_sent_txid(wsid);
+        crate::sys::window_server::set_live_frame_override(wsid, Some(answered));
+        reactor.handle_event(Event::WindowFrameChanged(
+            wid,
+            answered,
+            Some(txid),
+            Requested(true),
+            Some(MouseState::Up),
+        ));
+        for _ in 0..2 {
+            let _ = reactor.arrange_test(false, Some(space));
+        }
+        crate::sys::window_server::set_live_frame_override(wsid, None);
+        assert!(writes(&mut apps).is_empty(), "the placement is not issued again");
 
-        // The app answered, but with its own idea of the size. The intent
-        // is spent; following the answer is bookkeeping, not a write.
-        let answered = CGRect::new(CGPoint::new(420., 250.), CGSize::new(900., 400.));
-        assert_eq!(lay_out(&mut reactor, answered), None, "the answer stands");
+        // And wherever it goes next is where it stays.
         let moved = CGRect::new(CGPoint::new(50., 50.), CGSize::new(900., 400.));
-        assert_eq!(
-            lay_out(&mut reactor, moved),
+        reactor.handle_event(Event::WindowFrameChanged(
+            wid,
+            moved,
             None,
-            "and so does wherever it goes next"
+            Requested(false),
+            Some(MouseState::Up),
+        ));
+        let _ = reactor.arrange_test(false, Some(space));
+        assert!(
+            writes(&mut apps).iter().all(|frame| frame.same_as(moved)),
+            "not pulled back to the placement"
         );
         assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
+            reactor.layout_manager.layout_engine.get_floating_position(workspace, wid),
             Some(moved),
             "the stored frame followed the window"
         );
     }
 
+    #[cfg(feature = "pending-port")]
     fn floating_window_on_one_screen() -> (Reactor, SpaceId, WindowId, WindowServerId, CGRect) {
         let mut reactor = test_reactor();
         let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
@@ -19560,6 +19549,7 @@ mod floating_placement {
         (reactor, space, wid, wsid, screen)
     }
 
+    #[cfg(feature = "pending-port")]
     fn tiled_window_on_one_screen() -> (Reactor, SpaceId, WindowServerId, CGRect) {
         let mut reactor = test_reactor();
         let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
@@ -19581,6 +19571,7 @@ mod floating_placement {
         (reactor, space, wsid, screen)
     }
 
+    #[cfg(feature = "pending-port")]
     /// A write still awaiting its answer is not sent twice -- but when the
     /// window is found out of place meanwhile, rift looks again once the
     /// write has had its second (`fast-churn`: macOS undid the write, and
@@ -19618,6 +19609,7 @@ mod floating_placement {
         assert_eq!(reactor.transaction_manager.get_target_frame(wsid), Some(tile));
     }
 
+    #[cfg(feature = "pending-port")]
     /// A monitor unplugged or moved leaves a float that straddled onto it
     /// where it was, a sliver showing at the laptop's edge (Eric: "windows
     /// nearly outside the viewport when connecting the monitor back in";
@@ -19646,6 +19638,7 @@ mod floating_placement {
         assert_eq!(target.size, stranded.size);
     }
 
+    #[cfg(feature = "pending-port")]
     /// Brought back onto the screen showing its own desktop, not whichever it
     /// overlaps most: a frame on the other display carries the window to that
     /// display's desktop, away from the windows it belongs with (`commute`: a
@@ -19675,6 +19668,7 @@ mod floating_placement {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// Outside a display change a window off screen is where someone put it.
     #[test]
     fn a_float_parked_off_screen_without_a_display_change_is_left() {
@@ -19688,6 +19682,7 @@ mod floating_placement {
         assert_eq!(reactor.transaction_manager.get_target_frame(wsid), before);
     }
 
+    #[cfg(feature = "pending-port")]
     /// A float mostly on screen after a display change is left where it is.
     #[test]
     fn a_float_still_mostly_on_screen_is_left() {
@@ -19704,6 +19699,7 @@ mod floating_placement {
         assert_eq!(reactor.transaction_manager.get_target_frame(wsid), before);
     }
 
+    #[cfg(feature = "pending-port")]
     /// Plugging the LG in minted a blank desktop for it and another the laptop
     /// was switched to; after the user moved their desktops onto the LG both
     /// were left, empty, on either display (2026-09-30). Each goes once it is
@@ -19761,6 +19757,7 @@ mod floating_placement {
         assert!(reactor.display_archive.litter.is_empty());
     }
 
+    #[cfg(feature = "pending-port")]
     /// A second monitor joining the first had macOS mint two blank desktops on
     /// the laptop (2026-10-09). Only an arrival with one display already here
     /// used to note them, so they were left for the user to delete by hand.
@@ -19818,6 +19815,7 @@ mod floating_placement {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// A desktop the user makes with the displays unchanged is theirs.
     #[test]
     fn a_desktop_made_with_the_displays_unchanged_is_left() {
@@ -19839,6 +19837,7 @@ mod floating_placement {
         assert!(reactor.display_archive.litter.is_empty());
     }
 
+    #[cfg(feature = "pending-port")]
     /// A blank desktop a display is showing is never destroyed: Dock does not
     /// survive it. It waits for the switch away.
     #[test]
@@ -19864,6 +19863,7 @@ mod floating_placement {
         assert_eq!(sa::space_destroys(), vec![minted.get()]);
     }
 
+    #[cfg(feature = "pending-port")]
     /// The float fixture's desktop listed on a laptop beside a monitor that
     /// shows desktop 3, then carried to the monitor -- as dragging it there in
     /// Mission Control does -- with `shown` deciding whether the monitor
@@ -19897,6 +19897,7 @@ mod floating_placement {
         monitor
     }
 
+    #[cfg(feature = "pending-port")]
     /// A desktop carried to another display has its windows placed by macOS,
     /// often hanging off the far edge (2026-09-29: a desktop dragged onto the
     /// LG in Mission Control left Obsidian at x=2520 of 2560, Preview a third
@@ -19927,6 +19928,7 @@ mod floating_placement {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// A hidden desktop is not written to. Its windows are brought back when
     /// a display shows it, however much later that is.
     #[test]
@@ -19963,6 +19965,7 @@ mod floating_placement {
         );
     }
 
+    #[cfg(feature = "pending-port")]
     /// Once a moved desktop has been on screen a while, its windows are where
     /// they will stay, and one the user then parks half off an edge stays.
     #[test]
@@ -19997,7 +20000,9 @@ mod floating_placement {
     /// a placement intent made the drop-arrange lay the float at the frame
     /// the *server* reported at release — stale during a tab-bar drag,
     /// whose AX reports outrun the server frame — snapping the window back
-    /// out of the user's hands (snapping.trace).
+    /// out of the user's hands (snapping.trace). On the merged drag model the
+    /// session's frame can lag the same way; the drop takes where the window
+    /// is (DR-10).
     #[test]
     fn a_drop_follows_the_float_instead_of_replacing_it() {
         let mut reactor = test_reactor();
@@ -20021,54 +20026,35 @@ mod floating_placement {
         if let Some(window) = reactor.state.windows.window_mut(wid) {
             window.frame_monotonic = dropped_at;
         }
-
-        let (visible_spaces, visible_space_centers) = reactor.visible_spaces_for_layout(true);
-        crate::actor::reactor::events::drag::handle_mouse_up(
-            &mut reactor.state,
-            &mut reactor.layout_manager,
-            &mut reactor.drag_manager,
-            crate::actor::reactor::events::drag::MouseUpPayload {
-                pending_swap: None,
-                drop_action: None,
-                swap_space: Some(space),
-                final_space: Some(space),
-                visible_spaces,
-                visible_space_centers,
-                screens: vec![],
-                pointer: None,
-            },
-        )
-        .unwrap();
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
         // The drop-arrange lays the float where it actually is, not at the
-        // stale frame the drop happened to store.
+        // stale frame the session had.
         let gaps = reactor.config.settings.layout.gaps.clone();
         let placed = reactor
             .layout_manager
             .layout_engine
-            .calculate_layout_with_virtual_workspaces(
+            .calculate_layout_with_groups(
                 &reactor.state.windows,
                 space,
                 screen,
                 &gaps,
-                0.0,
-                Default::default(),
                 Default::default(),
                 |q| reactor.state.windows.window(q).map(|w| w.frame_monotonic),
                 &[screen],
+                None,
+                false,
             )
             .into_iter()
             .find(|(w, _)| *w == wid)
             .map(|(_, f)| f);
         assert_eq!(
-            placed, None,
-            "no write is owed: the float is already where the user left it"
+            placed,
+            Some(dropped_at),
+            "the float is laid out where the user left it"
         );
         assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
+            reactor.layout_manager.layout_engine.get_floating_position(workspace, wid),
             Some(dropped_at),
             "and the stored position followed"
         );
@@ -20099,55 +20085,41 @@ mod floating_placement {
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
         reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor
+            .layout_manager
+            .layout_engine
+            .store_floating_position(workspace, wid, straddling);
         reactor.ensure_active_drag(wid, &straddling);
 
-        let (visible_spaces, visible_space_centers) = reactor.visible_spaces_for_layout(true);
-        let outcome = crate::actor::reactor::events::drag::handle_mouse_up(
-            &mut reactor.state,
-            &mut reactor.layout_manager,
-            &mut reactor.drag_manager,
-            crate::actor::reactor::events::drag::MouseUpPayload {
-                pending_swap: None,
-                drop_action: None,
-                swap_space: Some(space),
-                final_space: Some(space),
-                visible_spaces,
-                visible_space_centers,
-                screens: vec![top, bottom],
-                pointer: Some(CGPoint::new(500., 750.)),
-            },
-        )
-        .unwrap();
+        let pointer = CGPoint::new(500., 750.);
+        crate::sys::window_server::set_cursor_location_override(Some(pointer));
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
+        crate::sys::window_server::set_cursor_location_override(None);
 
         // macOS may allow the overhang (a server drag rests clipped at the
         // seam), so the drop is watched, not corrected: no write, the
         // stored position is the drop itself, and only a later relocation
         // triggers the deterministic placement.
-        assert!(
-            outcome.pre_layout_window_frame_writes.is_empty(),
+        let wsid = reactor.test_window_server_id(wid);
+        assert_eq!(
+            reactor.transaction_manager.get_target_frame(wsid),
+            None,
             "a straddling drop is left where the user put it"
         );
-        let finish = reactor.drag_manager.seam_finish.expect("the drop is watched");
+        let finish = reactor.drag_manager.pointer_drags.seam_finish.expect("the drop is watched");
         assert_eq!(finish.window, wid);
         assert!(
             finish.fitted.is_none(),
             "no correction until a relocation is seen"
         );
         assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
+            reactor.layout_manager.layout_engine.get_floating_position(workspace, wid),
             Some(straddling),
             "the stored position follows the drop"
         );
         // The correction, when needed, lands fully on the pointer's display.
         assert_eq!(
-            crate::actor::reactor::events::drag::seam_fitted(
-                &[top, bottom],
-                Some(CGPoint::new(500., 750.)),
-                straddling,
-            ),
+            crate::actor::reactor::drops::seam_fitted(&[top, bottom], Some(pointer), straddling),
             Some(CGRect::new(CGPoint::new(300., 500.), straddling.size)),
         );
     }

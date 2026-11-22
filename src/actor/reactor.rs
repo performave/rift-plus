@@ -18,6 +18,9 @@ mod display_archive;
 #[cfg(feature = "pending-port")]
 mod display_record;
 mod events;
+// Where a dropped float is left and how a seam drop is finished (DR-10,
+// DR-12).
+mod drops;
 // Floats stay where the user puts them (DR-10).
 mod floats;
 // The fork's focus and pointer rules (FO-01 to FO-12, FO-14).
@@ -32,6 +35,9 @@ mod main_window;
 mod managers;
 mod native_tabs;
 mod query;
+// The fork's modifier and edge resizes and the input tap's tables (DR-13,
+// DR-15 to DR-25).
+mod pointer_drags;
 // A window that will not take the size it is asked for (LE-05 to LE-07).
 mod refusals;
 mod replay;
@@ -393,7 +399,24 @@ pub enum Event {
         button: crate::actor::drag::MouseButton,
         #[serde(with = "crate::sys::geometry::CGPointDef")]
         point: CGPoint,
-        action: crate::common::config::MouseAction,
+        /// `[settings.mouse]`'s vocabulary, which has the resize upstream's
+        /// `MouseAction` lacks; upstream's own bindings arrive as a move.
+        action: crate::common::config::MouseDragAction,
+        /// The window the press landed on, as the window server named it at
+        /// the press, for the fork's bindings (DR-15, DR-25). Upstream's
+        /// resolve the window under the cursor instead.
+        #[serde(default)]
+        window: Option<WindowServerId>,
+    },
+    /// A plain press on the boundary between two tiles, which `edge_resize`
+    /// makes a resize of both (DR-23): `Some(true)` on an axis is the near
+    /// edge (left, top), `Some(false)` the far one, `None` an axis untouched.
+    EdgeMouseDown {
+        window: WindowServerId,
+        #[serde(with = "crate::sys::geometry::CGPointDef")]
+        point: CGPoint,
+        horizontal: Option<bool>,
+        vertical: Option<bool>,
     },
     DragCancel,
     /// Forwarded by the spaces actor after wake has been observed.
@@ -602,6 +625,7 @@ impl Reactor {
                     && config.settings.drag_drop.preview,
                 haptics_enabled: config.settings.drag_drop.haptics_enabled,
                 deferred_layouts: Vec::new(),
+                pointer_drags: Default::default(),
             },
             workspace_switch_manager: managers::WorkspaceSwitchManager {
                 active_workspace_switch: None,
@@ -1411,6 +1435,7 @@ impl Reactor {
                 | Event::MouseMoved(..)
                 | Event::DragMotion(..)
                 | Event::ModifierMouseDown { .. }
+                | Event::EdgeMouseDown { .. }
                 | Event::Gesture(..)
                 | Event::Command(Command::Layout(..))
                 | Event::Command(Command::Reactor(
@@ -1539,6 +1564,8 @@ impl Reactor {
             let _ = tx.send(());
         }
         self.drag_manager.sync_motion_gate();
+        self.sync_input_drag_tables();
+        self.assert_seam_finish();
     }
 
     fn dispatch(&mut self, mut event: Event, changes: &mut Changes) -> anyhow::Result<()> {
@@ -2068,8 +2095,13 @@ impl Reactor {
                 }
                 // Modifier drags get their real release from the input tap.
                 let infer_release = self.is_dragging_window(wid)
-                    && self.drag_manager.actor.kind()
-                        != Some(crate::actor::drag::DragKind::ModifierMove)
+                    && self.drag_manager.actor.kind().is_some_and(|kind| {
+                        matches!(
+                            kind,
+                            crate::actor::drag::DragKind::NativeMove
+                                | crate::actor::drag::DragKind::NativeResize
+                        )
+                    })
                     && effective_mouse_state.or_else(crate::sys::event::get_mouse_state)
                         == Some(MouseState::Up);
                 if !needs_layout {
@@ -2211,6 +2243,9 @@ impl Reactor {
                 if intent_changed {
                     self.resolve_drag_preview();
                 }
+                if self.continue_rift_resize(changes) {
+                    return Ok(());
+                }
                 let Some((window, new_frame)) = self.drag_manager.actor.interactive_update() else {
                     return Ok(());
                 };
@@ -2221,13 +2256,32 @@ impl Reactor {
                 self.cancel_drag(changes);
                 return Ok(());
             }
-            Event::ModifierMouseDown { button, point, action } => {
-                if action == crate::common::config::MouseAction::None
-                    || !self.drag_manager.actor.drop_enabled()
+            Event::EdgeMouseDown {
+                window,
+                point,
+                horizontal,
+                vertical,
+            } => {
+                self.begin_edge_resize(window, point, crate::actor::drag::ResizeEdges {
+                    horizontal,
+                    vertical,
+                });
+                return Ok(());
+            }
+            Event::ModifierMouseDown { button, point, action, window } => {
+                // The fork's resizes have a path of their own (DR-16, DR-19).
+                if action == crate::common::config::MouseDragAction::Resize {
+                    self.begin_modifier_resize(button, point, window);
+                    return Ok(());
+                }
+                // The fork's bindings move whatever `drag_drop` says; the
+                // tap only claims a press for upstream's when it is on.
+                if action == crate::common::config::MouseDragAction::None
+                    || (window.is_none() && !self.drag_manager.actor.drop_enabled())
                 {
                     return Ok(());
                 }
-                let source = self.window_id_under_cursor().and_then(|window| {
+                let source = self.window_for_modifier_press(window, point).and_then(|window| {
                     let state = self.state.windows.window(window)?;
                     self.can_start_drag(window).then_some((
                         window,

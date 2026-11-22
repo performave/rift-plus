@@ -58,21 +58,31 @@ impl Reactor {
         let Some(commit) = self.drag_manager.actor.finish(button) else {
             return;
         };
-        if kind == Some(crate::actor::drag::DragKind::ModifierMove) {
-            // One line per release of a modifier drag, in the fork's shape:
+        if let Some(kind) = kind.filter(|kind| {
+            matches!(
+                kind,
+                crate::actor::drag::DragKind::ModifierMove
+                    | crate::actor::drag::DragKind::ModifierResize(_)
+            )
+        }) {
+            // One line per release of a rift-driven drag, in the fork's shape:
             // where the gesture began, what it last aimed at and where the
             // window was left, so a drag that ends somewhere other than where
-            // it was aimed can be read from any dump (TR-04). Upstream's
-            // modifier drags only move; the resize ones come back with sync
-            // port 8, and with them the edges.
+            // it was aimed can be read from any dump (TR-04, DR-19). `from`,
+            // `aimed` and `left_at` are `[x, width]`, `edges` `[horizontal,
+            // vertical]` with `true` for the left or top edge.
             let source = &commit.source;
-            let left_at = self.state.windows.window(source.window).map(|w| w.frame_monotonic);
+            let left_at = self.note_rift_drag_left(source);
+            let (action, edges) = match kind.resize_edges() {
+                Some(edges) => ("Resize", [edges.horizontal, edges.vertical]),
+                None => ("Move", [None, None]),
+            };
             crate::sys::trace::act(
                 "modifier_drag_end",
                 &serde_json::json!({
                     "wid": source.window.idx.get(),
-                    "action": "Move",
-                    "edges": [null, null],
+                    "action": action,
+                    "edges": edges,
                     "from": [source.origin_frame.origin.x, source.origin_frame.size.width],
                     "aimed": [source.last_frame.origin.x, source.last_frame.size.width],
                     "left_at": left_at.map(|f| [f.origin.x, f.size.width]),
@@ -93,6 +103,17 @@ impl Reactor {
         };
         changes.arrange(Some(owner), Presentation::Animated);
 
+        if kind.is_some_and(|kind| kind.resize_edges().is_some()) {
+            // A resize is not a drop (UI-02). The layout already holds the new
+            // size, and the release's arrange writes it whole, unanimated, so
+            // the window lands where the gesture ended (DR-21, DR-22).
+            changes.arrange(Some(owner), Presentation::Resize);
+            let engine = &mut self.layout_manager.layout_engine;
+            if engine.is_window_floating(window) {
+                engine.store_floating_position(workspace, window, source.last_frame);
+            }
+            return;
+        }
         if kind == Some(crate::actor::drag::DragKind::NativeResize) {
             let engine = &mut self.layout_manager.layout_engine;
             if engine.is_window_floating(window) {
@@ -101,6 +122,8 @@ impl Reactor {
             return;
         }
 
+        // Where a float actually is, which a lagging session can miss (DR-10).
+        let dropped_at = self.dropped_float_frame(&commit, kind);
         let start = self.best_space_for_frame(&source.origin_frame);
         let landing = self.best_space_for_frame(&source.last_frame);
         let crossing =
@@ -156,9 +179,9 @@ impl Reactor {
                 self.space_state
                     .screen_by_space(space)
                     .filter(|_| landing != Some(space))
-                    .map_or(source.last_frame, |screen| {
+                    .map_or(dropped_at, |screen| {
                         crate::sys::geometry::frame_on_display(
-                            source.last_frame,
+                            dropped_at,
                             None,
                             screen.frame,
                             Default::default(),
@@ -185,11 +208,14 @@ impl Reactor {
             if landing == Some(owner)
                 && self.layout_manager.layout_engine.is_window_floating(window)
             {
-                self.send_transfer_frame(window, owner, Some(source.last_frame), true, None);
+                self.send_transfer_frame(window, owner, Some(dropped_at), true, None);
             } else {
                 self.request_window_transfer(changes, window, owner, None);
             }
             self.request_space_snapshot();
+        }
+        if self.layout_manager.layout_engine.is_window_floating(window) {
+            self.watch_seam_drop(window, dropped_at);
         }
     }
 }
