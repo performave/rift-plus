@@ -99,14 +99,23 @@ afterwards and any failure fails the run loudly (`RESTORE FAILED: ...`).
 - **`--index` counts displays left to right** (`screens_in_physical_order`),
   not in the order `query displays` lists them.
 - **Event-to-command attribution is timing.** A kind can land on the step
-  after the one that caused it; those findings are only ever to review.
+  after the one that caused it; those findings are only ever to review. Two
+  runs of one build differ in about five of them (`no longer followed by
+  [...]`), so read them only when an event kind or payload finding is there
+  as well.
 - **The window server takes scrolling columns to the other display.** A
   column laid entirely off the display, or moved across the seam with the
   second display (left of the main one here), ends up on that display's
-  desktop and leaves the workspace. The scrolling phase therefore runs two
-  columns, the first selected, scrolled only away from the seam, and fetches
-  back any window that leaves anyway; how many did is recorded
-  (`windows_left_desktop`) and only ever reported for review.
+  desktop and leaves the workspace -- and so, sometimes, does a column whose
+  centre is past the display's edge. The scrolling phase therefore runs two
+  columns at `column_width_ratio` 0.4 (set for the phase and restored after
+  it), the first selected, centred before it is scrolled so nothing nears the
+  seam, and fetches back any window that leaves anyway; how many did is
+  recorded (`windows_left_desktop`) and only ever reported for review. It also runs
+  late, and every phase starts by focusing a tiled test window on the test
+  desktop: a window taken a beat after the phase once left focus on the other
+  display, and the workspace steps after it all acted on that display's
+  desktop.
 - **`scroll-strip` cannot scroll left of the first column** (offset 0 is
   the clamp), and any scroll moves the columns toward the seam. The exercise
   centres the selected column first and scrolls a tenth of its width.

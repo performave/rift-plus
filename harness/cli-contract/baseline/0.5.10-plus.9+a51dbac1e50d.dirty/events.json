@@ -12,6 +12,15 @@
   "execute config set-outer-gaps [restore]": [
    "layout_changed"
   ],
+  "execute display focus [--direction]": [
+   "focused_window_changed"
+  ],
+  "execute display focus [--index]": [
+   "focused_window_changed"
+  ],
+  "execute display focus [--uuid]": [
+   "focused_window_changed"
+  ],
   "execute display move-window [--index]": [
    "windows_changed",
    "workspace_changed"
@@ -82,6 +91,12 @@
   "execute layout rotate [90]": [
    "layout_changed"
   ],
+  "execute layout scroll-strip": [
+   "layout_changed"
+  ],
+  "execute layout snap-strip": [
+   "layout_changed"
+  ],
   "execute layout swap-master-stack": [
    "layout_changed"
   ],
@@ -105,6 +120,7 @@
   ],
   "execute layout toggle-stack [stack]": [
    "layout_changed",
+   "selection_changed",
    "stacks_changed"
   ],
   "execute layout toggle-stack [unstack]": [
@@ -124,7 +140,6 @@
    "workspace_changed"
   ],
   "execute space move-window": [
-   "focused_window_changed",
    "windows_changed",
    "workspace_changed"
   ],
@@ -134,7 +149,6 @@
    "workspace_changed"
   ],
   "execute space switch [back]": [
-   "focused_window_changed",
    "workspace_changed"
   ],
   "execute space switch [direction]": [
@@ -145,6 +159,9 @@
   ],
   "execute space switch-to [back]": [
    "workspace_changed"
+  ],
+  "execute trace stop": [
+   "layout_changed"
   ],
   "execute window close [--window-id]": [
    "focused_window_changed",
@@ -232,7 +249,6 @@
    "workspace_changed"
   ],
   "execute workspace set-layout [master_stack]": [
-   "focused_window_changed",
    "layout_changed",
    "windows_changed",
    "workspace_changed"
@@ -546,7 +562,6 @@
     ],
     "values": [
      "container",
-     "placeholder",
      "window"
     ]
    },
@@ -643,7 +658,6 @@
    },
    "$.layout.selected_window": {
     "types": [
-     "null",
      "object"
     ]
    },

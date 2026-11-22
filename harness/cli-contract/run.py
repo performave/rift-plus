@@ -1484,8 +1484,15 @@ class Exercise:
         if self.wsid.get(key):
             args += ["--window-server-id", str(self.wsid[key])]
         space = self.space_of(key)
-        self.cli(args)
-        ok = self.wait(lambda: focused(self.lay(space)) == key, 3.0)
+        ok = False
+        # Twice if need be: a focus sent while the previous one is still
+        # being raised can be dropped, and the step after it then acts on
+        # whatever is focused instead (seen once on `workspace move-window`).
+        for _ in range(2):
+            self.cli(args)
+            ok = self.wait(lambda: focused(self.lay(space)) == key, 3.0)
+            if ok:
+                break
         if not ok and not quiet:
             self.notes.append("focus on a test window did not land before a step")
         self.drain()
@@ -1589,6 +1596,22 @@ class Exercise:
         except ValueError:
             pass
 
+    def anchor(self):
+        """Keyboard focus on a tiled test window on the test desktop, before
+        each phase: layout and workspace commands act on the desktop of the
+        focused window, and one phase leaving focus elsewhere (on the other
+        display, on a floating window) would aim every command of the next
+        at the wrong desktop."""
+        if self.main is None or self.S is None or getattr(self, "dead", False):
+            return
+        tiled = [k for k in leaves(self.lay()) if k in self.W]
+        if not tiled:
+            return
+        if self.shown(self.main["uuid"]) != self.S:
+            self.show_S()
+        self.cli(["execute", "display", "focus", "--uuid", self.main["uuid"]])
+        self.focus(tiled[0], quiet=True)
+
     def run_phase(self, name, fn, always=False):
         if self.only and name not in self.only and not always:
             return
@@ -1616,16 +1639,21 @@ class Exercise:
                 self.start_taps()
                 ready = self.setup_windows()
                 if ready:
+                    # Scrolling comes late: the window server can take one of
+                    # its columns to the other display a beat after the phase
+                    # ends, and every phase that commands the test desktop
+                    # through focus would then command the other one.
                     for name, fn in (("probes", self.phase_probes), ("window", self.phase_window),
                                      ("bsp", self.phase_bsp), ("traditional", self.phase_traditional),
                                      ("stack", self.phase_stack), ("master_stack", self.phase_master),
-                                     ("scrolling", self.phase_scrolling), ("workspace", self.phase_workspace),
-                                     ("config", self.phase_config), ("display", self.phase_display),
-                                     ("space", self.phase_space), ("mission-control", self.phase_mission),
-                                     ("layout-files", self.phase_files), ("trace", self.phase_trace),
-                                     ("server-side", self.phase_server), ("title", self.phase_title),
+                                     ("workspace", self.phase_workspace), ("config", self.phase_config),
+                                     ("display", self.phase_display), ("space", self.phase_space),
+                                     ("mission-control", self.phase_mission), ("layout-files", self.phase_files),
+                                     ("trace", self.phase_trace), ("server-side", self.phase_server),
+                                     ("scrolling", self.phase_scrolling), ("title", self.phase_title),
                                      ("subscribe", self.phase_subscribe), ("close", self.phase_close),
                                      ("output", self.phase_output)):
+                        self.anchor()
                         self.run_phase(name, fn)
             finally:
                 self.run_phase("restore", self.cleanup, always=True)
@@ -1946,7 +1974,8 @@ class Exercise:
                    ["query", "windows", "--space-id", S])
 
     def set_mode(self, mode, first=None):
-        self.focus(first or self.W[0], quiet=True)
+        tiled = [k for k in leaves(self.lay()) if k in self.W]
+        self.focus(first or (tiled[0] if tiled else self.W[0]), quiet=True)
         self.step("execute workspace set-layout [%s]" % mode, ["execute", "workspace", "set-layout", mode],
                   before=self.lay, check=lambda b, a: (a or {}).get("mode") == mode)
 
@@ -2109,6 +2138,24 @@ class Exercise:
         are floated for the phase and tiled again in the next one.
         """
         L = self.lay
+        # Narrow columns for the phase, restored after it: at the default
+        # width the second column's centre lies past the display's edge, and
+        # the window server has been seen to hand such a window to the other
+        # display. At 0.4 both columns stay wholly on the main display, centred
+        # or not.
+        key = "settings.layout.scrolling.column_width_ratio"
+        ratio = (((self.config() or {}).get("settings") or {}).get("layout") or {}).get("scrolling", {}).get(
+            "column_width_ratio")
+        if ratio is not None:
+            self.cli(["execute", "config", "set", key, "0.4"])
+        try:
+            self._scrolling_steps()
+        finally:
+            if ratio is not None:
+                self.cli(["execute", "config", "set", key, json.dumps(ratio)])
+
+    def _scrolling_steps(self):
+        L = self.lay
         order = leaves(L())
         self.parked = order[2:]
         for k in self.parked:
@@ -2141,6 +2188,19 @@ class Exercise:
         for k in lost:
             self.notes.append("a scrolling column left desktop %s for another display; fetched back" % self.S)
             self.fetch_back(k)
+        # Back to bsp with all five, so the phases after this one find the
+        # tree they always found.
+        self.cli(["execute", "workspace", "set-layout", "bsp"])
+        self.wait(lambda: (L() or {}).get("mode") == "bsp", 3.0)
+        for k in self.W:
+            if k in leaves(L()):
+                continue
+            if not any(wkey(w.get("id")) == k for w in self.wins()):
+                self.fetch_back(k)
+            if k in floating(L()):
+                self.focus(k, quiet=True)
+                self.cli(["execute", "window", "toggle-float"])
+                self.wait(lambda k=k: k in leaves(L()), 3.0)
 
     def fetch_back(self, key):
         """Bring a test window that ended up on another display back to the
@@ -2165,7 +2225,7 @@ class Exercise:
                 self.cli(["execute", "window", "toggle-float"])
                 self.wait(lambda k=k: k in leaves(self.lay()), 3.0)
         if len([k for k in self.W if k in leaves(self.lay())]) != len(self.W):
-            self.problem("the windows floated for the scrolling phase did not all tile again")
+            self.problem("not every test window is tiled on desktop %s when the workspace steps start" % self.S)
         self.focus(self.W[0], quiet=True)
         self.step("execute workspace toggle-layout [to stack]",
                   ["execute", "workspace", "toggle-layout", "bsp", "stack"],

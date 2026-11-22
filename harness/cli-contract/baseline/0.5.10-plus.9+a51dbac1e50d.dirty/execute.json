@@ -1541,9 +1541,11 @@
     "left"
    ],
    "effect": {
-    "observed": false
+    "observed": true
    },
-   "events": [],
+   "events": [
+    "focused_window_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -1559,9 +1561,11 @@
     "0"
    ],
    "effect": {
-    "observed": false
+    "observed": true
    },
-   "events": [],
+   "events": [
+    "focused_window_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -1579,7 +1583,9 @@
    "effect": {
     "observed": true
    },
-   "events": [],
+   "events": [
+    "focused_window_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -2024,7 +2030,7 @@
     "execute",
     "layout",
     "rotate",
-    "<SPACE>"
+    "90"
    ],
    "effect": {
     "observed": true
@@ -2043,13 +2049,14 @@
     "execute",
     "layout",
     "scroll-strip",
-    "--",
-    "-0.1"
+    "0.1"
    ],
    "effect": {
-    "observed": false
+    "observed": true
    },
-   "events": [],
+   "events": [
+    "layout_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -2063,9 +2070,11 @@
     "snap-strip"
    ],
    "effect": {
-    "observed": false
+    "observed": true
    },
-   "events": [],
+   "events": [
+    "layout_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -2213,6 +2222,7 @@
    },
    "events": [
     "layout_changed",
+    "selection_changed",
     "stacks_changed"
    ],
    "exit": 0,
@@ -2466,13 +2476,12 @@
     "execute",
     "space",
     "move-window",
-    "<SPACE>"
+    "2"
    ],
    "effect": {
     "observed": true
    },
    "events": [
-    "focused_window_changed",
     "windows_changed",
     "workspace_changed"
    ],
@@ -2532,13 +2541,12 @@
     "execute",
     "space",
     "switch",
-    "right"
+    "left"
    ],
    "effect": {
     "observed": true
    },
    "events": [
-    "focused_window_changed",
     "workspace_changed"
    ],
    "exit": 0,
@@ -2552,7 +2560,7 @@
     "execute",
     "space",
     "switch",
-    "left"
+    "right"
    ],
    "effect": {
     "observed": true
@@ -2590,7 +2598,7 @@
     "execute",
     "space",
     "switch-to",
-    "<SPACE>"
+    "2"
    ],
    "effect": {
     "observed": true
@@ -2715,7 +2723,9 @@
    "effect": {
     "observed": true
    },
-   "events": [],
+   "events": [
+    "layout_changed"
+   ],
    "exit": 0,
    "stdout": {
     "literal": "Command executed successfully"
@@ -3177,7 +3187,6 @@
     "observed": true
    },
    "events": [
-    "focused_window_changed",
     "layout_changed",
     "windows_changed",
     "workspace_changed"

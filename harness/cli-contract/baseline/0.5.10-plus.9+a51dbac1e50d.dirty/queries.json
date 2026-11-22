@@ -5819,12 +5819,7 @@
     },
     "$.container_tree.layout_kind": {
      "types": [
-      "null",
-      "str"
-     ],
-     "values": [
-      "horizontal",
-      "vertical"
+      "null"
      ]
     },
     "$.container_tree.node_id": {
@@ -5837,8 +5832,7 @@
       "str"
      ],
      "values": [
-      "container",
-      "window"
+      "placeholder"
      ]
     },
     "$.container_tree.pending_split": {
@@ -5853,24 +5847,12 @@
     },
     "$.container_tree.weight": {
      "types": [
-      "float",
       "null"
      ]
     },
     "$.container_tree.window_id": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.container_tree.window_id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.container_tree.window_id.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.floating_windows": {
@@ -5880,17 +5862,7 @@
     },
     "$.focused_window": {
      "types": [
-      "object"
-     ]
-    },
-    "$.focused_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.focused_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.is_active_workspace": {
@@ -5908,17 +5880,7 @@
     },
     "$.selected_window": {
      "types": [
-      "object"
-     ]
-    },
-    "$.selected_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.selected_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.space_id": {
@@ -5929,21 +5891,6 @@
     "$.tiled_windows": {
      "types": [
       "array"
-     ]
-    },
-    "$.tiled_windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.tiled_windows[].idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.tiled_windows[].pid": {
-     "types": [
-      "int"
      ]
     },
     "$.workspace_id": {
@@ -6026,12 +5973,7 @@
     },
     "$.container_tree.layout_kind": {
      "types": [
-      "null",
-      "str"
-     ],
-     "values": [
-      "horizontal",
-      "vertical"
+      "null"
      ]
     },
     "$.container_tree.node_id": {
@@ -6044,9 +5986,7 @@
       "str"
      ],
      "values": [
-      "container",
-      "placeholder",
-      "window"
+      "placeholder"
      ]
     },
     "$.container_tree.pending_split": {
@@ -6061,24 +6001,12 @@
     },
     "$.container_tree.weight": {
      "types": [
-      "float",
       "null"
      ]
     },
     "$.container_tree.window_id": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.container_tree.window_id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.container_tree.window_id.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.floating_windows": {
@@ -6088,18 +6016,7 @@
     },
     "$.focused_window": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.focused_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.focused_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.is_active_workspace": {
@@ -6117,18 +6034,7 @@
     },
     "$.selected_window": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.selected_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.selected_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.space_id": {
@@ -6139,21 +6045,6 @@
     "$.tiled_windows": {
      "types": [
       "array"
-     ]
-    },
-    "$.tiled_windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.tiled_windows[].idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.tiled_windows[].pid": {
-     "types": [
-      "int"
      ]
     },
     "$.workspace_id": {
@@ -6236,12 +6127,7 @@
     },
     "$.container_tree.layout_kind": {
      "types": [
-      "null",
-      "str"
-     ],
-     "values": [
-      "horizontal",
-      "vertical"
+      "null"
      ]
     },
     "$.container_tree.node_id": {
@@ -6254,9 +6140,7 @@
       "str"
      ],
      "values": [
-      "container",
-      "placeholder",
-      "window"
+      "placeholder"
      ]
     },
     "$.container_tree.pending_split": {
@@ -6271,24 +6155,12 @@
     },
     "$.container_tree.weight": {
      "types": [
-      "float",
       "null"
      ]
     },
     "$.container_tree.window_id": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.container_tree.window_id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.container_tree.window_id.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.floating_windows": {
@@ -6298,18 +6170,7 @@
     },
     "$.focused_window": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.focused_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.focused_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.is_active_workspace": {
@@ -6327,18 +6188,7 @@
     },
     "$.selected_window": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.selected_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.selected_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.space_id": {
@@ -6349,21 +6199,6 @@
     "$.tiled_windows": {
      "types": [
       "array"
-     ]
-    },
-    "$.tiled_windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.tiled_windows[].idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.tiled_windows[].pid": {
-     "types": [
-      "int"
      ]
     },
     "$.workspace_id": {
@@ -6446,12 +6281,7 @@
     },
     "$.container_tree.layout_kind": {
      "types": [
-      "null",
-      "str"
-     ],
-     "values": [
-      "horizontal",
-      "vertical"
+      "null"
      ]
     },
     "$.container_tree.node_id": {
@@ -6464,8 +6294,7 @@
       "str"
      ],
      "values": [
-      "container",
-      "window"
+      "placeholder"
      ]
     },
     "$.container_tree.pending_split": {
@@ -6480,24 +6309,12 @@
     },
     "$.container_tree.weight": {
      "types": [
-      "float",
       "null"
      ]
     },
     "$.container_tree.window_id": {
      "types": [
-      "null",
-      "object"
-     ]
-    },
-    "$.container_tree.window_id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.container_tree.window_id.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.floating_windows": {
@@ -6507,17 +6324,7 @@
     },
     "$.focused_window": {
      "types": [
-      "object"
-     ]
-    },
-    "$.focused_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.focused_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.is_active_workspace": {
@@ -6535,17 +6342,7 @@
     },
     "$.selected_window": {
      "types": [
-      "object"
-     ]
-    },
-    "$.selected_window.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.selected_window.pid": {
-     "types": [
-      "int"
+      "null"
      ]
     },
     "$.space_id": {
@@ -6556,21 +6353,6 @@
     "$.tiled_windows": {
      "types": [
       "array"
-     ]
-    },
-    "$.tiled_windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.tiled_windows[].idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.tiled_windows[].pid": {
-     "types": [
-      "int"
      ]
     },
     "$.workspace_id": {
@@ -6630,107 +6412,8 @@
    }
   },
   "query window <listed>": {
-   "exits": [
-    0
-   ],
    "form": "query window",
-   "shape": {
-    "$": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.app_name": {
-     "types": [
-      "str"
-     ]
-    },
-    "$.bundle_id": {
-     "types": [
-      "str"
-     ]
-    },
-    "$.frame": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.frame.origin": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.frame.origin.x": {
-     "types": [
-      "float"
-     ]
-    },
-    "$.frame.origin.y": {
-     "types": [
-      "float"
-     ]
-    },
-    "$.frame.size": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.frame.size.height": {
-     "types": [
-      "float"
-     ]
-    },
-    "$.frame.size.width": {
-     "types": [
-      "float"
-     ]
-    },
-    "$.id": {
-     "types": [
-      "object"
-     ]
-    },
-    "$.id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.id.pid": {
-     "types": [
-      "int"
-     ]
-    },
-    "$.is_floating": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$.is_focused": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$.is_tiled": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$.layout_position": {
-     "types": [
-      "null"
-     ]
-    },
-    "$.title": {
-     "types": [
-      "str"
-     ]
-    },
-    "$.window_server_id": {
-     "types": [
-      "int"
-     ]
-    }
-   }
+   "skipped": "nothing to ask about in the guest right now"
   },
   "query windows": {
    "exits": [
@@ -6741,101 +6424,6 @@
     "$": {
      "types": [
       "array"
-     ]
-    },
-    "$[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].app_name": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].bundle_id": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].frame": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.origin": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.origin.x": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.origin.y": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.size": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.size.height": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.size.width": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].id": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].id.pid": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].is_floating": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].is_focused": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].is_tiled": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].layout_position": {
-     "types": [
-      "null"
-     ]
-    },
-    "$[].title": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].window_server_id": {
-     "types": [
-      "int"
      ]
     }
    }
@@ -6849,101 +6437,6 @@
     "$": {
      "types": [
       "array"
-     ]
-    },
-    "$[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].app_name": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].bundle_id": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].frame": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.origin": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.origin.x": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.origin.y": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.size": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].frame.size.height": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].frame.size.width": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].id": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].id.pid": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].is_floating": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].is_focused": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].is_tiled": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].layout_position": {
-     "types": [
-      "null"
-     ]
-    },
-    "$[].title": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].window_server_id": {
-     "types": [
-      "int"
      ]
     }
    }
@@ -7139,101 +6632,6 @@
      "types": [
       "array"
      ]
-    },
-    "$[].windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].app_name": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].bundle_id": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].frame": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.origin": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.origin.x": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.origin.y": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.size": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.size.height": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.size.width": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].id": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].windows[].id.pid": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].windows[].is_floating": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].is_focused": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].is_tiled": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].layout_position": {
-     "types": [
-      "null"
-     ]
-    },
-    "$[].windows[].title": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].window_server_id": {
-     "types": [
-      "int"
-     ]
     }
    }
   },
@@ -7289,101 +6687,6 @@
     "$[].windows": {
      "types": [
       "array"
-     ]
-    },
-    "$[].windows[]": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].app_name": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].bundle_id": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].frame": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.origin": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.origin.x": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.origin.y": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.size": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].frame.size.height": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].frame.size.width": {
-     "types": [
-      "float"
-     ]
-    },
-    "$[].windows[].id": {
-     "types": [
-      "object"
-     ]
-    },
-    "$[].windows[].id.idx": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].windows[].id.pid": {
-     "types": [
-      "int"
-     ]
-    },
-    "$[].windows[].is_floating": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].is_focused": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].is_tiled": {
-     "types": [
-      "bool"
-     ]
-    },
-    "$[].windows[].layout_position": {
-     "types": [
-      "null"
-     ]
-    },
-    "$[].windows[].title": {
-     "types": [
-      "str"
-     ]
-    },
-    "$[].windows[].window_server_id": {
-     "types": [
-      "int"
      ]
     }
    }

@@ -223,7 +223,7 @@
      "json_keys": [
       "message"
      ],
-     "message": "Invalid animation_duration value: 99. Must be between 0 and <SPACE>"
+     "message": "Invalid animation_duration value: 99. Must be between 0 and 5"
     },
     "stdout": {
      "empty": true
