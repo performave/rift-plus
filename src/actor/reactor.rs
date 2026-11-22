@@ -3065,6 +3065,15 @@ impl Reactor {
                 .extend(self.window_inventory_manager.in_flight.keys().copied());
         }
         let shown_before = self.spaces_by_display();
+        // A snapshot that ends a wake or a display change replays the
+        // topology; it is not a switch anybody made (FO-01 to FO-04). Any
+        // other is followed, refreshes blocked or not: upstream invalidates
+        // the topology at every active-space notification, so the snapshot
+        // reporting a switch always comes while refreshes are blocked, and
+        // skipping those skipped the arrival of every switch -- no focus on
+        // the window sent there, no warp onto it.
+        let replays_topology =
+            snapshot.releases_lifecycle_refresh_quarantine || snapshot.display_set_changed;
         self.handle_authoritative_space_snapshot(changes, snapshot);
         // Floats are not laid out, so what a display change did to them is
         // put right after every snapshot, however little it changed (DC-48,
@@ -3073,9 +3082,8 @@ impl Reactor {
         if recovering {
             changes.flush_inventory = true;
             changes.inventory_all = false;
-        } else {
-            // A snapshot that ends a churn or a wake replays the topology; it
-            // is not a switch anybody made (FO-01 to FO-04).
+        }
+        if !replays_topology {
             self.follow_space_switch(changes, &shown_before);
         }
     }

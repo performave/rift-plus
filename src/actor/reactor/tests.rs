@@ -18099,6 +18099,31 @@ mod mouse_follows_focus {
         crate::sys::window_server::set_cursor_location_override(None);
     }
 
+    /// The same switch as macOS reports it: the active-space notification
+    /// invalidates the topology before the snapshot that shows the switch
+    /// arrives, so that snapshot comes while refreshes are blocked. It is
+    /// still a switch, and its arrival is still finished: the space's last
+    /// window focused, the pointer warped onto it (focus-warps FO-02).
+    #[test]
+    fn a_switch_reported_after_its_notification_still_focuses_and_warps() {
+        let (_apps, mut reactor, mut raise_manager_rx) = two_displays_focused_on_left();
+        let b = WindowId::new(1, 2);
+
+        switch_right_display_to(&mut reactor, SpaceId::new(3));
+        while raise_manager_rx.try_recv().is_ok() {}
+        reactor.test_mouse_warps.clear();
+        reactor.handle_event(Event::TopologyInvalidated(next_test_topology_revision()));
+        assert!(reactor.refreshes_blocked());
+        switch_right_display_to(&mut reactor, SpaceId::new(2));
+        let msg = raise_manager_rx.try_recv().expect("the switch focuses the space's window").1;
+        let raise_manager::Event::RaiseRequest(RaiseRequest { focus_window, .. }) = msg else {
+            panic!("unexpected raise manager event: {msg:?}");
+        };
+        let b_center = reactor.live_frame_for(b).unwrap().mid();
+        assert_eq!(focus_window, Some((b, Some(b_center))));
+        crate::sys::window_server::set_cursor_location_override(None);
+    }
+
     /// Send a window to a desktop nobody is looking at, then switch to it
     /// yourself. That switch is on the key window's display, so it is
     /// macOS's to finish, and macOS brings forward whatever was frontmost
