@@ -1,5 +1,5 @@
 //! The reactor's side of what the CLI relies on: what a command's reply says
-//! (IC-02).
+//! (IC-02) and what `query metrics` reports (IC-03).
 
 use test_log::test;
 
@@ -149,5 +149,16 @@ fn a_failure_does_not_leak_into_the_next_reply() {
     assert_eq!(
         reactor.handle_ipc_command(Command::Layout(LayoutCommand::ToggleOrientation)),
         Ok(())
+    );
+}
+
+/// `query metrics` names the version of the rift answering, which is how
+/// `rift status` tells a running rift older than the binary asking (IC-03).
+#[test]
+fn metrics_name_the_running_version() {
+    let reactor = test_reactor();
+    assert_eq!(
+        reactor.query_metrics()["version"],
+        serde_json::json!(env!("CARGO_PKG_VERSION"))
     );
 }
