@@ -1,0 +1,158 @@
+{
+ "argv": [
+  "--baseline",
+  "--layout",
+  "traditional",
+  "--budget",
+  "1500"
+ ],
+ "cleared_fullscreen": [],
+ "display_set": {
+  "count": 2,
+  "main": [
+   2147,
+   1168
+  ],
+  "others": [
+   [
+    1920,
+    1080
+   ]
+  ]
+ },
+ "displays": [
+  {
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "name": "Apple Virtual",
+   "space_ids": [
+    681,
+    8,
+    9,
+    10,
+    11,
+    56,
+    332,
+    497,
+    515,
+    533,
+    548,
+    590,
+    603,
+    615,
+    636,
+    4
+   ]
+  },
+  {
+   "frame": [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   "name": "rift-vm-probe",
+   "space_ids": [
+    1366
+   ]
+  }
+ ],
+ "dock": {
+  "autohide": "0",
+  "displays": [
+   {
+    "cg": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "display": "Apple Virtual",
+    "inset": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "screen_id": 1,
+    "visible": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   },
+   {
+    "cg": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "display": "rift-vm-probe",
+    "inset": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "screen_id": 114,
+    "visible": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   }
+  ],
+  "on_display": "rift-vm-probe",
+  "orientation": "left"
+ },
+ "home": 681,
+ "main_visible_frame": [
+  0,
+  31,
+  2147,
+  1137
+ ],
+ "notes": [
+  "recovered: B1 out of rift's fullscreen"
+ ],
+ "other": 8,
+ "residue": [],
+ "rift_pid": 55036,
+ "rift_pid_end": 55036,
+ "run_id": "20261122-135312",
+ "schema": 1,
+ "scripting_addition": true,
+ "seconds": 290.9,
+ "selected": [
+  "traditional.rift-fs.still",
+  "traditional.rift-fs.switch",
+  "traditional.rift-fs-gaps.still",
+  "traditional.rift-fs-gaps.switch",
+  "traditional.rift-fs-gaps.churn",
+  "traditional.min-float.still",
+  "traditional.min-float.switch",
+  "traditional.min-float.churn",
+  "traditional.min-tiled.still",
+  "traditional.min-tiled.switch",
+  "traditional.min-tiled.churn",
+  "traditional.hide.still",
+  "traditional.hide.switch",
+  "traditional.hide.churn",
+  "traditional.native-fs.still",
+  "traditional.native-fs.switch"
+ ],
+ "start_mode": "bsp",
+ "start_shown": 681,
+ "started_at": "2026-11-22 13:53:12 EST",
+ "switch_on_activate": "default (on)",
+ "teardown": [],
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "void": null
+}

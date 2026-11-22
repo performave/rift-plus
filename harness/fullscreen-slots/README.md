@@ -175,6 +175,35 @@ monitor, putting the home desktop's layout mode back, quitting its two
 instances (each also quits on its own when the harness that started it
 goes), and showing the desktop the display showed at the start.
 
+## The baseline (rift 0.5.10-plus.9+a51dbac1e50d)
+
+Recorded 2026-11-22 in three locked runs, one per layout, on the main
+display at 2147x1168 with the probe display to its left: 47 of the 50
+scenarios. `E` the exact slot, `O` the order kept with a split moved, `X` the
+order changed, `!n` invariants failed, `?` not measured:
+
+| bsp | still | switch | churn | traditional | still | switch | churn | stack | still | switch | churn |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rift-fs | E | E | - | rift-fs | E | ? | - | rift-fs | E | ? | - |
+| rift-fs-gaps | E | E | E | rift-fs-gaps | E | E | E | rift-fs-gaps | E | E | E |
+| min-float | E | E | E | min-float | E | E | E | min-float | O | O | O |
+| min-tiled | E | E | X!2 | min-tiled | X | X | X | min-tiled | X | X | X |
+| hide | X | X | X | hide | X | X | X | hide | E | X | X |
+| native-fs | X | X | - | native-fs | X | X | - | native-fs | X | E | - |
+
+`bsp.min-tiled.command` came back `O`. Not measured: `bsp.order-in.switch`
+(B2 would not take focus on the other desktop), and `rift-fs.switch` in
+traditional and stack (the switch to the other desktop did not take while B1
+was in rift's fullscreen). In `bsp.min-tiled.churn` two invariants failed:
+while B1 was minimised across the churn, 32% of the tiling area was covered
+by no tile.
+
+This is the fork before upstream's slot preservation: hide and native
+fullscreen change the order almost everywhere (Cmd+H had no slot restore at
+all), and minimise keeps the slot in bsp only. The port is expected to turn
+those cells to `E`; a cell that goes from `E` to anything else is the
+regression to look for.
+
 ## False failures in this area
 
 - **`space: null` is native fullscreen, not a lost display.** While B1 is

@@ -1,0 +1,861 @@
+{
+ "action": "rift-fs-gaps",
+ "after": {
+  "area": [
+   5,
+   36,
+   2137,
+   1127
+  ],
+  "cg": 2,
+  "displays": 2,
+  "flags": {},
+  "floating": [
+   "F"
+  ],
+  "home_display_space": 681,
+  "home_shown": true,
+  "label": "after",
+  "live": {
+   "A1": [
+    5,
+    36,
+    815,
+    1127
+   ],
+   "A2": [
+    825,
+    36,
+    603,
+    561
+   ],
+   "B1": [
+    825,
+    602,
+    603,
+    561
+   ],
+   "B2": [
+    1433,
+    36,
+    709,
+    1127
+   ],
+   "F": [
+    260,
+    138,
+    560,
+    412
+   ]
+  },
+  "mode": "traditional",
+  "readings": [
+   {
+    "active": [
+     681
+    ],
+    "name": "Apple Virtual",
+    "space": 681
+   },
+   {
+    "active": [
+     1366
+    ],
+    "name": "rift-vm-probe",
+    "space": 1366
+   }
+  ],
+  "settled": true,
+  "slots": {
+   "A1": [
+    5,
+    36,
+    815,
+    1127
+   ],
+   "A2": [
+    825,
+    36,
+    603,
+    561
+   ],
+   "B1": [
+    825,
+    602,
+    603,
+    561
+   ],
+   "B2": [
+    1433,
+    36,
+    709,
+    1127
+   ]
+  },
+  "t": 45.14,
+  "tree": {
+   "c": [
+    "A1",
+    {
+     "c": [
+      "A2",
+      "B1"
+     ],
+     "k": "vertical",
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    "B2"
+   ],
+   "k": "horizontal",
+   "s": [
+    0.383,
+    0.283,
+    0.333
+   ]
+  },
+  "windows": {
+   "A1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "A2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "B1": {
+    "floating": false,
+    "focused": true,
+    "tiled": true
+   },
+   "B2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "F": {
+    "floating": true,
+    "focused": false,
+    "tiled": false
+   }
+  }
+ },
+ "away": [
+  {
+   "area": [
+    5,
+    36,
+    2137,
+    1127
+   ],
+   "cg": 2,
+   "displays": 2,
+   "flags": {
+    "B1": {
+     "fullscreen": false,
+     "within_gaps": true
+    }
+   },
+   "floating": [
+    "F"
+   ],
+   "fullscreen_spaces": null,
+   "home_display_space": 681,
+   "home_shown": true,
+   "label": "away",
+   "live": {
+    "A1": [
+     5,
+     36,
+     815,
+     1127
+    ],
+    "A2": [
+     825,
+     36,
+     603,
+     561
+    ],
+    "B1": [
+     5,
+     36,
+     2137,
+     1127
+    ],
+    "B2": [
+     1433,
+     36,
+     709,
+     1127
+    ],
+    "F": [
+     260,
+     138,
+     560,
+     412
+    ]
+   },
+   "mode": "traditional",
+   "readings": [
+    {
+     "active": [
+      681
+     ],
+     "name": "Apple Virtual",
+     "space": 681
+    },
+    {
+     "active": [
+      1366
+     ],
+     "name": "rift-vm-probe",
+     "space": 1366
+    }
+   ],
+   "settled": true,
+   "slots": {
+    "A1": [
+     5,
+     36,
+     815,
+     1127
+    ],
+    "A2": [
+     825,
+     36,
+     603,
+     561
+    ],
+    "B1": [
+     5,
+     36,
+     2137,
+     1127
+    ],
+    "B2": [
+     1433,
+     36,
+     709,
+     1127
+    ]
+   },
+   "t": 41.31,
+   "tree": {
+    "c": [
+     "A1",
+     {
+      "c": [
+       "A2",
+       "B1"
+      ],
+      "k": "vertical",
+      "s": [
+       0.5,
+       0.5
+      ]
+     },
+     "B2"
+    ],
+    "k": "horizontal",
+    "s": [
+     0.383,
+     0.283,
+     0.333
+    ]
+   },
+   "windows": {
+    "A1": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "A2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "B1": {
+     "floating": false,
+     "focused": true,
+     "tiled": true
+    },
+    "B2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "F": {
+     "floating": true,
+     "focused": false,
+     "tiled": false
+    }
+   }
+  },
+  {
+   "area": null,
+   "cg": 2,
+   "displays": 2,
+   "flags": {},
+   "floating": null,
+   "home_display_space": 8,
+   "home_shown": false,
+   "label": "on the other desktop",
+   "layout_message": "home desktop not shown",
+   "live": {
+    "A1": null,
+    "A2": null,
+    "B1": null,
+    "B2": null,
+    "F": null
+   },
+   "mode": null,
+   "readings": [
+    {
+     "active": [
+      8
+     ],
+     "name": "Apple Virtual",
+     "space": 8
+    },
+    {
+     "active": [
+      1366
+     ],
+     "name": "rift-vm-probe",
+     "space": 1366
+    }
+   ],
+   "slots": {},
+   "t": 41.43,
+   "tree": null,
+   "windows": {
+    "A1": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "A2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "B1": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "B2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "F": {
+     "floating": true,
+     "focused": false,
+     "tiled": false
+    }
+   }
+  },
+  {
+   "area": [
+    5,
+    36,
+    2137,
+    1127
+   ],
+   "cg": 2,
+   "displays": 2,
+   "flags": {
+    "B1": {
+     "fullscreen": false,
+     "within_gaps": true
+    }
+   },
+   "floating": [
+    "F"
+   ],
+   "home_display_space": 681,
+   "home_shown": true,
+   "label": "away, back on the home desktop",
+   "live": {
+    "A1": [
+     5,
+     36,
+     815,
+     1127
+    ],
+    "A2": [
+     825,
+     36,
+     603,
+     561
+    ],
+    "B1": [
+     5,
+     36,
+     2137,
+     1127
+    ],
+    "B2": [
+     1433,
+     36,
+     709,
+     1127
+    ],
+    "F": [
+     260,
+     138,
+     560,
+     412
+    ]
+   },
+   "mode": "traditional",
+   "readings": [
+    {
+     "active": [
+      681
+     ],
+     "name": "Apple Virtual",
+     "space": 681
+    },
+    {
+     "active": [
+      1366
+     ],
+     "name": "rift-vm-probe",
+     "space": 1366
+    }
+   ],
+   "settled": true,
+   "slots": {
+    "A1": [
+     5,
+     36,
+     815,
+     1127
+    ],
+    "A2": [
+     825,
+     36,
+     603,
+     561
+    ],
+    "B1": [
+     5,
+     36,
+     2137,
+     1127
+    ],
+    "B2": [
+     1433,
+     36,
+     709,
+     1127
+    ]
+   },
+   "t": 43.73,
+   "tree": {
+    "c": [
+     "A1",
+     {
+      "c": [
+       "A2",
+       "B1"
+      ],
+      "k": "vertical",
+      "s": [
+       0.5,
+       0.5
+      ]
+     },
+     "B2"
+    ],
+    "k": "horizontal",
+    "s": [
+     0.383,
+     0.283,
+     0.333
+    ]
+   },
+   "windows": {
+    "A1": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "A2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "B1": {
+     "floating": false,
+     "focused": true,
+     "tiled": true
+    },
+    "B2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "F": {
+     "floating": true,
+     "focused": false,
+     "tiled": false
+    }
+   }
+  }
+ ],
+ "away_action": {
+  "command": "window toggle-fullscreen-within-gaps",
+  "ok": true
+ },
+ "back_action": {
+  "command": "window toggle-fullscreen-within-gaps",
+  "keyed": true,
+  "ok": true
+ },
+ "before": {
+  "area": [
+   5,
+   36,
+   2137,
+   1127
+  ],
+  "cg": 2,
+  "displays": 2,
+  "flags": {},
+  "floating": [
+   "F"
+  ],
+  "home_display_space": 681,
+  "home_shown": true,
+  "label": "before",
+  "live": {
+   "A1": [
+    5,
+    36,
+    815,
+    1127
+   ],
+   "A2": [
+    825,
+    36,
+    603,
+    561
+   ],
+   "B1": [
+    825,
+    602,
+    603,
+    561
+   ],
+   "B2": [
+    1433,
+    36,
+    709,
+    1127
+   ],
+   "F": [
+    260,
+    138,
+    560,
+    412
+   ]
+  },
+  "mode": "traditional",
+  "readings": [
+   {
+    "active": [
+     681
+    ],
+    "name": "Apple Virtual",
+    "space": 681
+   },
+   {
+    "active": [
+     1366
+    ],
+    "name": "rift-vm-probe",
+    "space": 1366
+   }
+  ],
+  "settled": true,
+  "slots": {
+   "A1": [
+    5,
+    36,
+    815,
+    1127
+   ],
+   "A2": [
+    825,
+    36,
+    603,
+    561
+   ],
+   "B1": [
+    825,
+    602,
+    603,
+    561
+   ],
+   "B2": [
+    1433,
+    36,
+    709,
+    1127
+   ]
+  },
+  "t": 39.86,
+  "tree": {
+   "c": [
+    "A1",
+    {
+     "c": [
+      "A2",
+      "B1"
+     ],
+     "k": "vertical",
+     "s": [
+      0.5,
+      0.5
+     ]
+    },
+    "B2"
+   ],
+   "k": "horizontal",
+   "s": [
+    0.383,
+    0.283,
+    0.333
+   ]
+  },
+  "windows": {
+   "A1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "A2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "B1": {
+    "floating": false,
+    "focused": true,
+    "tiled": true
+   },
+   "B2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "F": {
+    "floating": true,
+    "focused": false,
+    "tiled": false
+   }
+  }
+ },
+ "between": "switch",
+ "between_info": {
+  "kind": "switch",
+  "other_display_space": 8,
+  "to_home": true,
+  "to_other": true
+ },
+ "cast": [
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "F"
+ ],
+ "catalogue": [
+  "FS-11",
+  "FS-12",
+  "FS-05",
+  "SP-07"
+ ],
+ "facts": {
+  "after": "h[A1:.38 v[A2:.50 B1:.50]:.28 B2:.33]",
+  "after_leaves": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "away_display_space": [
+   "home",
+   "other",
+   "home"
+  ],
+  "away_trees": [
+   "h[A1:.38 v[A2:.50 B1:.50]:.28 B2:.33]",
+   "home desktop not shown",
+   "h[A1:.38 v[A2:.50 B1:.50]:.28 B2:.33]"
+  ],
+  "before": "h[A1:.38 v[A2:.50 B1:.50]:.28 B2:.33]",
+  "before_leaves": [
+   "A1",
+   "A2",
+   "B1",
+   "B2"
+  ],
+  "exact_slot": true,
+  "floating_after": [
+   "F"
+  ],
+  "fullscreen_spaces_while_away": [
+   null,
+   null,
+   null
+  ],
+  "leaf_kept_while_away": {
+   "B1": true
+  },
+  "moved": [],
+  "order_same": true,
+  "other_acts": {},
+  "shape_same": true,
+  "shares_same": true,
+  "slot_acts": {},
+  "targets_tiled_after": {
+   "B1": true
+  }
+ },
+ "invariants": [
+  {
+   "detail": [],
+   "id": "I1",
+   "ok": true,
+   "what": "every window is back on its desktop"
+  },
+  {
+   "detail": [],
+   "id": "I2",
+   "ok": true,
+   "what": "nothing left minimised, hidden or fullscreen"
+  },
+  {
+   "detail": [],
+   "id": "I3",
+   "ok": true,
+   "what": "the window server has every tiled window in its slot"
+  },
+  {
+   "detail": [],
+   "id": "I4",
+   "ok": true,
+   "what": "no empty slot on screen after the return"
+  },
+  {
+   "detail": [],
+   "id": "I4.away0",
+   "ok": true,
+   "what": "no empty slot on screen while away (away)"
+  },
+  {
+   "detail": [],
+   "id": "I4.away2",
+   "ok": true,
+   "what": "no empty slot on screen while away (away, back on the home desktop)"
+  },
+  {
+   "detail": [],
+   "id": "I5",
+   "ok": true,
+   "what": "rift lists every display, also while one shows a fullscreen space"
+  },
+  {
+   "detail": [],
+   "id": "I6",
+   "ok": true,
+   "what": "no fullscreen_slot outcome that drops, loses or keeps replaying a slot"
+  },
+  {
+   "detail": [],
+   "id": "I7",
+   "ok": true,
+   "what": "the float is still floating where it was"
+  },
+  {
+   "detail": [],
+   "id": "I8",
+   "ok": true,
+   "what": "no tiled windows overlap"
+  },
+  {
+   "detail": [],
+   "id": "I9",
+   "ok": true,
+   "what": "no overlap or empty slot lasting a second after the return"
+  },
+  {
+   "detail": [],
+   "id": "I10",
+   "ok": true,
+   "what": "no rift fullscreen mark left behind"
+  }
+ ],
+ "layout": "traditional",
+ "sampler": {
+  "episodes": [
+   {
+    "after_mark": 0.06,
+    "from": 0.02,
+    "seconds": 0.67,
+    "what": "A1 and B1 overlap by 815x1127px"
+   },
+   {
+    "after_mark": 0.06,
+    "from": 0.02,
+    "seconds": 0.67,
+    "what": "A2 and B1 overlap by 603x561px"
+   },
+   {
+    "after_mark": 0.06,
+    "from": 0.02,
+    "seconds": 0.67,
+    "what": "B1 and B2 overlap by 709x1127px"
+   }
+  ],
+  "mark": 0.62,
+  "samples": 7
+ },
+ "scenario": "traditional.rift-fs-gaps.switch",
+ "schema": 1,
+ "seconds": 7.6,
+ "setup": {
+  "built": false
+ },
+ "targets": [
+  "B1"
+ ],
+ "trace": {
+  "acts": [],
+  "events": [],
+  "marks_ms": {
+   "away": 3035614,
+   "back": 3038786,
+   "between_end": 3038786,
+   "between_start": 3036367,
+   "end": 3040531,
+   "start": 3034916
+  }
+ },
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "winfs_after": {
+  "A1": false,
+  "A2": false,
+  "B1": false,
+  "B2": false,
+  "F": false
+ }
+}
