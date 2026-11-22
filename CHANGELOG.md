@@ -11,7 +11,57 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
+## [0.8.6-plus.1] - Unreleased
+
+rift-plus now sits on upstream rift v0.8.6. The merge brings in upstream's
+0.6, 0.7 and 0.8 releases at once, 262 commits since v0.5.10, and moves this
+fork's own work onto the layout engine, reactor and spaces actor upstream
+rebuilt in that time. Upstream's notes for each of its releases are on its
+[releases page](https://github.com/acsandmann/rift/releases). This section is
+what changes for someone upgrading from 0.5.10-plus.9.
+
 ### Added
+
+From upstream:
+
+- **A Settings window**, opened from the menu bar's Settings… (⌘,) or with
+  the `open_settings` command. It runs in a process of its own and shows
+  every setting. It cannot save yet: a save is refused with a message until a
+  save is shown to keep this fork's own keys and the comments in your config
+  file. Edit the file meanwhile.
+- **Overview**, upstream's rewrite of Mission Control after niri's: every
+  workspace and its windows at once, driven by the same focus and move
+  bindings as the desktop. Off by default; `[settings.ui.mission_control]
+  enabled = true` turns it on.
+- **Binding modes.** A `[binding_modes.<name>]` table is a keymap that replaces
+  `[keys]` while it is active, entered and left with the `binding_mode`
+  command. The menu bar shows a mode other than the default.
+- **A key binding can run a sequence of commands.**
+- **Drag and drop actions** (`[settings.drag_drop]`): dropping a tiled window
+  on another swaps or stacks them, and dropping near an edge inserts it on
+  that side. The fn + drag move upstream turns on by default is off here; see
+  Declined from upstream.
+- **Minimized and fullscreened windows come back to the slot they left**,
+  with the split sizes they had. This replaces this fork's own fullscreen
+  slots.
+- **Shared workspaces**, numbered across all displays, as `[virtual_workspaces]
+  mode = "global"`. Workspaces stay per display unless you ask for this; see
+  Declined from upstream.
+- **Window claims in `rift-client`.** Another program can take a window off
+  rift's hands, for scratchpads, always-on-top windows and the like.
+- **Focus follows the mouse holds back while a sheet, dialog or popup is
+  open**, so crossing another window no longer hides it.
+- **App rules can match a window's window-server tags** (`window_tags`).
+- **Windows rift parked off screen are brought back in a cascade** if rift
+  exits without putting them back itself.
+- **The scrolling layout and its gestures were rewritten** after niri's, with
+  per-display geometry overrides and `expand_single_column`. bsp gains
+  `single_window_aspect_ratio`, and `horizontal_mouse_warp` treats stacked
+  displays as side by side for the pointer.
+- **The menu bar** can show every display, the active binding mode and a
+  fullscreen indicator.
+
+From this fork:
 
 - **The tile halo also flashes when a window opens straight into the tree.**
   This covers an app rule with `floating = false` tiling a window as it
@@ -36,6 +86,46 @@ Entries describe this fork's changes relative to
   execute` exit 1 and say why, where they used to answer "Command executed
   successfully".
 
+### Changed
+
+- **Merged upstream through v0.8.6** (`f13c2513`), this fork's second sync.
+  Upstream rebuilt the parts this fork had built on most, so the fork's
+  subsystems were ported onto the new code one by one rather than merged
+  line by line. What has not landed yet is under Not ported yet.
+- **What stays this fork's own**, each for the reason given under Declined
+  from upstream: the scripting addition, so windows and desktops move
+  between spaces without yabai; the display record (see Not ported yet);
+  per-display workspaces by default; the `com.performave.rift-plus` signing
+  identity, so the Accessibility grant survives this upgrade; rift's input
+  tap at the head of the chain; the `[settings.mouse]` modifier drags;
+  `rift-cli` as a deprecated alias of `rift`; and unknown config keys dropped
+  with a warning, where upstream refuses the whole file.
+- **The stack line is upstream's native tab bar**, 28 points high and flush
+  against its windows, and it is on by default. `[settings.ui.stack_line]
+  enabled = false` turns it off. A `thickness` below 20 points is raised to
+  20.
+- **The scrolling layout animates by default**, and its gesture has to carry
+  a window further past the edge before it switches workspace: 0.55 of the
+  screen's width, up from 0.15.
+- **An empty `[settings.ui.menu_bar]` table turns the menu bar on**, as
+  upstream reads it.
+- **`[settings.window_snapping]` is gone**, with the overlap scoring it tuned.
+  A drag picks its target by drop zone now (`[settings.drag_drop]
+  drop_zone_fraction`). A config that still has the table loads, with a
+  warning.
+- **Key bindings are read strictly.** A config that binds one shortcut twice,
+  puts two keys in one hotkey, uses Fn as a modifier, or has an empty part
+  (`Alt ++ T`) is refused as upstream refuses it, and rift then runs on the
+  default settings and says so in its log. This fork used to bind the last
+  key it read and carry on.
+- **A colour with too many components is refused** rather than cut short.
+- **Building from source needs Rust 1.100 or newer**, because `cgs`, the
+  crate upstream draws its interface with, calls `AtomicUsize::try_update`.
+  That includes `brew install --HEAD`, which builds with Homebrew's `rust`.
+  A release needs no Rust: it is a universal binary, signed in CI with the
+  same certificate and identity as 0.5.10-plus.9, so the Accessibility grant
+  carries over.
+
 ### Fixed
 
 - **The mouse and focus switches under `rift execute config` take `true` or
@@ -49,6 +139,40 @@ Entries describe this fork's changes relative to
   in the log, until rift was restarted. Rift now takes on any app it has no
   record of as soon as that app comes to the front, or when a command finds
   it there.
+- **Upstream's fixes from 0.6.0 to 0.8.6 come with the merge**, among them
+  crashes on a keyboard layout change and on promoting a window to master,
+  bsp trees that held a window twice, focus lost after closing a window or
+  stolen by a popup, Java apps and apps that turn regular only after their
+  first window shows, and `manage = true` for `AXDialog` windows.
+
+### Not ported yet
+
+Parts of this fork that are not back on upstream's code yet. Each line goes
+when its part lands.
+
+- **Display restoration.** A display that returns from an unplug or sleep
+  does not get its desktops and windows back yet.
+- **The saved layout.** Rift does not save the layout when it quits or on
+  its heartbeat yet, and it starts with a fresh layout rather than the
+  `layout.ron` 0.5.10-plus.9 saved.
+- **Desktop commands through the scripting addition**: switching to a desktop
+  by number, moving a window to one, creating and destroying desktops, and
+  putting back a departed display's layout. They log that they are not
+  ported, and the CLI still reports success, as it does for any command that
+  did nothing.
+- **The `[settings.mouse]` modifier drags, the drop overlay and the tile
+  halo**, including the halo's flash on open under Added.
+- **This fork's layout commands.** `rotate`, `mirror`,
+  `toggle_workspace_layout` and `destroy_workspace` log a warning and do
+  nothing; `balance` evens splits per axis rather than by window count; and
+  `next_window` and `prev_window` step through every visible window rather
+  than through the stack.
+- **This fork's focus and admission fixes** from its 0.5.10 releases,
+  mouse-follows-focus among them, and taking on an app that restarted itself
+  (under Fixed).
+- **Recording a trace** (`execute trace start`) and replaying recorded
+  traces. `execute trace dump` works.
+- **Saving from the Settings window** (see Added).
 
 ### Declined from upstream
 
@@ -72,13 +196,14 @@ Taken in by merging upstream v0.8.6, and left out inside the resolution:
   are `[settings.mouse]`.
 - `4309b11b`'s eviction-ordinal and native-layout recovery, for as long as the
   display record runs, since both would move the same windows. It is declined
-  together with the display record's return in a later commit of this sync.
+  together with the display record's return.
 - The workflows `tag.yml` (it auto-tags every push that changes `Cargo.toml`),
   `docs.yml` (`b391d560`; it dispatches to upstream's docs repository) and
   `rust.yml` (`89c907f2`, `d9fce409`, `e2d6f316`; this fork's CI is
-  `test.yml`). The release workflow keeps this fork's signing contract over
-  `250d9923`, `96dd46dc` and `22a69793`; the parallel per-architecture build
-  and its lipo check are worth taking as fork commits later.
+  `test.yml`).
+- Upstream's release workflow (`250d9923`, `96dd46dc`, `22a69793`), which
+  publishes to upstream's tap and docs; this fork's keeps its own signing
+  contract.
 - Upstream's README edits (`dcaaaa8d`, `b391d560`, `0fc841ef`), which are
   about upstream's own README.
 
@@ -1892,6 +2017,7 @@ First tagged release of the fork, against upstream `v0.5.3`.
 - The release profile ships unstripped, so crash reports symbolicate.
 
 [Unreleased]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.9...HEAD
+[0.8.6-plus.1]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.9...v0.8.6-plus.1
 [0.5.10-plus.9]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.8...v0.5.10-plus.9
 [0.5.10-plus.8]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.7...v0.5.10-plus.8
 [0.5.10-plus.7]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.6...v0.5.10-plus.7

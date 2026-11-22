@@ -337,6 +337,13 @@ tag:
         echo "just: CHANGELOG.md has no '## [$version]' section -- the release notes come from it" >&2
         exit 1
     fi
+    # A version bumped ahead of its release, as a sync does, carries its
+    # section as `- Unreleased` until the release commit dates it. Tagging it
+    # undated would publish a release whose own notes say it is unreleased.
+    if grep -q "^## \[$version\] - Unreleased" CHANGELOG.md; then
+        echo "just: CHANGELOG.md's '## [$version]' still says Unreleased -- date it ($(date +%F)) in the release commit" >&2
+        exit 1
+    fi
     if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
         echo "just: working tree is dirty; commit before tagging" >&2
         exit 1

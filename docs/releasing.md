@@ -9,12 +9,16 @@ when a version tag is pushed. You should never need to build one by hand.
 ## TL;DR
 
 ```sh
-just bump 0.5.3-plus.2          # Cargo.toml + Cargo.lock, after confirming
-$EDITOR CHANGELOG.md            # move [Unreleased] under the new version
-git commit -am "chore(release): 0.5.3-plus.2"
+just bump 0.8.6-plus.2          # Cargo.toml + Cargo.lock, after confirming
+$EDITOR CHANGELOG.md            # move [Unreleased] under the new version, dated
+git commit -am "chore(release): 0.8.6-plus.2"
 just tag                        # annotated tag from Cargo.toml, with guards
 git push origin main --follow-tags
 ```
+
+After an upstream sync the version is already bumped and its section already
+written; the release commit only dates it. See
+[A version waiting to be tagged](#a-version-waiting-to-be-tagged).
 
 Pushing the tag builds, signs, and opens a **draft** release. It also notarizes
 when the `MACOS_SIGNING` variable is `notarized` (see
@@ -26,21 +30,48 @@ publish it. Publishing bumps the Homebrew formula.
 Semver with a fork suffix: `<upstream>-plus.<n>`.
 
 ```
-0.5.3-plus.1, 0.5.3-plus.2, then 0.6.0-plus.1 after rebasing onto upstream v0.6.0
+0.8.6-plus.1, 0.8.6-plus.2, then 0.9.0-plus.1 after merging upstream v0.9.0
 ```
 
 `-plus.n` is a semver prerelease identifier, so it is valid and orders correctly
-within the fork's own line. It sorts *below* a bare `0.5.3`, which never matters
+within the fork's own line. It sorts *below* a bare `0.8.6`, which never matters
 because `rift-plus` is its own formula, separate from upstream's `rift`.
 
-`Cargo.toml` is the source of truth. The tag is `v` + that version.
+`Cargo.toml` is the source of truth. The tag is `v` + that version. The
+`<upstream>` part names the newest upstream release `HEAD` contains, so it
+moves with the sync merge itself, not with the release after it.
+
+## A version waiting to be tagged
+
+Normally the version moves only in the release commit, and new entries wait
+under `## [Unreleased]`. A sync is different: from the merge commit on, `HEAD`
+contains a newer upstream release, and the version has to say so. The merge
+therefore bumps it to `<upstream>-plus.1` and opens that version's section at
+once, undated:
+
+```markdown
+## [Unreleased]
+
+## [0.8.6-plus.1] - Unreleased
+```
+
+Until the tag, that section is the release being assembled: each port of the
+sync adds its entry there, and takes its line off the section's "Not ported
+yet". The release commit then replaces `Unreleased` with the date, folds in
+anything that landed under `[Unreleased]` meanwhile, and points the
+`[Unreleased]` link at the new tag. `just tag` refuses a section that still
+says `Unreleased`. Release notes only ever come from a section with a date.
+
+The workflow and `just tag` look for a heading that starts `## [<version>]`, so
+the form above passes both; harness/build-release reads an untagged version
+without such a section as a regression.
 
 ## The recipes
 
 | recipe | what it does |
 |---|---|
 | `just bump <version>` | rewrites `Cargo.toml`, refreshes `Cargo.lock`, after showing both and confirming |
-| `just tag` | annotated tag from `Cargo.toml`'s version |
+| `just tag` | annotated tag from `Cargo.toml`'s version, once its changelog section is dated |
 | `just untag <version>` | deletes the tag locally and on origin, and offers to delete its release |
 
 Each guards the mistakes that are easy to make and annoying to undo:
@@ -54,7 +85,7 @@ Each guards the mistakes that are easy to make and annoying to undo:
   than bumped a second time.
 - **`tag` is annotated**, so `git push --follow-tags` carries it. It refuses a
   dirty tree, a lockfile that disagrees with `Cargo.toml`, a missing changelog
-  section, and a tag that already exists.
+  section or one still marked `Unreleased`, and a tag that already exists.
 - **`untag` confirms first**, then checks for a release on that tag and *asks*
   rather than assuming. The release action upserts, so leaving it is the right
   answer when you are about to re-tag the same version.
@@ -125,6 +156,7 @@ not affect them.
 | "tag has a doubled 'v' prefix" | `just tag` adds the `v`; pass bare versions to `bump`/`untag` |
 | "Cargo.lock says X, tag says Y" | the bump was not committed — `just bump <version>` again, then commit |
 | "CHANGELOG.md has no section" | release notes come from it; add the heading |
+| "still says Unreleased" (`just tag`) | the version's section is undated; put the release date in the heading |
 | cert import fails | bad `APPLE_CERTIFICATE` base64 or wrong password — see [ci-setup.md](ci-setup.md) |
 | notarytool `Invalid` | binary not signed with `--options runtime` / `--timestamp`, or not a Developer ID cert |
 | tap not bumped | `HOMEBREW_TAP_TOKEN` missing; the workflow warns and skips. Edit `version` and `sha256` in the formula by hand |
