@@ -136,6 +136,9 @@ pub struct WmController {
     sender: Sender,
     hotkeys_installed: bool,
     apps: AppLifecycle,
+    /// The startup sweep of running apps has run. Before it, every app is
+    /// unknown for the ordinary reason that nobody has looked yet.
+    running_apps_discovered: bool,
 }
 
 // Reserve before spawning; retain the reservation until AX resources are dropped.
@@ -212,6 +215,7 @@ impl WmController {
             sender: sender.clone(),
             hotkeys_installed: false,
             apps: AppLifecycle::default(),
+            running_apps_discovered: false,
         };
         (this, sender)
     }
@@ -288,6 +292,7 @@ impl WmController {
                 for (pid, info) in sys::app::running_apps(None) {
                     self.new_app(pid, info);
                 }
+                self.running_apps_discovered = true;
             }
             AppLaunch(pid, info) => {
                 if let Some(tx) = &self.external_dock_tx {
@@ -533,9 +538,12 @@ impl WmController {
             return;
         };
         let info = AppInfo::from(&*running_app);
-        // Accessory apps come to the front without ever being managed, so only
-        // a regular, launched app is news worth logging.
-        if running_app.activationPolicy() == NSApplicationActivationPolicy::Regular
+        // Accessory apps come to the front without ever being managed, and
+        // the front app is activated before the startup sweep reaches it, so
+        // only a regular, launched app found after that sweep is news worth
+        // logging.
+        if self.running_apps_discovered
+            && running_app.activationPolicy() == NSApplicationActivationPolicy::Regular
             && running_app.isFinishedLaunching()
         {
             info!(pid, bundle = ?info.bundle_id, "Adopting an app that came to the front unmanaged");
