@@ -1,0 +1,471 @@
+{
+ "elapsed_s": 49.5,
+ "environment": {
+  "arrangement": {
+   "probe": "left"
+  },
+  "config": {
+   "settings.animate": false,
+   "settings.focus_follows_mouse": false,
+   "settings.layout.mode": "bsp",
+   "settings.mouse.action1": "move",
+   "settings.mouse.action2": "resize",
+   "settings.mouse.edge_grab_px": 8.0,
+   "settings.mouse.edge_resize": true,
+   "settings.mouse.modifier": "Alt + Meta",
+   "settings.mouse.takeover_float_drags": false,
+   "settings.mouse_follows_focus": true,
+   "settings.ui.drop_overlay.clear_style": true,
+   "settings.ui.drop_overlay.corner_radius": 12.0,
+   "settings.ui.drop_overlay.enabled": true,
+   "settings.ui.drop_overlay.follow_rate": 0.35,
+   "settings.ui.drop_overlay.tint": null,
+   "settings.window_snapping.drag_swap_fraction": 0.3
+  },
+  "display_set": {
+   "builtin": [
+    2147,
+    1168
+   ],
+   "probe": [
+    1920,
+    1080
+   ]
+  },
+  "displays": {
+   "builtin": [
+    2147,
+    1137
+   ],
+   "probe": [
+    1864,
+    1049
+   ]
+  },
+  "dock": {
+   "autohide": false,
+   "displays": [
+    "probe"
+   ],
+   "orientation": "left"
+  },
+  "modes": {
+   "builtin": "bsp",
+   "probe": "bsp"
+  },
+  "notes": [],
+  "rift_pid": 55036,
+  "visible": {
+   "builtin": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "probe": [
+    -1864,
+    31,
+    1864,
+    1049
+   ]
+  }
+ },
+ "group": "relocate",
+ "harness": "drag-drop",
+ "recorded_at": "2026-11-22T14:17:06-0500",
+ "restore_problems": [],
+ "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "scenarios": {
+  "relocate-offscreen": {
+   "covers": [
+    "DC-44",
+    "DC-45"
+   ],
+   "detail": {
+    "acts": [
+     {
+      "detail": [
+       23842,
+       2107.0,
+       602.0
+      ],
+      "kind": "resize_ignored_relocation",
+      "ms": 4402746,
+      "src": "reactor"
+     }
+    ],
+    "before": [
+     1076,
+     602,
+     1066,
+     561
+    ],
+    "kinds": {
+     "arrange_calc": 2,
+     "layout_skip": 2,
+     "mouse_state": 1,
+     "resize_ignored_relocation": 1
+    },
+    "rebuilt": true,
+    "samples": [
+     [
+      0.0,
+      null,
+      [],
+      [
+       1076,
+       602,
+       1066,
+       561
+      ]
+     ],
+     [
+      0.113,
+      null,
+      [],
+      [
+       2107,
+       602,
+       640,
+       420
+      ]
+     ]
+    ],
+    "split_moved_px": 0,
+    "target": [
+     2347,
+     602,
+     640,
+     420
+    ]
+   },
+   "doc": "H moves itself past the right edge of every display. Moved off its screens, the frame is not a resize; and while the window server still lists H on its desktop, the frame alone does not move it to another desktop's tree.",
+   "elapsed_s": 12.8,
+   "golden": {
+    "after": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "dragged": {
+     "display": "builtin",
+     "in_slot": false,
+     "label": "H",
+     "server_agrees": true,
+     "state": "tiled"
+    },
+    "expect": {
+     "dragged.display": true,
+     "dragged.state": true,
+     "relocation.ignored_as_relocation": true,
+     "relocation.read_as_resize": true,
+     "relocation.splits_held": true,
+     "relocation.took": true,
+     "tree": true
+    },
+    "relocation": {
+     "ignored_as_relocation": true,
+     "read_as_resize": false,
+     "rests": "elsewhere",
+     "rift_wrote_to_it": false,
+     "splits_held": true,
+     "took": true
+    },
+    "start": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "no_limbo": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "probe:floating",
+     "F": "probe:floating",
+     "H": "builtin:tiled",
+     "P": "probe:floating"
+    }
+   },
+   "group": "relocate",
+   "status": "ok"
+  },
+  "relocate-one-edge": {
+   "covers": [
+    "DC-44"
+   ],
+   "detail": {
+    "acts": [
+     {
+      "detail": {
+       "extra": {
+        "left": false,
+        "right": true,
+        "screen": [
+         0.0,
+         2147.0
+        ],
+        "to": 1982.0
+       },
+       "why": "moving a horizontal edge",
+       "wid": 23842
+      },
+      "kind": "bsp_resize",
+      "ms": 4415603,
+      "src": "reactor"
+     },
+     {
+      "detail": {
+       "extra": {
+        "here": [
+         1076.0,
+         1066.0
+        ],
+        "to": 1236.0,
+        "want_width": 906.0
+       },
+       "why": "no split owns that edge; resizing through the other one",
+       "wid": 23842
+      },
+      "kind": "bsp_resize",
+      "ms": 4415603,
+      "src": "reactor"
+     }
+    ],
+    "before": [
+     1076,
+     602,
+     1066,
+     561
+    ],
+    "kinds": {
+     "arrange_calc": 2,
+     "bsp_resize": 2,
+     "mouse_state": 4
+    },
+    "rebuilt": true,
+    "samples": [
+     [
+      0.0,
+      null,
+      [],
+      [
+       1076,
+       602,
+       1066,
+       561
+      ]
+     ],
+     [
+      0.127,
+      null,
+      [],
+      [
+       1076,
+       602,
+       906,
+       561
+      ]
+     ]
+    ],
+    "split_moved_px": 160,
+    "target": [
+     1076,
+     602,
+     906,
+     561
+    ]
+   },
+   "doc": "The control: H narrows itself by 160 px from its right edge, left edge fixed. One edge moved is a resize however it came about, so the split follows it -- which is what shows the two cases above are told apart, rather than nothing being read at all.",
+   "elapsed_s": 12.8,
+   "golden": {
+    "after": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "dragged": {
+     "display": "builtin",
+     "in_slot": false,
+     "label": "H",
+     "server_agrees": true,
+     "state": "tiled"
+    },
+    "expect": {
+     "dragged.display": true,
+     "dragged.state": true,
+     "relocation.ignored_as_relocation": true,
+     "relocation.splits_held": true,
+     "relocation.took": true,
+     "tree": true
+    },
+    "relocation": {
+     "ignored_as_relocation": false,
+     "read_as_resize": true,
+     "rests": "moved",
+     "rift_wrote_to_it": false,
+     "splits_held": false,
+     "took": true
+    },
+    "start": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "no_limbo": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "probe:floating",
+     "F": "probe:floating",
+     "H": "builtin:tiled",
+     "P": "probe:floating"
+    }
+   },
+   "group": "relocate",
+   "status": "ok"
+  },
+  "relocate-whole": {
+   "covers": [
+    "DC-44"
+   ],
+   "detail": {
+    "acts": [
+     {
+      "detail": [
+       23842,
+       1226.0,
+       642.0
+      ],
+      "kind": "resize_ignored_relocation",
+      "ms": 4389982,
+      "src": "reactor"
+     }
+    ],
+    "before": [
+     1076,
+     602,
+     1066,
+     561
+    ],
+    "kinds": {
+     "arrange_calc": 2,
+     "layout_skip": 2,
+     "mouse_state": 1,
+     "resize_ignored_relocation": 1
+    },
+    "rebuilt": true,
+    "samples": [
+     [
+      0.0,
+      null,
+      [],
+      [
+       1076,
+       602,
+       1066,
+       561
+      ]
+     ],
+     [
+      0.108,
+      null,
+      [],
+      [
+       1226,
+       642,
+       640,
+       420
+      ]
+     ]
+    ],
+    "split_moved_px": 0,
+    "target": [
+     1226,
+     642,
+     640,
+     420
+    ]
+   },
+   "doc": "H, tiled bottom right, sets its own frame 150 px right and 40 down at hopapp's natural 640x420, with the button up and no rift write behind it: what macOS does to a remembered window as a display arrives (cascaded, at its own size). A frame moved as a whole is not a resize, so no split moves. No display change follows, so no arrange is owed and H is left where it went.",
+   "elapsed_s": 11.9,
+   "golden": {
+    "after": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "dragged": {
+     "display": "builtin",
+     "in_slot": false,
+     "label": "H",
+     "server_agrees": true,
+     "state": "tiled"
+    },
+    "expect": {
+     "dragged.display": true,
+     "dragged.state": true,
+     "relocation.ignored_as_relocation": true,
+     "relocation.read_as_resize": true,
+     "relocation.splits_held": true,
+     "relocation.took": true,
+     "tree": true
+    },
+    "relocation": {
+     "ignored_as_relocation": true,
+     "read_as_resize": false,
+     "rests": "moved",
+     "rift_wrote_to_it": false,
+     "splits_held": true,
+     "took": true
+    },
+    "start": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "-"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,H]]",
+     "probe": "_"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "no_limbo": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "probe:floating",
+     "F": "probe:floating",
+     "H": "builtin:tiled",
+     "P": "probe:floating"
+    }
+   },
+   "group": "relocate",
+   "status": "ok"
+  }
+ },
+ "schema": 1
+}

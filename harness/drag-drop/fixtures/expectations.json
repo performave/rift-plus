@@ -1,0 +1,538 @@
+{
+  "_doc": "What docs/regression-catalogue.md (and, where the catalogue is silent, the code's own comments) says each scenario does, independent of any recording. run.py evaluates these on every run; a claim the build does not meet is reported as failing today, and --selftest proves a wrong claim fails. tree ops: swap a b; insert window target side; move window to (a display with nothing tiled); none; record (no claim). Displays are roles: builtin, probe.",
+  "swap-middle": {
+    "refs": [
+      "DR-01",
+      "DR-02",
+      "DR-04",
+      "UI-01",
+      "UI-02"
+    ],
+    "tree": {
+      "op": "swap",
+      "a": "A",
+      "b": "B"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin",
+      "stranded": false
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "insert-left": {
+    "refs": [
+      "DR-01",
+      "DR-07"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "C",
+      "target": "A",
+      "side": "left"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "insert-right": {
+    "refs": [
+      "DR-01"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "C",
+      "target": "A",
+      "side": "right"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "insert-up": {
+    "refs": [
+      "DR-01"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "C",
+      "target": "A",
+      "side": "up"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "insert-down": {
+    "refs": [
+      "DR-01"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "C",
+      "target": "A",
+      "side": "down"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "zone-change": {
+    "refs": [
+      "DR-06",
+      "UI-01"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "B",
+      "target": "A",
+      "side": "up"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin",
+      "blinks": 0
+    }
+  },
+  "gap-grace": {
+    "refs": [
+      "DR-06"
+    ],
+    "tree": {
+      "op": "swap",
+      "a": "A",
+      "b": "B"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin",
+      "blinks": 0
+    }
+  },
+  "own-slot": {
+    "refs": [
+      "DR-02",
+      "DR-04",
+      "UI-02"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "retreat": {
+    "refs": [
+      "UI-02",
+      "DR-04"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": true,
+      "gone_before_release": true
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "empty-menubar": {
+    "refs": [
+      "DR-02",
+      "DR-04",
+      "UI-02"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": true,
+      "gone_before_release": true
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "escape": {
+    "refs": [
+      "DR-04"
+    ],
+    "tree": {
+      "op": "record"
+    },
+    "overlay": {
+      "stranded": false
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "onto-float": {
+    "refs": [
+      "DR-02",
+      "DR-10"
+    ],
+    "tree": {
+      "op": "swap",
+      "a": "C",
+      "b": "A"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    }
+  },
+  "float-onto-tile": {
+    "refs": [
+      "DR-10",
+      "UI-01"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "floating"
+    },
+    "float": {
+      "followed": true,
+      "inside": "builtin"
+    }
+  },
+  "stack-member": {
+    "refs": [
+      "DR-03"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    }
+  },
+  "cross-empty": {
+    "refs": [
+      "DR-06",
+      "DR-07",
+      "DR-08"
+    ],
+    "tree": {
+      "op": "move",
+      "window": "A",
+      "to": "probe"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "cross-insert": {
+    "refs": [
+      "DR-06",
+      "DR-08",
+      "UI-01"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "A",
+      "target": "P",
+      "side": "left"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "probe"
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "cross-middle": {
+    "refs": [
+      "DR-06"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "B",
+      "target": "P",
+      "side": "left"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "probe"
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "tiled"
+    }
+  },
+  "cross-back": {
+    "refs": [
+      "DR-06",
+      "DR-07",
+      "DR-08"
+    ],
+    "tree": {
+      "op": "insert",
+      "window": "P",
+      "target": "A",
+      "side": "up"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled",
+      "in_slot": true
+    }
+  },
+  "cross-onto-stack": {
+    "refs": [
+      "DR-03",
+      "DR-06"
+    ],
+    "tree": {
+      "op": "record"
+    },
+    "overlay": {
+      "stranded": false
+    }
+  },
+  "float-cross": {
+    "refs": [
+      "DR-10",
+      "DR-11"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "floating"
+    },
+    "float": {
+      "inside": "probe",
+      "followed": true
+    }
+  },
+  "float-straddle": {
+    "refs": [
+      "DR-11",
+      "DR-12"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "floating"
+    },
+    "float": {
+      "straddles": true,
+      "followed": true
+    }
+  },
+  "takeover-straddle": {
+    "refs": [
+      "DR-12",
+      "DR-13",
+      "DR-24"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "probe",
+      "state": "floating"
+    },
+    "float": {
+      "inside": "probe",
+      "flush": "right"
+    },
+    "acts": {
+      "modifier_drag": true
+    },
+    "_note": "DR-12/DR-13: a rift-driven straddle is a programmatic placement, which macOS relocates; rift then finishes it fully onto the pointer's display."
+  },
+  "takeover-move": {
+    "refs": [
+      "DR-13",
+      "DR-24"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "overlay": {
+      "seen": false
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "floating"
+    },
+    "float": {
+      "followed": true,
+      "inside": "builtin"
+    },
+    "acts": {
+      "modifier_drag": true
+    }
+  },
+  "overlay-disabled": {
+    "refs": [
+      "UI-01",
+      "DR-01"
+    ],
+    "tree": {
+      "op": "swap",
+      "a": "A",
+      "b": "B"
+    },
+    "overlay": {
+      "seen": false
+    }
+  },
+  "overlay-rebuilt": {
+    "refs": [
+      "UI-03",
+      "IC-11"
+    ],
+    "tree": {
+      "op": "swap",
+      "a": "B",
+      "b": "A"
+    },
+    "overlay": {
+      "seen": true,
+      "screen": "builtin"
+    },
+    "phase": {
+      "first_seen": true,
+      "new_panel": true
+    }
+  },
+  "overlay-hidden": {
+    "refs": [
+      "UI-03"
+    ],
+    "_note": "No claim on phase.hide_sent: whether anything outside rift can hide it is the guest's, not the catalogue's.",
+    "overlay": {
+      "seen": true,
+      "screen": "builtin",
+      "stranded": false
+    }
+  },
+  "relocate-whole": {
+    "refs": [
+      "DC-44"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled"
+    },
+    "relocation": {
+      "took": true,
+      "splits_held": true,
+      "ignored_as_relocation": true,
+      "read_as_resize": false
+    }
+  },
+  "relocate-offscreen": {
+    "refs": [
+      "DC-44",
+      "DC-45"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled"
+    },
+    "relocation": {
+      "took": true,
+      "splits_held": true,
+      "ignored_as_relocation": true,
+      "read_as_resize": false
+    }
+  },
+  "relocate-one-edge": {
+    "refs": [
+      "DC-44"
+    ],
+    "tree": {
+      "op": "none"
+    },
+    "dragged": {
+      "display": "builtin",
+      "state": "tiled"
+    },
+    "relocation": {
+      "took": true,
+      "splits_held": false,
+      "ignored_as_relocation": false
+    }
+  }
+}
