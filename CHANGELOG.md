@@ -145,12 +145,31 @@ From this fork:
   dropped the first time the desktop is shown. Ratios set at one size now
   hold at every size.
 
+### Changed
+
+- **A desktop keeps one layout tree, whatever size its screen is**, as
+  upstream does. It used to keep a tree per screen size, so a desktop's
+  splits and ratios at the laptop's size were separate from the ones it had
+  with a monitor attached or the menu bar taken. Now whatever you arrange
+  stays arranged across a size change and the way back; a ratio set at one
+  size is the ratio at the other.
+- **`next_window` and `prev_window` also step through a stack in bsp**,
+  which can now hold one: `join_window` gathers windows into a single tile
+  there, as it does in the other tree layouts. Outside a stack the keys still
+  do nothing.
+
 ### Fixed
 
 - **The mouse and focus switches under `rift execute config` take `true` or
   `false`.** `set-mouse-follows-focus`, `set-mouse-hides-on-focus` and
   `set-focus-follows-mouse` accepted no value, so they could only ever turn
   their setting off. Run without a value, they now ask for one.
+- **`layout unjoin`, `consume-or-expel-window` and `join-window` no longer
+  crash rift in bsp.** On a window with two levels of splits above it, the
+  first two left the tree damaged, and so did joining two windows that share
+  a split under another; the menu bar's next look at the tree took rift
+  down. The merged layout engine keeps stacks the way upstream does, where
+  the commands cannot do that.
 - **An app that restarts itself is no longer left unmanaged.** Rift used to
   get one chance to take an app on, when it launched. Claude installing an
   update and relaunching seconds after a wake lost that race: for hours every
@@ -182,11 +201,6 @@ when its part lands.
   did nothing.
 - **The `[settings.mouse]` modifier drags, the drop overlay and the tile
   halo**, including the halo's flash on open under Added.
-- **This fork's layout commands.** `rotate`, `mirror`,
-  `toggle_workspace_layout` and `destroy_workspace` log a warning and do
-  nothing; `balance` evens splits per axis rather than by window count; and
-  `next_window` and `prev_window` step through every visible window rather
-  than through the stack.
 - **This fork's focus and admission fixes** from its 0.5.10 releases,
   mouse-follows-focus among them, and taking on an app that restarted itself
   (under Fixed).

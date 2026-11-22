@@ -1355,3 +1355,233 @@ In `.claude/worktrees/port-3` (branch `sync/port-3`, cut from `aa2fbb1f`), with
   `drag_swap` tests.
 - rustfmt (nightly, `--skip-children`): every changed file is clean, and none
   had drift before.
+## 2026-11-22: Port 5: layout engine
+
+In `.claude/worktrees/port-5` (branch `sync/port-5`, cut from
+`sync/upstream-0.8.6` at the merge commit `aa2fbb1f`). Built and tested with
+`cargo +1.100.0`. The code is `702e0d30` (the port) and `4e62b56b` (one
+test per layout-ops crash sequence), this entry and the changelog the commit
+after them. All three are **unsigned**: the 1Password prompt went unanswered
+twice, so they need re-signing
+(`git rebase --exec 'git commit --amend --no-edit -S'`).
+
+### Ported, by entry
+
+Onto upstream's engine as it is (participation, `WindowChange`,
+`LayoutEdit`, `WindowQuery`), not beside it:
+
+| entry | what | where |
+| --- | --- | --- |
+| LE-01 | one leaf per window. Upstream has no window index: every lookup searches the tree, a removal and a `Replace` loop until no leaf holds the window, and a re-add is a no-op. Added: an insert of a window the tree already holds retires a legacy duplicate leaf an older file brought in | bsp `add_window_after_selection`, `retire_duplicate_leaves` |
+| LE-04 | a mode switch builds the new tree from the old tree's windows, not the assignments, and restores the tree left in the mode it returns to, reconciled with the windows that came and went. Every set-aside (non-participating) window stays set aside in the tree it lands in (decision 14) | engine `switch_workspace_layout_mode`; the parked trees are `VirtualWorkspace::parked_layouts` (`serde(skip)`) |
+| LE-05–07 | learnt minimums: `note_observed_min_size`, `note_window_resized`, `relax_observed_min_size`, `forget_observed_min_size`, `observed_min_size`. The learnt figure lives in `LayoutConstraints::learnt_min` and is folded into the record at every observation, so the app describing its window again does not unlearn it; every change bumps the constraint revision | engine; `query windows` reports the inferred minimum again (`reactor.rs`) |
+| LE-11 | `balance` weights each split by the leaves on each side, larger count on the cross axis (yabai's equalize), clamped to [0.05, 0.95] like every other bsp ratio | bsp `equalize` replaces upstream's `rebalance_node` (decision 12) |
+| LE-12 | `LayoutEdit::Rotate` and `LayoutEdit::Mirror`; ratios and selection travel with the children; `Unsupported` in stack, master_stack, scrolling and floating | bsp, traditional (n-ary containers, stacks keep stacked), master_stack |
+| LE-13 | `next_window`/`prev_window` walk `WindowQuery::Stack(selected)`, participating members only; nothing outside a stack or from a float. A floating layout answers through its own `cycle_windows`. A bsp leaf moves the member it shows to the end of its list, so its members are cycled in id order (bsp draws no tabs) | engine `handle_command` (decision 13) |
+| LE-14 | `workspace toggle-layout` cycles the active workspace's modes, landing on the first when the current one is not listed; it shares `SetWorkspaceLayout`'s path and response. The reactor now routes it as a workspace command | engine `handle_virtual_workspace_command`, `next_layout_mode`; `events/command.rs` |
+| DR-01, DR-05 | upstream's `WindowDropAction::Insert` already splits the target, checks both windows before removing the source and looks the target up again after | taken; fork test retargeted |
+| DR-17, DR-20 | a resize moves the boundary its edge owns, keeping every other boundary where it is on screen; an edge against the screen resizes through the other boundary, measured from the tree's own geometry (unconstrained, so the anchor does not drift); a split whose other side has nothing taking part owns no boundary | bsp `resize_window`, `resize_along`, `move_edge_to`, `node_rects`; `BspProjection::walk` is shared with the frames |
+| FS-11 | splitting a leaf carries its fullscreen marks to the leaf its windows move to | bsp `split_leaf` |
+| FS-12 | a window alone in its layout reported at the tiling area is in its own tile, not asking for fullscreen within the gaps | `track_fullscreen_resize(.., lone)`; bsp passes the participating count, traditional and stack pass `false` (upstream's behaviour) |
+| FO-05–07 | per-workspace focus history (16, runtime only), consulted past the last-focused window when picking a workspace's focus and after `move-window-to-workspace`; a float's focus recorded by its workspace; `preserve_focus_per_workspace` read | engine, `VirtualWorkspace::focus_history` |
+| FO-17 | `move_across_displays` gates directional focus and `move_node` at the tree's edge; `directional_focus_skips_floating` makes a focused float walk the tree | engine |
+| DC-13 | `layout_modes_on_space`, `adopt_layout_modes_on_space` for the display record | engine |
+| DC-50 | a stored float frame on no screen at all, not one rift parked, goes on the screen showing the desktop, moved and not resized. A frame visible anywhere, the user's float hanging over an edge, stays: upstream writes stored float frames every arrange, so the fork's 97% rule, which only touched placements rift intended, would have fought the user | engine `calculate_layout_with_groups`, `onto_screen`; `HiddenWindowPlacement::is_parked` |
+| WL-06 | `only_first_window`: the rule matches only while the app has no other window in a tree outside the floats; not counted in specificity, and worked out only when some rule sets it | `app_rules.rs`, engine `app_has_tiled_window` |
+| `3646b88` | `toggle-float` acts on the focused window's own display and workspace, not the command's, and floating a window takes it out of every tree | engine |
+
+Already upstream's, taken as they are: `resize-grow`/`resize-shrink`/`resize-by`
+and smart orientation (bsp's `LayoutEdit::Resize` is the fork's
+`resize_selection_by`, same half-amount step and clamp); `toggle-focus-float`
+(the same code, and its focus now reaches the workspace's history through
+`apply_focus_response`); join, unjoin and consume-or-expel (the fork fixed
+none of them; its bsp versions were the crashes below); LE-15 (a floating
+layout keeps its stacks through a floating rule); a reload keeping a runtime
+mode (upstream compares the mode its settings resolve to before and after);
+LE-17 (bsp's split orientation comes from depth, never geometry); the
+traditional and master_stack per-mode fixes, which on the fork's side were
+only rotate and mirror and the stack queries `WindowQuery::Stack` replaces.
+
+### The bsp crashes
+
+On `main` at `a51dbac`, harness/layout-ops (`29c3fcbf`) found two, both
+panicking at the fork's bsp.rs:2167 ("BSP layout contains a node without
+metadata") in `container_tree::snapshot`, through the menu bar's layout
+query. Both on the four-window insertion spiral `h(A v(B h(C D)))`:
+
+1. `layout unjoin`, or `consume-or-expel-window <dir>`, on B, C or D. The
+   fork's consume-or-expel took its unjoin branch for any leaf with a
+   grandparent, and its unjoin detached the parent and hung new leaves off
+   the grandparent.
+2. `layout join-window right` on C. The fork's join detached the shared
+   parent, dropped its metadata and indexed both windows to one new leaf.
+
+**Upstream's bsp has neither, nor the class.** A stack is a leaf's members
+there, not a container; consume-or-expel expels only from a stacked leaf
+(and otherwise joins); unjoin acts only on a stacked leaf; a join folds the
+shared parent into one stacked leaf with `replace_child` and
+`remove_subtree`, and there is no side map of node metadata to fall out of
+step with the arena. One unit test per sequence drives the operation and
+takes the same snapshot, `container_tree`, checking after every step that
+each child names its parent, the arena holds nothing unreachable, each
+window has one leaf and none is lost:
+
+- `consume_or_expel_after_every_join_on_the_spiral_keeps_the_tree_whole`:
+  crash 1 exactly (B, the four joins, consume-or-expel left);
+- `unjoin_on_each_window_with_a_grandparent_keeps_the_tree_whole`: B, C, D;
+- `consume_or_expel_on_each_window_with_a_grandparent_keeps_the_tree_whole`:
+  B, C, D in all four directions, each pressed twice. C right and D left
+  join the pair into a stack, C or D up fold B's whole split into one; the
+  second press expels again. Expelling puts the windows back in the stack's
+  order, so C and D can come back swapped: upstream's behaviour, recorded,
+  not a crash;
+- `join_window_right_from_c_on_the_spiral_makes_a_stack_and_keeps_the_tree_whole`:
+  crash 2, `h(1 v(2 s(4 3)))` with C shown, then unjoined again.
+
+On the merged build layout-ops' `scenario-bsp-unjoin-crash` should report
+all three crashes gone, and the bsp cells and seeds it skips can be run.
+
+From the same harness, lower priority, by reading upstream's code:
+
+- **bsp `ascend`/`descend`:** unchanged. Upstream's `Focus::Ascend` selects
+  the parent's first leaf, as the fork's did, so `query layout`'s selection
+  stays on a leaf (and ascending from D lands on C); `Focus::Descend` from a
+  leaf does nothing. Traditional selects the container, as on `main`.
+- **`scroll_strip`, `snap_strip`, `center_selection`:** in every mode but
+  scrolling they still do nothing. In scrolling, upstream's (taken outright)
+  sets its camera's target for `scroll_strip` and `center_selection` while
+  still answering `changed: false`; the arrange that follows every
+  non-selection command applies it, so whether the strip now moves is for
+  the scrolling chunk on the merged build. `snap_strip` answers `changed`
+  when it settles on a column, as before.
+- **`set-layout floating`:** the engine takes it (`SetWorkspaceLayout`
+  switches to floating); the refusal is the fork's CLI parser
+  (`parse_layout_mode` in `src/cli.rs` lists five modes), which upstream's
+  accepts. Port 2's to fix.
+
+### Tests
+
+- **Back:** 18 of the 19 gated engine tests and 17 of the 18 gated bsp tests,
+  at their ids, retargeted to the merged API. The tests now admit their
+  windows to the store first (the merged engine tiles only admitted windows),
+  and drive edits through `LayoutEdit`/`WindowChange`. The LE-01 tests build
+  their stray leaf by hand, since there is no index to fall out of.
+- **Retired (2), under decision 16,** in `harness/test-ledger/retired.toml`:
+  `engine::a_screen_size_keeps_its_own_ratios_when_the_arrangement_is_the_same`
+  (asserted a second tree for a second size; replacement
+  `going_back_to_a_screen_size_keeps_what_was_done_at_the_other_one`) and
+  `bsp::a_copied_layout_leaves_each_window_one_leaf_in_the_copy` (asserted a
+  copy empties its source, the opposite of upstream's `clone_layout` and its
+  own two tests; replacement `a_new_screen_size_copies_the_split_as_it_is`).
+  The other two LE-02/LE-03 tests do not assert per-size trees and are kept as
+  guards that one tree survives a size change and the way back.
+- **New:** `bsp::a_window_split_in_beside_a_fullscreen_one_leaves_it_fullscreen`
+  (FS-11) and the four crash tests above. Two upstream tests upstream dropped at
+  v0.8.6 are back, since they were LE-13's and LE-15's only engine coverage:
+  `floating_next_previous_cycle_members_without_moving_them` and
+  `floating_rule_reapplication_preserves_joined_membership_and_frames`, on the
+  gated floating-stack fixture.
+- **Not mine:** `virtual_workspace::remap_space_rehomes_windows_of_deleted_target_workspaces`
+  is about desktops a display churn deletes, not layout; it stays gated for
+  port 9.
+- **Upstream tests retargeted** (none of v0.8.6's own tests asserts balance
+  ratios; PR 688 dropped them):
+  - `reactor::layout_commands_follow_active_display_space_across_active_displays`
+    and `reactor::ordinary_focus_keeps_warp_in_raise_request` used
+    `next_window` to move focus in layouts with no stack. The first now
+    gives the command display a two-window stack and also steps once more,
+    to the hidden member; the second uses `next_window` in stack mode and a
+    directional focus aimed at the other window elsewhere, asserting focus
+    moved.
+  - `engine::move_node_crosses_display_edge_and_enters_at_near_edge` failed
+    only because the derived `LayoutSettings::default()` had
+    `move_across_displays` off while the config's default has it on. The
+    default is now written out (`types.rs`) to agree, which every test
+    engine and reactor starts from; the test is unchanged.
+- **Against a revert, proved once:** with upstream's `rebalance_node` put
+  back, `balance_shares_each_split_by_the_windows_on_each_side` fails
+  (0.50 for 0.33 at the root; the row-of-three test passes either way). With
+  upstream's visible-window cycle put back,
+  `next_previous_cycle_the_hidden_members_of_a_stack` and both retargeted
+  reactor tests fail; the floating-stack one passes either way, since
+  upstream's floating layout already cycled its stack.
+
+### Gates
+
+- `cargo +1.100.0 test --locked --lib layout_engine`: **86 passed** (44 at
+  the merge).
+- `cargo +1.100.0 test --workspace`: **830 lib** (788), 11 client, 11
+  protocol, 1 config-compat; 0 failed. `check --all-targets`: 19 lib
+  warnings, the merge's 19.
+- `ledger.py --check --static`: **254 failing findings** (291 at the merge),
+  none in `engine::tests` or `bsp::tests`; the two retirements are accepted.
+  What is left: reactor 235, persistence 7, spaces 7, `drag_swap` 2,
+  `virtual_workspace` 1, `window_notify` 1, the replay test.
+- `trace-golden/run.py --check`: exits 0 having **compared nothing**. Its
+  `golden_trajectories` test is in the replay harness gated until port 4,
+  so cargo ran 0 tests and no trace moved. The script passing on an empty run
+  is worth fixing in the harness.
+- layout-ops was not run (VM, later, against a deployed build).
+
+### Where this differs from the plan
+
+- **The parked trees are on `VirtualWorkspace`, not the engine:**
+  `persistence/snapshot.rs` (port 3's directory) builds `LayoutEngine` with a
+  struct literal, so a new engine field would have meant editing it. They
+  travel with a workspace moved to another display, go with a deleted one,
+  and are dropped by `restore_contents`.
+- **LE-05's learnt figure is a side table folded in at observation**, as the
+  fork had it, rather than written once into the constraints: an observation
+  rewrites a window's record from what the app declares, and a learnt
+  minimum written only there would be lost at the next one.
+- **`next_window` now steps through bsp stacks.** The catalogue's operation
+  table says "nothing to cycle" for bsp because the fork's bsp had no
+  stacks; upstream's makes one with `join`. Outside a stack it still does
+  nothing.
+- **`LayoutSettings::default()` is written out**, a config-surface change, so
+  that FO-17 reading the flag does not turn cross-display moves off in every
+  test. `external_docks` stays empty there, as the derive had it.
+- **Two reactor files touched**, both for engine behaviour to reach the user:
+  `toggle-layout`'s routing and `query windows`' inferred minimum.
+- **Two pre-existing helpers changed shape:** `VirtualWorkspace::replace_layout_mode`
+  is test-only now (`install_layout_mode` hands back the tree it replaces),
+  and `HiddenWindowPlacement::is_parked` is split out of `is_hidden`.
+
+### What ports 6, 7 and 8 need to know about the engine
+
+- **Participation is the slot.** A non-participating leaf keeps its place,
+  takes no geometry and no focus, and `is_window_tiled` says false for it.
+  Suspend with `LayoutEvent::WindowSuspended`, resume with `WindowAdded`
+  (admission and native-fullscreen checks apply). A mode switch now carries
+  suspension across, so the ghost rule (port 7, WL-10 under decision 14) can
+  suspend instead of untiling and a toggle will not re-tile it.
+- **Queries:** `windows(layout, WindowQuery::All)` includes stack-hidden and
+  suspended members; `Visible` is the participating, shown ones (what tree
+  walkers, the halo and drop targets should use); `Stack(w)` replaces
+  `windows_share_a_stack`; `windows_on_space_in_layout_order(space)` is back
+  for the display archive.
+- **Port 7, refusals and resizes:** call `note_observed_min_size(wid,
+  requested, observed)` only after the second refused write (`confirm_refusal`),
+  `relax_observed_min_size` on frame reports, and `note_window_resized` when a
+  window is seen at a new size. The reactor half of FO-05
+  (`last_focused_window_in_space` reading `workspaces().focus_history`) is
+  not ported. `DestroyWorkspace` still only warns (SP-14). `Balance`, the
+  joins and unjoin still answer `changed: false` as upstream does, while
+  `Rotate`/`Mirror` answer the edit's result: IC-12's `layout_changed`
+  coverage should be checked against that.
+- **Port 8, drags:** an edge drop is `LayoutEdit::Drop { action:
+  WindowDropAction::Insert(dir) }` through `apply_window_drop`, previewed by
+  `drop_preview_frame`; there is no `insert_window_next_to` or
+  `can_insert_next_to` (upstream's `drop_action_override` says when a layout
+  can only swap). A modifier or edge resize reaches bsp as
+  `LayoutEvent::WindowResized`, whose `old` and `new` decide which edge
+  moves; DR-19's choice of edge by the half pressed is still the reactor's.
+  At drag start call `forget_observed_min_size(wid, ax_min)` for the grabbed
+  window and each neighbour (`162c778`).
+- **Not ported here, for their ports:** `cluster_windows_after_selection`,
+  `forget_space`, `tree_digest` (port 9); `hand_off_native_tab` (native
+  tabs); `follow_floating_position` and the pending float placements behind
+  DC-48 and `float_frames_are_never_invented` (port 7 or 8): upstream still
+  writes a stored float frame every arrange and centres a float it has no
+  usable frame for; `restore_slot`/`slot_of`, which participation replaces
+  (port 6); `set_user_floating` (WL-05, port 3).
