@@ -140,9 +140,24 @@ my_turn() {
     # still wait.
     [[ -z "$tag" || "$SCRIPT" == *"$tag"* ]]
 }
+# Taking the lock is mkdir then writing `who` inside it. A waiter must never
+# treat a lock without a `who` as stale: between those two steps another
+# waiter did exactly that, removed the winner's lock and ran beside it. Only a
+# lock that is both tagless and older than a minute (its owner died between
+# the steps) is swept.
+take_lock() {
+    mkdir "$LOCK" 2>/dev/null || return 1
+    if [[ -d "$ABLOCK" ]]; then rmdir "$LOCK" 2>/dev/null; return 1; fi   # ours; vm-ab is busy
+    echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
+}
+sweep_stale_lock() {
+    [[ -d "$LOCK" && ! -f "$LOCK/who" ]] || return 0
+    local age=$(( $(date +%s) - $(stat -f %m "$LOCK" 2>/dev/null || echo 0) ))
+    (( age > 60 )) && rmdir "$LOCK" 2>/dev/null
+}
 WAITED=0
-until my_turn && mkdir "$LOCK" 2>/dev/null && [[ ! -d "$ABLOCK" ]]; do
-    [[ -d "$LOCK" && ! -f "$LOCK/who" ]] && rmdir "$LOCK" 2>/dev/null   # ours, ab held
+until my_turn && take_lock; do
+    sweep_stale_lock
     if (( WAITED >= ${HX_LOCK_WAIT:-0} )); then
         echo "  refusing to run: the guest is busy ($(cat "$LOCK/who" 2>/dev/null || echo "vm-ab holds $ABLOCK"); $(ls "$QUEUE" | wc -l | tr -d ' ') waiting)" >&2
         echo "  set HX_LOCK_WAIT=<seconds> to queue, or remove a stale lock directory" >&2
@@ -152,7 +167,6 @@ until my_turn && mkdir "$LOCK" 2>/dev/null && [[ ! -d "$ABLOCK" ]]; do
     sleep 10; WAITED=$(( WAITED + 10 ))
 done
 rm -f "$TICKET"
-echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
 trap 'rm -rf "$LOCK"; rm -f "$TICKET"' EXIT
 
 GUEST_DIR="rift-harness/harness"
@@ -171,7 +185,12 @@ for p in "${PUSH[@]}"; do
 done
 
 BASE="$(basename "$SCRIPT")"
-LABEL="hx-$(printf '%s' "${BASE%.*}" | tr -c 'a-zA-Z0-9' '-')"
+# One label per invocation. Every harness names its entry point run.py, and
+# two jobs with the same label boot each other out of launchd while their
+# python processes carry on unlocked; the harness directory and this pid keep
+# the labels apart.
+HARNESS="$(basename "$(dirname "$SCRIPT")")"
+LABEL="hx-$(printf '%s-%s' "$HARNESS" "${BASE%.*}" | tr -c 'a-zA-Z0-9' '-')-$$"
 LOG="/tmp/$LABEL.log"
 case "$BASE" in
     *.py) RUNNER="/usr/bin/python3 /Users/${RIFT_VM_USER:-vm}/$GUEST_DIR/$BASE" ;;
