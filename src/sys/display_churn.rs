@@ -5,8 +5,9 @@
 //! from here is the two clocks: when rift last finished handling a display
 //! change, and when the window server last moved windows for one. The spaces
 //! actor feeds `note_began` and `note_ended` (docs/upstream-sync-plan.md, (b)
-//! step 2); until that port lands nothing calls them, so `is_active` stays
-//! false and `since_display_change` reads the window server's clock alone.
+//! step 2): a change begins at a reconfiguration that changes a display, or
+//! at a snapshot whose physical topology differs, and ends when the
+//! reconciliation that follows is finished.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;

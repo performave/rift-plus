@@ -41,6 +41,10 @@ const REARRANGE_AFTER_DESKTOP_MOVED: Duration = Duration::from_millis(600);
 /// a window it carries to another display is still its doing (FS-09).
 const SEND_BACK_AFTER_CHURN: Duration = Duration::from_secs(10);
 
+/// How long after a display change a size report with no drag behind it is
+/// an echo rather than the window server relocating the window (DC-43).
+const UNREAD_AFTER_DISPLAY_CHANGE: Duration = Duration::from_secs(10);
+
 impl Reactor {
     /// Arrange again after `after`, once: one retry on its way covers every
     /// caller that wants one.
@@ -477,6 +481,22 @@ impl Reactor {
             return false;
         }
         if !old.size.same_as(new.size) {
+            // In the seconds after a display change rift's screens are the
+            // window server's, and a size report with no drag behind it is an
+            // echo -- an app answering a write rift has since taken back, or
+            // catching up with one macOS undid -- however it moved. It goes
+            // straight back into its tile, which upstream's frame path does
+            // for any report without a drag (DC-43); the fork's order, ahead
+            // of the relocation, is kept.
+            if crate::sys::display_churn::since_display_change()
+                .is_some_and(|since| since < UNREAD_AFTER_DISPLAY_CHANGE)
+            {
+                crate::sys::trace::act(
+                    "resize_ignored_after_display_change",
+                    &(wid.idx.get(), new.size.width, new.size.height),
+                );
+                return false;
+            }
             // The geometry is the drag path's (`relocated_not_resized`), which
             // names the act.
             if !self.relocated_not_resized(wid, old, new) {

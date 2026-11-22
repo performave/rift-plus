@@ -14271,6 +14271,64 @@ fn a_window_moved_as_a_whole_is_not_written_back_mid_change() {
     );
 }
 
+/// In the seconds after a display change the same report is an echo, and goes
+/// straight back into its tile (DC-43 ahead of DC-44, as the fork had them):
+/// rift's screens are the window server's again, so the write is safe, and
+/// left out of its tile the window sat over its neighbour.
+#[test]
+fn a_relocation_right_after_a_display_change_goes_back_into_its_tile() {
+    let (mut reactor, wid, _wsid, space1, _space2, _screen) = reactor_with_window_on_space1();
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    let tile = CGRect::new(CGPoint::new(0., 0.), CGSize::new(720., 900.));
+    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = tile;
+    reactor.layout_calculations.clear();
+    let relocated = CGRect::new(CGPoint::new(1300., 125.), CGSize::new(673., 439.));
+    crate::sys::display_churn::set_since_windows_last_moved(Some(std::time::Duration::from_secs(
+        1,
+    )));
+
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        relocated,
+        None,
+        Requested(false),
+        Some(MouseState::Up),
+    ));
+    crate::sys::display_churn::set_since_windows_last_moved(None);
+
+    assert!(
+        reactor.layout_calculations.contains(&space1),
+        "an echo after a display change was held as a relocation"
+    );
+    assert!(!reactor.display_archive.rearrange_scheduled);
+}
+
+/// A window shrinking back off its own fullscreen moves both edges and its
+/// centre, like a relocation, but is asked about first and snaps back into
+/// its slot (DC-44's "a self-fullscreen entry or exit is checked first").
+#[test]
+fn a_window_leaving_its_own_fullscreen_is_not_held_as_a_relocation() {
+    let (mut reactor, wid, _wsid, space1, _space2, screen) = reactor_with_window_on_space1();
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = screen;
+    reactor.layout_calculations.clear();
+    let restored = CGRect::new(CGPoint::new(300., 200.), CGSize::new(673., 439.));
+
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        restored,
+        None,
+        Requested(false),
+        Some(MouseState::Up),
+    ));
+
+    assert!(
+        reactor.layout_calculations.contains(&space1),
+        "a window leaving its own fullscreen was held as a relocation"
+    );
+    assert!(!reactor.display_archive.rearrange_scheduled);
+}
+
 /// A move that keeps the size is a relocation when it carries the window off
 /// the screen showing its desktop (DC-44). As the main display leaves, macOS
 /// gives the other display the main one's place and moves every window on it

@@ -208,7 +208,14 @@ impl Reactor {
             }
             // Nor a window the window server moved as a whole, a beat before a
             // display change reaches rift: not written back mid-change (DC-44).
+            // A window's way back off its own fullscreen, a resize from a frame
+            // covering the screen, is asked first: it is arranged, which snaps
+            // it into its slot.
+            let leaving_fullscreen = covers(&old_frame)
+                && !covers(&new_frame)
+                && !old_frame.size.same_as(new_frame.size);
             if old_space == new_space
+                && !leaving_fullscreen
                 && self.relocated_by_the_window_server(wid, old_space, old_frame, new_frame)
             {
                 return;
