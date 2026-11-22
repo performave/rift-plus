@@ -45,6 +45,11 @@ pub struct WindowRecord {
     ax_invalidated: bool,
     pending_transfer: Option<PendingWindowTransfer>,
     rule_floating: bool,
+    /// The floating state the user chose for this window by hand, or that a restored layout gave
+    /// back to it. App rules run again whenever a space activates, so without this a rule
+    /// carrying `floating` would re-assert itself over every such choice: tile a window, switch
+    /// space and back, and it is floating again (WL-05, PE-01).
+    user_floating: Option<bool>,
     floating_display_geometry: Option<FloatingDisplayGeometry>,
     claim: Option<WindowClaim>,
 }
@@ -1351,16 +1356,18 @@ impl WindowStore {
             return;
         }
 
-        let (workspace, rule_floating, visibility, pending, geom) = match self.windows.get(&from) {
-            Some(record) => (
-                record.workspace,
-                record.rule_floating,
-                record.visibility,
-                record.pending_transfer,
-                record.floating_display_geometry,
-            ),
-            None => return,
-        };
+        let (workspace, rule_floating, user_floating, visibility, pending, geom) =
+            match self.windows.get(&from) {
+                Some(record) => (
+                    record.workspace,
+                    record.rule_floating,
+                    record.user_floating,
+                    record.visibility,
+                    record.pending_transfer,
+                    record.floating_display_geometry,
+                ),
+                None => return,
+            };
 
         let ax_invalidated = self.windows[&from].ax_invalidated;
 
@@ -1380,6 +1387,9 @@ impl WindowStore {
         }
         target.ax_invalidated |= ax_invalidated;
         target.rule_floating |= rule_floating;
+        if user_floating.is_some() {
+            target.user_floating = user_floating;
+        }
         target.visibility = visibility;
         target.pending_transfer = pending;
         target.floating_display_geometry = geom;
@@ -1389,6 +1399,7 @@ impl WindowStore {
             source.workspace = None;
             source.ax_invalidated = false;
             source.rule_floating = false;
+            source.user_floating = None;
             source.pending_transfer = None;
             source.floating_display_geometry = None;
         }
@@ -1453,6 +1464,31 @@ impl WindowStore {
 
     pub fn rule_floating(&self, window_id: WindowId) -> bool {
         self.windows.get(&window_id).is_some_and(|record| record.rule_floating)
+    }
+
+    /// Record a floating state chosen by hand, or given back by a restore, so app rules stop
+    /// overriding it. See `WindowRecord::user_floating`.
+    pub fn set_user_floating(&mut self, window_id: WindowId, floating: bool) {
+        self.windows.entry(window_id).or_default().user_floating = Some(floating);
+    }
+
+    /// Put back a choice previously read with `user_floating`, including no choice at all, which
+    /// `set_user_floating` cannot express.
+    pub fn restore_user_floating(&mut self, window_id: WindowId, floating: Option<bool>) {
+        match floating {
+            Some(floating) => self.set_user_floating(window_id, floating),
+            None => {
+                if let Some(record) = self.windows.get_mut(&window_id) {
+                    record.user_floating = None;
+                }
+                self.prune_window_record(window_id);
+            }
+        }
+    }
+
+    /// The floating state chosen for this window by hand or by a restore, if there is one.
+    pub fn user_floating(&self, window_id: WindowId) -> Option<bool> {
+        self.windows.get(&window_id).and_then(|record| record.user_floating)
     }
 
     pub(crate) fn retire_window(&mut self, window: WindowId) {

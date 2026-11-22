@@ -3,6 +3,7 @@ use std::io::{Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
+use std::time::{Duration, SystemTime};
 
 use objc2_core_foundation::{CGRect, CGSize};
 pub use rift_protocol::{RestoreScope, RestoreSource};

@@ -1,6 +1,7 @@
 use super::matcher::MatchScope;
 use super::snapshot::PersistedLayout;
 use super::*;
+use crate::layout_engine::systems::WindowQuery;
 
 impl PersistedLayout {
     /// The file's entry for a live Space. The disk master can still contain the previous launch's
@@ -181,6 +182,22 @@ impl LayoutEngine {
             })
             .collect();
         let targets: Vec<_> = mappings.iter().map(|(_, target)| *target).collect();
+        // Where each target's windows sat before its tree is replaced. A restore whose file has
+        // gone stale matches nothing, and every live window is then put back by the loop below,
+        // in the order it walks them; walking them in WindowId order (process id, then AX index)
+        // let a display change reorder tiles the user had arranged (PE-06). Their order now is
+        // the order they go back in, and a window that was in no tree sorts by id after them.
+        let mut order_before: HashMap<WindowId, usize> = HashMap::default();
+        for target in &targets {
+            let workspace = &self.workspaces[*target];
+            let Some(layout) = workspace.active_layout() else {
+                continue;
+            };
+            for window in workspace.layout_system.windows(layout, WindowQuery::All) {
+                let at = order_before.len();
+                order_before.entry(window).or_insert(at);
+            }
+        }
         // Candidates still waiting in a replaced workspace lose their slots with its tree.
         self.persistence.pending.retain(|_, saved| !targets.contains(&saved.workspace));
         for &(source, target) in &mappings {
@@ -227,7 +244,11 @@ impl LayoutEngine {
         // again there, where it would take the slot of a same-titled window.
         let live_windows: Vec<_> = (targets.iter())
             .flat_map(|target| {
-                window_store.workspace_windows(*target).into_iter().map(|live| (*target, live))
+                let mut windows = window_store.workspace_windows(*target);
+                windows.sort_by_key(|window| {
+                    (order_before.get(window).copied().unwrap_or(usize::MAX), *window)
+                });
+                windows.into_iter().map(|live| (*target, live))
             })
             .collect();
         for (target, live) in live_windows {

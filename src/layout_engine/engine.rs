@@ -2377,6 +2377,9 @@ impl LayoutEngine {
                 }
                 self.floating.remove_floating(wid);
                 self.floating.set_last_focus(None);
+                // Outrank the app rule that set this window's default, which is otherwise
+                // asserted again at the next space activation (WL-05).
+                window_store.set_user_floating(wid, false);
             } else {
                 if let Some(space) = space {
                     self.floating.add_active(space, wid.pid, wid);
@@ -2413,6 +2416,7 @@ impl LayoutEngine {
                 }
                 self.floating.add_floating(wid);
                 self.floating.set_last_focus(Some(wid));
+                window_store.set_user_floating(wid, true);
                 debug!("Removed window {:?} from tiling tree, now floating", wid);
             }
             return EventResponse::default();

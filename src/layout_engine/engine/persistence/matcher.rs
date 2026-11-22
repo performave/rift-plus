@@ -135,6 +135,11 @@ impl LayoutEngine {
             self.floating.remove_floating(live);
             self.floating_positions.remove_workspace_window(saved.workspace, live);
         }
+        // The saved verdict on this window, tiled here or floating there, is a choice the user
+        // made before the restart, so it gets the standing of a manual toggle. Without it the
+        // restore holds only until the next space activation runs the app rules again, and a
+        // catch-all `floating` rule floats everything that was just put back (PE-01, WL-05).
+        window_store.set_user_floating(live, saved.frame.is_some());
         let space = self.workspaces[saved.workspace].space;
         let _ =
             self.workspaces

@@ -44,13 +44,43 @@ impl LayoutEngine {
         PersistedLayout::read(&path).map(|_| ())
     }
 
+    /// How long ago the file at `path` was written, if that can be told.
+    ///
+    /// The file's mtime is the moment rift last saved, which with autosave running is the last
+    /// moment it was known to be alive. The gap since then is how long the machine went without a
+    /// window manager.
+    pub fn snapshot_age(path: &Path) -> Option<Duration> {
+        fs::metadata(path)
+            .and_then(|meta| meta.modified())
+            .ok()
+            .and_then(|written| SystemTime::now().duration_since(written).ok())
+    }
+
     /// Load the master snapshot used for process startup and report its persisted coverage.
-    pub fn load_for_startup_restore(path: PathBuf) -> anyhow::Result<Self> {
+    ///
+    /// `max_age` bounds how stale the saved *windows* may be and still be put back; `None`
+    /// accepts any age. A file past it still restores the desktops it describes, their workspaces
+    /// and their layout modes, and lets every saved window go (PE-05).
+    pub fn load_for_startup_restore(
+        path: PathBuf,
+        max_age: Option<Duration>,
+    ) -> anyhow::Result<Self> {
+        let age = Self::snapshot_age(&path);
+        let stale = max_age.zip(age).is_some_and(|(max_age, age)| age > max_age);
         let snapshot = PersistedLayout::read(&path)?;
         let schema_version = snapshot.schema_version;
         let mut engine = snapshot.into_engine();
         engine.await_topology();
-        let unavailable_windows = engine.discard_unmatchable_startup_candidates(
+        if stale {
+            tracing::info!(
+                path = %path.display(),
+                age_secs = age.map(|age| age.as_secs()),
+                max_age_secs = max_age.map(|max_age| max_age.as_secs()),
+                "Saved layout is older than the restore window; keeping the desktops' layouts and dropping the saved windows"
+            );
+        }
+        let unavailable_windows = engine.discard_startup_candidates(
+            stale,
             |window, id| {
                 crate::sys::window_server::get_window(
                     crate::sys::window_server::WindowServerId::new(id),
@@ -71,6 +101,31 @@ impl LayoutEngine {
         Ok(engine)
     }
 
+    /// Let go of the saved windows a startup restore cannot use: every one, when the file is past
+    /// the age window, and otherwise those with neither a live window nor a running app to match.
+    ///
+    /// Only where each window was goes stale. After a reboot or an afternoon away the windows have
+    /// moved on, and putting them back where they were would fight the user, which is what the
+    /// age window is for. Which layout a desktop is in, and what its workspaces are, is a setting
+    /// the user chose, as true after a reboot as before one; dropping the whole file for the half
+    /// that went stale is what brought a stacked desktop back as bsp. So a stale file's desktops
+    /// come back empty, each in the layout it had, and whatever the user opens next tiles into it.
+    pub(super) fn discard_startup_candidates(
+        &mut self,
+        stale: bool,
+        window_server_identity_exists: impl FnMut(WindowId, u32) -> bool,
+        application_identity_exists: impl FnMut(&str) -> bool,
+    ) -> usize {
+        if stale {
+            let saved = self.persistence.pending.keys().copied().collect();
+            return self.discard_saved_windows(saved);
+        }
+        self.discard_unmatchable_startup_candidates(
+            window_server_identity_exists,
+            application_identity_exists,
+        )
+    }
+
     /// Hold every saved destination until `resolve_saved_spaces` has proven it.
     pub(super) fn await_topology(&mut self) {
         self.persistence.awaiting_topology = true;
@@ -80,6 +135,14 @@ impl LayoutEngine {
 
     pub(crate) fn deserialize_from_str(buf: &str) -> anyhow::Result<Self> {
         Ok(PersistedLayout::parse(buf)?.into_engine())
+    }
+
+    /// Read a running engine's snapshot, as the second line of a trace carries one. The fork's
+    /// reader had to heal these, giving each desktop never laid out the placeholder state its
+    /// first exposure would; the merged format needs nothing of the kind, since a workspace with
+    /// no tree yet is valid there, so this is the file reader under the name the replay uses.
+    pub(crate) fn deserialize_snapshot_from_str(buf: &str) -> anyhow::Result<Self> {
+        Self::deserialize_from_str(buf)
     }
 
     /// Capture and atomically save one coherent snapshot, leaving the engine untouched. A file

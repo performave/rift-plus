@@ -3,18 +3,68 @@ use std::collections::hash_map::Entry;
 
 use super::*;
 use crate::layout_engine::systems::{WindowChange, WindowQuery};
+use crate::layout_engine::workspaces::{PerSizeLayouts, WorkspaceLayoutState};
 
-pub(super) const CURRENT_SCHEMA_VERSION: u32 = 5;
+/// The merged format: upstream's schema 5 with a place for the display archive (below). It is a
+/// number neither side had written, the fork's last being 3 and upstream's 5, so a build of either
+/// refuses the file instead of misreading it (decision 10 of the v0.8.6 merge).
+pub(super) const CURRENT_SCHEMA_VERSION: u32 = 6;
+
+/// The fork's schema 3, which upstream's schema 3 is not. The fork kept `workspace_layouts`, keyed
+/// by workspace alone and with a tree per display size; upstream's 3 moved layout state into the
+/// workspaces and has no `workspace_layouts` at all. The numbers collide, so the two are told apart
+/// by the shape of that map, never by the number.
+const FORK_SCHEMA_VERSION: u32 = 3;
 
 fn legacy_schema_version() -> u32 { 0 }
 
-/// Pre-consolidation file representation. It is normalized before any runtime use.
-#[derive(Deserialize, Default)]
-pub(super) struct LegacyWorkspaceLayouts {
-    map: HashMap<
-        (SpaceId, VirtualWorkspaceId),
-        crate::layout_engine::workspaces::WorkspaceLayoutState,
-    >,
+/// Layout state kept beside the workspaces rather than in them, as files from before upstream's
+/// schema 3 and the fork's schema 3 both have it. Its keys say which of the two a file is, so the
+/// map is held raw until `read` has looked at them. It is normalized before any runtime use.
+#[derive(Default)]
+pub(super) struct LegacyWorkspaceLayouts(Option<Box<ron::value::RawValue>>);
+
+impl<'de> Deserialize<'de> for LegacyWorkspaceLayouts {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Box::<ron::value::RawValue>::deserialize(deserializer).map(|raw| Self(Some(raw)))
+    }
+}
+
+/// The two shapes `workspace_layouts` has had.
+enum LegacyLayouts {
+    /// Keyed by native Space and workspace: upstream's schemas below 3, and the fork's schema 2,
+    /// which is the merge base's.
+    BySpace(HashMap<(SpaceId, VirtualWorkspaceId), WorkspaceLayoutState>),
+    /// Keyed by workspace alone, with a tree per display size: the fork's schema 3 (`936ec54b`).
+    ByWorkspace(HashMap<VirtualWorkspaceId, PerSizeLayouts>),
+}
+
+impl LegacyWorkspaceLayouts {
+    fn read(&self) -> anyhow::Result<Option<LegacyLayouts>> {
+        #[derive(Deserialize)]
+        struct BySpace {
+            map: HashMap<(SpaceId, VirtualWorkspaceId), WorkspaceLayoutState>,
+        }
+        #[derive(Deserialize)]
+        struct ByWorkspace {
+            map: HashMap<VirtualWorkspaceId, PerSizeLayouts>,
+        }
+        let Some(raw) = &self.0 else {
+            return Ok(None);
+        };
+        // An empty map reads as either; it carries nothing to migrate.
+        let by_space = match raw.into_rust::<BySpace>() {
+            Ok(layouts) => return Ok(Some(LegacyLayouts::BySpace(layouts.map))),
+            Err(error) => error,
+        };
+        match raw.into_rust::<ByWorkspace>() {
+            Ok(layouts) => Ok(Some(LegacyLayouts::ByWorkspace(layouts.map))),
+            Err(by_workspace) => Err(anyhow::anyhow!(
+                "invalid workspace layouts: neither keyed by native space and workspace \
+                 ({by_space}) nor by workspace ({by_workspace})"
+            )),
+        }
+    }
 }
 
 /// Saved identity evidence. Files keep these flattened at the top level.
@@ -49,6 +99,13 @@ pub(super) struct PersistedLayout {
     space_display_map: HashMap<SpaceId, Option<String>>,
     #[serde(default)]
     pub(super) display_last_space: HashMap<String, SpaceId>,
+    /// Reserved in schema 6 for the display record's archive: what a departed display's desktops
+    /// held, which today lives in memory only, so a restart while the display is away loses it
+    /// (DC-18). Nothing writes it yet. A build that does not use it reads past whatever is there
+    /// without interpreting it, so the archive can be saved without a schema 7 and a file that
+    /// carries one still loads here.
+    #[serde(default)]
+    display_archive: Option<Box<ron::value::RawValue>>,
     #[serde(flatten)]
     identities: PersistedIdentities,
     /// Every saved window, each at exactly one location. Filled by `parse`.
@@ -66,6 +123,9 @@ struct PersistedLayoutRef<'a> {
     workspaces: &'a WorkspaceStore,
     space_display_map: &'a HashMap<SpaceId, Option<String>>,
     display_last_space: &'a HashMap<String, SpaceId>,
+    /// See `PersistedLayout::display_archive`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    display_archive: Option<&'a ron::value::RawValue>,
     #[serde(flatten)]
     identities: &'a PersistedIdentities,
 }
@@ -107,6 +167,11 @@ impl PersistedLayout {
         // has since become intentional user state.
         persisted.workspaces.normalize_loaded_names();
         persisted.migrate_workspace_layouts()?;
+        if persisted.display_archive.take().is_some() {
+            tracing::debug!(
+                "The layout file carries a display archive, which this build does not read"
+            );
+        }
         if let Some((window, _)) = persisted.identities.windows.iter().find(|(_, saved)| {
             !saved.width.is_finite()
                 || !saved.height.is_finite()
@@ -124,23 +189,49 @@ impl PersistedLayout {
     }
 
     fn migrate_workspace_layouts(&mut self) -> anyhow::Result<()> {
-        for ((space, id), state) in std::mem::take(&mut self.workspace_layouts.map) {
-            let workspace = self.workspaces.workspaces.get_mut(id).ok_or_else(|| {
-                anyhow::anyhow!(
-                    "invalid workspace layouts: layout state references missing workspace {id:?}"
-                )
-            })?;
-            if workspace.space != space {
-                return Err(anyhow::anyhow!(
-                    "invalid workspace layouts: workspace {id:?} is stored under the wrong native space"
-                ));
+        let missing = |id: VirtualWorkspaceId| {
+            anyhow::anyhow!(
+                "invalid workspace layouts: layout state references missing workspace {id:?}"
+            )
+        };
+        match std::mem::take(&mut self.workspace_layouts).read()? {
+            None => {}
+            Some(LegacyLayouts::BySpace(map)) => {
+                for ((space, id), state) in map {
+                    let workspace =
+                        self.workspaces.workspaces.get_mut(id).ok_or_else(|| missing(id))?;
+                    if workspace.space != space {
+                        return Err(anyhow::anyhow!(
+                            "invalid workspace layouts: workspace {id:?} is stored under the wrong native space"
+                        ));
+                    }
+                    if self.schema_version >= 3 {
+                        return Err(anyhow::anyhow!(
+                            "invalid workspace layouts: legacy layout state in schema 3"
+                        ));
+                    }
+                    workspace.layout_state = state;
+                }
             }
-            if self.schema_version >= 3 {
-                return Err(anyhow::anyhow!(
-                    "invalid workspace layouts: legacy layout state in schema 3"
-                ));
+            Some(LegacyLayouts::ByWorkspace(map)) => {
+                // Only the fork's schema 3 ever keyed the map by workspace alone. In a file
+                // claiming any other number it is damage, not a format, and reading it as the
+                // fork's would be a guess.
+                if !map.is_empty() && self.schema_version != FORK_SCHEMA_VERSION {
+                    return Err(anyhow::anyhow!(
+                        "invalid workspace layouts: layout state keyed by workspace is the fork's \
+                         schema {FORK_SCHEMA_VERSION}, and this file is schema {}",
+                        self.schema_version
+                    ));
+                }
+                // The fork's 2 to 3 migration rewrote only these keys (PE-08), so the rest of
+                // the file is the shape upstream's own readers already take below schema 4.
+                for (id, sizes) in map {
+                    let workspace =
+                        self.workspaces.workspaces.get_mut(id).ok_or_else(|| missing(id))?;
+                    workspace.layout_state = sizes.fold();
+                }
             }
-            workspace.layout_state = state;
         }
         self.workspaces
             .validate_layouts()
@@ -272,17 +363,43 @@ impl LayoutEngine {
         window_store: &WindowStore,
         active_space: Option<SpaceId>,
     ) -> String {
+        // A workspace the catalog no longer reaches is reachable from nothing a restore reads, and
+        // a file holding one fails the loader's topology check, which the save runs first. Left
+        // in, one such workspace stopped every save for the rest of the uptime (PE-04). The live
+        // engine keeps it: a stale key held elsewhere must still resolve.
+        let mut detached = self.workspaces.unindexed_workspaces();
+        // The copy goes through the file's own representation, which every layout system is
+        // tested to round-trip. Should that ever fail, the store is written as it is and the
+        // save's validation says why, as it did before the copy existed.
+        let pruned = (!detached.is_empty())
+            .then(|| ron::ser::to_string(&self.workspaces).ok())
+            .flatten()
+            .and_then(|serialized| ron::from_str::<WorkspaceStore>(&serialized).ok())
+            .map(|mut copy| {
+                // Not part of the file, but the activation repair reads the mode.
+                copy.settings = self.workspaces.settings.clone();
+                copy.layout_settings = self.workspaces.layout_settings.clone();
+                copy.drop_unindexed_workspaces();
+                copy
+            });
+        if pruned.is_none() {
+            detached.clear();
+        }
+        let workspaces = pruned.as_ref().unwrap_or(&self.workspaces);
         let mut floating = FloatingPositionStore::default();
         let mut identities = PersistedIdentities {
             // Never write an origin hint that has no corresponding saved layout. A stale
             // native-space observation is worse than no hint because it makes a portable file look
             // unambiguous.
             saved_active_space: active_space
-                .filter(|space| self.workspaces.layout_spaces().contains(space))
+                .filter(|space| workspaces.layout_spaces().contains(space))
                 .map(|space| space.get()),
             ..PersistedIdentities::default()
         };
         for (&window, saved) in &self.persistence.pending {
+            if detached.contains(&saved.workspace) {
+                continue;
+            }
             identities.windows.insert(window, saved.fingerprint.clone());
             if let Some(frame) = saved.frame {
                 floating.store(saved.workspace, window, frame);
@@ -290,7 +407,10 @@ impl LayoutEngine {
         }
         for (window, state) in window_store.iter_windows() {
             // An unassigned window has no restorable location, and tiled windows carry no frame.
-            let Some(workspace) = window_store.workspace_for_window(window) else {
+            let Some(workspace) = window_store
+                .workspace_for_window(window)
+                .filter(|workspace| !detached.contains(workspace))
+            else {
                 continue;
             };
             identities.windows.insert(window, WindowFingerprint::of(window, state));
@@ -307,9 +427,10 @@ impl LayoutEngine {
             schema_version: CURRENT_SCHEMA_VERSION,
             floating: &self.floating.persisted_view(floating.positioned_windows()),
             floating_positions: &floating,
-            workspaces: &self.workspaces,
+            workspaces,
             space_display_map: &self.space_display_map,
             display_last_space: &self.display_last_space,
+            display_archive: None,
             identities: &identities,
         })
         .expect("persisted layout serialization must support all engine layout state")

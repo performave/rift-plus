@@ -77,6 +77,11 @@ From this fork:
 - **Settings can bind a key to dumping the flight recorder.** The shortcut
   editor offers "Dump flight recorder to file", the same dump as `rift
   execute trace dump <path>`.
+- **A layout file rift cannot read is kept, not overwritten.** Rift saves the
+  layout every minute, so a `~/.rift/layout.ron` it failed to load at startup
+  was replaced by a fresh layout a minute later, and whatever it held was
+  gone for good. The file is now copied to `~/.rift/layout.ron.unread` first,
+  and the startup message says so.
 
 ### Changed
 
@@ -85,8 +90,6 @@ From this fork:
   `rift execute trace dump` can fail to write its file. Both now make `rift
   execute` exit 1 and say why, where they used to answer "Command executed
   successfully".
-
-### Changed
 
 - **Merged upstream through v0.8.6** (`f13c2513`), this fork's second sync.
   Upstream rebuilt the parts this fork had built on most, so the fork's
@@ -125,6 +128,22 @@ From this fork:
   A release needs no Rust: it is a universal binary, signed in CI with the
   same certificate and identity as 0.5.10-plus.9, so the Accessibility grant
   carries over.
+- **The saved layout carries over to this version, in a new format.** Every
+  `layout.ron` this fork has written loads, and so do upstream rift's own
+  layout files and files saved with `rift execute save-layout`. Rift now
+  writes schema 6, a number neither this fork nor upstream had used before:
+  an older build refuses such a file instead of misreading it. Going back to
+  an earlier version therefore starts from a fresh layout, and that version's
+  heartbeat then saves over the file. This fork's schema 3 and upstream's
+  schema 3 were different formats under the same number, which is why the
+  merged build has a number of its own.
+- **A desktop keeps one arrangement at every display size,** as upstream does.
+  This fork used to keep a separate tree for each size a desktop had been
+  shown at, so plugging in a monitor that changed the size brought back that
+  size's own split ratios. A layout saved by an earlier version keeps, for
+  each desktop, the tree of the size it was last shown at, and the others are
+  dropped the first time the desktop is shown. Ratios set at one size now
+  hold at every size.
 
 ### Fixed
 
@@ -156,11 +175,6 @@ when its part lands.
 
 - **Display restoration.** A display that returns from an unplug or sleep
   does not get its desktops and windows back yet.
-- **The saved layout.** Rift does not save the layout yet when it is stopped
-  or on its heartbeat, and it starts with a fresh layout rather than the
-  `layout.ron` 0.5.10-plus.9 saved. Quit Rift in the menu bar and
-  `save_and_exit` do still save, in upstream's format, which 0.5.10-plus.9
-  cannot read back.
 - **Desktop commands through the scripting addition**: switching to a desktop
   by number, moving a window to one, creating and destroying desktops, and
   putting back a departed display's layout. They log that they are not

@@ -1,13 +1,14 @@
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 
 use super::matcher::MatchScope;
+use super::snapshot::CURRENT_SCHEMA_VERSION;
 use super::*;
 use crate::actor::app::WindowInfo;
-use crate::common::config::LayoutMode;
+use crate::common::config::{AppWorkspaceRule, LayoutMode};
 use crate::layout_engine::systems::WindowQuery;
 use crate::layout_engine::{LayoutEvent, LayoutSystemKind};
-use crate::model::VirtualWorkspace;
 use crate::model::virtual_workspace::WorkspaceTransferReason;
+use crate::model::{AppRuleResult, VirtualWorkspace, WindowRuleContext};
 use crate::sys::window_server::WindowServerId;
 
 type Inventory<'a> = &'a [(&'a str, &'a [SpaceId])];
@@ -242,9 +243,14 @@ fn restores_legacy_slots_and_atomically_installs_workspace_contents() {
         let _: LayoutSystemKind = ron::from_str(&migrated).unwrap();
     }
     let empty = session(&per_display, &[(a, "x", &[])]);
-    LayoutEngine::deserialize_from_str(&empty.replacen("\"schema_version\":5,", "", 1)).unwrap();
+    let version = format!("\"schema_version\":{CURRENT_SCHEMA_VERSION}");
+    LayoutEngine::deserialize_from_str(&empty.replacen(&format!("{version},"), "", 1)).unwrap();
     assert_rejected(
-        &empty.replacen("\"schema_version\":5", "\"schema_version\":6", 1),
+        &empty.replacen(
+            &version,
+            &format!("\"schema_version\":{}", CURRENT_SCHEMA_VERSION + 1),
+            1,
+        ),
         "newer than supported",
     );
     for version in [None, Some(1), Some(2)] {
@@ -324,7 +330,11 @@ fn restores_legacy_slots_and_atomically_installs_workspace_contents() {
     let before = engine.serialize_to_string(&store);
     for bad in [
         good[..good.len() - 20].to_owned(),
-        good.replacen("\"schema_version\":5", "\"schema_version\":99", 1),
+        good.replacen(
+            &format!("\"schema_version\":{CURRENT_SCHEMA_VERSION}"),
+            "\"schema_version\":99",
+            1,
+        ),
         good.replacen("width:800.0", "width:-1.0", 1),
     ] {
         for scope in [RestoreScope::Space, RestoreScope::Workspace] {
@@ -429,472 +439,715 @@ fn global_single_display_restore_stays_in_the_windows_native_space() {
     }
 }
 
-#[cfg(feature = "pending-port")]
-fn test_engine() -> LayoutEngine {
-    LayoutEngine::new(
-        &VirtualWorkspaceSettings::default(),
-        &LayoutSettings::default(),
-        None,
-    )
+fn window_state(title: &str, app_id: &str, window_server_id: u32, frame: CGRect) -> WindowState {
+    WindowState {
+        native_transient: false,
+        info: WindowInfo {
+            has_native_tabs: false,
+            is_standard: true,
+            is_root: true,
+            is_minimized: false,
+            is_resizable: true,
+            min_size: None,
+            max_size: None,
+            title: title.into(),
+            frame,
+            sys_id: Some(WindowServerId::new(window_server_id)),
+            bundle_id: Some(app_id.into()),
+            path: None,
+            ax_role: None,
+            ax_subrole: None,
+        },
+        frame_monotonic: frame,
+        is_manageable: true,
+        manage_override: None,
+    }
 }
 
-#[cfg(feature = "pending-port")]
-/// A desktop rift has listed workspaces for but never shown has no layout
-/// state. The loader rejects a file containing one, and the save used to
-/// validate the live engine against the loader's rules, so on any machine
-/// with a spare desktop every heartbeat and shutdown save failed and nothing
-/// was ever there to restore.
-#[test]
-fn save_prunes_desktops_never_shown_and_the_file_loads() {
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let shown = SpaceId::new(31);
-    let spare = SpaceId::new(57);
-    let window = WindowId::new(42, 8);
-    let _ = engine.handle_event(
-        &mut window_store,
-        LayoutEvent::SpaceExposed(shown, CGSize::new(1200.0, 800.0)),
-    );
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::WindowAdded(shown, window));
-    engine.persistence.windows.insert(window, WindowFingerprint {
-        window_server_id: Some(9002),
-        title: Some("Project".into()),
-        width: 900.0,
-        height: 700.0,
-        app_id: Some("com.example.editor".into()),
-    });
-    // Listing is what a space query or a workspace switch on another display
-    // does; it creates the workspaces without laying the desktop out.
-    let _ = engine.virtual_workspace_manager.list_workspaces(spare);
-    let spare_workspace = engine.virtual_workspace_manager.existing_workspaces(spare)[0].0;
-    assert!(!engine.workspace_layouts.has_state(spare_workspace));
-
+/// What `save_current_layout` writes for this engine: the file a restart or a restore reads.
+fn saved(engine: &LayoutEngine, store: &WindowStore, active_space: Option<SpaceId>) -> String {
     let path = std::env::temp_dir().join(format!(
-        "rift-layout-restore-test-{}-{}.ron",
+        "rift-persistence-save-{}-{}.ron",
         std::process::id(),
-        window.idx.get()
-    ));
-    engine.save_current_layout(path.clone(), &window_store, Some(shown)).unwrap();
-    let loaded = LayoutEngine::load(path.clone()).unwrap();
-    let _ = std::fs::remove_file(path);
-
-    assert!(loaded.restored_location_for_window(window).is_some());
-    assert!(
-        !loaded.virtual_workspace_manager.initialized_spaces().contains(&spare),
-        "the desktop without layout state is left out of the file"
-    );
-    assert!(
-        engine.virtual_workspace_manager.initialized_spaces().contains(&spare),
-        "saving leaves the live engine's workspaces alone"
-    );
-}
-
-#[cfg(feature = "pending-port")]
-/// `forget_space` detaches a destroyed desktop's workspaces but leaves them in
-/// the slotmap, because a stale key held anywhere else crashes the engine.
-/// The save rejected exactly that state -- "workspace ... is not indexed" --
-/// so the first desktop rift destroyed after a return (a stand-in, or one
-/// macOS minted for the return) stopped every save for the rest of the
-/// uptime. Found in the VM: autosave failing once a minute from the moment
-/// rift retired desktop 174.
-#[test]
-fn a_forgotten_desktop_does_not_stop_the_layout_being_saved() {
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let kept = SpaceId::new(31);
-    let gone = SpaceId::new(174);
-    let window = WindowId::new(42, 8);
-    let stray = WindowId::new(42, 9);
-    let size = CGSize::new(1200.0, 800.0);
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(kept, size));
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::WindowAdded(kept, window));
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(gone, size));
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::WindowAdded(gone, stray));
-    let gone_workspace = engine.virtual_workspace_manager.existing_workspaces(gone)[0].0;
-    assert!(engine.workspace_layouts.has_state(gone_workspace));
-
-    engine.forget_space(gone);
-
-    let path = std::env::temp_dir().join(format!(
-        "rift-layout-forgotten-desktop-{}-{}.ron",
-        std::process::id(),
-        window.idx.get()
+        SAVE_TEMP_COUNTER.fetch_add(1, AtomicOrdering::Relaxed),
     ));
     engine
-        .save_current_layout(path.clone(), &window_store, Some(kept))
-        .expect("a desktop rift forgot must not make the save fail");
-    let loaded = LayoutEngine::load(path.clone()).unwrap();
-    let _ = std::fs::remove_file(path);
+        .save_current_layout(path.clone(), store, active_space)
+        .expect("the layout saves");
+    let file = fs::read_to_string(&path).unwrap();
+    let _ = fs::remove_file(path);
+    file
+}
 
+/// The saved window whose fingerprint has `title`, and the workspace it goes back to.
+fn saved_window(engine: &LayoutEngine, title: &str) -> (WindowId, VirtualWorkspaceId) {
+    let mut found = (engine.persistence.pending.iter())
+        .filter(|(_, saved)| saved.fingerprint.title.as_deref() == Some(title))
+        .map(|(window, saved)| (*window, saved.workspace));
+    let only = found.next().unwrap_or_else(|| panic!("no saved window is titled {title:?}"));
     assert!(
-        !loaded.virtual_workspace_manager.workspaces.contains_key(gone_workspace),
+        found.next().is_none(),
+        "more than one saved window is titled {title:?}"
+    );
+    only
+}
+
+/// The titles of the windows in a workspace's active tree, in tree order.
+fn titles_in_tree(engine: &LayoutEngine, id: VirtualWorkspaceId) -> Vec<String> {
+    let workspace = &engine.workspaces[id];
+    let layout = workspace.active_layout().expect("the workspace has a tree");
+    (workspace.layout_system.windows(layout, WindowQuery::All).into_iter())
+        .map(|window| {
+            let saved = engine.persistence.pending.get(&window);
+            let title = saved.and_then(|saved| saved.fingerprint.title.clone());
+            title.unwrap_or_else(|| format!("{window:?}"))
+        })
+        .collect()
+}
+
+fn frame(x: f64, y: f64, width: f64, height: f64) -> CGRect {
+    CGRect::new(CGPoint::new(x, y), CGSize::new(width, height))
+}
+
+/// The state every upstream and merged fixture holds: three desktops on three displays, one each
+/// in bsp, stack and traditional, and a float on the first. Upstream v0.7.0 and v0.8.6 wrote
+/// `fixtures/upstream-schema-{3,5}.ron` from this same state, built through their own APIs.
+fn composite() -> (LayoutEngine, WindowStore) {
+    let settings = VirtualWorkspaceSettings::default();
+    let mut engine = LayoutEngine::new(&settings, &LayoutSettings::default());
+    let mut store = WindowStore::default();
+    let (a, b, c) = (SpaceId::new(901), SpaceId::new(902), SpaceId::new(903));
+    engine.workspaces.ensure_visible_spaces(&[a, b, c], 3, |_| None);
+    for (space, display, width, height) in [
+        (a, "UUID-A", 1440.0, 900.0),
+        (b, "UUID-B", 1920.0, 1080.0),
+        (c, "UUID-C", 1280.0, 800.0),
+    ] {
+        let size = CGSize::new(width, height);
+        let _ = engine.handle_event(&mut store, LayoutEvent::SpaceExposed(space, size));
+        engine.update_space_display(space, Some(display));
+    }
+    let (wa, wb, wc) = (ws(&engine, a, 0), ws(&engine, b, 0), ws(&engine, c, 0));
+    for (space, workspace, mode) in [
+        (a, wa, LayoutMode::Bsp),
+        (b, wb, LayoutMode::Stack),
+        (c, wc, LayoutMode::Traditional),
+    ] {
+        let _ = engine.switch_workspace_layout_mode(&store, space, workspace, mode);
+    }
+    for (window, title, app_id, server_id, space, workspace) in [
+        (win(501, 1), "Notes", "com.example.notes", 5011, a, wa),
+        (win(501, 2), "Draft", "com.example.notes", 5012, a, wa),
+        (win(502, 1), "Terminal", "com.example.term", 5021, a, wa),
+        (win(504, 1), "Mail", "com.example.mail", 5041, b, wb),
+        (win(504, 2), "Inbox", "com.example.mail", 5042, b, wb),
+        (win(505, 1), "Browser", "com.example.web", 5051, c, wc),
+        (win(505, 2), "Docs", "com.example.web", 5052, c, wc),
+    ] {
+        store.insert_window(
+            window,
+            window_state(title, app_id, server_id, frame(0.0, 0.0, 700.0, 500.0)),
+        );
+        assert!(
+            engine
+                .workspaces
+                .assign_window_to_workspace(&mut store, space, window, workspace)
+        );
+        engine.add_window_to_layout(&mut store, space, window);
+    }
+    let float = win(503, 1);
+    store.insert_window(
+        float,
+        window_state(
+            "Calculator",
+            "com.example.calc",
+            5031,
+            frame(100.0, 120.0, 640.0, 480.0),
+        ),
+    );
+    assert!(engine.workspaces.assign_window_to_workspace(&mut store, a, float, wa));
+    engine.floating.add_floating(float);
+    (engine, store)
+}
+
+// The schemas a layout file has had, one fixture each, as the build that wrote it wrote it:
+//
+// - `fork-schema-2.ron`: the fork's schema 2, which is the merge base's and so upstream's own. The
+//   persistence-restart harness derived it from `fork-schema-3.ron` by putting the native Space
+//   back into the `workspace_layouts` keys, the inverse of the fork's 2-to-3 migration.
+// - `fork-schema-3.ron`: the fork's schema 3, saved by 0.5.10-plus.9 in the test VM (TextEdit
+//   documents in bsp and stack, floats, a desktop with a tree for two display sizes).
+// - `fork-schema-3-developer.ron`: the layout header of `tests/traces/display_churn_clamshell.trace`,
+//   the developer's own running engine, with the window titles replaced. Workspaces there keep a
+//   tree for up to four display sizes.
+// - `upstream-schema-3.ron`, `upstream-schema-5.ron`: written by upstream v0.7.0 and v0.8.6 from
+//   the state `composite()` builds. No upstream release wrote 4: v0.6.3 to v0.7.0 wrote 3 and
+//   v0.7.1 on writes 5, the jump coming in one commit (`e963b612`). The loader reads a 4 as a 5,
+//   which `upstream_schemas_3_to_5_load_with_every_desktop_and_float` checks on the 5 renumbered.
+// - `schema-6.ron`: written by this build from the same state. It is byte for byte upstream's
+//   schema 5 apart from the number.
+const FORK_SCHEMA_2: &str = include_str!("fixtures/fork-schema-2.ron");
+const FORK_SCHEMA_3: &str = include_str!("fixtures/fork-schema-3.ron");
+const FORK_SCHEMA_3_DEVELOPER: &str = include_str!("fixtures/fork-schema-3-developer.ron");
+const UPSTREAM_SCHEMA_3: &str = include_str!("fixtures/upstream-schema-3.ron");
+const UPSTREAM_SCHEMA_5: &str = include_str!("fixtures/upstream-schema-5.ron");
+const SCHEMA_6: &str = include_str!("fixtures/schema-6.ron");
+
+/// A slotmap key as a layout file writes it, `(idx:3,version:5)`.
+fn key<T: serde::de::DeserializeOwned>(ron: &str) -> T { ron::from_str(ron).unwrap() }
+
+/// What the VM's fork files hold, wherever a loader puts it.
+fn assert_the_vm_composite(engine: &LayoutEngine) {
+    let (_, bsp) = saved_window(engine, "prs-1.txt");
+    assert_eq!(engine.workspaces[bsp].layout_mode(), LayoutMode::Bsp);
+    assert_eq!(titles_in_tree(engine, bsp), [
+        "prs-1.txt",
+        "prs-2.txt",
+        "prs-3.txt",
+        "prs-4.txt"
+    ]);
+    let (_, stack) = saved_window(engine, "prs-6.txt");
+    assert_eq!(engine.workspaces[stack].layout_mode(), LayoutMode::Stack);
+    assert_eq!(titles_in_tree(engine, stack), [
+        "prs-6.txt",
+        "prs-7.txt",
+        "prs-8.txt"
+    ]);
+    let (float, home) = saved_window(engine, "prs-5.txt");
+    assert_eq!(home, bsp);
+    assert_eq!(
+        engine.persistence.pending[&float].frame,
+        Some(frame(392.0, 229.0, 673.0, 439.0)),
+        "a remembered float keeps its frame"
+    );
+}
+
+/// What `composite()` holds, wherever a loader puts it.
+fn assert_the_composite(engine: &LayoutEngine) {
+    for (first, mode, titles) in [
+        ("Notes", LayoutMode::Bsp, &["Notes", "Draft", "Terminal"][..]),
+        ("Mail", LayoutMode::Stack, &["Mail", "Inbox"][..]),
+        ("Browser", LayoutMode::Traditional, &["Browser", "Docs"][..]),
+    ] {
+        let (_, workspace) = saved_window(engine, first);
+        assert_eq!(
+            engine.workspaces[workspace].layout_mode(),
+            mode,
+            "{first}'s desktop"
+        );
+        assert_eq!(titles_in_tree(engine, workspace), titles, "{first}'s desktop");
+    }
+    let (float, home) = saved_window(engine, "Calculator");
+    assert_eq!(home, saved_window(engine, "Notes").1);
+    assert_eq!(
+        engine.persistence.pending[&float].frame,
+        Some(frame(100.0, 120.0, 640.0, 480.0))
+    );
+    assert_eq!(engine.workspaces.workspaces.len(), 12);
+}
+
+/// The fork's schema 3 and upstream's schema 3 are different formats under one number, and every
+/// fork user's `layout.ron` is the fork's. Read as upstream's, it failed to parse, startup fell
+/// back to a fresh layout, and the first autosave overwrote it.
+#[test]
+fn the_forks_schema_3_is_told_from_upstreams_by_shape() {
+    let engine = LayoutEngine::deserialize_from_str(FORK_SCHEMA_3).unwrap();
+    assert_the_vm_composite(&engine);
+
+    // This desktop had a tree for two display sizes. The one for the size it was last shown at
+    // is the one kept, and the other goes the first time it is shown (decision 16).
+    let mut engine = engine;
+    let (_, docs) = saved_window(&engine, "doc1.txt");
+    assert_eq!(
+        engine.workspaces[docs].layout_state.active(),
+        Some(key("(idx:2,version:1)"))
+    );
+    assert_eq!(engine.workspaces[docs].layout_state.all_layouts().count(), 2);
+    engine.workspaces[docs].ensure_layout_for_size(CGSize::new(2147.0, 1137.0));
+    assert_eq!(engine.workspaces[docs].layout_state.all_layouts().count(), 1);
+    assert_eq!(titles_in_tree(&engine, docs), [
+        "doc3.txt", "doc1.txt", "doc2.txt", "Untitled"
+    ]);
+
+    // Saved again, the file is the merged format, with no layout state beside the workspaces.
+    let file = engine.serialize_to_string(&WindowStore::default());
+    assert!(file.contains(&format!("\"schema_version\":{CURRENT_SCHEMA_VERSION}")));
+    assert!(!file.contains("\"workspace_layouts\":"));
+    assert_the_vm_composite(&LayoutEngine::deserialize_from_str(&file).unwrap());
+
+    // Keyed by workspace is the fork's 3 and nothing else's: under any other number it is damage,
+    // and guessing it is the fork's would read whatever the damage left.
+    for version in [2, 4, CURRENT_SCHEMA_VERSION] {
+        assert_rejected(
+            &FORK_SCHEMA_3.replacen(
+                "\"schema_version\":3",
+                &format!("\"schema_version\":{version}"),
+                1,
+            ),
+            "layout state keyed by workspace is the fork's schema 3",
+        );
+    }
+    let orphan = FORK_SCHEMA_3.replacen(
+        "(idx:9,version:1):(configurations:",
+        "(idx:99,version:1):(configurations:",
+        1,
+    );
+    assert_rejected(&orphan, "layout state references missing workspace");
+}
+
+/// The developer's own file keeps a tree for up to four display sizes per desktop. Each folds
+/// into the one tree the merged engine keeps per workspace (decision 16), and the one it keeps is
+/// the tree for the size the desktop was last shown at.
+#[test]
+fn the_developers_fork_file_keeps_each_desktops_tree_for_the_size_last_shown() {
+    let engine = LayoutEngine::deserialize_snapshot_from_str(FORK_SCHEMA_3_DEVELOPER).unwrap();
+    for (workspace, kept, sizes) in [
+        ("(idx:3,version:5)", "(idx:2,version:1)", 4),
+        ("(idx:13,version:11)", "(idx:4,version:1)", 4),
+        ("(idx:17,version:1)", "(idx:3,version:1)", 3),
+        ("(idx:4,version:9)", "(idx:2,version:1)", 2),
+    ] {
+        let workspace: VirtualWorkspaceId = key(workspace);
+        let state = &engine.workspaces[workspace].layout_state;
+        assert_eq!(state.active(), Some(key(kept)), "{workspace:?}");
+        assert_eq!(state.all_layouts().count(), sizes, "{workspace:?}");
+    }
+    let tiled: VirtualWorkspaceId = key("(idx:17,version:1)");
+    assert_eq!(titles_in_tree(&engine, tiled), ["Window 5", "Window 12"]);
+    assert_eq!(
+        engine.workspaces[tiled].layout_state.active_size(),
+        Some(CGSize::new(2501.0, 1409.0))
+    );
+
+    // A desktop with no tree for the size it was last shown at (the fork's own loader refused
+    // that, so only damage makes one) keeps its largest size's tree, here 2560 by 1409.
+    let entry = FORK_SCHEMA_3_DEVELOPER.find("(idx:3,version:5):(configurations:").unwrap();
+    let at = entry
+        + FORK_SCHEMA_3_DEVELOPER[entry..]
+            .find("active_size:(width:2501,height:1409)")
+            .unwrap();
+    let mut damaged = FORK_SCHEMA_3_DEVELOPER.to_owned();
+    damaged.replace_range(
+        at..at + "active_size:(width:2501,height:1409)".len(),
+        "active_size:(width:800,height:600)",
+    );
+    let engine = LayoutEngine::deserialize_from_str(&damaged).unwrap();
+    let state = &engine.workspaces[key::<VirtualWorkspaceId>("(idx:3,version:5)")].layout_state;
+    assert_eq!(state.active(), Some(key("(idx:4,version:1)")));
+    assert_eq!(state.active_size(), Some(CGSize::new(2560.0, 1409.0)));
+
+    // And one with no sizes at all keeps the tree it last used.
+    let lone = "(idx:9,version:1):(configurations:{(width:1864,height:1049):(idx:1,version:1)}";
+    assert!(FORK_SCHEMA_3.contains(lone));
+    let sizeless = FORK_SCHEMA_3.replacen(lone, "(idx:9,version:1):(configurations:{}", 1);
+    assert_the_vm_composite(&LayoutEngine::deserialize_from_str(&sizeless).unwrap());
+}
+
+/// Upstream's own files load: its schema 3 (v0.6.3 to v0.7.0), its 5 (v0.7.1 on), and a 4, which
+/// no release wrote and which reads as a 5.
+#[test]
+fn upstream_schemas_3_to_5_load_with_every_desktop_and_float() {
+    let four = UPSTREAM_SCHEMA_5.replacen("\"schema_version\":5", "\"schema_version\":4", 1);
+    for (name, file) in [
+        ("3", UPSTREAM_SCHEMA_3),
+        ("4", four.as_str()),
+        ("5", UPSTREAM_SCHEMA_5),
+    ] {
+        let engine = LayoutEngine::deserialize_from_str(file)
+            .unwrap_or_else(|error| panic!("upstream's schema {name}: {error:#}"));
+        assert_the_composite(&engine);
+    }
+}
+
+/// Schema 6 is what this build writes and what the next one must read. The committed file is
+/// today's, and what the build writes now loads the same way.
+#[test]
+fn schema_6_is_what_this_build_writes_and_reads() {
+    assert_the_composite(&LayoutEngine::deserialize_from_str(SCHEMA_6).unwrap());
+    let (engine, store) = composite();
+    let file = saved(&engine, &store, Some(SpaceId::new(901)));
+    assert!(file.starts_with(&format!("{{\"schema_version\":{CURRENT_SCHEMA_VERSION},")));
+    assert!(
+        !file.contains("\"display_archive\":"),
+        "nothing writes the archive yet"
+    );
+    assert_the_composite(&LayoutEngine::deserialize_from_str(&file).unwrap());
+    // A fork build reads at most 3 and refuses this file as too new rather than misreading it,
+    // which is why the merged format took a number of its own.
+    assert_rejected(
+        &file.replacen(
+            &format!("\"schema_version\":{CURRENT_SCHEMA_VERSION}"),
+            "\"schema_version\":7",
+            1,
+        ),
+        "newer than supported version 6",
+    );
+}
+
+/// Schema 6 has a place for the display archive, so saving it needs no schema 7. A file a later
+/// build wrote with an archive in it loads here, whatever the archive holds, and this build's
+/// next save leaves it out rather than vouching for a record it does not keep.
+#[test]
+fn a_file_carrying_a_display_archive_loads_and_the_next_save_leaves_it_out() {
+    let archive = r#""display_archive":Some([(display:"UUID-B",desktops:[(902)],given_up:true,trees:{(idx:5,version:1):"stack"})]),"#;
+    let file = SCHEMA_6.replacen(
+        "\"persisted_windows\":",
+        &format!("{archive}\"persisted_windows\":"),
+        1,
+    );
+    assert!(file.contains("\"display_archive\":Some("));
+    let engine = LayoutEngine::deserialize_from_str(&file).unwrap();
+    assert_the_composite(&engine);
+    assert!(!engine.serialize_to_string(&WindowStore::default()).contains("display_archive"));
+}
+
+/// Every recorded trace starts with a layout snapshot of the engine that recorded it, in whatever
+/// schema that build wrote: the fork's 2 in the five older fixtures, its 3 in the rest. The
+/// replay reads it through `deserialize_snapshot_from_str`, so a schema it cannot read fails the
+/// whole trace at its header (trace-golden's `load-failed: header: layout`).
+#[test]
+fn every_recorded_traces_layout_header_loads() {
+    let mut loaded = Vec::new();
+    for dir in ["tests/traces", "harness/trace-golden/traces"] {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
+        let mut traces: Vec<_> = (fs::read_dir(&root).unwrap())
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|extension| extension == "trace"))
+            .collect();
+        traces.sort();
+        for trace in traces {
+            let text = fs::read_to_string(&trace).unwrap();
+            let header = text.lines().nth(1).expect("a trace has a layout line");
+            if let Err(error) = LayoutEngine::deserialize_snapshot_from_str(header) {
+                panic!("{}: {error:#}", trace.display());
+            }
+            loaded.push(trace);
+        }
+    }
+    // Both corpora, 7 and 12 traces, so that this cannot pass by finding nothing.
+    assert!(loaded.len() >= 19, "found only {} traces", loaded.len());
+}
+
+/// A desktop rift has listed workspaces for but never shown has no layout tree. The fork's loader
+/// rejected a file containing one and the save validated the live engine against the loader's
+/// rules, so on any machine with a spare desktop every heartbeat and shutdown save failed and
+/// nothing was ever there to restore (PE-02). The fork pruned such desktops from the file; the
+/// merged format keeps them, without a tree, as upstream does since `fd9ec80e`, which meets the
+/// same guarantee: the save succeeds and the file loads. The name is the fork's.
+#[test]
+fn save_prunes_desktops_never_shown_and_the_file_loads() {
+    let settings = VirtualWorkspaceSettings::default();
+    let (shown, spare) = (SpaceId::new(31), SpaceId::new(57));
+    let (mut engine, mut store) = fresh(&settings, &[(shown, "display")]);
+    let window = win(42, 8);
+    let home = ws(&engine, shown, 0);
+    open(&mut engine, &mut store, home, window);
+    // Listing is what a space query or a workspace switch on another display does; it creates the
+    // workspaces without laying the desktop out.
+    engine.workspaces.ensure_space_initialized(spare);
+    let spare_workspace = ws(&engine, spare, 0);
+    assert!(engine.workspaces[spare_workspace].active_layout().is_none());
+
+    let file = saved(&engine, &store, Some(shown));
+    let loaded = LayoutEngine::deserialize_from_str(&file).unwrap();
+    assert_eq!(loaded.persistence.pending[&window].workspace, home);
+    assert_eq!(
+        loaded.workspaces.workspace_ids(spare),
+        engine.workspaces.workspace_ids(spare),
+        "the desktop never shown keeps its workspaces in the file"
+    );
+    assert!(loaded.workspaces[spare_workspace].active_layout().is_none());
+}
+
+/// The display record forgets a desktop by taking it out of the index and keeping its workspaces
+/// in the slotmap, because a stale key held anywhere else panics. The save rejected exactly that
+/// state ("workspace ... is not indexed"), so the first desktop rift destroyed after a return, a
+/// stand-in or one macOS minted for the return, stopped every save for the rest of the uptime.
+/// Found in the VM: autosave failing once a minute from the moment rift retired desktop 174.
+#[test]
+fn a_forgotten_desktop_does_not_stop_the_layout_being_saved() {
+    let settings = VirtualWorkspaceSettings::default();
+    let (kept, gone) = (SpaceId::new(31), SpaceId::new(174));
+    let (mut engine, mut store) = fresh(&settings, &[(kept, "a"), (gone, "b")]);
+    let (window, stray) = (win(42, 8), win(42, 9));
+    let home = ws(&engine, kept, 0);
+    open(&mut engine, &mut store, home, window);
+    let gone_workspace = ws(&engine, gone, 0);
+    open(&mut engine, &mut store, gone_workspace, stray);
+    // What forgetting the desktop leaves until the display record's own forget is ported: the
+    // desktop is out of the index and its workspaces are still in the slotmap.
+    engine.workspaces.active_workspace_per_space.remove(&gone);
+    assert!(engine.workspaces.unindexed_workspaces().contains(&gone_workspace));
+
+    let file = saved(&engine, &store, Some(kept));
+    let loaded = LayoutEngine::deserialize_from_str(&file).unwrap();
+    assert!(
+        !loaded.workspaces.workspaces.contains_key(gone_workspace),
         "the forgotten desktop's workspace is left out of the file"
     );
-    assert!(loaded.virtual_workspace_manager.initialized_spaces().contains(&kept));
+    assert!(loaded.persistence.pending.contains_key(&window));
     assert!(
-        engine.virtual_workspace_manager.workspaces.contains_key(gone_workspace),
+        !loaded.persistence.pending.contains_key(&stray),
+        "and so is its window"
+    );
+    assert!(loaded.workspaces.layout_spaces().contains(&kept));
+    assert!(
+        engine.workspaces.workspaces.contains_key(gone_workspace),
         "saving leaves the live engine's detached workspace where it is"
     );
 }
 
-#[cfg(feature = "pending-port")]
-/// The remap deletes the workspaces that were on the target desktop to make
-/// room for the migrated ones. Their layout state is keyed by the workspace id
-/// alone, so nothing drops it by space any more: it was left under an id that
-/// no longer resolves, every save from then on failed validation, and the
-/// layout was never persisted again — for the whole of an uptime, from the
-/// startup remap onwards.
+/// The remap deletes the workspaces that were on the target desktop to make room for the
+/// migrated ones. Their layout state outlived them under the fork's side index, every save from
+/// then on failed validation, and the layout was never persisted again (PE-03). In the merged
+/// format the layout state lives in the workspace and goes with it; what is left to pin is that
+/// nothing keyed by a deleted workspace survives it and the next save still validates.
 #[test]
 fn remap_space_drops_the_layout_state_of_the_workspaces_it_deletes() {
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let old = SpaceId::new(1071);
-    let new = SpaceId::new(3);
-    let migrated = WindowId::new(10, 1);
-    let displaced = WindowId::new(11, 1);
+    let settings = VirtualWorkspaceSettings::default();
+    let (old, new) = (SpaceId::new(1071), SpaceId::new(3));
+    let (mut engine, mut store) = fresh(&settings, &[(old, "a"), (new, "b")]);
+    let (migrated, displaced) = (win(10, 1), win(11, 1));
+    let home = ws(&engine, old, 0);
+    open(&mut engine, &mut store, home, migrated);
+    let doomed = ws(&engine, new, 0);
+    open(&mut engine, &mut store, doomed, displaced);
+    let float = win(12, 1);
+    store.insert_window(float, live_state(float));
+    assert!(engine.workspaces.assign_window_to_workspace(&mut store, new, float, doomed));
+    engine.floating.add_floating(float);
+    engine.floating_positions.store(doomed, float, frame(10.0, 10.0, 300.0, 200.0));
 
-    for (space, window) in [(old, migrated), (new, displaced)] {
-        let _ = engine.handle_event(
-            &mut window_store,
-            LayoutEvent::SpaceExposed(space, CGSize::new(1453.0, 948.0)),
-        );
-        let _ = engine.handle_event(&mut window_store, LayoutEvent::WindowAdded(space, window));
-    }
-    let doomed = engine.virtual_workspace_manager.existing_workspaces(new)[0].0;
-    assert!(engine.workspace_layouts.has_state(doomed));
-
-    engine.remap_space(&mut window_store, old, new);
+    engine.remap_space(&mut store, old, new);
 
     assert!(
-        engine.virtual_workspace_manager.workspace_info(new, doomed).is_none(),
+        !engine.workspaces.workspaces.contains_key(doomed),
         "the target's own workspace is gone, to make room for the migrated one"
     );
     assert!(
-        !engine.workspace_layouts.has_state(doomed),
-        "and its layout state went with it, instead of outliving the id"
+        engine.floating_positions.get(doomed, float).is_none(),
+        "and nothing keyed by it is left"
     );
-
-    let path = std::env::temp_dir().join(format!(
-        "rift-remap-orphan-test-{}-{}.ron",
-        std::process::id(),
-        displaced.idx.get()
-    ));
-    engine
-        .save_current_layout(path.clone(), &window_store, Some(new))
-        .expect("a save after a remap still validates");
-    let _ = std::fs::remove_file(path);
+    let file = saved(&engine, &store, Some(new));
+    LayoutEngine::deserialize_from_str(&file).expect("a save after a remap still validates");
 }
 
-#[cfg(feature = "pending-port")]
-/// Restoring a layout has to say more than "put this window in this tree".
-/// App rules are re-evaluated on every space activation, so under a catch-all
-/// `floating` rule a restored arrangement survives only until the next switch
-/// unless the restore also claims the standing a manual toggle has.
+/// Restoring a layout has to say more than "put this window in this tree". App rules run again at
+/// every space activation, so under a catch-all `floating` rule a restored arrangement survives
+/// only until the next switch, unless the restore also gives it the standing a manual toggle has
+/// (PE-01, WL-05).
 #[test]
 fn restore_gives_the_saved_tiled_state_the_standing_of_a_manual_choice() {
     let space = SpaceId::new(650);
-    let size = CGSize::new(1200.0, 800.0);
-    let frame = objc2_core_foundation::CGRect::new(
-        objc2_core_foundation::CGPoint::new(10.0, 20.0),
-        CGSize::new(700.0, 500.0),
-    );
-    let saved_tiled = WindowId::new(80, 1);
-    let saved_floating = WindowId::new(80, 2);
-    // A restart gives a window a new AX identity but leaves its window-server
-    // id alone, which is what matches it back to the snapshot.
-    let live_tiled = WindowId::new(81, 1);
-    let live_floating = WindowId::new(81, 2);
-
-    let mut snapshot = test_engine();
-    let mut snapshot_store = WindowStore::default();
-    let _ = snapshot.handle_event(&mut snapshot_store, LayoutEvent::SpaceExposed(space, size));
-    let snapshot_workspace = snapshot.active_workspace(space).unwrap();
-    let snapshot_layout = snapshot.workspace_layouts.active(snapshot_workspace).unwrap();
-    snapshot
-        .workspace_tree_mut(snapshot_workspace)
-        .add_window_after_selection(snapshot_layout, saved_tiled);
-    snapshot.floating.add_floating(saved_floating);
-    snapshot
-        .floating_positions
-        .store(space, snapshot_workspace, saved_floating, frame);
-    let fingerprint = |window_server_id: u32, title: &str, app_id: &str| WindowFingerprint {
-        window_server_id: Some(window_server_id),
-        title: Some(title.into()),
-        width: 700.0,
-        height: 500.0,
-        app_id: Some(app_id.into()),
+    let bounds = frame(10.0, 20.0, 700.0, 500.0);
+    let (saved_tiled, saved_floating) = (win(80, 1), win(80, 2));
+    // A restart gives a window a new AX identity but leaves its window-server id alone, which is
+    // what matches it back to the snapshot.
+    let (live_tiled, live_floating) = (win(81, 1), win(81, 2));
+    let tiled = |window| (window, window_state("Tiled", "com.example.tiled", 8001, bounds));
+    let floating = |window| {
+        (
+            window,
+            window_state("Floating", "com.example.floating", 8002, bounds),
+        )
     };
-    snapshot
-        .persistence
-        .windows
-        .insert(saved_tiled, fingerprint(8001, "Tiled", "com.example.tiled"));
-    snapshot.persistence.windows.insert(
-        saved_floating,
-        fingerprint(8002, "Floating", "com.example.floating"),
-    );
-    let path = std::env::temp_dir().join(format!(
-        "rift-restore-user-floating-test-{}.ron",
-        std::process::id()
-    ));
-    snapshot.save(path.clone()).unwrap();
 
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(space, size));
-    let target_workspace = engine.active_workspace(space).unwrap();
-    let live_state = |title: &str, bundle_id: &str, window_server_id: u32| WindowState {
-        info: WindowInfo {
-            is_standard: true,
-            is_root: true,
-            is_minimized: false,
-            is_resizable: true,
-            min_size: None,
-            max_size: None,
-            title: title.into(),
-            frame,
-            sys_id: Some(WindowServerId::new(window_server_id)),
-            bundle_id: Some(bundle_id.into()),
-            path: None,
-            ax_role: None,
-            ax_subrole: None,
-        },
-        frame_monotonic: frame,
-        is_manageable: true,
-        manage_override: None,
-    };
-    window_store.insert_window(live_tiled, live_state("Tiled", "com.example.tiled", 8001));
-    window_store.insert_window(
-        live_floating,
-        live_state("Floating", "com.example.floating", 8002),
-    );
-    // Both start floating, the way a catch-all `floating = true` rule leaves
-    // every window it has just seen for the first time.
-    for window in [live_tiled, live_floating] {
-        assert!(engine.virtual_workspace_manager.assign_window_to_workspace(
-            &mut window_store,
+    let (mut snapshot, mut snapshot_store) =
+        fresh(&VirtualWorkspaceSettings::default(), &[(space, "display")]);
+    let saved_workspace = ws(&snapshot, space, 0);
+    for (window, state) in [tiled(saved_tiled), floating(saved_floating)] {
+        snapshot_store.insert_window(window, state);
+        assert!(snapshot.workspaces.assign_window_to_workspace(
+            &mut snapshot_store,
             space,
             window,
-            target_workspace,
+            saved_workspace
         ));
+    }
+    snapshot.add_window_to_layout(&mut snapshot_store, space, saved_tiled);
+    snapshot.floating.add_floating(saved_floating);
+    let file = saved(&snapshot, &snapshot_store, Some(space));
+
+    // The rule a float-by-default config has: every window floats unless the user says otherwise.
+    let float_by_default = VirtualWorkspaceSettings {
+        app_rules: vec![AppWorkspaceRule {
+            title_regex: Some(".*".into()),
+            floating: true,
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let (mut engine, mut store) = fresh(&float_by_default, &[(space, "display")]);
+    let target = ws(&engine, space, 0);
+    // Both start floating, the way the rule leaves every window it has just seen.
+    for (window, state) in [tiled(live_tiled), floating(live_floating)] {
+        store.insert_window(window, state);
+        assert!(engine.workspaces.assign_window_to_workspace(&mut store, space, window, target));
         engine.floating.add_floating(window);
     }
-    assert_eq!(window_store.user_floating(live_tiled), None);
+    assert_eq!(store.user_floating(live_tiled), None);
 
-    engine
-        .restore_layout(
-            path.clone(),
-            RestoreRequest::new(RestoreScope::Workspace, space),
-            &mut window_store,
-            &VirtualWorkspaceSettings::default(),
-            &LayoutSettings::default(),
-        )
-        .unwrap();
-    let _ = std::fs::remove_file(path);
-
+    let report = restore(
+        &mut engine,
+        &mut store,
+        &file,
+        RestoreScope::Workspace,
+        space,
+        RestoreSource::SavedActiveSpace,
+    )
+    .unwrap();
+    assert_eq!(report.matched, 2);
     assert_eq!(
-        window_store.user_floating(live_tiled),
+        store.user_floating(live_tiled),
         Some(false),
         "a window the snapshot tiles must outrank the rule that would float it again"
     );
     assert_eq!(
-        window_store.user_floating(live_floating),
+        store.user_floating(live_floating),
         Some(true),
         "and one the snapshot floats must keep floating for the same reason"
     );
+
+    // What the next space activation does: run the rules again. The catch-all would float the
+    // window; the restored verdict keeps it tiled.
+    let rules = WindowRuleContext {
+        app_bundle_id: Some("com.example.tiled"),
+        ..Default::default()
+    };
+    match engine.assign_window_with_app_info(&mut store, live_tiled, space, rules, false) {
+        Ok(Some(AppRuleResult::Managed(effects))) => assert!(!effects.floating),
+        other => panic!("the restored window stays managed: {other:?}"),
+    }
 }
 
-#[cfg(feature = "pending-port")]
-/// Schema 2 keyed layout state by `(native space, workspace)`. Such a file
-/// must still load — and `floating_positions`, whose keys open with the same
-/// two elements before a third, must come through untouched.
+/// Schema 2 keyed layout state by native Space and workspace. Such a file must still load, and
+/// `floating_positions`, whose keys open with the same two elements before a third, must come
+/// through with it (PE-08). The fork read it by rewriting the keys as text, which is where the
+/// float positions were at risk; upstream reads the pair keys as they are. The file is the VM's
+/// composite in the shape schema 2 had.
 #[test]
 fn a_schema_2_layout_file_migrates_its_workspace_keys() {
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let space = SpaceId::new(440);
-    let _ = engine.handle_event(
-        &mut window_store,
-        LayoutEvent::SpaceExposed(space, CGSize::new(2501.0, 1409.0)),
-    );
-    let workspace = engine.virtual_workspace_manager().active_workspace(space).unwrap();
-    let before = engine.workspace_layouts.active(workspace).unwrap();
-
-    // Put the file back into the shape schema 2 wrote.
-    let current = engine.serialize_to_string();
-    let key = format!("{}", ron::ser::to_string(&workspace).unwrap());
-    let old_key = format!("(({}),{})", space.get(), key);
-    let marker = "\"workspace_layouts\":(map:{";
-    let start = current.find(marker).unwrap() + marker.len();
-    let legacy = format!(
-        "{}{}{}",
-        &current[..start],
-        current[start..].replacen(&key, &old_key, 1),
-        ""
-    )
-    .replacen("\"schema_version\":3", "\"schema_version\":2", 1);
-    assert!(legacy.contains(&old_key), "the legacy shape was rebuilt");
-
-    let loaded =
-        LayoutEngine::deserialize_from_str(&legacy).expect("a schema 2 layout file still loads");
-    assert_eq!(
-        loaded.workspace_layouts.active(workspace),
-        Some(before),
-        "the workspace keeps its layout across the key migration"
-    );
+    assert!(FORK_SCHEMA_2.contains("\"schema_version\":2"));
+    assert!(FORK_SCHEMA_2.contains("\"workspace_layouts\":(map:{((19),(idx:9,version:1)):"));
+    let engine =
+        LayoutEngine::deserialize_from_str(FORK_SCHEMA_2).expect("a schema 2 file still loads");
+    assert_the_vm_composite(&engine);
+    let start_pages: Vec<_> = (engine.persistence.pending.values())
+        .filter(|saved| saved.fingerprint.title.as_deref() == Some("Start Page"))
+        .map(|saved| saved.frame)
+        .collect();
+    assert_eq!(start_pages, [Some(frame(-1854.0, 36.0, 1854.0, 1039.0)); 2]);
 }
 
-#[cfg(feature = "pending-port")]
-/// The age of the snapshot bounds putting the *windows* back, not the
-/// desktops. Where a window sat goes stale: after a reboot it has moved on,
-/// and reasserting it fights the user. Which layout a desktop is in does not —
-/// it is a setting the user chose — and letting it go with the rest is what
-/// left a stacked desktop coming back in the default layout after a reboot.
+/// The age of the snapshot bounds putting the *windows* back, not the desktops. Where a window
+/// sat goes stale: after a reboot it has moved on, and reasserting it fights the user. Which
+/// layout a desktop is in does not, being a setting the user chose, and letting it go with the
+/// rest is what left a stacked desktop coming back in the default layout after a reboot (PE-05).
 #[test]
 fn startup_restore_past_the_window_keeps_the_layout_and_lets_the_windows_go() {
     let space = SpaceId::new(640);
-    let size = CGSize::new(1200.0, 800.0);
-    let window = WindowId::new(4321, 1);
-    let mut snapshot = test_engine();
-    let mut snapshot_store = WindowStore::default();
-    let _ = snapshot.handle_event(&mut snapshot_store, LayoutEvent::SpaceExposed(space, size));
-    let workspace = snapshot.active_workspace(space).unwrap();
-    assert!(snapshot.switch_workspace_layout_mode(
-        &snapshot_store,
-        space,
-        workspace,
-        LayoutMode::Stack,
-    ));
-    let _ = snapshot.handle_event(&mut snapshot_store, LayoutEvent::WindowAdded(space, window));
+    let (mut snapshot, mut store) =
+        fresh(&VirtualWorkspaceSettings::default(), &[(space, "display")]);
+    let workspace = ws(&snapshot, space, 0);
+    assert!(snapshot.switch_workspace_layout_mode(&store, space, workspace, LayoutMode::Stack));
+    let window = win(4321, 1);
+    open(&mut snapshot, &mut store, workspace, window);
     let path =
         std::env::temp_dir().join(format!("rift-startup-age-test-{}.ron", std::process::id()));
-    snapshot.save(path.clone()).unwrap();
+    fs::write(&path, saved(&snapshot, &store, Some(space))).unwrap();
 
-    let max_age = std::time::Duration::from_secs(120);
-    let fresh = LayoutEngine::load_for_startup_restore(path.clone(), Some(max_age))
-        .unwrap()
-        .expect("a snapshot written just now is worth restoring");
-    assert_eq!(fresh.active_layout_mode_at(space), LayoutMode::Stack);
+    let max_age = Duration::from_secs(120);
+    let young = LayoutEngine::load_for_startup_restore(path.clone(), Some(max_age)).unwrap();
+    assert_eq!(young.workspaces[workspace].layout_mode(), LayoutMode::Stack);
 
-    let stale = std::time::SystemTime::now() - std::time::Duration::from_secs(600);
-    std::fs::File::options()
-        .write(true)
-        .open(&path)
-        .unwrap()
-        .set_times(std::fs::FileTimes::new().set_modified(stale))
+    let long_ago = SystemTime::now() - Duration::from_secs(600);
+    (File::options().write(true).open(&path).unwrap())
+        .set_times(fs::FileTimes::new().set_modified(long_ago))
         .unwrap();
-
-    let restored = LayoutEngine::load_for_startup_restore(path.clone(), Some(max_age))
-        .unwrap()
-        .expect("a snapshot past the window still describes the desktops");
+    let restored = LayoutEngine::load_for_startup_restore(path.clone(), Some(max_age)).unwrap();
+    let file = fs::read_to_string(&path).unwrap();
+    let _ = fs::remove_file(path);
     assert_eq!(
-        restored.active_layout_mode_at(space),
+        restored.workspaces[workspace].layout_mode(),
         LayoutMode::Stack,
         "the desktop's layout is a setting, not a snapshot of a moment"
     );
-    assert_eq!(
-        restored.persistence.pending_len(),
-        0,
+    assert!(
+        restored.persistence.pending.is_empty(),
         "nothing of where the windows were is put back"
     );
-    let _ = std::fs::remove_file(path);
+    assert!(
+        tree(&restored, workspace).is_empty(),
+        "not even the slot the window had"
+    );
+
+    // Which windows go turns on the age alone. With the window and its app both still there, as a
+    // test cannot arrange through the live checks, a young file keeps the window and a stale one
+    // lets it go.
+    for (stale, kept) in [(false, true), (true, false)] {
+        let mut engine = LayoutEngine::deserialize_from_str(&file).unwrap();
+        engine.await_topology();
+        engine.discard_startup_candidates(stale, |_, _| true, |_| true);
+        assert_eq!(
+            engine.persistence.pending.contains_key(&window),
+            kept,
+            "stale: {stale}"
+        );
+        assert_eq!(
+            tree(&engine, workspace).contains(&window),
+            kept,
+            "stale: {stale}"
+        );
+        assert_eq!(engine.workspaces[workspace].layout_mode(), LayoutMode::Stack);
+    }
 }
 
-#[cfg(feature = "pending-port")]
-/// A display change can hand the engine a snapshot whose windows have all
-/// gone: it matches nothing, and every live window is re-projected instead.
-/// The order they go back in is the order they were in — sorting them by
-/// WindowId would let an unplug reorder tiles the user arranged, which is
-/// what swapped two windows round on every replug.
+/// A display change can hand the engine a snapshot whose windows have all gone: it matches
+/// nothing, and every live window is put back instead. The order they go back in is the order
+/// they were in; sorting them by WindowId let an unplug reorder tiles the user arranged, which is
+/// what swapped two windows round on every replug (PE-06).
 #[test]
 fn a_restore_that_matches_nothing_keeps_the_order_the_windows_were_in() {
     let space = SpaceId::new(131);
-    let size = CGSize::new(1200.0, 800.0);
-    let frame = objc2_core_foundation::CGRect::new(
-        objc2_core_foundation::CGPoint::new(10.0, 20.0),
-        CGSize::new(700.0, 500.0),
+    let settings = VirtualWorkspaceSettings::default();
+    let (mut snapshot, mut snapshot_store) = fresh(&settings, &[(space, "display")]);
+    let gone = win(70, 1);
+    snapshot_store.insert_window(
+        gone,
+        window_state("Gone", "com.example.gone", 7001, frame(10.0, 20.0, 700.0, 500.0)),
     );
-    let saved = WindowId::new(70, 1);
-    // The tree order is the reverse of the WindowId order, so a sort by id
-    // is the one thing that cannot be mistaken for having preserved it.
-    let first = WindowId::new(96, 1);
-    let second = WindowId::new(95, 1);
-
-    let mut snapshot = test_engine();
-    let mut snapshot_store = WindowStore::default();
-    let _ = snapshot.handle_event(&mut snapshot_store, LayoutEvent::SpaceExposed(space, size));
-    let snapshot_workspace = snapshot.active_workspace(space).unwrap();
-    let snapshot_layout = snapshot.workspace_layouts.active(snapshot_workspace).unwrap();
-    snapshot
-        .workspace_tree_mut(snapshot_workspace)
-        .add_window_after_selection(snapshot_layout, saved);
-    snapshot.persistence.windows.insert(saved, WindowFingerprint {
-        window_server_id: Some(7001),
-        title: Some("Gone".into()),
-        width: 700.0,
-        height: 500.0,
-        app_id: Some("com.example.gone".into()),
-    });
-    let path = std::env::temp_dir().join(format!(
-        "rift-restore-order-test-{}-{}.ron",
-        std::process::id(),
-        space.get(),
+    let saved_workspace = ws(&snapshot, space, 0);
+    assert!(snapshot.workspaces.assign_window_to_workspace(
+        &mut snapshot_store,
+        space,
+        gone,
+        saved_workspace
     ));
-    snapshot.save(path.clone()).unwrap();
+    snapshot.add_window_to_layout(&mut snapshot_store, space, gone);
+    let file = saved(&snapshot, &snapshot_store, Some(space));
 
-    let mut engine = test_engine();
-    let mut window_store = WindowStore::default();
-    let _ = engine.handle_event(&mut window_store, LayoutEvent::SpaceExposed(space, size));
-    let target_workspace = engine.active_workspace(space).unwrap();
-    let live_state = |title: &str, bundle_id: &str, window_server_id: u32| WindowState {
-        info: WindowInfo {
-            is_standard: true,
-            is_root: true,
-            is_minimized: false,
-            is_resizable: true,
-            min_size: None,
-            max_size: None,
-            title: title.into(),
-            frame,
-            sys_id: Some(WindowServerId::new(window_server_id)),
-            bundle_id: Some(bundle_id.into()),
-            path: None,
-            ax_role: None,
-            ax_subrole: None,
-        },
-        frame_monotonic: frame,
-        is_manageable: true,
-        manage_override: None,
-    };
-    window_store.insert_window(first, live_state("First", "com.example.first", 9601));
-    window_store.insert_window(second, live_state("Second", "com.example.second", 9501));
-    for window in [first, second] {
-        assert!(engine.virtual_workspace_manager.assign_window_to_workspace(
-            &mut window_store,
-            space,
-            window,
-            target_workspace,
-        ));
-        engine.add_window_to_layout(&mut window_store, space, window);
-    }
-    assert_eq!(engine.windows_on_space_in_layout_order(space), vec![
-        first, second
-    ]);
+    // The tree order is the reverse of the WindowId order, so a sort by id is the one thing that
+    // cannot be mistaken for having kept it.
+    let (first, second) = (win(96, 1), win(95, 1));
+    let (mut engine, mut store) = fresh(&settings, &[(space, "display")]);
+    let target = ws(&engine, space, 0);
+    open(&mut engine, &mut store, target, first);
+    open(&mut engine, &mut store, target, second);
+    assert_eq!(tree(&engine, target), [first, second]);
 
-    let report = engine
-        .restore_layout(
-            path.clone(),
-            RestoreRequest::new(RestoreScope::Workspace, space),
-            &mut window_store,
-            &VirtualWorkspaceSettings::default(),
-            &LayoutSettings::default(),
-        )
-        .unwrap();
-    let _ = std::fs::remove_file(path);
-
+    let report = restore(
+        &mut engine,
+        &mut store,
+        &file,
+        RestoreScope::Workspace,
+        space,
+        RestoreSource::SavedActiveSpace,
+    )
+    .unwrap();
     assert_eq!(report.matched, 0, "the snapshot's window is gone");
     assert_eq!(
-        engine.windows_on_space_in_layout_order(space),
-        vec![first, second],
+        tree(&engine, target),
+        [first, second],
         "the live windows keep the order they were in"
     );
 }

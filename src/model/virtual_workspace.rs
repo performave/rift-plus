@@ -1192,6 +1192,44 @@ impl WorkspaceStore {
         deleted_target_workspace_ids
     }
 
+    /// Workspaces the catalog no longer reaches: missing from `order`, or on a native Space with
+    /// no activation. Nothing upstream leaves one, but the fork's display record forgets a desktop
+    /// by dropping it from the index while keeping its workspaces' slotmap entries, because
+    /// `self[id]` panics on a stale key held anywhere else. `validate_persisted_topology` rejects
+    /// a file holding one (PE-04).
+    pub(crate) fn unindexed_workspaces(&self) -> Vec<VirtualWorkspaceId> {
+        let indexed: HashSet<_> = self.order.iter().copied().collect();
+        (self.workspaces.iter())
+            .filter(|(id, workspace)| {
+                !indexed.contains(id)
+                    || !self.active_workspace_per_space.contains_key(&workspace.space)
+            })
+            .map(|(id, _)| id)
+            .collect()
+    }
+
+    /// Remove the workspaces `unindexed_workspaces` names, and every reference to them, for a copy
+    /// that is about to be saved. Never call it on the live store.
+    pub(crate) fn drop_unindexed_workspaces(&mut self) -> Vec<VirtualWorkspaceId> {
+        let detached = self.unindexed_workspaces();
+        let spaces: HashSet<_> = detached.iter().map(|id| self.workspaces[*id].space).collect();
+        for id in &detached {
+            self.workspaces.remove(*id);
+        }
+        self.order.retain(|id| !detached.contains(id));
+        for activation in self.active_workspace_per_space.values_mut() {
+            for slot in [&mut activation.previous, &mut activation.remembered] {
+                *slot = slot.filter(|id| !detached.contains(id));
+            }
+        }
+        for space in spaces {
+            if self.active_workspace_per_space.contains_key(&space) {
+                self.repair_activation(space);
+            }
+        }
+        detached
+    }
+
     /// Delete a native Space that no longer exists, returning the workspaces it took with it.
     pub(crate) fn remove_space(&mut self, space: SpaceId) -> Vec<VirtualWorkspaceId> {
         let removed = self.workspace_ids(space);
@@ -1641,7 +1679,7 @@ impl WorkspaceStore {
             }));
         }
 
-        let (workspace, floating, position, size, focus) =
+        let (workspace, rule_floating, position, size, focus) =
             rule_decision.map_or((None, false, None, None, false), |decision| {
                 (
                     decision.workspace,
@@ -1651,6 +1689,11 @@ impl WorkspaceStore {
                     decision.focus,
                 )
             });
+        // A floating state the user chose by hand, or that a restored layout put back, outranks
+        // the rule's default. Rules run again at every space activation, so without this a
+        // catch-all `floating` rule undoes each manual toggle, and each restored tile, the next
+        // time a space is switched to (WL-05, PE-01).
+        let floating = window_store.user_floating(window_id).unwrap_or(rule_floating);
         let selected = workspace
             .as_ref()
             .and_then(|selector| self.resolve_workspace(context, selector))

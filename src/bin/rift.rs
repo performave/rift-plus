@@ -1,7 +1,6 @@
 use std::future::Future;
 use std::path::PathBuf;
 use std::process;
-#[cfg(feature = "pending-port")]
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
@@ -261,12 +260,12 @@ Enable it in System Settings > Desktop & Dock (Mission Control) and restart Rift
     let restore_settings = config.settings.layout_restore.clone();
     let fresh_layout = || LayoutEngine::new(&config.virtual_workspaces, &config.settings.layout);
     // `--restore` is a deliberate act, so it ignores the age window the
-    // automatic restore observes. That window (`max_age_secs`, PE-05) comes
-    // back with the persistence port: upstream's loader restores whatever the
-    // file holds.
+    // automatic restore observes.
+    let max_age = (!opt.restore && restore_settings.max_age_secs > 0)
+        .then(|| Duration::from_secs(restore_settings.max_age_secs));
     let mut layout = if opt.restore || restore_settings.on_start {
         let path = restore_file();
-        match LayoutEngine::load_for_startup_restore(path.clone()) {
+        match LayoutEngine::load_for_startup_restore(path.clone(), max_age) {
             Ok(layout) => layout,
             // No file at all is the ordinary first run, not a problem to report.
             Err(error) if !path.exists() => {
@@ -274,8 +273,16 @@ Enable it in System Settings > Desktop & Dock (Mission Control) and restart Rift
                 fresh_layout()
             }
             Err(error) => {
+                // The heartbeat below writes the fresh layout over this file within
+                // a minute. A copy keeps a file this build could not read, so a
+                // later build that can is still given the chance.
+                let kept = path.with_extension("ron.unread");
+                let kept = match std::fs::copy(&path, &kept) {
+                    Ok(_) => format!("; it is kept as {}", kept.display()),
+                    Err(copy_error) => format!("; it could not be kept: {copy_error}"),
+                };
                 eprintln!(
-                    "Could not restore master file at {}; starting with a fresh layout: {error}",
+                    "Could not restore master file at {}; starting with a fresh layout: {error}{kept}",
                     path.display()
                 );
                 fresh_layout()
@@ -317,11 +324,6 @@ Enable it in System Settings > Desktop & Dock (Mission Control) and restart Rift
     // of which reaches the handler — costs at most one interval. The heartbeat
     // doubles as rift's proof of life: the file's mtime is what the next
     // startup measures its downtime against.
-    //
-    // Held back until the persistence port settles the merged format (the plan's
-    // decision 10): saving now would write upstream's schema 5 over a fork
-    // schema-3 layout.ron within a minute, and a rollback could not read it.
-    #[cfg(feature = "pending-port")]
     {
         let shutdown_tx = events_tx.clone();
         rift_wm::sys::lifecycle::save_on_termination(move || {
