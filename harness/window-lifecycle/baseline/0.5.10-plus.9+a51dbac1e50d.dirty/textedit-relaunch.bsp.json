@@ -1,0 +1,2945 @@
+{
+ "case": "textedit-relaunch",
+ "display": {
+  "displays": 2,
+  "name": "Apple Virtual",
+  "size": [
+   2147,
+   1137
+  ]
+ },
+ "doc": "TextEdit quit and opened again (an instance of its own, so another harness's TextEdit is never touched): the old window leaves the tree, the new process is adopted and the float toggle acts on its window.",
+ "elapsed_s": 18.7,
+ "foreign_at_start": [],
+ "geometry": {
+  "bounds": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "10 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "displays": [
+   {
+    "name": "Apple Virtual",
+    "screen_id": 1,
+    "visible_frame": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   },
+   {
+    "name": "rift-vm-probe",
+    "screen_id": 10,
+    "visible_frame": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   }
+  ],
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  }
+ },
+ "group": "apps",
+ "ids": [
+  "WL-11"
+ ],
+ "mode": "bsp",
+ "notes": [
+  "toggle-float on TextEdit.2: focus ok, rc 0 \"Command executed successfully\""
+ ],
+ "phases": [
+  {
+   "acts": [],
+   "events": [
+    "ApplicationGloballyActivated \"pid:g1\"",
+    "WindowServerAppeared [\"g1.w1\",\"S\",\"User\"]",
+    "WindowServerAppeared [\"g1.w2\",\"S\",\"User\"]",
+    "ApplicationLaunched {\"info\":{},\"is_frontmost\":true,\"main_window\":\"g1.w2\",\"pid\":\"pid:g1\",\"visible_windows\":[[\"g1.w2\",\"info:g1.w2\"],[\"g1.w1\",\"info:g1.w1\"]],\"window_server_info\":[{\"id\":\"g1.w2\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:g1\"},{\"id\":\"g1.w1\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:g1\"}]}",
+    "ApplicationGloballyActivated \"pid:TextEdit\"",
+    "ApplicationLaunched {\"info\":{},\"is_frontmost\":true,\"main_window\":null,\"pid\":\"pid:TextEdit\",\"visible_windows\":[],\"window_server_info\":[]}",
+    "WindowCreated [\"TextEdit.1\",\"info:TextEdit.1\",{\"id\":\"TextEdit.1\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:TextEdit\"},\"Up\"]",
+    "WindowServerAppeared [\"TextEdit.1\",\"S\",\"User\"]",
+    "ApplicationGloballyActivated \"pid:g1\"",
+    "WindowServerVisibilityChanged [\"g1.w1\",true]",
+    "WindowServerVisibilityChanged [\"g1.w2\",true]",
+    "ApplicationGloballyActivated \"pid:TextEdit\"",
+    "WindowServerVisibilityChanged [\"TextEdit.1\",true]"
+   ],
+   "evidence": [],
+   "flight": true,
+   "guards": [
+    [
+     "leaf_count",
+     3,
+     null
+    ],
+    [
+     "flight"
+    ],
+    [
+     "identity",
+     "g1.w1",
+     {
+      "ax_role": "AXWindow",
+      "ax_subrole": "AXStandardWindow",
+      "is_root": true,
+      "is_standard": true
+     }
+    ],
+    [
+     "identity",
+     "TextEdit.1",
+     {
+      "ax_role": "AXWindow",
+      "ax_subrole": "AXStandardWindow",
+      "is_root": true,
+      "is_standard": true
+     }
+    ],
+    [
+     "adopted",
+     "TextEdit"
+    ]
+   ],
+   "identity": {
+    "TextEdit.1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "TextEdit.2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    }
+   },
+   "labels": {
+    "10175": "g1.w1",
+    "10176": "g1.w2",
+    "10194": "TextEdit.1"
+   },
+   "name": "tiled",
+   "noise": {
+    "layout_skip": 1
+   },
+   "pre": [],
+   "procs": {
+    "TextEdit": 57440,
+    "g1": 57435
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54709
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55977
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56493
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57440
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55143
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55058
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55360
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54293
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54491
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55243
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56190
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54195
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56369
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56756
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57102
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56092
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54849
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54402
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57435
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57221
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55610
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56988
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54002
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54949
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54584
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55874
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55493
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56632
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56890
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57321
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55735
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "10175": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "10176": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "10194": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 949187772429,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10175,
+         "pid": 57435
+        }
+       },
+       {
+        "children": [
+         {
+          "children": [],
+          "frame": {
+           "origin": {
+            "x": 1076.0,
+            "y": 36.0
+           },
+           "size": {
+            "height": 561.0,
+            "width": 1066.0
+           }
+          },
+          "is_fullscreen": false,
+          "is_fullscreen_within_gaps": false,
+          "is_selected": false,
+          "layout_kind": null,
+          "node_id": 493921239055,
+          "node_type": "window",
+          "pending_split": null,
+          "role": null,
+          "weight": 0.5,
+          "window_id": {
+           "idx": 10176,
+           "pid": 57435
+          }
+         },
+         {
+          "children": [],
+          "frame": {
+           "origin": {
+            "x": 1076.0,
+            "y": 602.0
+           },
+           "size": {
+            "height": 561.0,
+            "width": 1066.0
+           }
+          },
+          "is_fullscreen": false,
+          "is_fullscreen_within_gaps": false,
+          "is_selected": true,
+          "layout_kind": null,
+          "node_id": 811748818960,
+          "node_type": "window",
+          "pending_split": null,
+          "role": null,
+          "weight": 0.5,
+          "window_id": {
+           "idx": 10194,
+           "pid": 57440
+          }
+         }
+        ],
+        "frame": {
+         "origin": {
+          "x": 1076.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": "vertical",
+        "node_id": 760209211406,
+        "node_type": "container",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": null
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "horizontal",
+      "node_id": 468151435281,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [
+      {
+       "idx": 1,
+       "pid": 56890
+      },
+      {
+       "idx": 1,
+       "pid": 56988
+      }
+     ],
+     "focused_window": {
+      "idx": 10194,
+      "pid": 57440
+     },
+     "is_active_workspace": true,
+     "mode": "bsp",
+     "selected_window": {
+      "idx": 10194,
+      "pid": 57440
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 10175,
+       "pid": 57435
+      },
+      {
+       "idx": 10176,
+       "pid": 57435
+      },
+      {
+       "idx": 10194,
+       "pid": 57440
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 10175,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w2",
+      "number": 10176,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w2",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56890
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56988
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10175,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 10175
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10176,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": 10176
+     },
+     {
+      "app_name": "TextEdit",
+      "bundle_id": "com.apple.TextEdit",
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 602.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10194,
+       "pid": 57440
+      },
+      "is_floating": false,
+      "is_focused": true,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "wl-textedit.txt",
+      "window_server_id": 10194
+     }
+    ],
+    "ws": {
+     "10175": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10176": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10194": {
+      "exists": true,
+      "onscreen": true
+     }
+    }
+   },
+   "since": 1795358743.350184,
+   "summary": {
+    "adopted": {
+     "TextEdit": true,
+     "g1": true
+    },
+    "coverage": 0.996,
+    "focused": "TextEdit.1",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w2",
+     "TextEdit.1"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w2",
+     "TextEdit.1"
+    ],
+    "mode": "bsp",
+    "procs": {
+     "TextEdit": 57440,
+     "g1": 57435
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "children": [
+        {
+         "type": "window",
+         "window": "g1.w2"
+        },
+        {
+         "type": "window",
+         "window": "TextEdit.1"
+        }
+       ],
+       "kind": "vertical",
+       "type": "container"
+      }
+     ],
+     "kind": "horizontal",
+     "type": "container"
+    },
+    "windows": {
+     "TextEdit.1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "wl-textedit.txt"
+     },
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w2"
+     }
+    }
+   },
+   "t": 1795358751.299041,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "3 leaves ['g1.w1', 'g1.w2', 'TextEdit.1']",
+     "guard": [
+      "leaf_count",
+      3,
+      null
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "3 of this harness's windows hold leaves"
+    },
+    {
+     "detail": "dumped",
+     "guard": [
+      "flight"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the flight recorder dumps, starting with a Flight line (TR-01)"
+    },
+    {
+     "detail": "{\"ax_role\": \"AXWindow\", \"ax_subrole\": \"AXStandardWindow\", \"is_root\": true, \"is_standard\": true, \"title\": \"lifeapp g1 w1\"}",
+     "guard": [
+      "identity",
+      "g1.w1",
+      {
+       "ax_role": "AXWindow",
+       "ax_subrole": "AXStandardWindow",
+       "is_root": true,
+       "is_standard": true
+      }
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the dump carries g1.w1's AX identity, ax_role=AXWindow, ax_subrole=AXStandardWindow, is_root=True, is_standard=True (TR-01, TR-03)"
+    },
+    {
+     "detail": "{\"ax_role\": \"AXWindow\", \"ax_subrole\": \"AXStandardWindow\", \"is_root\": true, \"is_standard\": true, \"title\": \"wl-textedit.txt\"}",
+     "guard": [
+      "identity",
+      "TextEdit.1",
+      {
+       "ax_role": "AXWindow",
+       "ax_subrole": "AXStandardWindow",
+       "is_root": true,
+       "is_standard": true
+      }
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the dump carries TextEdit.1's AX identity, ax_role=AXWindow, ax_subrole=AXStandardWindow, is_root=True, is_standard=True (TR-01, TR-03)"
+    },
+    {
+     "detail": "pid 57440 is in query applications",
+     "guard": [
+      "adopted",
+      "TextEdit"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "rift has adopted TextEdit (query applications lists its pid)"
+    }
+   ]
+  },
+  {
+   "acts": [],
+   "events": [
+    "WindowServerVisibilityChanged [\"TextEdit.1\",false]",
+    "WindowServerDestroyed [\"TextEdit.1\",\"S\",\"User\"]",
+    "ApplicationGloballyActivated \"pid:g1\""
+   ],
+   "evidence": [
+    [
+     "proc_gone",
+     "TextEdit"
+    ]
+   ],
+   "flight": true,
+   "guards": [
+    [
+     "gone",
+     "TextEdit.1"
+    ],
+    [
+     "leaf_count",
+     2,
+     null
+    ]
+   ],
+   "identity": {
+    "TextEdit.1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "TextEdit.2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    }
+   },
+   "labels": {
+    "10175": "g1.w1",
+    "10176": "g1.w2",
+    "10194": "TextEdit.1"
+   },
+   "name": "quit",
+   "noise": {
+    "layout_skip": 1
+   },
+   "pre": [],
+   "procs": {
+    "TextEdit": 57440,
+    "g1": 57435
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54709
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55977
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56493
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57440
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55143
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55058
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55360
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54293
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54491
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55243
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56190
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54195
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56369
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56756
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57102
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56092
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54849
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54402
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57435
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57221
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55610
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56988
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54002
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54949
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54584
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55874
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55493
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56632
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56890
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57321
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55735
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "10175": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "10176": [
+      1076,
+      36,
+      1066,
+      1127
+     ],
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 949187772429,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10175,
+         "pid": 57435
+        }
+       },
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 1076.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": true,
+        "layout_kind": null,
+        "node_id": 760209211406,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10176,
+         "pid": 57435
+        }
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "horizontal",
+      "node_id": 468151435281,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [
+      {
+       "idx": 1,
+       "pid": 56890
+      },
+      {
+       "idx": 1,
+       "pid": 56988
+      }
+     ],
+     "focused_window": {
+      "idx": 10176,
+      "pid": 57435
+     },
+     "is_active_workspace": true,
+     "mode": "bsp",
+     "selected_window": {
+      "idx": 10176,
+      "pid": 57435
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 10175,
+       "pid": 57435
+      },
+      {
+       "idx": 10176,
+       "pid": 57435
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 10175,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w2",
+      "number": 10176,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w2",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56890
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56988
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10175,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 10175
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10176,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": true,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": 10176
+     }
+    ],
+    "ws": {
+     "10175": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10176": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10194": {
+      "exists": false,
+      "onscreen": null
+     }
+    }
+   },
+   "since": 1795358751.299041,
+   "summary": {
+    "adopted": {
+     "TextEdit": true,
+     "g1": true
+    },
+    "coverage": 1.0,
+    "focused": "g1.w2",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w2"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w2"
+    ],
+    "mode": "bsp",
+    "procs": {
+     "TextEdit": 57440,
+     "g1": 57435
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "type": "window",
+       "window": "g1.w2"
+      }
+     ],
+     "kind": "horizontal",
+     "type": "container"
+    },
+    "windows": {
+     "TextEdit.1": {
+      "drawn": false,
+      "exists": false,
+      "floating": false,
+      "leaf": false,
+      "listed": false,
+      "tiled": false,
+      "title": null
+     },
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w2"
+     }
+    }
+   },
+   "t": 1795358753.559038,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "TextEdit.1: gone from the window server",
+     "guard": [
+      "gone",
+      "TextEdit.1"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "TextEdit.1 has left rift's record and its tree"
+    },
+    {
+     "detail": "2 leaves ['g1.w1', 'g1.w2']",
+     "guard": [
+      "leaf_count",
+      2,
+      null
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "2 of this harness's windows hold leaves"
+    },
+    {
+     "detail": "pid 57440 is still in query applications",
+     "guard": [
+      "proc_gone",
+      "TextEdit"
+     ],
+     "ok": false,
+     "severity": "NOTE",
+     "what": "rift has let go of the exited TextEdit"
+    }
+   ]
+  },
+  {
+   "acts": [],
+   "events": [
+    "ApplicationGloballyActivated \"pid:TextEdit\"",
+    "ApplicationLaunched {\"info\":{},\"is_frontmost\":true,\"main_window\":null,\"pid\":\"pid:TextEdit\",\"visible_windows\":[],\"window_server_info\":[]}",
+    "WindowServerAppeared [\"TextEdit.2\",\"S\",\"User\"]",
+    "WindowCreated [\"TextEdit.2\",\"info:TextEdit.2\",{\"id\":\"TextEdit.2\",\"layer\":\"#\",\"max_frame\":{\"height\":\"~\",\"width\":\"~\"},\"min_frame\":{\"height\":\"~\",\"width\":\"~\"},\"pid\":\"pid:TextEdit\"},\"Up\"]",
+    "WindowsDiscovered {\"known_visible\":[\"TextEdit.2\"],\"new\":[[\"TextEdit.2\",\"info:TextEdit.2\"]],\"pid\":\"pid:TextEdit\",\"successful\":true}",
+    "WindowsDiscovered {\"known_visible\":[\"TextEdit.2\"],\"new\":[[\"TextEdit.2\",\"info:TextEdit.2\"]],\"pid\":\"pid:TextEdit\",\"successful\":true}"
+   ],
+   "evidence": [],
+   "flight": true,
+   "guards": [
+    [
+     "adopted",
+     "TextEdit"
+    ],
+    [
+     "listed",
+     "TextEdit.2"
+    ]
+   ],
+   "identity": {
+    "TextEdit.1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "TextEdit.2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    }
+   },
+   "labels": {
+    "10175": "g1.w1",
+    "10176": "g1.w2",
+    "10194": "TextEdit.1",
+    "10208": "TextEdit.2"
+   },
+   "name": "relaunched",
+   "noise": {
+    "layout_skip": 10
+   },
+   "pre": [],
+   "procs": {
+    "TextEdit": 57516,
+    "g1": 57435
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54709
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55977
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56493
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57440
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55143
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55058
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55360
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54293
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54491
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55243
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56190
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54195
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56369
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56756
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57102
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56092
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54849
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54402
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57435
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57221
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55610
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56988
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54002
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54949
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54584
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55874
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55493
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56632
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56890
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57321
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57516
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55735
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "10175": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "10176": [
+      1076,
+      36,
+      1066,
+      1127
+     ],
+     "10208": [
+      247,
+      84,
+      673,
+      439
+     ],
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 949187772429,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10175,
+         "pid": 57435
+        }
+       },
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 1076.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": true,
+        "layout_kind": null,
+        "node_id": 760209211406,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10176,
+         "pid": 57435
+        }
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "horizontal",
+      "node_id": 468151435281,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [
+      {
+       "idx": 1,
+       "pid": 56890
+      },
+      {
+       "idx": 1,
+       "pid": 56988
+      },
+      {
+       "idx": 10208,
+       "pid": 57516
+      }
+     ],
+     "focused_window": {
+      "idx": 10208,
+      "pid": 57516
+     },
+     "is_active_workspace": true,
+     "mode": "bsp",
+     "selected_window": {
+      "idx": 10176,
+      "pid": 57435
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 10175,
+       "pid": 57435
+      },
+      {
+       "idx": 10176,
+       "pid": 57435
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 10175,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w2",
+      "number": 10176,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w2",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56890
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56988
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10175,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 10175
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10176,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": 10176
+     },
+     {
+      "app_name": "TextEdit",
+      "bundle_id": "com.apple.TextEdit",
+      "frame": {
+       "origin": {
+        "x": 247.0,
+        "y": 84.0
+       },
+       "size": {
+        "height": 439.0,
+        "width": 673.0
+       }
+      },
+      "id": {
+       "idx": 10208,
+       "pid": 57516
+      },
+      "is_floating": true,
+      "is_focused": true,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "wl-textedit.txt",
+      "window_server_id": 10208
+     }
+    ],
+    "ws": {
+     "10175": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10176": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10194": {
+      "exists": false,
+      "onscreen": null
+     },
+     "10208": {
+      "exists": true,
+      "onscreen": true
+     }
+    }
+   },
+   "since": 1795358753.559038,
+   "summary": {
+    "adopted": {
+     "TextEdit": true,
+     "g1": true
+    },
+    "coverage": 1.0,
+    "focused": "TextEdit.2",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w2"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w2"
+    ],
+    "mode": "bsp",
+    "procs": {
+     "TextEdit": 57516,
+     "g1": 57435
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "type": "window",
+       "window": "g1.w2"
+      }
+     ],
+     "kind": "horizontal",
+     "type": "container"
+    },
+    "windows": {
+     "TextEdit.1": {
+      "drawn": false,
+      "exists": false,
+      "floating": false,
+      "leaf": false,
+      "listed": false,
+      "tiled": false,
+      "title": null
+     },
+     "TextEdit.2": {
+      "drawn": true,
+      "exists": true,
+      "floating": true,
+      "leaf": false,
+      "listed": true,
+      "tiled": false,
+      "title": "wl-textedit.txt"
+     },
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w2"
+     }
+    }
+   },
+   "t": 1795358756.300739,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "pid 57516 is in query applications",
+     "guard": [
+      "adopted",
+      "TextEdit"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "rift has adopted TextEdit (query applications lists its pid)"
+    },
+    {
+     "detail": "TextEdit.2: listed, floating, drawn",
+     "guard": [
+      "listed",
+      "TextEdit.2"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "rift lists TextEdit.2"
+    }
+   ]
+  },
+  {
+   "acts": [],
+   "events": [],
+   "evidence": [],
+   "flight": true,
+   "guards": [
+    [
+     "flipped",
+     "TextEdit.2",
+     "relaunched"
+    ]
+   ],
+   "identity": {
+    "TextEdit.1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "TextEdit.2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "wl-textedit.txt"
+    },
+    "g1.w1": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w1"
+    },
+    "g1.w2": {
+     "ax_role": "AXWindow",
+     "ax_subrole": "AXStandardWindow",
+     "is_root": true,
+     "is_standard": true,
+     "title": "lifeapp g1 w2"
+    }
+   },
+   "labels": {
+    "10175": "g1.w1",
+    "10176": "g1.w2",
+    "10194": "TextEdit.1",
+    "10208": "TextEdit.2"
+   },
+   "name": "toggled",
+   "noise": {
+    "layout_skip": 1
+   },
+   "pre": [],
+   "procs": {
+    "TextEdit": 57516,
+    "g1": 57435
+   },
+   "raw": {
+    "apps": [
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54709
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55977
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56493
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57440
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55143
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55058
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55360
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54293
+     },
+     {
+      "bundle_id": "com.apple.loginwindow",
+      "name": "loginwindow",
+      "pid": 169
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54491
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55243
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56190
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54195
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56369
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56756
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57102
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56092
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54849
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54402
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57435
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57221
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55610
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56988
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54002
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54949
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 54584
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55874
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55493
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56632
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 56890
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 57321
+     },
+     {
+      "bundle_id": "com.apple.TextEdit",
+      "name": "TextEdit",
+      "pid": 57516
+     },
+     {
+      "bundle_id": null,
+      "name": "lifeapp",
+      "pid": 55735
+     },
+     {
+      "bundle_id": "com.apple.finder",
+      "name": "Finder",
+      "pid": 384
+     }
+    ],
+    "display_rects": [
+     [
+      0.0,
+      31.0,
+      2147.0,
+      1137.0
+     ],
+     [
+      -1864.0,
+      31.0,
+      1864.0,
+      1049.0
+     ]
+    ],
+    "frames": {
+     "10175": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "10176": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "10208": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "244": [
+      843,
+      270,
+      461,
+      181
+     ]
+    },
+    "layout": {
+     "container_tree": {
+      "children": [
+       {
+        "children": [],
+        "frame": {
+         "origin": {
+          "x": 5.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": null,
+        "node_id": 949187772429,
+        "node_type": "window",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": {
+         "idx": 10175,
+         "pid": 57435
+        }
+       },
+       {
+        "children": [
+         {
+          "children": [],
+          "frame": {
+           "origin": {
+            "x": 1076.0,
+            "y": 36.0
+           },
+           "size": {
+            "height": 561.0,
+            "width": 1066.0
+           }
+          },
+          "is_fullscreen": false,
+          "is_fullscreen_within_gaps": false,
+          "is_selected": false,
+          "layout_kind": null,
+          "node_id": 502511173647,
+          "node_type": "window",
+          "pending_split": null,
+          "role": null,
+          "weight": 0.5,
+          "window_id": {
+           "idx": 10176,
+           "pid": 57435
+          }
+         },
+         {
+          "children": [],
+          "frame": {
+           "origin": {
+            "x": 1076.0,
+            "y": 602.0
+           },
+           "size": {
+            "height": 561.0,
+            "width": 1066.0
+           }
+          },
+          "is_fullscreen": false,
+          "is_fullscreen_within_gaps": false,
+          "is_selected": true,
+          "layout_kind": null,
+          "node_id": 820338753552,
+          "node_type": "window",
+          "pending_split": null,
+          "role": null,
+          "weight": 0.5,
+          "window_id": {
+           "idx": 10208,
+           "pid": 57516
+          }
+         }
+        ],
+        "frame": {
+         "origin": {
+          "x": 1076.0,
+          "y": 36.0
+         },
+         "size": {
+          "height": 1127.0,
+          "width": 1066.0
+         }
+        },
+        "is_fullscreen": false,
+        "is_fullscreen_within_gaps": false,
+        "is_selected": false,
+        "layout_kind": "vertical",
+        "node_id": 760209211406,
+        "node_type": "container",
+        "pending_split": null,
+        "role": null,
+        "weight": 0.5,
+        "window_id": null
+       }
+      ],
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "is_fullscreen": false,
+      "is_fullscreen_within_gaps": false,
+      "is_selected": false,
+      "layout_kind": "horizontal",
+      "node_id": 468151435281,
+      "node_type": "container",
+      "pending_split": null,
+      "role": null,
+      "weight": null,
+      "window_id": null
+     },
+     "floating_windows": [
+      {
+       "idx": 1,
+       "pid": 56890
+      },
+      {
+       "idx": 1,
+       "pid": 56988
+      }
+     ],
+     "focused_window": {
+      "idx": 10208,
+      "pid": 57516
+     },
+     "is_active_workspace": true,
+     "mode": "bsp",
+     "selected_window": {
+      "idx": 10208,
+      "pid": 57516
+     },
+     "space_id": 4,
+     "tiled_windows": [
+      {
+       "idx": 10175,
+       "pid": 57435
+      },
+      {
+       "idx": 10176,
+       "pid": 57435
+      },
+      {
+       "idx": 10208,
+       "pid": 57516
+      }
+     ],
+     "workspace_id": 0
+    },
+    "life": [
+     {
+      "ax_dead": false,
+      "name": "w1",
+      "number": 10175,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w1",
+      "visible": true
+     },
+     {
+      "ax_dead": false,
+      "name": "w2",
+      "number": 10176,
+      "one_shot": null,
+      "selected": true,
+      "tabs": [],
+      "title": "lifeapp g1 w2",
+      "visible": true
+     }
+    ],
+    "windows": [
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56890
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 2137.0
+       }
+      },
+      "id": {
+       "idx": 1,
+       "pid": 56988
+      },
+      "is_floating": true,
+      "is_focused": false,
+      "is_tiled": false,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": null
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 5.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 1127.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10175,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w1",
+      "window_server_id": 10175
+     },
+     {
+      "app_name": "lifeapp",
+      "bundle_id": null,
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 36.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10176,
+       "pid": 57435
+      },
+      "is_floating": false,
+      "is_focused": false,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "lifeapp g1 w2",
+      "window_server_id": 10176
+     },
+     {
+      "app_name": "TextEdit",
+      "bundle_id": "com.apple.TextEdit",
+      "frame": {
+       "origin": {
+        "x": 1076.0,
+        "y": 602.0
+       },
+       "size": {
+        "height": 561.0,
+        "width": 1066.0
+       }
+      },
+      "id": {
+       "idx": 10208,
+       "pid": 57516
+      },
+      "is_floating": false,
+      "is_focused": true,
+      "is_tiled": true,
+      "layout_position": null,
+      "title": "wl-textedit.txt",
+      "window_server_id": 10208
+     }
+    ],
+    "ws": {
+     "10175": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10176": {
+      "exists": true,
+      "onscreen": true
+     },
+     "10194": {
+      "exists": false,
+      "onscreen": null
+     },
+     "10208": {
+      "exists": true,
+      "onscreen": true
+     }
+    }
+   },
+   "since": 1795358756.300739,
+   "summary": {
+    "adopted": {
+     "TextEdit": true,
+     "g1": true
+    },
+    "coverage": 0.996,
+    "focused": "TextEdit.2",
+    "foreign": [],
+    "foreign_ghosts": [],
+    "foreign_limbo": [],
+    "ghosts": [],
+    "is_tiled_reported": true,
+    "leaves": [
+     "g1.w1",
+     "g1.w2",
+     "TextEdit.2"
+    ],
+    "limbo": [],
+    "mine_leaves": [
+     "g1.w1",
+     "g1.w2",
+     "TextEdit.2"
+    ],
+    "mode": "bsp",
+    "procs": {
+     "TextEdit": 57516,
+     "g1": 57435
+    },
+    "tree": {
+     "children": [
+      {
+       "type": "window",
+       "window": "g1.w1"
+      },
+      {
+       "children": [
+        {
+         "type": "window",
+         "window": "g1.w2"
+        },
+        {
+         "type": "window",
+         "window": "TextEdit.2"
+        }
+       ],
+       "kind": "vertical",
+       "type": "container"
+      }
+     ],
+     "kind": "horizontal",
+     "type": "container"
+    },
+    "windows": {
+     "TextEdit.1": {
+      "drawn": false,
+      "exists": false,
+      "floating": false,
+      "leaf": false,
+      "listed": false,
+      "tiled": false,
+      "title": null
+     },
+     "TextEdit.2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "wl-textedit.txt"
+     },
+     "g1.w1": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w1"
+     },
+     "g1.w2": {
+      "drawn": true,
+      "exists": true,
+      "floating": false,
+      "leaf": true,
+      "listed": true,
+      "tiled": true,
+      "title": "lifeapp g1 w2"
+     }
+    }
+   },
+   "t": 1795358758.592044,
+   "verdicts": [
+    {
+     "detail": "leaves the window server is not drawing: []",
+     "guard": [
+      "invariant",
+      "no ghost tile"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no ghost tile"
+    },
+    {
+     "detail": "drawn, but neither tiled nor floating: []",
+     "guard": [
+      "invariant",
+      "no window in limbo"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "no window in limbo"
+    },
+    {
+     "detail": "100% of it is under a drawn tile",
+     "guard": [
+      "invariant",
+      "the drawn tiles cover the tiling area"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "the drawn tiles cover the tiling area"
+    },
+    {
+     "detail": "floating -> tiled",
+     "guard": [
+      "flipped",
+      "TextEdit.2",
+      "relaunched"
+     ],
+     "ok": true,
+     "severity": "FAIL",
+     "what": "toggle-float changed TextEdit.2 from what it was at relaunched"
+    }
+   ]
+  }
+ ],
+ "reason": null,
+ "recorded_at": 1795358762,
+ "status": "ok",
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}
