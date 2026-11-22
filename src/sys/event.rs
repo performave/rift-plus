@@ -45,7 +45,22 @@ impl TryFrom<u8> for MouseState {
 
 static MOUSE_STATE: AtomicU8 = AtomicU8::new(MouseState::Up as u8);
 
+/// Fed by the input tap, which sees every press, drag and release of both
+/// buttons (`actor::input`, `BUTTON_MASK`).
 pub fn set_mouse_state(state: MouseState) { MOUSE_STATE.store(state.into(), Ordering::Relaxed); }
+
+/// Reads the button state back from the HID system, for when the tap may have
+/// missed a release: it was disabled for being slow, or its port was rebuilt.
+pub fn resync_mouse_state() {
+    let down = [CGMouseButton::Left, CGMouseButton::Right]
+        .into_iter()
+        .any(|button| CGEventSource::button_state(CGEventSourceStateID::HIDSystemState, button));
+    set_mouse_state(if down {
+        MouseState::Down
+    } else {
+        MouseState::Up
+    });
+}
 
 static LAST_MOUSE_UP_WAS_LEFT: AtomicBool = AtomicBool::new(false);
 
@@ -129,21 +144,14 @@ pub fn get_mouse_state() -> Option<MouseState> {
     if let Some(state) = TEST_MOUSE_STATE.with(|cell| cell.get()) {
         return Some(state);
     }
-    // MOUSE_STATE is fed by the input tap, and upstream's tap does not feed it
-    // yet: until the input port re-adds the feed together with the DR-24 mask
-    // (docs/upstream-sync-plan.md, (a)), the left button is read from the HID
-    // system the way upstream reads it, so upstream's drag checks keep working.
-    crate::sys::trace::observe("mouse_state", (), || {
-        let down =
-            CGEventSource::button_state(CGEventSourceStateID::HIDSystemState, CGMouseButton::Left);
-        u8::from(if down {
-            MouseState::Down
-        } else {
-            MouseState::Up
-        })
-    })
-    .try_into()
-    .ok()
+    // What the tap has seen, not the hardware's state at this instant: a
+    // drag's events are claimed in the order the tap saw them, so its idea
+    // of the button is the one everything else has to agree with. Upstream
+    // reads the left button from the HID system; this covers the right
+    // button too, which a modifier resize is made with.
+    crate::sys::trace::observe("mouse_state", (), || MOUSE_STATE.load(Ordering::Relaxed))
+        .try_into()
+        .ok()
 }
 
 pub fn warp_mouse(point: CGPoint) -> Result<(), CGError> {

@@ -37,6 +37,13 @@ use crate::sys::{gesture, power, window_server};
 const MOUSE_MOVE_MIN_INTERVAL_NS_NORMAL: u64 = 16_000_000; // 16ms ~= 62 Hz
 const MOUSE_MOVE_MIN_INTERVAL_NS_LOW_POWER: u64 = 32_000_000; // 32ms ~= 31 Hz
 
+/// Both buttons' presses and releases (`LeftMouseDown`, `LeftMouseUp`,
+/// `RightMouseDown`, `RightMouseUp`): what the tap feeds the button state from.
+const BUTTON_MASK: CGEventMask = 0x1E;
+/// `LeftMouseDragged` and `RightMouseDragged`, which the fork's gestures are
+/// driven by (DR-24).
+const DRAG_MASK: CGEventMask = 0xC0;
+
 #[derive(Debug)]
 pub enum Request {
     Warp(CGPoint),
@@ -217,6 +224,21 @@ impl Input {
         // AX can acquire a drag before optional input processing is enabled.
         if state.mouse_features_enabled {
             mask |= 1u64 << CGEventType::LeftMouseDragged.0;
+        }
+        // The tap is what keeps the button state the reactor and every app
+        // actor read (`event::get_mouse_state`), which button a click came up
+        // with (FO-11) and whether a key followed it (IN-03), so it sees every
+        // press and release of both buttons whatever else is configured.
+        mask |= BUTTON_MASK;
+        // And the drags in between whenever it handles the mouse at all: the
+        // fork drives modifier drags, the tile-edge grab and the float-strip
+        // takeover from the tap itself (DR-24). Upstream asks for drags only
+        // for its own drag features, because it acquires drags through AX, and
+        // taking its mask once left every one of these gestures dead -- the
+        // press captured with nothing to continue it -- while every test
+        // passed.
+        if state.event_processing_enabled {
+            mask |= DRAG_MASK;
         }
         if self.mission_control_active.get() {
             mask |= (1u64 << CGEventType::LeftMouseDown.0)
@@ -714,6 +736,9 @@ impl Input {
     fn reconcile_after_tap_reenabled(&self) {
         // A release may have been lost; do not activate from a later unrelated event.
         self.overview_hotkey.set(None);
+        // And the button state the tap keeps with it, which would otherwise
+        // say a button is down until the next click.
+        event::resync_mouse_state();
         let mut state = self.state.borrow_mut();
         self.reset_gestures();
         state.captured_button = None;
@@ -740,6 +765,17 @@ impl Input {
         event: &CGEvent,
         proxy: Option<CGEventTapProxy>,
     ) -> bool {
+        if mouse_button_of(event_type).is_some() {
+            // A mouse event rift posted itself (the release that closes a
+            // click under a float-strip takeover) passes through untouched:
+            // read as the user's, it would flip the button state while the
+            // physical button is still down.
+            if event::is_rift_synthetic_event(event) {
+                return true;
+            }
+            // Before anything can consume the event, the overview included.
+            note_button_state(event_type);
+        }
         if self.mission_control_active.get()
             && matches!(
                 event_type,
@@ -819,6 +855,10 @@ impl Input {
                 }
                 if event_type == CGEventType::KeyDown {
                     self.events_tx.send(Event::KeyboardInput);
+                    // The user's hand on the keyboard, synthetic keys being
+                    // filtered out above: what tells a cmd-tab that follows a
+                    // click apart from the click itself (IN-03).
+                    event::note_key_pressed();
                 }
                 if shortcut_recorder_is_frontmost() {
                     self.state
@@ -1526,6 +1566,39 @@ fn mouse_modifier_held(modifier: MouseModifier, flags: CGEventFlags) -> bool {
     }
 }
 
+/// The button a mouse event is of, for the press, drag and release of both
+/// buttons and nothing else.
+#[inline]
+fn mouse_button_of(event_type: CGEventType) -> Option<crate::actor::drag::MouseButton> {
+    match event_type {
+        CGEventType::LeftMouseDown | CGEventType::LeftMouseDragged | CGEventType::LeftMouseUp => {
+            Some(crate::actor::drag::MouseButton::Left)
+        }
+        CGEventType::RightMouseDown
+        | CGEventType::RightMouseDragged
+        | CGEventType::RightMouseUp => Some(crate::actor::drag::MouseButton::Right),
+        _ => None,
+    }
+}
+
+/// Keeps the process-wide button state the tap owns: down from a press or a
+/// drag of either button until a release, the button that release was of,
+/// and the end of any key press noted since the last one.
+fn note_button_state(event_type: CGEventType) {
+    match event_type {
+        CGEventType::LeftMouseDown
+        | CGEventType::RightMouseDown
+        | CGEventType::LeftMouseDragged
+        | CGEventType::RightMouseDragged => event::set_mouse_state(event::MouseState::Down),
+        CGEventType::LeftMouseUp | CGEventType::RightMouseUp => {
+            event::set_mouse_state(event::MouseState::Up);
+            event::set_last_mouse_up_was_left(event_type == CGEventType::LeftMouseUp);
+            event::note_mouse_up();
+        }
+        _ => {}
+    }
+}
+
 #[inline]
 fn mouse_move_sampling_profile(low_power_mode: bool) -> u64 {
     let interval_ns = if low_power_mode {
@@ -2098,25 +2171,35 @@ mod tests {
         (input, wm_rx, events_rx)
     }
 
+    /// Upstream's mask test, retargeted: the fork's tap asks for both buttons'
+    /// presses whatever is configured (they feed the button state) and for
+    /// the drags whenever it processes the mouse (DR-24), where upstream's
+    /// asked for presses only for its own drag features.
     #[test]
     fn mask_tracks_mouse_feature_enablement() {
         let (input, _, _) = input();
         assert!(input.hotkeys.borrow().is_empty());
         let keyboard_mask = 1u64 << CGEventType::KeyDown.0;
-        let stable_release_mask =
-            (1u64 << CGEventType::LeftMouseUp.0) | (1u64 << CGEventType::RightMouseUp.0);
+        let button_mask = (1u64 << CGEventType::LeftMouseDown.0)
+            | (1u64 << CGEventType::LeftMouseUp.0)
+            | (1u64 << CGEventType::RightMouseDown.0)
+            | (1u64 << CGEventType::RightMouseUp.0);
         let native_drag_mask = 1u64 << CGEventType::LeftMouseDragged.0;
+        let drag_mask = native_drag_mask | (1u64 << CGEventType::RightMouseDragged.0);
         assert_eq!(
             input.desired_event_mask(),
-            keyboard_mask | stable_release_mask | native_drag_mask
+            keyboard_mask | button_mask | native_drag_mask
         );
         input.state.borrow_mut().mouse_features_enabled = false;
         input.state.borrow_mut().event_processing_enabled = true;
-        assert_eq!(input.desired_event_mask(), stable_release_mask | keyboard_mask);
+        assert_eq!(
+            input.desired_event_mask(),
+            button_mask | drag_mask | keyboard_mask
+        );
         input.state.borrow_mut().focus_follows_mouse_config_enabled = true;
         assert_eq!(
             input.desired_event_mask(),
-            stable_release_mask | keyboard_mask | (1u64 << CGEventType::MouseMoved.0)
+            button_mask | drag_mask | keyboard_mask | (1u64 << CGEventType::MouseMoved.0)
         );
         // The left-button move is off by default in this fork (its modifier
         // drags are `[settings.mouse]`), so both buttons are asked for here.
@@ -2128,11 +2211,11 @@ mod tests {
         assert_ne!(mouse_mask & (1u64 << CGEventType::RightMouseDown.0), 0);
         assert_ne!(mouse_mask & (1u64 << CGEventType::LeftMouseDragged.0), 0);
         assert_ne!(mouse_mask & (1u64 << CGEventType::RightMouseDragged.0), 0);
+        // Upstream dropped the right button's press and drag here; the fork
+        // keeps both, which the button state and the fork's gestures need.
         input.state.borrow_mut().mouse_settings.action2 = MouseAction::None;
         let left_only_mask = input.desired_event_mask();
-        assert_ne!(left_only_mask & (1u64 << CGEventType::LeftMouseDown.0), 0);
-        assert_eq!(left_only_mask & (1u64 << CGEventType::RightMouseDown.0), 0);
-        assert_eq!(left_only_mask & (1u64 << CGEventType::RightMouseDragged.0), 0);
+        assert_eq!(left_only_mask, mouse_mask);
         input.state.borrow_mut().focus_follows_mouse_config_enabled = false;
         input.state.borrow_mut().mouse_features_enabled = false;
         input.mission_control_active.set(true);
@@ -2499,6 +2582,39 @@ mod tests {
         assert!(wm_rx.try_recv().is_err());
     }
 
+    /// What the hotkeys-input harness pins from outside: a bound key pressed
+    /// with another set of modifiers is the app's, and a binding pressed in
+    /// the middle of a modifier drag still fires.
+    #[test]
+    fn a_binding_matches_its_modifiers_exactly_and_fires_during_a_drag() {
+        let (input, mut wm_rx, _) = input();
+        input.hotkeys_active.set(true);
+        input.rebuild_binding_maps();
+        input
+            .hotkeys
+            .borrow_mut()
+            .get_mut(0)
+            .unwrap()
+            .insert(Hotkey::new(Modifiers::CONTROL_LEFT, KeyCode::KeyA), vec![
+                WmCommand::Wm(wm_controller::WmCmd::ReloadConfig),
+            ]);
+        let event = CGEvent::new_keyboard_event(None, 0, true).unwrap();
+        CGEvent::set_flags(Some(&event), CGEventFlags::MaskControl | CGEventFlags::MaskShift);
+        assert!(
+            input.on_event(CGEventType::KeyDown, &event, None),
+            "Ctrl+Shift+A is not Ctrl+A"
+        );
+        assert!(wm_rx.try_recv().is_err());
+
+        input.state.borrow_mut().captured_button = Some(crate::actor::drag::MouseButton::Left);
+        let control = CGEvent::new_keyboard_event(None, 0x3B, true).unwrap();
+        CGEvent::set_flags(Some(&control), CGEventFlags::MaskControl);
+        input.on_event(CGEventType::FlagsChanged, &control, None);
+        CGEvent::set_flags(Some(&event), CGEventFlags::MaskControl);
+        assert!(!input.on_event(CGEventType::KeyDown, &event, None));
+        assert!(wm_rx.try_recv().unwrap().0.is_none(), "fired mid-drag");
+    }
+
     #[test]
     fn binding_mode_changes_notify_and_reload_resets_to_default() {
         let (input, _, mut events) = input();
@@ -2751,6 +2867,84 @@ mod tests {
             events_rx.try_recv().unwrap().1,
             Event::DragMotionPending(_)
         ));
+    }
+
+    /// DR-24's literals. With nothing configured the tap still sees KeyDown
+    /// (the wake guard) and both buttons' presses and releases (the button
+    /// state); once it processes the mouse it sees both drags too, whatever
+    /// `drag_drop` says, because the fork's gestures are driven by them.
+    #[test]
+    fn mask_tracks_enabled_features_without_a_mouse_baseline() {
+        let (input, _, _) = input();
+        input.state.borrow_mut().mouse_features_enabled = false;
+        assert_eq!(input.desired_event_mask(), 0x41E);
+        input.state.borrow_mut().event_processing_enabled = true;
+        assert_eq!(input.desired_event_mask(), 0x4DE);
+        // Upstream's own drag features neither add nor take away a drag.
+        input.state.borrow_mut().mouse_features_enabled = true;
+        assert_eq!(input.desired_event_mask(), 0x4DE);
+    }
+
+    /// The tap keeps the button state the reactor and the app actors read,
+    /// for both buttons, with which button came up last (FO-11) and the end
+    /// of any key press noted since the release before (IN-03).
+    #[test]
+    fn the_tap_feeds_the_button_state_for_both_buttons() {
+        use crate::sys::event::MouseState;
+        let (input, _, _) = input();
+        event::set_mouse_state_override(None);
+        event::set_last_mouse_up_was_left_override(None);
+        event::set_key_pressed_since_mouse_up_override(None);
+        let mouse = |ty: CGEventType, button: objc2_core_graphics::CGMouseButton| {
+            let event =
+                CGEvent::new_mouse_event(None, ty, CGPoint::new(20.0, 30.0), button).unwrap();
+            input.on_event(ty, &event, None);
+        };
+        let (left, right) = (
+            objc2_core_graphics::CGMouseButton::Left,
+            objc2_core_graphics::CGMouseButton::Right,
+        );
+
+        mouse(CGEventType::RightMouseDown, right);
+        assert_eq!(event::get_mouse_state(), Some(MouseState::Down));
+        let key = CGEvent::new_keyboard_event(None, 0, true).unwrap();
+        CGEvent::set_flags(Some(&key), CGEventFlags::empty());
+        input.on_event(CGEventType::KeyDown, &key, None);
+        assert!(event::key_pressed_since_mouse_up(), "a real key press is noted");
+        mouse(CGEventType::RightMouseUp, right);
+        assert_eq!(event::get_mouse_state(), Some(MouseState::Up));
+        assert!(!event::last_mouse_up_was_left());
+        assert!(!event::key_pressed_since_mouse_up(), "a release forgets it");
+
+        mouse(CGEventType::LeftMouseDown, left);
+        mouse(CGEventType::LeftMouseDragged, left);
+        assert_eq!(event::get_mouse_state(), Some(MouseState::Down));
+        mouse(CGEventType::LeftMouseUp, left);
+        assert_eq!(event::get_mouse_state(), Some(MouseState::Up));
+        assert!(event::last_mouse_up_was_left());
+    }
+
+    /// A release rift posted itself, to close a click under a float-strip
+    /// takeover, is the app's, not the user's: it passes through and leaves
+    /// the button down.
+    #[test]
+    fn rift_synthetic_mouse_events_pass_through_and_leave_the_button_state() {
+        use crate::sys::event::MouseState;
+        let (input, _, mut events_rx) = input();
+        event::set_mouse_state_override(None);
+        event::set_mouse_state(MouseState::Down);
+        let up = CGEvent::new_mouse_event(
+            None,
+            CGEventType::LeftMouseUp,
+            CGPoint::new(20.0, 30.0),
+            objc2_core_graphics::CGMouseButton::Left,
+        )
+        .unwrap();
+        CGEvent::set_integer_value_field(Some(&up), CGEventField::EventSourceUserData, 0x5249_4654);
+        assert!(input.on_event(CGEventType::LeftMouseUp, &up, None));
+        assert_eq!(event::get_mouse_state(), Some(MouseState::Down));
+        assert!(events_rx.try_recv().is_err(), "the reactor hears no release");
+        event::set_mouse_state(MouseState::Up);
     }
 
     #[test]
