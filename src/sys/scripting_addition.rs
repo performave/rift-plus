@@ -293,6 +293,18 @@ pub mod test_hooks {
         })
     }
 
+    /// The duration, in seconds, of every space-switch animation sent, in
+    /// order; zero asks for Dock's own back.
+    pub fn space_switch_animations() -> Vec<f64> {
+        SENT.with(|sent| {
+            sent.borrow()
+                .iter()
+                .filter(|(op, _)| *op == super::opcode::SPACE_SWITCH_ANIMATION)
+                .map(|(_, args)| f64::from_ne_bytes(args[0..8].try_into().unwrap()))
+                .collect()
+        })
+    }
+
     /// Every space-focus command sent, in order.
     pub fn space_focuses() -> Vec<u64> {
         SENT.with(|sent| {

@@ -181,3 +181,25 @@ fn the_layout_commands_brought_back_publish_layout_changed() {
         );
     }
 }
+
+/// A config reload re-sends the space switch's timing to the scripting
+/// addition, which holds it inside Dock: that is how a changed setting takes,
+/// and how `sa load`, which asks rift to reload, hands a fresh payload rift's
+/// settings (SA-07, SA-09). The merged reactor's service update had lost it.
+#[test]
+fn a_config_reload_sends_the_space_switch_animation_to_the_addition() {
+    use crate::sys::scripting_addition::test_hooks as sa;
+    let (_apps, mut reactor) = test_context();
+    reactor.handle_event(space_state_event(
+        vec![CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.))],
+        vec![Some(SpaceId::new(1))],
+    ));
+    sa::set_available(true);
+    let mut config = reactor.config.clone();
+    config.settings.space_switch_animation.enabled = true;
+    config.settings.space_switch_animation.duration_ms = 200;
+    reactor.handle_event(Event::ConfigUpdated(config));
+    let sent = sa::space_switch_animations();
+    sa::set_available(false);
+    assert_eq!(sent, vec![0.2]);
+}

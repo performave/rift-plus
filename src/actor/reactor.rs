@@ -3181,6 +3181,12 @@ impl Reactor {
         if let Some(tx) = &self.communication_manager.drop_overlay_tx {
             tx.send(crate::actor::drop_overlay::Event::ConfigUpdated(config.clone()));
         }
+        // The space switch's timing lives inside Dock, in the scripting
+        // addition: a reload re-sends it, which is also how `sa load` hands a
+        // fresh payload rift's settings (SA-07, SA-09).
+        crate::sys::scripting_addition::apply_space_switch_animation(
+            &config.settings.space_switch_animation,
+        );
         if let Some(wm) = &self.communication_manager.wm_sender {
             wm.send(WmEvent::ConfigUpdated(config.clone()));
         }
