@@ -38,6 +38,7 @@ import argparse
 import copy
 import json
 import os
+import shutil
 import re
 import signal
 import subprocess
@@ -945,6 +946,13 @@ OUT_RE = re.compile(r'^Out \{"ms":(\d+)')
 EV_RE = re.compile(r'^Ev (\d+) (.{0,60})')
 
 
+# Where each run's dump is kept, per group, so a failing gesture's
+# recorder can be read after the run: the working dump is overwritten by
+# the next group's.
+FLIGHT_KEEP = "/tmp/drag-drop-flight-{}.txt"
+FLIGHT_GROUPS = []
+
+
 def flight(gestures):
     """The recorder's lines inside each gesture, from one dump taken after
     them. The ring's clock is milliseconds since rift started; the dump's
@@ -953,6 +961,11 @@ def flight(gestures):
     by line index: the ring wraps (docs/tracing.md)."""
     t_call = time.time()
     cli("execute", "trace", "dump", FLIGHT, timeout=90)
+    if FLIGHT_GROUPS:
+        try:
+            shutil.copy(FLIGHT, FLIGHT_KEEP.format("-".join(FLIGHT_GROUPS)))
+        except OSError:
+            pass
     try:
         fh = open(FLIGHT)
     except OSError:
@@ -2810,6 +2823,7 @@ def host_main(args, groups):
 
 
 def guest_main(args, groups):
+    FLIGHT_GROUPS[:] = groups
     result = record(groups)
     print(BEGIN)
     print(json.dumps(result, separators=(",", ":"), sort_keys=True))
