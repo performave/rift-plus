@@ -153,3 +153,70 @@ fn a_resize_keeps_one_write_in_flight_and_the_release_writes_the_end() {
         last[0]
     );
 }
+
+/// DR-16: a float flung past its fixed edge stops at the app's own minimum,
+/// and the next press is judged against the window as it now is. Pressed in
+/// the right half of what is left and dragged right, it grows from the right.
+///
+/// While rift drags a window it hears nothing back: the app's reports are
+/// silenced and the drag's writes are never read back. So where an app that
+/// refused part of the gesture left the window, only the window server knows.
+/// The pointer-resize harness's `fling-back` caught the merged build judging
+/// the next press against the frame from before the fling: the press fell in
+/// that frame's left half, the left edge followed the pointer, and the app,
+/// refusing to narrow, slid the whole window right.
+#[test]
+fn a_float_flung_to_its_minimum_grows_from_the_edge_under_the_next_press() {
+    const APP_MIN: f64 = 300.0;
+    let (mut apps, mut reactor, space, _screen, [left, _], [left_wsid, _]) = settled_pair();
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, left));
+    reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+    apps.simulate_until_quiet(&mut reactor);
+    let start = apps.windows[&left].frame;
+    assert!(start.size.width > APP_MIN + 200., "room to fling: {start:?}");
+    let press = |reactor: &mut Reactor, at: CGPoint| {
+        reactor.handle_event(Event::ModifierMouseDown {
+            button: MouseButton::Right,
+            point: at,
+            action: MouseDragAction::Resize,
+            window: Some(left_wsid),
+        });
+    };
+
+    // Flung left from the right half, well past the left edge. The app takes
+    // every write and stops at its minimum, and none of what it reports
+    // reaches rift. Nothing is pending at the release, as in the guest.
+    apps.windows.get_mut(&left).unwrap().min_width = Some(APP_MIN);
+    let at = CGPoint::new(start.origin.x + 0.75 * start.size.width, start.mid().y);
+    press(&mut reactor, at);
+    for step in 1..=6 {
+        let dx = -(start.size.width + 200.) * f64::from(step) / 6.;
+        drag_to(&mut reactor, CGPoint::new(at.x + dx, at.y));
+        let _silenced = apps.simulate_events();
+    }
+    let kept = apps.windows[&left].frame;
+    assert_eq!(
+        kept.size.width, APP_MIN,
+        "the app stopped at its minimum: {kept:?}"
+    );
+    crate::sys::window_server::set_live_frame_override(left_wsid, Some(kept));
+    reactor.transaction_manager.clear_target_for_window(left_wsid);
+    reactor.handle_event(Event::MouseUp(MouseButton::Right));
+    apps.simulate_until_quiet(&mut reactor);
+
+    // Straight back, pressed in the right half of the window as it now is.
+    let at = CGPoint::new(kept.origin.x + 0.75 * kept.size.width, kept.mid().y);
+    press(&mut reactor, at);
+    drag_to(&mut reactor, CGPoint::new(at.x + 400., at.y));
+    apps.simulate_until_quiet(&mut reactor);
+    reactor.handle_event(Event::MouseUp(MouseButton::Right));
+    apps.simulate_until_quiet(&mut reactor);
+    crate::sys::window_server::set_live_frame_override(left_wsid, None);
+
+    let back = apps.windows[&left].frame;
+    assert_eq!(back.origin.x, kept.origin.x, "the left edge stays put: {back:?}");
+    assert!(
+        (back.max().x - (kept.max().x + 400.)).abs() < 2.,
+        "the right edge follows the pointer: {back:?}"
+    );
+}

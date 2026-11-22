@@ -399,11 +399,28 @@ impl Reactor {
     /// between the two, or the window's own frame once nothing is pending
     /// (`573ea60`). Returns it.
     pub(super) fn note_rift_drag_left(&mut self, source: &DragSource) -> Option<CGRect> {
-        let window = self.state.windows.window(source.window);
-        let pending = window
-            .and_then(|w| w.info.sys_id)
+        let wsid = self.state.windows.window(source.window).and_then(|w| w.info.sys_id);
+        let pending = wsid
             .and_then(|wsid| self.transaction_manager.store.get(&wsid))
             .and_then(|record| record.target());
+        // With nothing pending the app has caught up, and where it left the
+        // window is the truth -- but not the model's frame, which still holds
+        // the one the drag began at: the app's reports are silenced while rift
+        // drags its window, and the drag's own writes are never read back
+        // (`write_interactive_frame`). An app that refused part of the gesture,
+        // held at its minimum size, left the window somewhere else, and the
+        // next press, measured from the old frame, took the wrong edge: a
+        // float flung down to its minimum and grabbed again in its right half
+        // grew from the left and slid the whole window over (pointer-resize's
+        // `fling-back`). So the window server is asked, and its answer is the
+        // window's frame from here on.
+        if pending.is_none()
+            && let Some(live) = wsid.and_then(crate::sys::window_server::live_window_frame)
+            && let Some(window) = self.state.windows.window_mut(source.window)
+        {
+            window.frame_monotonic = live;
+        }
+        let window = self.state.windows.window(source.window);
         let left_at = pending.or_else(|| window.map(|w| w.frame_monotonic));
         self.drag_manager.pointer_drags.left_at = Some((
             source.window,

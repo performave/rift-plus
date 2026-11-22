@@ -501,6 +501,21 @@ pub struct TestWindowState {
     pub last_sent_txid: TransactionId,
     pub animating: bool,
     pub frame: CGRect,
+    /// A width the app will not go below. A write asking for less is answered
+    /// with this width, keeping the window's left edge, as a real app's
+    /// minimum is (laggyapp's in the guest is 300).
+    pub min_width: Option<f64>,
+}
+
+impl TestWindowState {
+    fn apply(&mut self, frame: CGRect) {
+        self.frame = frame;
+        if let Some(min) = self.min_width
+            && self.frame.size.width < min
+        {
+            self.frame.size.width = min;
+        }
+    }
 }
 
 impl Apps {
@@ -670,7 +685,7 @@ impl Apps {
                         if mode == crate::actor::app::FrameMode::Position {
                             window.frame.origin = frame.origin;
                         } else {
-                            window.frame = frame;
+                            window.apply(frame);
                         }
                         if !window.animating && !old_frame.same_as(window.frame) {
                             events.push(Event::WindowFrameChanged(
@@ -698,7 +713,7 @@ impl Apps {
                         window.last_seen_txid = txid;
                         let old_frame = window.frame;
                         if set_size {
-                            window.frame = frame;
+                            window.apply(frame);
                         } else {
                             window.frame.origin = frame.origin;
                         }
