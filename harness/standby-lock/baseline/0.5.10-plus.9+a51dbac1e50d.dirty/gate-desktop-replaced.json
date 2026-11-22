@@ -1,0 +1,92 @@
+{
+  "act_failures": [],
+  "covers": [
+    "SP-03",
+    "SP-04",
+    "DC-51"
+  ],
+  "expect": "PASS",
+  "facts": {
+    "gate": {
+      "engaged": true,
+      "first_snapshot_after_unlock": {
+        "display_set_changed": false,
+        "remaps": true,
+        "screens": 2,
+        "topology_changed": false
+      },
+      "gated_refreshes_seen": true,
+      "released_at_unlock": true,
+      "released_early": false,
+      "screens_seen_while_locked": [],
+      "snapshots_while_locked": false
+    },
+    "record": {
+      "display_change_seen": false,
+      "display_set_change_seen": false,
+      "record_acts_present": [],
+      "remap_seen": true
+    },
+    "remap_at_unlock": true,
+    "replaced": true,
+    "topology_changed_at_unlock": false
+  },
+  "failures": [],
+  "geometry": {
+    "displays": [
+      {
+        "bounds": "2147x1168@0,0",
+        "id": 1,
+        "main": true
+      },
+      {
+        "bounds": "1920x1080@-1920,0",
+        "id": 27,
+        "main": false
+      }
+    ],
+    "dock": {
+      "autohide": "0",
+      "orientation": "left",
+      "tilesize": "36"
+    },
+    "visible_frames": [
+      {
+        "desktops": 6,
+        "name": "Apple Virtual",
+        "uuid": "53900107",
+        "visible_frame": [
+          0.0,
+          31.0,
+          2147.0,
+          1137.0
+        ]
+      },
+      {
+        "desktops": 1,
+        "name": "rift-vm-probe",
+        "uuid": "05645511",
+        "visible_frame": [
+          -1864.0,
+          31.0,
+          1864.0,
+          1049.0
+        ]
+      }
+    ]
+  },
+  "invalid": [],
+  "kind": "simulated-lock",
+  "notes": [],
+  "scenario": "gate-desktop-replaced",
+  "seconds": 102.3,
+  "steps": [
+    "  66.0s reset: rift restarted; fullscreen clear ok; re-tiled 2; only 2 tiled; relaunched the apps and tiled 6",
+    "  86.7s fixture: monitor 05645511 desktop 129 (stack) holds 2 tiled, built-in desktop 128 holds 4 tiled; front app com.apple.TextEdit",
+    "  87.0s lock (posted com.apple.screenIsLocked)",
+    "  89.0s replace",
+    "  92.8s desktop 129 replaced by 132; the monitor lists [132]",
+    "  95.8s unlock (posted com.apple.screenIsUnlocked)"
+  ],
+  "verdict": "PASS"
+}

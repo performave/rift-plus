@@ -1,0 +1,210 @@
+{
+  "case": "standby-unlocked",
+  "covers": [
+    "DC-51",
+    "DC-01"
+  ],
+  "description": "The monitor's standby with the session unlocked (display sleep with the screen lock delay longer than the test). Records whether this monitor's standby reads as a removal at all; if it does, the return must be whole, as for an unplug.",
+  "recording": "traces/standby-unlocked.trace",
+  "state_sidecar": "traces/standby-unlocked.state.json",
+  "points": [
+    {
+      "id": "before",
+      "precondition": true,
+      "source": "input",
+      "why": "both displays at the start",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "removed",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        3600000
+      ],
+      "optional": true,
+      "source": "input",
+      "why": "whether standby reads as a removal on this monitor (a note either way)",
+      "match": {
+        "line": "Act",
+        "kind": "display_reconfig",
+        "where": {
+          "detail.1": {
+            "&": 32
+          }
+        }
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last snapshot with both displays",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    }
+  ],
+  "forbid": [
+    {
+      "between": [
+        "before",
+        "settled"
+      ],
+      "precondition": true,
+      "why": "the session locked: that recording is lock-standby-633, not this case",
+      "match": {
+        "line": "Ev",
+        "event": "ApplicationGloballyActivated",
+        "where": {
+          "": {
+            "pid_of": "com.apple.loginwindow"
+          }
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "same_display_membership",
+      "from": "before",
+      "to": "settled",
+      "why": "every window on the same display afterwards"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "removals",
+      "between": [
+        "before",
+        "settled"
+      ],
+      "match": {
+        "line": "Act",
+        "kind": "display_reconfig",
+        "where": {
+          "detail.1": {
+            "&": 32
+          }
+        }
+      }
+    }
+  ],
+  "state": {
+    "judge": "return"
+  }
+}

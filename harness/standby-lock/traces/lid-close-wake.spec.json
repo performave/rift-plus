@@ -1,0 +1,196 @@
+{
+  "case": "lid-close-wake",
+  "covers": [
+    "DC-07",
+    "DC-15",
+    "DC-16",
+    "DC-52"
+  ],
+  "description": "Close the lid with the external attached, wait, open it. macOS reports a pseudo managed display (78D9F424-...) holding every desktop, display_set_changed stays false until the wake when the Mac sleeps, and desktops change display many times. Everything must be where it was. Either a sleeping lid close or clamshell mode counts; the notes say which.",
+  "recording": "traces/lid-close-wake.trace",
+  "state_sidecar": "traces/lid-close-wake.state.json",
+  "points": [
+    {
+      "id": "before",
+      "precondition": true,
+      "source": "input",
+      "why": "both displays at the start",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "woke",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "optional": true,
+      "source": "input",
+      "why": "a wake (absent when the Mac stayed awake in clamshell mode)",
+      "match": {
+        "line": "Ev",
+        "event": "SystemWoke"
+      }
+    },
+    {
+      "id": "settled",
+      "anchor": "before",
+      "within_ms": [
+        0,
+        null
+      ],
+      "occurrence": "last",
+      "precondition": true,
+      "source": "input",
+      "why": "both displays listed at the end of the recording",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "screens#": {
+            ">=": 2
+          }
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "lid_cycle",
+      "from": "before",
+      "to": "settled",
+      "precondition": true,
+      "why": "the lid closed and opened between the two: a wake, a lost screen or the pseudo display"
+    },
+    {
+      "type": "same_display_membership",
+      "from": "before",
+      "to": "settled",
+      "why": "every window shown on a display before the lid closed is shown there after"
+    }
+  ],
+  "observe": [
+    {
+      "id": "record_members",
+      "match": {
+        "line": "Act",
+        "kind": "record_members"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "settle",
+      "match": {
+        "line": "Act",
+        "kind": "settle"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "match": {
+        "line": "Act",
+        "kind": "reconcile"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "pass_done_back",
+      "match": {
+        "line": "Act",
+        "kind": "pass_done",
+        "where": {
+          "detail.0": "Back"
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_give_up",
+      "match": {
+        "line": "Act",
+        "kind": "record_give_up"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_revived",
+      "match": {
+        "line": "Act",
+        "kind": "record_revived"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "record_aftercare",
+      "match": {
+        "line": "Act",
+        "kind": "record_aftercare"
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "gated_refresh",
+      "match": {
+        "line": "Act",
+        "kind": "screen_refresh",
+        "where": {
+          "detail.0": "buffered",
+          "detail.2": true
+        }
+      },
+      "between": [
+        "before",
+        "settled"
+      ]
+    },
+    {
+      "id": "pseudo_display_reports",
+      "between": [
+        "before",
+        "settled"
+      ],
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "display_space_ids": {
+            "has_key": "78D9F424-D287-45B1-8F2A-89A48675ADA6"
+          }
+        }
+      }
+    }
+  ],
+  "state": {
+    "judge": "return"
+  }
+}

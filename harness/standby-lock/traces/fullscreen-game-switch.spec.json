@@ -1,0 +1,85 @@
+{
+  "case": "fullscreen-game-switch",
+  "covers": [
+    "SA-05",
+    "SP-13"
+  ],
+  "description": "Switch desktops by number with a game fullscreen (Roblox stalled the readback 35-50 ms). Every switch the scripting addition answered must land on the desktop asked for, with no swipes on top of it.",
+  "recording": "traces/fullscreen-game-switch.trace",
+  "state_sidecar": null,
+  "points": [
+    {
+      "id": "game",
+      "precondition": true,
+      "source": "input",
+      "why": "a fullscreen space exists",
+      "match": {
+        "line": "Ev",
+        "event": "SpaceStateChanged",
+        "where": {
+          "fullscreen_spaces#": {
+            ">=": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "first",
+      "anchor": "game",
+      "within_ms": [
+        0,
+        null
+      ],
+      "precondition": true,
+      "source": "input",
+      "why": "a switch through the addition",
+      "match": {
+        "line": [
+          "Sys",
+          "Act"
+        ],
+        "kind": "sa_focus_space"
+      }
+    },
+    {
+      "id": "last",
+      "anchor": "first",
+      "within_ms": [
+        0,
+        null
+      ],
+      "inclusive": true,
+      "occurrence": "last",
+      "source": "input",
+      "why": "the last one",
+      "match": {
+        "line": [
+          "Sys",
+          "Act"
+        ],
+        "kind": "sa_focus_space"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "switch_lands",
+      "from": "first",
+      "to": "last",
+      "within_ms": 1500,
+      "why": "each switch answered 1 is shown within 1.5 s"
+    }
+  ],
+  "observe": [
+    {
+      "id": "switches",
+      "match": {
+        "line": [
+          "Sys",
+          "Act"
+        ],
+        "kind": "sa_focus_space"
+      }
+    }
+  ]
+}

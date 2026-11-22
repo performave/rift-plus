@@ -1,0 +1,61 @@
+{
+  "display_sizes": [
+    "1920x1080",
+    "2147x1168"
+  ],
+  "geometry_at_start": {
+    "displays": [
+      {
+        "bounds": "2147x1168@0,0",
+        "id": 1,
+        "main": true
+      },
+      {
+        "bounds": "1920x1080@-1920,0",
+        "id": 21,
+        "main": false
+      }
+    ],
+    "dock": {
+      "autohide": "0",
+      "orientation": "left",
+      "tilesize": "36"
+    },
+    "visible_frames": [
+      {
+        "desktops": 3,
+        "name": "Apple Virtual",
+        "uuid": "53900107",
+        "visible_frame": [
+          0.0,
+          31.0,
+          2147.0,
+          1137.0
+        ]
+      },
+      {
+        "desktops": 1,
+        "name": "rift-vm-probe",
+        "uuid": "05645511",
+        "visible_frame": [
+          -1864.0,
+          31.0,
+          1864.0,
+          1049.0
+        ]
+      }
+    ]
+  },
+  "macos": "27.2",
+  "recorded_at": "2026-11-22T02:54:02-0800",
+  "recorded_at_unix": 1795344842,
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "scenarios": {
+    "gate-633": "PASS",
+    "gate-633-norestore": "FAIL",
+    "gate-desktop-replaced": "PASS",
+    "gate-give-up": "PASS",
+    "gate-quiet": "PASS"
+  },
+  "screen_lock": "screenLock is off"
+}

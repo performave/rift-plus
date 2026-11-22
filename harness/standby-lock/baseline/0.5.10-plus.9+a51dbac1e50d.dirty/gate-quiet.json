@@ -1,0 +1,95 @@
+{
+  "act_failures": [],
+  "covers": [
+    "DC-51"
+  ],
+  "expect": "PASS",
+  "facts": {
+    "desktops_renumbered": false,
+    "gate": {
+      "engaged": true,
+      "first_snapshot_after_unlock": {
+        "display_set_changed": false,
+        "remaps": false,
+        "screens": 2,
+        "topology_changed": false
+      },
+      "gated_refreshes_seen": false,
+      "released_at_unlock": true,
+      "released_early": false,
+      "screens_seen_while_locked": [],
+      "snapshots_while_locked": false
+    },
+    "record": {
+      "display_change_seen": false,
+      "display_set_change_seen": false,
+      "record_acts_present": [],
+      "remap_seen": false
+    },
+    "rift_display_counts_while_locked": [
+      2
+    ],
+    "window_server_display_counts_while_locked": [
+      2
+    ]
+  },
+  "failures": [],
+  "geometry": {
+    "displays": [
+      {
+        "bounds": "2147x1168@0,0",
+        "id": 1,
+        "main": true
+      },
+      {
+        "bounds": "1920x1080@-1920,0",
+        "id": 26,
+        "main": false
+      }
+    ],
+    "dock": {
+      "autohide": "0",
+      "orientation": "left",
+      "tilesize": "36"
+    },
+    "visible_frames": [
+      {
+        "desktops": 5,
+        "name": "Apple Virtual",
+        "uuid": "53900107",
+        "visible_frame": [
+          0.0,
+          31.0,
+          2147.0,
+          1137.0
+        ]
+      },
+      {
+        "desktops": 1,
+        "name": "rift-vm-probe",
+        "uuid": "05645511",
+        "visible_frame": [
+          -1864.0,
+          31.0,
+          1864.0,
+          1049.0
+        ]
+      }
+    ]
+  },
+  "invalid": [],
+  "kind": "simulated-lock",
+  "notes": [
+    "43 frame samples through the hold"
+  ],
+  "scenario": "gate-quiet",
+  "seconds": 111.2,
+  "steps": [
+    "  65.3s reset: rift restarted; fullscreen clear ok; re-tiled 2; only 2 tiled; relaunched the apps and tiled 6",
+    "  85.2s fixture: monitor 05645511 desktop 125 (stack) holds 2 tiled, built-in desktop 124 holds 4 tiled; front app com.apple.TextEdit",
+    "  85.4s lock (posted com.apple.screenIsLocked)",
+    " 105.5s locked, no display change: held 20s; (window server, rift) display counts [(2, 2)]",
+    " 105.5s unlock (posted com.apple.screenIsUnlocked)"
+  ],
+  "verdict": "PASS"
+}

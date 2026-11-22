@@ -1,0 +1,111 @@
+{
+  "act_failures": [
+    "the display record never recorded the departure (no Act record_members): nothing knew what the monitor took with it",
+    "no return pass after the monitor came back (no Act pass_done [\"Back\", n])"
+  ],
+  "covers": [
+    "DC-04"
+  ],
+  "expect": "FAIL",
+  "facts": {
+    "gate": {
+      "engaged": true,
+      "first_snapshot_after_unlock": {
+        "display_set_changed": false,
+        "remaps": false,
+        "screens": 2,
+        "topology_changed": false
+      },
+      "gated_refreshes_seen": true,
+      "released_at_unlock": true,
+      "released_early": false,
+      "screens_seen_while_locked": [
+        1,
+        2
+      ],
+      "snapshots_while_locked": true
+    },
+    "monitor_desktops_before": 1,
+    "new_desktop_id_at_return": true,
+    "old_desktop_kept_while_away": false,
+    "record": {
+      "display_change_seen": true,
+      "display_set_change_seen": true,
+      "record_acts_present": [
+        "litter_noted"
+      ],
+      "remap_seen": true
+    },
+    "return": {
+      "back_passes": 0,
+      "departure_recorded": false,
+      "gave_up": false,
+      "reconciled": false
+    }
+  },
+  "failures": [],
+  "geometry": {
+    "displays": [
+      {
+        "bounds": "2147x1168@0,0",
+        "id": 1,
+        "main": true
+      },
+      {
+        "bounds": "1920x1080@-1920,0",
+        "id": 24,
+        "main": false
+      }
+    ],
+    "dock": {
+      "autohide": "0",
+      "orientation": "left",
+      "tilesize": "36"
+    },
+    "visible_frames": [
+      {
+        "desktops": 4,
+        "name": "Apple Virtual",
+        "uuid": "53900107",
+        "visible_frame": [
+          0.0,
+          31.0,
+          2147.0,
+          1137.0
+        ]
+      },
+      {
+        "desktops": 1,
+        "name": "rift-vm-probe",
+        "uuid": "05645511",
+        "visible_frame": [
+          -1864.0,
+          31.0,
+          1864.0,
+          1049.0
+        ]
+      }
+    ]
+  },
+  "invalid": [],
+  "kind": "control",
+  "notes": [
+    "record: litter_noted",
+    "flight recorder kept at /Users/vm/rift-harness/traces/standby-lock-gate-633-norestore.trace"
+  ],
+  "scenario": "gate-633-norestore",
+  "seconds": 112.4,
+  "steps": [
+    "  65.7s reset: rift restarted; fullscreen clear ok; re-tiled 2; only 2 tiled; relaunched the apps and tiled 6",
+    "  85.3s fixture: monitor 05645511 desktop 118 (stack) holds 2 tiled, built-in desktop 117 holds 4 tiled; front app com.apple.TextEdit",
+    "  85.5s restore_display_layouts set False at runtime (config get says False)",
+    "  85.6s lock (posted com.apple.screenIsLocked)",
+    "  87.6s detach",
+    "  97.8s monitor away: held 10s; (window server, rift) display counts [(1, 1), (1, 2)]",
+    "  97.9s reattach (the same serial)",
+    "  99.7s monitor back on desktop(s) [121] (had [118])",
+    " 103.7s unlock (posted com.apple.screenIsUnlocked)",
+    " 112.3s restore_display_layouts set True at runtime (config get says True)"
+  ],
+  "verdict": "FAIL"
+}
