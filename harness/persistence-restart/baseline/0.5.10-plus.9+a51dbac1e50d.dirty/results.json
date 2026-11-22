@@ -1,0 +1,1293 @@
+{
+ "archive": {
+  "control": {
+   "after_replug": "restored",
+   "before": "bsp:horizontal(2,3)",
+   "departed_desktop_after_replug": [
+    "gone or back on the monitor"
+   ],
+   "record_acts": [
+    "pass_done:[\"Away\", 1]",
+    "pass_done:[\"Back\", 13]",
+    "record:[5, 3]",
+    "record_arrival:{\"skipped\": \"more than one display was already here\"}",
+    "record_members:{\"from_homes\": 0, \"listed\": 9, \"missing\": [], \"pre_churn\": true, \"recorded\": 5, "
+   ],
+   "windows_while_away": {
+    "2": "d1:12",
+    "3": "d1:12"
+   }
+  },
+  "desktops": [
+   [
+    "s1",
+    11
+   ],
+   [
+    "s2",
+    1
+   ],
+   "->",
+   [
+    "s1",
+    12
+   ],
+   [
+    "s2",
+    1
+   ]
+  ],
+  "restarted": {
+   "after_replug": "bsp:horizontal(2,3) [0.5, 0.5]",
+   "before": "traditional:horizontal(2,3)",
+   "departed_desktop_after_replug": [
+    "d1:12 (traditional, 0 of the windows)"
+   ],
+   "file_while_away": "traditional:prs-2.txt,prs-3.txt",
+   "record_acts": [
+    "record_arrival:{\"skipped\": \"more than one display was already here\"}"
+   ],
+   "restart": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "windows_listed_after_restart": [],
+   "windows_while_away": {
+    "2": "d1:12",
+    "3": "d1:12"
+   }
+  }
+ },
+ "autosave": {
+  "failed": false,
+  "intervals": [
+   60.0
+  ],
+  "never_shown": {
+   "in_file_not_listed": 8,
+   "listed": 13,
+   "listed_not_in_file": []
+  }
+ },
+ "cells": {
+  "ghost-relaunch": {
+   "file_at_stop": "latest",
+   "ghost": {
+    "empty_slot": false,
+    "order_kept": true,
+    "relaunched": true,
+    "shape_after": "horizontal(1,vertical(2,3))",
+    "tiled_after": [
+     "1",
+     "2",
+     "3"
+    ]
+   },
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 1,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "changed"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "0/0",
+    "floats": "0/0",
+    "missing": [
+     "4"
+    ],
+    "tiled": "3/4",
+    "tiled_frames": "2/4",
+    "tiled_frames_earlier": "2/4"
+   }
+  },
+  "kickstart-old": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "latest"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "kickstart-young": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "latest"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "mode-bsp": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "mode-floating": {
+   "file_at_stop": "latest",
+   "floating_mode": {
+    "setup": [
+     "create",
+     "workspaces",
+     "rule",
+     "move 1",
+     "move 2",
+     "switch",
+     "workspaces"
+    ],
+    "workspaces_after": [
+     [
+      0,
+      "bsp",
+      5,
+      [
+       "3",
+       "4",
+       "5",
+       "x",
+       "x"
+      ]
+     ],
+     [
+      1,
+      "floating",
+      2,
+      [
+       "1",
+       "2"
+      ]
+     ]
+    ],
+    "workspaces_final": [
+     [
+      0,
+      "bsp"
+     ]
+    ]
+   },
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "2/2",
+    "floats": "2/2",
+    "tiled": "2/2",
+    "tiled_frames": "2/2",
+    "tiled_frames_earlier": "2/2"
+   }
+  },
+  "mode-master_stack": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "mode-scrolling": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "3/3",
+    "floats": "3/3",
+    "tiled": "2/2",
+    "tiled_frames": "2/2",
+    "tiled_frames_earlier": "2/2"
+   }
+  },
+  "mode-stack": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "mode-traditional": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "never-shown": {
+   "never_shown": {
+    "after_two_restarts": "stack:vertical_stack()",
+    "before": "stack:vertical_stack()",
+    "file_after_a_restart_and_a_tick": "stack:",
+    "first_restart": {
+     "autosave_failed": false,
+     "ignored_after_discovery": 0,
+     "loaded": true,
+     "no_file": false,
+     "panicked": false,
+     "refused": false,
+     "schema_version": "3",
+     "stale": false
+    },
+    "second_restart": {
+     "autosave_failed": false,
+     "ignored_after_discovery": 0,
+     "loaded": true,
+     "no_file": false,
+     "panicked": false,
+     "refused": false,
+     "schema_version": "3",
+     "stale": false
+    },
+    "shown_again": true
+   }
+  },
+  "orphan-layout": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": false,
+    "no_file": false,
+    "panicked": false,
+    "refused": true,
+    "schema_version": null,
+    "stale": false
+   },
+   "orphan": {
+    "autosave_failed_after": false,
+    "autosave_ran": true,
+    "file_after_tick": "valid-looking"
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "s2": {
+    "mode": "stack->bsp",
+    "tree": "released"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "0/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "per-size": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "per_size": {
+    "A_after_visiting_B": "same shape, other ratios",
+    "A_at_end": "same shape, same ratios",
+    "A_kept_by_restart": "same shape, same ratios",
+    "B_differs_from_A": true,
+    "B_kept_by_restart": "same shape, same ratios",
+    "sizes_in_file": 2
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "0/0",
+    "floats": "0/0",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "renamed-space": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "renamed": {
+    "autosave_failed_after": false,
+    "file_lists_live_desktop": true,
+    "file_lists_old_id": false,
+    "save_after_start": "ok"
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "restart-schema-2": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "2",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "restart-schema-2-old": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "2",
+    "stale": true
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "saved_at_stop": true,
+   "started_with": "old file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "0/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "restart-schema-legacy-tags": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "0",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "restore-flag-old": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": null,
+   "started_with": "old file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "save_and_exit-old": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": true
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "saved_at_stop": true,
+   "started_with": "old file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "0/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "save_and_exit-young": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "latest"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "sigkill-old": {
+   "file_at_stop": "autosave",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": true
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "saved_at_stop": false,
+   "started_with": "old file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "0/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "sigkill-young": {
+   "file_at_stop": "autosave",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "earlier",
+    "tree": "kept",
+    "weights": "earlier"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "earlier",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": false,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "3/7",
+    "tiled_frames_earlier": "7/7"
+   }
+  },
+  "sigterm-old": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": true
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "released"
+   },
+   "saved_at_stop": true,
+   "started_with": "old file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "0/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "sigterm-young": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "latest"
+   },
+   "s2": {
+    "mode": "kept",
+    "selected": "latest",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "7/7",
+    "tiled_frames": "7/7",
+    "tiled_frames_earlier": "3/7"
+   }
+  },
+  "toggle-parked": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "parked": "rebuilt: horizontal(2,vertical(4,horizontal(3,1))) [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]",
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "traditional-stack": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 0,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "selected": "kept",
+    "tree": "kept",
+    "weights": "kept"
+   },
+   "s2": {
+    "mode": "kept",
+    "tree": "kept"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "1/1",
+    "floats": "1/1",
+    "tiled": "4/4",
+    "tiled_frames": "4/4",
+    "tiled_frames_earlier": "4/4"
+   }
+  },
+  "yesterday": {
+   "file_at_stop": "latest",
+   "log": {
+    "autosave_failed": false,
+    "ignored_after_discovery": 2,
+    "loaded": true,
+    "no_file": false,
+    "panicked": false,
+    "refused": false,
+    "schema_version": "3",
+    "stale": false
+   },
+   "s1": {
+    "mode": "kept",
+    "tree": "changed"
+   },
+   "s2": {
+    "mode": "bsp->stack",
+    "tree": "changed"
+   },
+   "saved_at_stop": true,
+   "started_with": "young file",
+   "windows": {
+    "float_frames": "5/8",
+    "floats": "1/8",
+    "tiled": "0/0",
+    "tiled_frames": "0/0",
+    "tiled_frames_earlier": "0/0"
+   },
+   "yesterday": {
+    "floats": true,
+    "s1": "restored",
+    "s2": "restored"
+   }
+  }
+ },
+ "failed_phases": [],
+ "load": {
+  "master-space": {
+   "change_took": true,
+   "reply": "\"Command executed successfully\"",
+   "restore_log": {
+    "windows_matched": "3",
+    "windows_unmatched": "0",
+    "workspaces_replaced": "1"
+   },
+   "result": "restored",
+   "windows_that_changed_desktop": []
+  },
+  "master-workspace": {
+   "change_took": true,
+   "reply": "\"Command executed successfully\"",
+   "restore_log": {
+    "windows_matched": "7",
+    "windows_unmatched": "0",
+    "workspaces_replaced": "1"
+   },
+   "result": "restored",
+   "windows_that_changed_desktop": []
+  },
+  "missing-path": {
+   "change_took": false,
+   "reply": "Error: could not load layout file at /Users/vm/rift-harness/hx-out/persistence-restart/base3/files/nothing-here.ron: No such file or directory (os error N)",
+   "restore_log": "(nothing logged)",
+   "result": "restored",
+   "windows_that_changed_desktop": []
+  },
+  "path-cross": {
+   "change_took": false,
+   "reply": "\"Command executed successfully\"",
+   "restore_log": {
+    "windows_matched": "0",
+    "windows_unmatched": "7",
+    "workspaces_replaced": "1"
+   },
+   "result": "other: bsp:horizontal(6,7)",
+   "windows_that_changed_desktop": [
+    "8"
+   ]
+  },
+  "path-space": {
+   "change_took": true,
+   "reply": "\"Command executed successfully\"",
+   "restore_log": {
+    "windows_matched": "3",
+    "windows_unmatched": "0",
+    "workspaces_replaced": "1"
+   },
+   "result": "restored",
+   "windows_that_changed_desktop": []
+  },
+  "path-workspace": {
+   "change_took": true,
+   "reply": "\"Command executed successfully\"",
+   "restore_log": {
+    "windows_matched": "7",
+    "windows_unmatched": "0",
+    "workspaces_replaced": "1"
+   },
+   "result": "restored",
+   "windows_that_changed_desktop": []
+  }
+ },
+ "meta": {
+  "config": {
+   "autosave_secs": 60,
+   "max_age_secs": 120,
+   "on_start": "true"
+  },
+  "displays": [
+   "1920x1080",
+   "2147x1168"
+  ],
+  "geometry": {
+   "dock": {
+    "autohide": "0 (default)",
+    "orientation": "left",
+    "tilesize": "36"
+   },
+   "visible": [
+    "Apple Virtual [0, 31, 2147, 1137]",
+    "rift-vm-probe [-1864, 31, 1864, 1049]"
+   ]
+  },
+  "phases": {
+   "archive": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 88.7
+   },
+   "files": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 141.5
+   },
+   "matrix-old": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 211.8
+   },
+   "matrix-young": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 176.1
+   },
+   "modes": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 246.4
+   },
+   "special-a": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 127.1
+   },
+   "special-b": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 86.1
+   },
+   "special-c": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 190.9
+   },
+   "validate": {
+    "context_changed": false,
+    "crashed": null,
+    "failed_run": null,
+    "panics": 0,
+    "seconds": 14.3
+   }
+  },
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "save": {
+  "bad_path": "\"Command executed successfully\"",
+  "master": "\"Command executed successfully\""
+ },
+ "validate": {
+  "derived/empty": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N: Expected opening `{`",
+   "valid": false
+  },
+  "derived/not-ron": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N: Expected opening `{`",
+   "valid": false
+  },
+  "derived/orphan-layout": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: invalid workspace layouts: layout state references missing workspace VirtualWorkspaceId(N)",
+   "valid": false
+  },
+  "derived/renamed-space": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-0": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-0-legacy-tags": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-1": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-2": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-3": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "derived/schema-4-future": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: layout schema version N is newer than supported version N",
+   "valid": false
+  },
+  "derived/truncated": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N: Expected option",
+   "valid": false
+  },
+  "fixtures/(missing file)": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: No such file or directory (os error N)",
+   "valid": false
+  },
+  "fixtures/empty": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N: Expected opening `{`",
+   "valid": false
+  },
+  "fixtures/not-ron": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N: Expected opening `{`",
+   "valid": false
+  },
+  "fixtures/orphan-layout": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: invalid workspace layouts: layout state references missing workspace VirtualWorkspaceId(N)",
+   "valid": false
+  },
+  "fixtures/renamed-space": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-0": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-0-legacy-tags": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-1": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-2": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-3": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/schema-4-future": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: layout schema version N is newer than supported version N",
+   "valid": false
+  },
+  "fixtures/state-archive-away": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-composite": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-ghost": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-mode-floating": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-mode-master_stack": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-mode-scrolling": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-mode-stack": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-mode-traditional": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-never-shown": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-per-size": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/state-traditional-stack": {
+   "message": "Master file is valid: $HOME/.rift/layout.ron",
+   "valid": true
+  },
+  "fixtures/truncated": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: N:N-N:N: Expected comma",
+   "valid": false
+  },
+  "missing": {
+   "message": "Could not load master file at $HOME/.rift/layout.ron: No such file or directory (os error N)",
+   "valid": false
+  }
+ }
+}
