@@ -113,6 +113,9 @@ From this fork:
 - **`rift execute config get` prints the key bindings as
   `binding_mode_specs`**, one list for each binding mode, where it printed a
   single `key_specs` list.
+- **`rift query windows` leaves out a window that is minimized, hidden or
+  in native fullscreen**, as upstream lists them: it is listed again once it
+  is back. 0.5.10-plus.9 listed every window of the workspace.
 
 - **Merged upstream through v0.8.6** (`f13c2513`), this fork's second sync.
   Upstream rebuilt the parts this fork had built on most, so the fork's
