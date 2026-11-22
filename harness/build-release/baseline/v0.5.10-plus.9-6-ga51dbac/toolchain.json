@@ -1,0 +1,37 @@
+{
+  "_host": "macOS 27.2.1 (26B131)",
+  "_installed_toolchains": [
+    "1.100.0-aarch64-apple-darwin",
+    "nightly-aarch64-apple-darwin",
+    "stable-aarch64-apple-darwin"
+  ],
+  "_rustup_default": "stable-aarch64-apple-darwin",
+  "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+  "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "developer_dir": "/Applications/Xcode.app/Contents/Developer",
+  "env": {},
+  "host_arch": "arm64",
+  "ld": "ld-27037.1",
+  "pins": {},
+  "rust_version": null,
+  "rustc": {
+    "commit": "e408947bf",
+    "host": "aarch64-apple-darwin",
+    "llvm": "21.1.8",
+    "release": "1.94.1"
+  },
+  "sdk_developer_dir": {
+    "path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "version": "27.0"
+  },
+  "sdk_xcrun": {
+    "path": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "version": "27.2"
+  },
+  "targets": [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin"
+  ],
+  "toolchain": "stable-aarch64-apple-darwin",
+  "xcode": "27.0 (27A266a)"
+}

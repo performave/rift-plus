@@ -1,0 +1,644 @@
+{
+  "assets": {
+    "release.yml": [
+      "rift-plus-universal-macos-${VERSION}.tar.gz"
+    ],
+    "tap.yml": [
+      "rift-plus-universal-macos-${VERSION}.tar.gz"
+    ]
+  },
+  "files": {
+    "release.yml": {
+      "actions": [
+        "actions/checkout@v7",
+        "apple-actions/import-codesign-certs@v7.0.0",
+        "dtolnay/rust-toolchain@stable",
+        "softprops/action-gh-release@v3"
+      ],
+      "cargo": [
+        "cargo build --release --locked --bins --target aarch64-apple-darwin",
+        "cargo build --release --locked --bins --target x86_64-apple-darwin"
+      ],
+      "duplicate_keys": [],
+      "name": "release",
+      "parse_error": null,
+      "permissions": {
+        "contents": "write"
+      },
+      "pushes": {
+        "commits": false,
+        "tags": false
+      },
+      "repositories": [],
+      "runs_on": {
+        "release": "macos-26"
+      },
+      "secrets": [
+        "APPLE_API_ISSUER",
+        "APPLE_API_KEY",
+        "APPLE_API_PRIVATE_KEY",
+        "APPLE_CERTIFICATE",
+        "APPLE_CERTIFICATE_PASSWORD",
+        "APPLE_SIGNING_IDENTITY"
+      ],
+      "sha256": "f63ab9aa541a7a73c9f3c9e6340bfe8e76478797ab216020bef2f3d84a1df55a",
+      "triggers": {
+        "push": {
+          "tags": [
+            "v*"
+          ]
+        },
+        "workflow_dispatch": {
+          "inputs": [
+            "tag"
+          ]
+        }
+      },
+      "vars": [
+        "MACOS_SIGNING"
+      ]
+    },
+    "tag.yml": {
+      "actions": [
+        "actions/checkout@v4"
+      ],
+      "cargo": [],
+      "duplicate_keys": [],
+      "name": "Tag Rift version",
+      "parse_error": null,
+      "permissions": {
+        "contents": "write"
+      },
+      "pushes": {
+        "commits": true,
+        "tags": true
+      },
+      "repositories": [],
+      "runs_on": {
+        "tag": "ubuntu-latest"
+      },
+      "secrets": [],
+      "sha256": "70333ac2c5ea558048965ea1a6fe94c94856731e8427aa0dbbecc75696c677bf",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "Cargo.toml"
+          ]
+        }
+      },
+      "vars": []
+    },
+    "tap.yml": {
+      "actions": [],
+      "cargo": [],
+      "duplicate_keys": [],
+      "name": "tap",
+      "parse_error": null,
+      "permissions": {
+        "contents": "read"
+      },
+      "pushes": {
+        "commits": true,
+        "tags": false
+      },
+      "repositories": [
+        "performave/homebrew-tap (env:TAP_REPO)"
+      ],
+      "runs_on": {
+        "bump": "ubuntu-latest"
+      },
+      "secrets": [
+        "HOMEBREW_TAP_TOKEN"
+      ],
+      "sha256": "12f435c2f4c295c4d1867accb480649da0f497d9f463cc07eef356ba23f221b2",
+      "triggers": {
+        "release": {
+          "types": [
+            "published"
+          ]
+        },
+        "workflow_dispatch": {
+          "inputs": [
+            "tag"
+          ]
+        }
+      },
+      "vars": []
+    },
+    "test.yml": {
+      "actions": [
+        "Swatinem/rust-cache@v2",
+        "actions/checkout@v7",
+        "dtolnay/rust-toolchain@nightly",
+        "dtolnay/rust-toolchain@stable"
+      ],
+      "cargo": [
+        "cargo check --locked --all-targets",
+        "cargo test --locked"
+      ],
+      "duplicate_keys": [],
+      "name": "test",
+      "parse_error": null,
+      "permissions": {
+        "contents": "read"
+      },
+      "pushes": {
+        "commits": false,
+        "tags": false
+      },
+      "repositories": [
+        "acsandmann/rift (url)"
+      ],
+      "runs_on": {
+        "format": "macos-26",
+        "test": "macos-26"
+      },
+      "secrets": [],
+      "sha256": "95ba6b18da5d8e4938aaa5bd745c9e7dc00f928607daf1aee1a9de0c75810883",
+      "triggers": {
+        "pull_request": {},
+        "push": {
+          "branches": [
+            "**"
+          ]
+        },
+        "workflow_dispatch": {}
+      },
+      "vars": []
+    }
+  },
+  "github_other": {
+    "ISSUE_TEMPLATE/bug_report.yml": "98ae516fbc0486e4aec114cfd067e350d5dc27b28b55394c51c51d13ea434eda",
+    "ISSUE_TEMPLATE/config.yml": "5f9ab6f2917f4cb0a07c66a816ad8d431cbf75909477569191d7a25abd818749",
+    "ISSUE_TEMPLATE/feature_request.yml": "430633cdbf976c0a14f1d18c520dafaf5de76b348b7ac59b18626767852d6cf6",
+    "funding.yml": "6900ce9a9148a39c918029be99c2d98a9c508b7c7a6631e5ca672c5272906309",
+    "pull_request_template.md": "e637875749e74139885945e10e63634049ff780ff25a9ba87a6e9a4cafa90cfa"
+  },
+  "hazards": [
+    {
+      "detail": "creates and pushes a tag on a push to main that changes Cargo.toml",
+      "file": "tag.yml",
+      "kind": "auto-tag"
+    }
+  ],
+  "release": {
+    "archive_members": [
+      "rift",
+      "rift-cli",
+      "rift.default.toml"
+    ],
+    "codesign_lines": [
+      "codesign --force --options runtime \"${sign[@]}\" \"dist/${bin}\"",
+      "codesign --verify --strict --verbose=2 \"dist/${bin}\"",
+      "codesign -dvv \"dist/${bin}\""
+    ],
+    "decision_table": {
+      "adhoc/no-secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "none"
+          },
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "none"
+          }
+        ]
+      },
+      "adhoc/secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "none"
+          },
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "none"
+          }
+        ]
+      },
+      "bogus/no-secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "failed at 'Choose signing mode': ::error::MACOS_SIGNING is 'bogus'; expected adhoc, signed or notarized (docs/ci-setup.md)",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode"
+        ],
+        "secrets_read": [],
+        "signed": []
+      },
+      "bogus/secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "failed at 'Choose signing mode': ::error::MACOS_SIGNING is 'bogus'; expected adhoc, signed or notarized (docs/ci-setup.md)",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode"
+        ],
+        "secrets_read": [],
+        "signed": []
+      },
+      "notarized/no-secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "failed at 'Codesign (hardened runtime)': ::error::MACOS_SIGNING=notarized needs the APPLE_SIGNING_IDENTITY secret (docs/ci-setup.md)",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Import Apple signing certificate",
+          "Build (universal)",
+          "Codesign (hardened runtime)"
+        ],
+        "secrets_read": [
+          "APPLE_CERTIFICATE",
+          "APPLE_CERTIFICATE_PASSWORD",
+          "APPLE_SIGNING_IDENTITY"
+        ],
+        "signed": []
+      },
+      "notarized/secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": true,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Import Apple signing certificate",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Prepare App Store Connect API key",
+          "Notarize",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [
+          "APPLE_API_ISSUER",
+          "APPLE_API_KEY",
+          "APPLE_API_PRIVATE_KEY",
+          "APPLE_CERTIFICATE",
+          "APPLE_CERTIFICATE_PASSWORD",
+          "APPLE_SIGNING_IDENTITY"
+        ],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "secret:APPLE_SIGNING_IDENTITY",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "secure"
+          },
+          {
+            "identifier": null,
+            "identity": "secret:APPLE_SIGNING_IDENTITY",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "secure"
+          }
+        ]
+      },
+      "signed/no-secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "failed at 'Codesign (hardened runtime)': ::error::MACOS_SIGNING=signed needs the APPLE_SIGNING_IDENTITY secret (docs/ci-setup.md)",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Import Apple signing certificate",
+          "Build (universal)",
+          "Codesign (hardened runtime)"
+        ],
+        "secrets_read": [
+          "APPLE_CERTIFICATE",
+          "APPLE_CERTIFICATE_PASSWORD",
+          "APPLE_SIGNING_IDENTITY"
+        ],
+        "signed": []
+      },
+      "signed/secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Import Apple signing certificate",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [
+          "APPLE_CERTIFICATE",
+          "APPLE_CERTIFICATE_PASSWORD",
+          "APPLE_SIGNING_IDENTITY"
+        ],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "secret:APPLE_SIGNING_IDENTITY",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "secure"
+          },
+          {
+            "identifier": null,
+            "identity": "secret:APPLE_SIGNING_IDENTITY",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "secure"
+          }
+        ]
+      },
+      "unset/no-secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "none"
+          },
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "none"
+          }
+        ]
+      },
+      "unset/secrets": {
+        "condition_secret_reads": [],
+        "emulated": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Codesign (hardened runtime)",
+          "Extract release notes from the changelog",
+          "Summary"
+        ],
+        "not_emulated": [],
+        "notarized": false,
+        "outcome": "ok",
+        "ran": [
+          "Validate the tag is semver",
+          "Choose signing mode",
+          "Checkout",
+          "Verify tag matches root package version",
+          "Check project metadata matches the tag",
+          "Install Rust + targets",
+          "Build (universal)",
+          "Codesign (hardened runtime)",
+          "Assemble archive",
+          "Extract release notes from the changelog",
+          "Create draft GitHub Release",
+          "Summary"
+        ],
+        "secrets_read": [],
+        "signed": [
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift",
+            "timestamp": "none"
+          },
+          {
+            "identifier": null,
+            "identity": "adhoc",
+            "runtime": true,
+            "target": "dist/rift-cli",
+            "timestamp": "none"
+          }
+        ]
+      }
+    },
+    "developer_dir": null,
+    "draft": true,
+    "hardened_runtime": true,
+    "identifier_override": [],
+    "mode_from_vars": true,
+    "modes_accepted": [
+      "adhoc",
+      "notarized",
+      "signed"
+    ],
+    "notes_from_changelog": true,
+    "runs_on": {
+      "release": "macos-26"
+    },
+    "signing_steps": {
+      "Choose signing mode": {
+        "env": {
+          "MODE": "${{ vars.MACOS_SIGNING || 'adhoc' }}"
+        },
+        "if": null,
+        "run": "set -euo pipefail\ncase \"$MODE\" in\n  adhoc|signed|notarized) ;;\n  *)\n    echo \"::error::MACOS_SIGNING is '$MODE'; expected adhoc, signed or notarized (docs/ci-setup.md)\"\n    exit 1\n    ;;\nesac\necho \"mode=${MODE}\" >> \"$GITHUB_OUTPUT\"\necho \"Signing mode: ${MODE}\"\n",
+        "sha256": "0ce309c7508a50ff9494a1c1d67915843e564afe7e7fb062d84dd06340c8d9ab",
+        "uses": null
+      },
+      "Codesign (hardened runtime)": {
+        "env": {
+          "APPLE_SIGNING_IDENTITY": "${{ steps.signing.outputs.mode != 'adhoc' && secrets.APPLE_SIGNING_IDENTITY || '' }}",
+          "MODE": "${{ steps.signing.outputs.mode }}"
+        },
+        "if": null,
+        "run": "set -euo pipefail\nif [ \"$MODE\" = adhoc ]; then\n  sign=(--sign - --timestamp=none)\nelif [ -n \"$APPLE_SIGNING_IDENTITY\" ]; then\n  sign=(--sign \"$APPLE_SIGNING_IDENTITY\" --timestamp)\nelse\n  echo \"::error::MACOS_SIGNING=${MODE} needs the APPLE_SIGNING_IDENTITY secret (docs/ci-setup.md)\"\n  exit 1\nfi\nfor bin in rift rift-cli; do\n  codesign --force --options runtime \"${sign[@]}\" \"dist/${bin}\"\n  codesign --verify --strict --verbose=2 \"dist/${bin}\"\n  codesign -dvv \"dist/${bin}\"\ndone\n",
+        "sha256": "1e739b6a0137eb1c519da5ab55a726d5bb8034fa5ed9e37e2d992b14ac5a034c",
+        "uses": null
+      },
+      "Import Apple signing certificate": {
+        "env": null,
+        "if": "steps.signing.outputs.mode != 'adhoc'",
+        "run": null,
+        "sha256": "cf4f2b47cae4113717a50f0d06433ca0ab4be5e50d917d410c1aee1513d295ee",
+        "uses": "apple-actions/import-codesign-certs@v7.0.0"
+      },
+      "Notarize": {
+        "env": {
+          "APPLE_API_ISSUER": "${{ secrets.APPLE_API_ISSUER }}",
+          "APPLE_API_KEY": "${{ secrets.APPLE_API_KEY }}"
+        },
+        "if": "steps.signing.outputs.mode == 'notarized'",
+        "run": "set -euo pipefail\n# notarytool needs a zip/pkg/dmg; bare Mach-O files cannot be\n# submitted directly. Both binaries go up in one submission.\nditto -c -k --keepParent dist \"$RUNNER_TEMP/rift-notarize.zip\"\n\nxcrun notarytool submit \"$RUNNER_TEMP/rift-notarize.zip\" \\\n  --key \"$APPLE_API_KEY_PATH\" \\\n  --key-id \"$APPLE_API_KEY\" \\\n  --issuer \"$APPLE_API_ISSUER\" \\\n  --wait\n# A standalone CLI binary cannot be stapled; Gatekeeper checks the\n# notarization ticket online on first run, which is sufficient.\n",
+        "sha256": "abc8bb5d6bf9bb341bd24977b31648d730d3df323fce60f825b5bed46c05761e",
+        "uses": null
+      }
+    },
+    "stripped": false,
+    "targets": [
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin"
+    ],
+    "universal": true,
+    "workflow": "release.yml"
+  },
+  "release_workflow": "release.yml"
+}

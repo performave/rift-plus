@@ -1,0 +1,54 @@
+{
+  "also": {
+    "1.100.0": {
+      "errors": [],
+      "installed": true,
+      "ok": true,
+      "rustc": "1.100.0",
+      "warning_kinds": {
+        "deprecated": 2
+      },
+      "warning_list": [
+        "deprecated src/sys/screen.rs: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`",
+        "deprecated src/sys/screen.rs: use of deprecated constant `std::f64::NEG_INFINITY`: replaced by the `NEG_INFINITY` associated constant on `f64`"
+      ],
+      "warnings_unique": 2
+    }
+  },
+  "check": {
+    "cargo_warnings": [],
+    "ok": true,
+    "warning_kinds": {},
+    "warning_list": [],
+    "warnings": 0,
+    "warnings_unique": 0
+  },
+  "osax_unit_test": {
+    "name": "sys::osax::tests::version_matches_the_payload_header",
+    "ok": true,
+    "ran": 1
+  },
+  "release_fast": {
+    "cargo_warnings": [],
+    "executables": [
+      "rift",
+      "rift-cli"
+    ],
+    "ok": true,
+    "out_dir_found": true,
+    "warning_kinds": {},
+    "warning_list": [],
+    "warnings": 0,
+    "warnings_unique": 0
+  },
+  "rustc": "1.94.1",
+  "toolchain": "stable-aarch64-apple-darwin",
+  "x86_64": {
+    "cargo_warnings": [],
+    "ok": true,
+    "warning_kinds": {},
+    "warning_list": [],
+    "warnings": 0,
+    "warnings_unique": 0
+  }
+}

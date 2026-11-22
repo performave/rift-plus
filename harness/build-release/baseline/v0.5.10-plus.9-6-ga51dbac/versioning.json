@@ -1,0 +1,117 @@
+{
+  "_describe": "v0.5.10-plus.9-6-ga51dbac",
+  "_version_state": {
+    "commit12": "a51dbac1e50d",
+    "dirty": false,
+    "dirty_files": [],
+    "expected": "0.5.10-plus.9+a51dbac1e50d",
+    "tagged": false
+  },
+  "cargo_version": "0.5.10-plus.9",
+  "cargo_version_awk": "0.5.10-plus.9",
+  "changelog": {
+    "first_section": "Unreleased",
+    "grep_finds_section": true,
+    "notes": {
+      "lines": 65,
+      "sha256": "801991733634a577ed0fd81ee1bcdd3c8e5146596935db6dc369871bb242456b"
+    },
+    "section": {
+      "date": "2026-11-12"
+    },
+    "subsections": [
+      "Added",
+      "Changed",
+      "Declined from upstream",
+      "Deprecated",
+      "Fixed"
+    ],
+    "versions": [
+      "0.5.10-plus.9",
+      "0.5.10-plus.8",
+      "0.5.10-plus.7",
+      "0.5.10-plus.6",
+      "0.5.10-plus.5"
+    ]
+  },
+  "fork_suffix": {
+    "base": "0.5.10",
+    "n": 9
+  },
+  "lock_version": "0.5.10-plus.9",
+  "profiles": {
+    "dev": {
+      "codegen-units": "16",
+      "debug": "1",
+      "debug-assertions": "true",
+      "incremental": "true",
+      "opt-level": "0",
+      "overflow-checks": "true",
+      "panic": "unwind",
+      "split-debuginfo": "packed"
+    },
+    "profiling": {
+      "inherits": "release",
+      "strip": "false"
+    },
+    "release": {
+      "codegen-units": "1",
+      "debug": "1",
+      "incremental": "false",
+      "lto": "thin",
+      "opt-level": "3",
+      "panic": "unwind",
+      "strip": "true"
+    },
+    "release-fast": {
+      "codegen-units": "16",
+      "incremental": "true",
+      "inherits": "release",
+      "lto": "off",
+      "opt-level": "2",
+      "strip": "false"
+    }
+  },
+  "release_agreement": [
+    {
+      "message": "'0.5.10-plus.9' is semver",
+      "ok": true,
+      "step": "tag"
+    },
+    {
+      "message": "Cargo.toml version 0.5.10-plus.9",
+      "ok": true,
+      "step": "Cargo.toml (awk)"
+    },
+    {
+      "message": "Cargo.toml says 0.5.10-plus.9, tag says 0.5.10-plus.9",
+      "ok": true,
+      "step": "Cargo.toml (sed)"
+    },
+    {
+      "message": "Cargo.lock says 0.5.10-plus.9, tag says 0.5.10-plus.9",
+      "ok": true,
+      "step": "Cargo.lock"
+    },
+    {
+      "message": "'## [0.5.10-plus.9]' found",
+      "ok": true,
+      "step": "CHANGELOG.md"
+    }
+  ],
+  "semver": true,
+  "semver_grammar": {
+    "justfile": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+    "release_yml": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+  },
+  "state": "released",
+  "tag": {
+    "_commits_since": 6,
+    "ancestor_of_head": true,
+    "annotated": true,
+    "exists": true,
+    "name": "v0.5.10-plus.9",
+    "version_at_tag": "0.5.10-plus.9"
+  },
+  "upstream_base": "0.5.10"
+}

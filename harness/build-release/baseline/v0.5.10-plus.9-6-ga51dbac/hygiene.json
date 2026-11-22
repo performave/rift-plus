@@ -1,0 +1,64 @@
+{
+  "broken_links": [],
+  "cherry_pick_trailers": {
+    "justfile": false,
+    "test.yml": false
+  },
+  "docs": [
+    "docs/ci-setup.md",
+    "docs/development.md",
+    "docs/display-churn.md",
+    "docs/external-docks.md",
+    "docs/known-issues.md",
+    "docs/performance.md",
+    "docs/regression-catalogue.md",
+    "docs/releasing.md",
+    "docs/scripting-addition.md",
+    "docs/tracing.md",
+    "docs/upstream-sync.md",
+    "docs/vm-harness.md"
+  ],
+  "fmt_invocations": {
+    ".github/workflows/test.yml": [
+      "rustfmt +nightly --edition 2024 --unstable-features --skip-children --check"
+    ],
+    "justfile": [
+      "rustfmt +nightly --edition 2024 --unstable-features --skip-children",
+      "rustfmt +nightly --edition 2024 --unstable-features --skip-children --check"
+    ]
+  },
+  "license_yabai": {
+    "mit": true,
+    "present": true,
+    "sha256": "2dd345192ecb21c6b42fd2cec29b6dd9bbc27688f37c9c3c20bd63ba216f8938"
+  },
+  "orphan_docs": [],
+  "readme": {
+    "bytes": 5178,
+    "install_line": true,
+    "lines": 101,
+    "links": [
+      "#rift",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "docs/ci-setup.md",
+      "docs/development.md",
+      "docs/external-docks.md",
+      "docs/known-issues.md",
+      "docs/releasing.md",
+      "docs/scripting-addition.md",
+      "manifesto.md"
+    ]
+  },
+  "rustfmt_toml_sha256": "44eb24876b2135e67a9ac5430e2989d97f8c1fa4782c04dba13336557b9d449e",
+  "upstream_subtraction": {
+    "justfile": {
+      "no_merges": true,
+      "not_upstream": true
+    },
+    "test.yml": {
+      "no_merges": true,
+      "not_upstream": true
+    }
+  }
+}

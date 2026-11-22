@@ -1,0 +1,80 @@
+{
+  "_identity_from_env": false,
+  "bundle_identifier": "com.performave.rift-plus",
+  "certificate": {
+    "not_after": "2027-11-02",
+    "team": "S27FPHRRM2"
+  },
+  "embedded_plist_source": "concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/assets/Info.plist\")",
+  "identity": "Apple Development: eric.wang401@gmail.com (2RTC9978WY)",
+  "info_plist_placeholders": [],
+  "just_dev": {
+    "authority": [
+      "Apple Development: eric.wang401@gmail.com (2RTC9978WY)",
+      "Apple Worldwide Developer Relations Certification Authority",
+      "Apple Root CA"
+    ],
+    "flags": [],
+    "identifier": "com.performave.rift-plus",
+    "ok": true,
+    "requirement": "identifier \"com.performave.rift-plus\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: eric.wang401@gmail.com (2RTC9978WY)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */",
+    "team": "S27FPHRRM2",
+    "verifies": true
+  },
+  "justfile_identity": "Apple Development: eric.wang401@gmail.com (2RTC9978WY)",
+  "justfile_install": {
+    "dev_profile": "release-fast",
+    "renames_into_place": true,
+    "restarts_loaded_agent": true,
+    "stages_service_copy": true
+  },
+  "justfile_signing": [
+    "codesign --force --sign \"{{identity}}\" \"$prefix/$bin\""
+  ],
+  "keychain": {
+    "identity_present": true,
+    "identity_sha1": "07C997CAA899382C7911A85ADBDF4A296DED0AC9",
+    "listed": true
+  },
+  "linker_signature": {
+    "adhoc": true,
+    "authority": [],
+    "flags": [
+      "adhoc",
+      "linker-signed"
+    ],
+    "runtime": false,
+    "signed": true,
+    "team": null
+  },
+  "release_shape": {
+    "_version_line": "rift 0.5.10-plus.9+a51dbac1e50d",
+    "authority": [
+      "Apple Development: eric.wang401@gmail.com (2RTC9978WY)",
+      "Apple Worldwide Developer Relations Certification Authority",
+      "Apple Root CA"
+    ],
+    "flags": [
+      "runtime"
+    ],
+    "identifier": "com.performave.rift-plus",
+    "launches": true,
+    "ok": true,
+    "requirement": "identifier \"com.performave.rift-plus\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: eric.wang401@gmail.com (2RTC9978WY)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */",
+    "team": "S27FPHRRM2",
+    "verifies": true
+  },
+  "rift_cli": {
+    "authority": [
+      "Apple Development: eric.wang401@gmail.com (2RTC9978WY)",
+      "Apple Worldwide Developer Relations Certification Authority",
+      "Apple Root CA"
+    ],
+    "flags": [],
+    "identifier": "rift-cli",
+    "ok": true,
+    "requirement": "identifier \"rift-cli\" and anchor apple generic and certificate leaf[subject.CN] = \"Apple Development: eric.wang401@gmail.com (2RTC9978WY)\" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */",
+    "team": "S27FPHRRM2",
+    "verifies": true
+  }
+}

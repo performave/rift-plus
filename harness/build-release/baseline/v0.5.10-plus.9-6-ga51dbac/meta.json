@@ -1,0 +1,20 @@
+{
+  "commit": "a51dbac1e50d368c3b81eb2430ab23930336a6d5",
+  "commit_time": "2026-11-22T01:16:18-08:00",
+  "describe": "v0.5.10-plus.9-6-ga51dbac",
+  "format": 1,
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d",
+  "sections": [
+    "binaries",
+    "build",
+    "hygiene",
+    "osax",
+    "signing",
+    "toolchain",
+    "versioning",
+    "workflows"
+  ],
+  "static": false,
+  "toolchain": "rustc 1.94.1 [stable-aarch64-apple-darwin], Xcode 27.0 (27A266a), ld-27037.1, SDK 27.0 (Xcode) / 27.2 (xcrun)",
+  "worktree": true
+}
