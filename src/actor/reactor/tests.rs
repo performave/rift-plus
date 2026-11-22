@@ -919,6 +919,27 @@ fn turning_focus_follows_mouse_on_at_runtime_reaches_the_input_tap() {
     );
 }
 
+/// A desktop dragged to another place in Mission Control changes nothing but
+/// the order, and the snapshot that reports it is otherwise a command-space
+/// update. The new order is kept all the same (SP-07).
+#[test]
+fn a_reordered_desktop_reaches_the_displays_query() {
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    let (a, b, c) = (SpaceId::new(1), SpaceId::new(2), SpaceId::new(3));
+    let report = |reactor: &mut Reactor, order: Vec<SpaceId>| {
+        reactor.handle_event(space_state_event_with(vec![screen], vec![Some(a)], |snapshot| {
+            snapshot.display_space_ids.insert("test-display-0".into(), vec![a, b, c]);
+            snapshot.display_space_order.insert("test-display-0".into(), order);
+            snapshot.membership_complete = true;
+        }));
+    };
+    report(&mut reactor, vec![a, b, c]);
+    assert_eq!(reactor.query_displays()[0].space_ids, vec![1, 2, 3]);
+    report(&mut reactor, vec![a, c, b]);
+    assert_eq!(reactor.query_displays()[0].space_ids, vec![1, 3, 2]);
+}
+
 #[test]
 fn gesture_routes_exclude_disabled_displays_and_clear_when_all_are_disabled() {
     let mut reactor = test_reactor();

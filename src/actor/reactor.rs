@@ -3922,6 +3922,10 @@ impl Reactor {
         if command_space_only_update {
             self.space_state.menu_bar_space = menu_bar_space;
             self.space_state.command_space = command_space;
+            // The same desktops, perhaps in a new order: a desktop dragged in
+            // Mission Control changes nothing else, and `query displays` and
+            // `space switch-to N` go by this order (SP-07).
+            self.space_state.display_space_order = display_space_order;
             self.advance_workspace_transfers(changes);
             changes.refresh_menu = true;
             return;
