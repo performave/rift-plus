@@ -51,6 +51,12 @@ In the guest, `--baseline` prints the recording between
 directory; the host side also keeps the last recording in `.last/` (not
 committed).
 
+`--fresh-rift` restarts the guest's rift (the same binary, through
+`launchctl kickstart -k gui/<uid>/rift-harness`) before each group, so the
+workspace store starts empty. The `workspaces` group needs it from its second
+run in one rift process onwards; see `ws.fixture.order` below. It restarts the
+one rift the guest shares, so the lead decides when to use it.
+
 Exit status: 0 clean; 1 a guarded behaviour failed, or `--check` found a
 regression; 2 could not measure (one display, no scripting addition, a display
 set other than the baseline's, a measurement missing); 3 the guest could not be
@@ -151,15 +157,25 @@ rift knows, which the merge's global catalogue will change outright.
 
 The baseline in `baseline/0.5.10-plus.9+a51dbac1e50d.dirty/` holds the
 `workspaces` run of 05:46 and the `spaces` run of 05:48 (host time,
-2026-11-22), each its own locked run. Added to the harness after them, and so
-not in it yet: the four `ws.rules.*.tiled-when-shown` / `.on-screen-when-shown`
-guards, the 5 s settle after a config reload, and the check that ws-home is
-still the command desktop before every workspace command. The next
-`--baseline` (one locked run) records them; until then `--check` lists the
-four as new.
+2026-11-22), each its own locked run. Later workspaces runs found the reload
+reordering described below, which broke the harness's assumption that index 0
+is the desktop's own workspace. The group now goes by the order it finds and
+judges the name rule by name. What those runs added is not in the baseline
+yet:
+- the `ws.fixture.order` and `ws.fixture.active-kept-its-place` guards;
+- the four `ws.rules.*.tiled-when-shown` / `.on-screen-when-shown` guards;
+- the 5 s settle after a reload;
+- the check that ws-home is still the command desktop before every workspace
+  command.
 
-It was recorded with these guards failing. `--check` reports them as STILL FAILING, not as
-regressions; each is a finding about the current build, not the harness.
+On the pre-merge build they cannot be recorded cleanly (the reorder below
+cascades even after a restart), so `--check` lists them as new until a
+baseline is recorded on a build where the reorder no longer happens.
+
+These guards fail on the current build; those marked as not yet in the
+baseline were seen in later runs. `--check` reports a guard that failed in the
+baseline as STILL FAILING, not as a regression. Each is a finding about the
+current build, not the harness.
 
 - **`toggle-activated.land-off.tile-key-refused`** (SP-11). With the other
   display's desktop still managed, the tile key on a deactivated desktop
@@ -176,19 +192,51 @@ regressions; each is a finding about the current build, not the harness.
   A floating window parked with its workspace stays parked when the workspace
   comes back: still at the corner, one pixel on screen. The tiled windows
   beside it come back exactly.
+- **`ws.fixture.order`, `ws.fixture.active-kept-its-place`** (not yet in the
+  baseline). A config reload re-sorts every desktop's workspaces by their
+  slotmap keys (`update_settings`, `workspaces.sort_unstable()`). Once rift
+  has destroyed workspaces, a reload's new workspaces take reused keys
+  (`VirtualWorkspaceId(49v7)`: slot 49, seventh use). Such a key can sort
+  first, so the config's names land on other indices (seen:
+  `1, sw-four, sw-three, sw-two`) and the desktop's own active workspace moves
+  off index 0 (seen at index 2). Those workspaces also come up with no layout
+  ("No active layout for workspace ... not added to tree"). A window opened on
+  one joins no tree and is parked for good at the next switch. The group's own
+  prune destroys about fifty workspaces, so this looked deterministic: the
+  first workspaces run in a rift process was clean and the second cascaded.
+  A restart does not cure it, though. The 09:41 run (host time) restarted
+  rift with `--fresh-rift` first and the reload still put the order at
+  `sw-four, sw-three, sw-two, 1`, with 21 guards failing in the cascade; the
+  restart restores the workspace store from `layout.ron`, keys and all. So on
+  a guest that has been through earlier runs this group cannot record a clean
+  baseline on the pre-merge build, and the 05:46 recording stays the
+  baseline. `--fresh-rift` is kept: on the merged build, whose workspace
+  store is upstream's, it gives each run the same start.
+- **`ws.rules.*.tiled-when-shown`, `.on-screen-when-shown`** (not yet in the
+  baseline). A window an app
+  rule files onto a workspace that has never been laid out joins no tree (rift
+  logs "No active layout for workspace ... not added to tree"). It stays
+  parked even after that workspace is shown, though its rule says
+  `floating = false`. Filed onto a workspace that had been laid out, it tiles.
 - **`ws.destroy.window-on-screen`** (SP-14). `workspace destroy` hands the
   window to the left-hand neighbour and activates it, as guaranteed, but the
   window stays parked off screen, already resized to its new slot.
 - **Dock crashes** (not a guard of this harness; the scripting-addition
-  harness's area). In both spaces runs, the first desktop create or destroy
-  about two seconds after a config hot reload crashed Dock (SIGSEGV reading
-  0x38 in Dock's `addSpace`, then in its `removeSpace`, called from the
-  addition's blocks; reports `Dock-2026-11-22-063311.ips` and
-  `-084933.ips` in the guest's `~/Library/Logs/DiagnosticReports/`). rift's
-  supervisor reloads the addition each time. The run then lost that one
-  command (`create.for-moves.*` in the first run, `destroy.pointer-on-B.target`
-  in the second); the harness now waits 5 s after every reload and 2.5 s after
-  every destroy.
+  harness's area). In all three spaces runs, Dock crashed at the same point:
+  the first desktop create or destroy after the `space_target = "focus"` block
+  (a create and a destroy on display A under that overlay, then the overlay
+  reverted). SIGSEGV reading 0x38 in Dock's `addSpace` (first run) and
+  `removeSpace` (second and third), called from the addition's blocks. The
+  reports are `Dock-2026-11-22-063311.ips`, `-084933.ips`, `-120603.ips` and
+  `-120706.ips` in the guest's `~/Library/Logs/DiagnosticReports/`. A 5 s
+  settle after the reload did not stop it, so it is the sequence, not the
+  reload's timing. rift's supervisor reloads the addition each time. The
+  command lost is `destroy.pointer-on-B.target` (in the first run,
+  `create.for-moves.*`). Each recording counts the crash reports written
+  during it (`dock.crash-reports-during-run`). The cleanup asks again once the
+  addition is back, and goes by the pointer alone once the run has seen a
+  space command follow the pointer. Without that, the third run left its
+  desktop on the second display, and it had to be destroyed by hand.
 
 Recorded as traits, for the merge to be compared on: `space switch-to` past
 the last desktop answers success while `space move-window` past it fails with

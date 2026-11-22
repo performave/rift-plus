@@ -1,0 +1,6 @@
+{
+  "doc": "The same display key inside an inline table. A key that shares its line with others cannot be cut, so the parse fails and the hot reload is refused.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "floating": false, "display": 2}],
+  "expect": "refused",
+  "toggle": []
+}

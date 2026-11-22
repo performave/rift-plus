@@ -1,0 +1,17 @@
+{
+ "display_set": {
+  "count": 2,
+  "main": [
+   2147,
+   1168
+  ],
+  "others": [
+   [
+    1920,
+    1080
+   ]
+  ]
+ },
+ "schema": 1,
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}

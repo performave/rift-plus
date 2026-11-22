@@ -1,0 +1,45 @@
+{
+  "doc": "Cells whose outcome differs between runs of the same build, with why. compare() reports a change in one of these fields as a REVIEW marked as known to vary, never a REGRESSION. Each entry was seen to flip between recordings of one build on one guest; add one only with that evidence.",
+  "cells": [
+    {
+      "cell": "alpha_child:child",
+      "fields": [
+        "seen",
+        "ax",
+        "admitted",
+        "state",
+        "toggle",
+        "display"
+      ],
+      "why": "a window attached with addChildWindow:ordered: is admitted when rift reads it before the window server reports its parent (is_root true), and turned away when it reads it after; the helper attaches it before showing it and the race remains"
+    },
+    {
+      "cell": "alpha_child:child_parent",
+      "fields": [
+        "toggle"
+      ],
+      "why": "with the child admitted, a toggle on the parent can land on the child instead (focus credited to the window in front), so it follows the child's race"
+    },
+    {
+      "cell": "alpha:stationary",
+      "fields": [
+        "toggle"
+      ],
+      "why": "rift admits a stationary window but can never focus it, through its own focus command or when its app fronts it, so Alt+Shift+T acts on whatever rift last focused, and what that is depends on timing (seen T/T! then T/F! under none)"
+    },
+    {
+      "cell": "alpha:transient",
+      "fields": [
+        "toggle"
+      ],
+      "why": "the same as stationary: admitted, never focusable, so the toggle lands where rift's focus happens to be"
+    },
+    {
+      "cell": "alpha:second_display",
+      "fields": [
+        "display"
+      ],
+      "why": "opened in the middle of the virtual display, it was listed under the virtual display's desktop in one recording and under the main display's in another, and in every fixture of the baseline (21 of 21); the cell now records the window server's bounds too, to tell macOS moving it from rift filing it under the wrong desktop"
+    }
+  ]
+}

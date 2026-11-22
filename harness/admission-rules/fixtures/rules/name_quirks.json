@@ -1,0 +1,8 @@
+{
+  "doc": "app_name matches as a case-insensitive substring in either direction: a rule naming AdmitAlphaXL matches the app AdmitAlpha, and betA matches AdmitBeta.",
+  "app_rules": [
+    {"app_name": "AdmitAlphaXL", "floating": false},
+    {"app_name": "betA", "floating": false}
+  ],
+  "toggle": ["alpha:std", "beta:std", "plain:std"]
+}

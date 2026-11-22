@@ -1,0 +1,7643 @@
+{
+ "admitapp_sha256": "0f34496b33e2a90f6374a764f09a645126269de3eca41deaecf2bb20f021a6f8",
+ "config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b",
+ "display_names": [
+  "Apple Virtual",
+  "rift-vm-probe"
+ ],
+ "displays": [
+  [
+   -1864,
+   31,
+   1864,
+   1049
+  ],
+  [
+   0,
+   31,
+   2147,
+   1137
+  ]
+ ],
+ "elapsed_s": 170.4,
+ "environment": {
+  "display_names": [
+   "Apple Virtual",
+   "rift-vm-probe"
+  ],
+  "displays": [
+   [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   [
+    0,
+    31,
+    2147,
+    1137
+   ]
+  ],
+  "dock": {
+   "autohide": false,
+   "orientation": "left",
+   "tilesize": 36
+  },
+  "screens": [
+   {
+    "display_id": 1,
+    "frame": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "main": true,
+    "name": "Apple Virtual",
+    "visible_frame": [
+     0,
+     30,
+     2147,
+     1138
+    ]
+   },
+   {
+    "display_id": 114,
+    "frame": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "main": false,
+    "name": "rift-vm-probe",
+    "visible_frame": [
+     -1864,
+     30,
+     1864,
+     1050
+    ]
+   }
+  ]
+ },
+ "failures": [],
+ "fixtures": {
+  "app_name": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "toggle": {
+      "after": "absent",
+      "attempted": true,
+      "before": "absent",
+      "exit": 0,
+      "front_pid_matches": true,
+      "others_changed": [
+       {
+        "now": "floating",
+        "own": true,
+        "restored": true,
+        "was": "tiled",
+        "wsid": 15890
+       }
+      ]
+     },
+     "wsid": 15901
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15903
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15905
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15902
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15904
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15891
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15889
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15894
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15896
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15897
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15890
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15895
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15892
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15909
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15910
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15899
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15888
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15898
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15908
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15906
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15907
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15900
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15893
+    },
+    "alpha_child:child": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 15930,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15931
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15930
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15940
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 15911,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 15912
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15911
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15943
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15941
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15942
+    }
+   },
+   "doc": "An app_name rule above the catch-all tiles AdmitAlpha's windows on arrival; Beta and the bare binary still float.",
+   "elapsed_s": 19.9,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.42,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "bundle_id": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "toggle": {
+      "after": "absent",
+      "attempted": true,
+      "before": "absent",
+      "exit": 0,
+      "front_pid_matches": true,
+      "others_changed": [
+       {
+        "now": "floating",
+        "own": true,
+        "restored": false,
+        "was": "tiled",
+        "wsid": 15972
+       }
+      ]
+     },
+     "wsid": 15974
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15976
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15978
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15975
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15977
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15964
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15962
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15967
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15969
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15970
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15963
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15968
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15965
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15982
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15983
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15972
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15961
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15971
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15981
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15979
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15980
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15973
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 15966
+    },
+    "alpha_child:child": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16003,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16004
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16003
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16013
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 15990,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 15993
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 15990
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16015
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16014
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16024
+    }
+   },
+   "doc": "The same by bundle id, as the developer's Beeper/Discord/Messages rules are written.",
+   "elapsed_s": 23.8,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.4,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "dup_matcher_field": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16486
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16488
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16490
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16487
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16489
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16476
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16474
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16479
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16481
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16482
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16475
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16480
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16477
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16494
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16495
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16484
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16473
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16483
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16493
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16491
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16492
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16485
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16478
+    },
+    "alpha_child:child": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16515,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": false,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16516
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16515
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16525
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16504,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16505
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16504
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16527
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16526
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16535
+    }
+   },
+   "doc": "Two rules sharing app_name, one narrowed by a title: they are not duplicates, the narrower wins where both match, so Alpha's \"Float\" window floats and its others tile.",
+   "elapsed_s": 17.3,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.74,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "floating_true": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16047
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16049
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16051
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16048
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16050
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16037
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16035
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16040
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16042
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16043
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16036
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16041
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16038
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16055
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16056
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16045
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16034
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16044
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16054
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16052
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16053
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16046
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16039
+    },
+    "alpha_child:child": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16075,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": false,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16076
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16075
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16085
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16057,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16065
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16057
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16087
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16086
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16088
+    }
+   },
+   "doc": "floating = true by bundle id with no catch-all: Alpha floats, everything else tiles on arrival.",
+   "elapsed_s": 17.0,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.82,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "name_quirks": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16413
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16415
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16418
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16414
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16416
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16403
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16401
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16406
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16408
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16409
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16402
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16407
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16404
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16423
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16424
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16411
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16400
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16410
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16422
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16419
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16420
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16412
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16405
+    },
+    "alpha_child:child": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16434,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16442
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16434
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16452
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16417,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16421
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16417
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16455
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16453
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16454
+    }
+   },
+   "doc": "app_name matches as a case-insensitive substring in either direction: a rule naming AdmitAlphaXL matches the app AdmitAlpha, and betA matches AdmitBeta.",
+   "elapsed_s": 17.3,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.74,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "only_first": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16266
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16268
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16270
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16267
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16269
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16256
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16254
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16259
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16261
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16262
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16255
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16260
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16257
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16274
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16275
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16264
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16253
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16263
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16273
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16271
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16272
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16265
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16258
+    },
+    "alpha_child:child": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16295,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16296
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16295
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16305
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16278,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16285
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16278
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16307
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16306
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16316
+    }
+   },
+   "doc": "only_first_window, as the developer's Outlook and Zen rules: the rule applies only while the app has no tiled window anywhere, so one Alpha window tiles and the rest fall through to the catch-all and float. Every process of Alpha is its own app to rift (the check is per pid).",
+   "elapsed_s": 18.2,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.79,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "shared": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16340
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16342
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16344
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16341
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16343
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16330
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16328
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16333
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16335
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16336
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16329
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16334
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16331
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16348
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16349
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16338
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16327
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16337
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16347
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16345
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16346
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16339
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16332
+    },
+    "alpha_child:child": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16368,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": false,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16369
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16368
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16379
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16358,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16359
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16358
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16381
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16380
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16390
+    }
+   },
+   "doc": "Rules for different apps sharing a matcher, the shape that once made the developer's whole config invalid: Alpha and Beta rules both naming AXWindow, above the catch-all naming it too. Two matchers beat one, so Alpha tiles and Beta floats.",
+   "elapsed_s": 18.4,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.67,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "title": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16120
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16123
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16125
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16121
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16124
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16110
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16108
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16113
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16115
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16116
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16109
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16114
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16111
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16130
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16131
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16118
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16107
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16117
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16129
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16127
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16128
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16119
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16112
+    },
+    "alpha_child:child": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16143,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": false,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16149
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16143
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16158
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16122,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16126
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16122
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16160
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16159
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16169
+    }
+   },
+   "doc": "title_regex and title_substring rules above the catch-all. Rules are applied at discovery, and with reapply_app_rules_on_title_change off (the developer's setting) a window renamed afterwards keeps what it got.",
+   "elapsed_s": 20.8,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.85,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "title_reapply": {
+   "cells": {
+    "alpha:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16195
+    },
+    "alpha:ax_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16198
+    },
+    "alpha:ax_layout_area": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXLayoutArea/AXFloatingWindow",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16201
+    },
+    "alpha:ax_system_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16197
+    },
+    "alpha:ax_unknown": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16200
+    },
+    "alpha:borderless": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXUnknown",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 0,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16183
+    },
+    "alpha:fixed": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 7,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16181
+    },
+    "alpha:hud": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 8211,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16186
+    },
+    "alpha:level_floating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16188
+    },
+    "alpha:level_status": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 25,
+      "level": 25,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16189
+    },
+    "alpha:min_size": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "min_size": null,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16182
+    },
+    "alpha:nonactivating": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXSystemDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 139,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16187
+    },
+    "alpha:plain_panel": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 11,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16184
+    },
+    "alpha:retitle": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 16212
+    },
+    "alpha:second_display": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16214
+    },
+    "alpha:stationary": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 16,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16192
+    },
+    "alpha:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16180
+    },
+    "alpha:sticky": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 1,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16191
+    },
+    "alpha:title_float": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16209
+    },
+    "alpha:title_regex": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16204
+    },
+    "alpha:title_substr": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "tiled",
+     "wsid": 16207
+    },
+    "alpha:transient": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 8,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16194
+    },
+    "alpha:utility": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXFloatingWindow",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": 3,
+      "level": 3,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 19,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16185
+    },
+    "alpha_child:child": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": null,
+     "helper": {
+      "behavior": 64,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16196,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": false,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16199
+    },
+    "alpha_child:child_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16196
+    },
+    "alpha_modal:modal": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitPanel",
+      "is_sheet": false,
+      "layer": null,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 3,
+      "visible": false
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16223
+    },
+    "alpha_sheet:sheet": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": null,
+     "display": null,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": true,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": 16190,
+      "style": 79,
+      "visible": true
+     },
+     "is_root": null,
+     "seen": false,
+     "state": "absent",
+     "wsid": 16193
+    },
+    "alpha_sheet:sheet_parent": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-alpha",
+      "name": "AdmitAlpha",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16190
+    },
+    "beta:ax_dialog": {
+     "admitted": false,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXDialog",
+     "display": null,
+     "fidelity": true,
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "absent",
+     "wsid": 16225
+    },
+    "beta:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": "com.performave.rift-harness.admit-beta",
+      "name": "AdmitBeta",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16224
+    },
+    "plain:std": {
+     "admitted": true,
+     "app": {
+      "bundle_id": null,
+      "name": "admitapp",
+      "policy": "regular"
+     },
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "behavior": 0,
+      "class": "AdmitWindow",
+      "is_sheet": false,
+      "layer": 0,
+      "level": 0,
+      "on_active_space": true,
+      "parent_wsid": null,
+      "style": 15,
+      "visible": true
+     },
+     "is_root": true,
+     "seen": true,
+     "state": "floating",
+     "wsid": 16226
+    }
+   },
+   "doc": "The title rules with reapply_app_rules_on_title_change = true: the renamed window is judged again.",
+   "elapsed_s": 16.8,
+   "foreign_changed": [],
+   "helpers_gone": true,
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "own_windows_after_toggles": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.03,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  }
+ },
+ "foreign_changed": [],
+ "group": "rules",
+ "rift_pid": 18135,
+ "rift_pid_at_end": 18135,
+ "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "schema": 1,
+ "started": "2026-11-22 11:54:49"
+}

@@ -1,0 +1,354 @@
+{
+  "doc": "The helper processes every fixture launches, and the windows each one opens. A process names an app from run.py's APPS (which bundle it runs from, so which app_id and app_name rules can see it) and an activation policy. Titles get the run's nonce appended, so a window never matches a layout.ron entry from an earlier run. Frames are [x, y, w, h] from the top-left of the main display's visible frame, as measured at the start of each run; without one, run.py lays windows out in a grid there.",
+  "processes": {
+    "alpha": {
+      "app": "alpha",
+      "doc": "One window per characteristic, all in one regular app, so every rule aimed at the app sees all of them at once.",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Admit std",
+          "doc": "titled, closable, resizable, miniaturizable NSWindow at the normal level: the shape every rule is written for"
+        },
+        {
+          "tag": "fixed",
+          "title": "Admit fixed",
+          "style": [
+            "titled",
+            "closable",
+            "miniaturizable"
+          ],
+          "doc": "not resizable, as Calculator is"
+        },
+        {
+          "tag": "min_size",
+          "title": "Admit min size",
+          "min_size": [
+            900,
+            600
+          ],
+          "frame": [
+            600,
+            300,
+            900,
+            600
+          ],
+          "doc": "declares a 900x600 content minimum"
+        },
+        {
+          "tag": "borderless",
+          "title": "Admit borderless",
+          "style": [
+            "borderless"
+          ]
+        },
+        {
+          "tag": "plain_panel",
+          "title": "Admit plain panel",
+          "class": "panel",
+          "style": [
+            "titled",
+            "closable",
+            "resizable"
+          ],
+          "doc": "an ordinary NSPanel"
+        },
+        {
+          "tag": "utility",
+          "title": "Admit utility",
+          "class": "panel",
+          "style": [
+            "titled",
+            "closable",
+            "utility"
+          ]
+        },
+        {
+          "tag": "hud",
+          "title": "Admit hud",
+          "class": "panel",
+          "style": [
+            "titled",
+            "closable",
+            "utility",
+            "hud"
+          ]
+        },
+        {
+          "tag": "nonactivating",
+          "title": "Admit nonactivating",
+          "class": "panel",
+          "style": [
+            "titled",
+            "closable",
+            "resizable",
+            "nonactivating"
+          ]
+        },
+        {
+          "tag": "level_floating",
+          "title": "Admit floating level",
+          "level": "floating"
+        },
+        {
+          "tag": "level_status",
+          "title": "Admit status level",
+          "level": "status"
+        },
+        {
+          "tag": "sticky",
+          "title": "Admit sticky",
+          "behavior": [
+            "canJoinAllSpaces"
+          ]
+        },
+        {
+          "tag": "stationary",
+          "title": "Admit stationary",
+          "behavior": [
+            "stationary"
+          ]
+        },
+        {
+          "tag": "transient",
+          "title": "Admit transient",
+          "behavior": [
+            "transient"
+          ]
+        },
+        {
+          "tag": "ax_dialog",
+          "title": "Admit ax dialog",
+          "subrole": "AXDialog",
+          "doc": "Lightroom Classic's document window: a root AXWindow whose subrole is AXDialog"
+        },
+        {
+          "tag": "ax_system_dialog",
+          "title": "Admit ax system dialog",
+          "subrole": "AXSystemDialog"
+        },
+        {
+          "tag": "ax_floating",
+          "title": "Admit ax floating",
+          "subrole": "AXFloatingWindow"
+        },
+        {
+          "tag": "ax_unknown",
+          "title": "Admit ax unknown",
+          "subrole": "AXUnknown",
+          "doc": "what Lightroom's panels report, though they are also not root"
+        },
+        {
+          "tag": "ax_layout_area",
+          "title": "Admit ax layout area",
+          "role": "AXLayoutArea",
+          "subrole": "AXFloatingWindow",
+          "doc": "Premiere Pro's document window: not an AXWindow at all"
+        },
+        {
+          "tag": "title_regex",
+          "title": "AdmitTile regex",
+          "doc": "matched by the title fixtures' ^AdmitTile"
+        },
+        {
+          "tag": "title_substr",
+          "title": "Admit SubstrTile",
+          "doc": "matched by the title fixtures' substring, case-insensitively"
+        },
+        {
+          "tag": "title_float",
+          "title": "Admit Float",
+          "doc": "matched by dup_matcher_field's app_name + title_regex rule"
+        },
+        {
+          "tag": "retitle",
+          "title": "Admit plain",
+          "retitle": {
+            "delay": 2.5,
+            "title": "AdmitTile retitled"
+          },
+          "doc": "named after discovery, so whether a title rule reaches it depends on reapply_app_rules_on_title_change"
+        },
+        {
+          "tag": "second_display",
+          "title": "Admit second display",
+          "frame": "second_display",
+          "doc": "opened in the middle of whichever display is not the main one"
+        }
+      ]
+    },
+    "alpha_sheet": {
+      "app": "alpha",
+      "doc": "A sheet on its parent, in its own process: a sheet keeps its parent from taking focus commands the way the others do.",
+      "windows": [
+        {
+          "tag": "sheet_parent",
+          "title": "Admit sheet parent",
+          "frame": [
+            1200,
+            640,
+            600,
+            420
+          ]
+        },
+        {
+          "tag": "sheet",
+          "title": "Admit sheet",
+          "parent": "sheet_parent",
+          "attach": "sheet",
+          "frame": [
+            1200,
+            640,
+            360,
+            200
+          ]
+        }
+      ]
+    },
+    "alpha_child": {
+      "app": "alpha",
+      "doc": "A child window (addChildWindow:ordered:) on its parent, in its own process so focus credited to a parent cannot land on the sheet's.",
+      "windows": [
+        {
+          "tag": "child_parent",
+          "title": "Admit child parent",
+          "frame": [
+            1200,
+            120,
+            600,
+            420
+          ]
+        },
+        {
+          "tag": "child",
+          "title": "Admit child window",
+          "parent": "child_parent",
+          "attach": "child",
+          "frame": [
+            1500,
+            180,
+            360,
+            240
+          ],
+          "doc": "attached before it is shown, so it has a window-server parent from the start"
+        }
+      ]
+    },
+    "alpha_modal": {
+      "app": "alpha",
+      "doc": "An app-modal panel, in its own process because a modal session keeps every other window of the app from becoming key.",
+      "windows": [
+        {
+          "tag": "modal",
+          "title": "Admit modal panel",
+          "class": "panel",
+          "style": [
+            "titled",
+            "closable"
+          ],
+          "modal": true,
+          "frame": [
+            900,
+            500,
+            420,
+            240
+          ]
+        }
+      ]
+    },
+    "beta": {
+      "app": "beta",
+      "doc": "A second app, for rules that must tell two apps apart.",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Beta std"
+        },
+        {
+          "tag": "ax_dialog",
+          "title": "Beta ax dialog",
+          "subrole": "AXDialog"
+        }
+      ]
+    },
+    "plain": {
+      "app": "plain",
+      "doc": "The bare binary: no bundle, so no bundle id, and named after its executable.",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Plain std"
+        }
+      ]
+    },
+    "javalike": {
+      "app": "javalike",
+      "doc": "Shaped like a Java (install4j) app's main window: a large root AXWindow with subrole AXDialog, from a bundle whose id and path upstream v0.8.6 special-cases (is_ibkr_desktop_dialog).",
+      "windows": [
+        {
+          "tag": "main",
+          "title": "IBKR-shaped main",
+          "subrole": "AXDialog",
+          "frame": [
+            300,
+            120,
+            1400,
+            900
+          ]
+        }
+      ]
+    },
+    "accessory": {
+      "app": "gamma",
+      "policy": "accessory",
+      "doc": "An accessory app: in the Dock nowhere, active when asked.",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Gamma accessory"
+        }
+      ]
+    },
+    "prohibited": {
+      "app": "gamma",
+      "policy": "prohibited",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Gamma prohibited"
+        }
+      ]
+    },
+    "prohibited_then_regular": {
+      "app": "gamma",
+      "policy": "prohibited",
+      "policy_after": {
+        "delay": 2.0,
+        "policy": "regular",
+        "activate": true
+      },
+      "doc": "Shows its window first and turns regular two seconds later, the way an app that finishes launching late does.",
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Gamma late regular"
+        }
+      ]
+    },
+    "accessory_then_regular": {
+      "app": "gamma",
+      "policy": "accessory",
+      "policy_after": {
+        "delay": 2.0,
+        "policy": "regular",
+        "activate": true
+      },
+      "windows": [
+        {
+          "tag": "std",
+          "title": "Gamma accessory then regular"
+        }
+      ]
+    }
+  }
+}

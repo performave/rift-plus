@@ -1,0 +1,5 @@
+{
+  "doc": "manage = false for Alpha, as the developer's CleanShot rule: rift ignores the app outright and Alt+Shift+T cannot reach it.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "manage": false}],
+  "toggle": ["alpha:std", "alpha:ax_dialog", "beta:std"]
+}

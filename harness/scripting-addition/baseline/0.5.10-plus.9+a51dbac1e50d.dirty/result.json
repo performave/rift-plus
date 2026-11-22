@@ -1,0 +1,3282 @@
+{
+ "canary": {
+  "shown_at_start": 681,
+  "wrong_flag_failed": true,
+  "wrong_landing_failed": true
+ },
+ "context": {
+  "display_signature": "2147x1168@0,0* 1920x1080@-1920,0",
+  "displays": [
+   {
+    "bounds": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "main": true,
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   {
+    "bounds": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "main": false,
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  ],
+  "dock": {
+   "display": "05645511-F9A9-402D-AA2B-77241C4739C5",
+   "display_bounds": [
+    -1920,
+    0,
+    1920,
+    1080
+   ],
+   "prefs": {
+    "autohide": null,
+    "largesize": "78",
+    "magnification": "1",
+    "orientation": "left",
+    "tilesize": "36"
+   },
+   "window": [
+    -1920,
+    0,
+    1920,
+    1080
+   ]
+  },
+  "visible_frames": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": {
+    "origin": {
+     "x": -1864.0,
+     "y": 31.0
+    },
+    "size": {
+     "height": 1049.0,
+     "width": 1864.0
+    }
+   },
+   "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008": {
+    "origin": {
+     "x": 0.0,
+     "y": 31.0
+    },
+    "size": {
+     "height": 1137.0,
+     "width": 2147.0
+    }
+   }
+  }
+ },
+ "desktop_move": {
+  "checks": [
+   {
+    "detail": "order [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+    "name": "SPACE_CREATE puts the new desktop last on its display",
+    "ok": true
+   },
+   {
+    "detail": "[681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], want [681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+    "name": "window server order after moving a desktop behind the first",
+    "ok": true
+   },
+   {
+    "detail": "[681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], want [681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+    "name": "Dock's \u2303\u2192 order after moving a desktop behind the first",
+    "ok": true
+   },
+   {
+    "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+    "name": "window server order after moving it back",
+    "ok": true
+   },
+   {
+    "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+    "name": "Dock's \u2303\u2192 order after moving it back",
+    "ok": true
+   },
+   {
+    "detail": "[{'uuid': 'FC9FF05D-4DB3-4562-BEF0-1CED58EC9008', 'spaces': [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], 'current': 681}, {'uuid': '05645511-F9A9-402D-AA2B-77241C4739C5', 'spaces': [682, 1359], 'current': 682}]",
+    "name": "the window server puts a moved desktop on the other display",
+    "ok": true
+   },
+   {
+    "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+    "name": "the moved desktop is gone from its own display",
+    "ok": true
+   },
+   {
+    "detail": "shows 1359",
+    "name": "Dock finds the moved desktop on the other display and shows it",
+    "ok": true
+   },
+   {
+    "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+    "name": "a desktop moved back lands in its old place",
+    "ok": true
+   },
+   {
+    "detail": "shows 1359",
+    "name": "Dock finds it back on its own display",
+    "ok": true
+   },
+   {
+    "detail": "05645511-F9A9-402D-AA2B-77241C4739C5 shows 1359",
+    "name": "a desktop moved with focus is on the other display and shown there",
+    "ok": true
+   },
+   {
+    "detail": "shows 681",
+    "name": "its old display still shows one of its own desktops",
+    "ok": true
+   },
+   {
+    "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+    "name": "back in place after a move with focus",
+    "ok": true
+   },
+   {
+    "detail": "was 36329, now 36329",
+    "name": "Dock never restarted",
+    "ok": true
+   }
+  ],
+  "created": {
+   "after": 4,
+   "of": 17,
+   "position": 16
+  },
+  "dock_walk": "available",
+  "dock_walk_seen": [
+   681,
+   8,
+   9,
+   10,
+   11,
+   56,
+   332,
+   497,
+   515,
+   533,
+   548,
+   590,
+   603,
+   615,
+   636,
+   4,
+   1359
+  ],
+  "probe_desktop_protected": true,
+  "seam": {
+   "kinds": [
+    "tiled",
+    "float"
+   ],
+   "ok": true,
+   "shown_on_other_display": true,
+   "windows": [
+    {
+     "frame": [
+      -1859,
+      36,
+      1854,
+      1039
+     ],
+     "kind": "tiled",
+     "visible": 1.0
+    },
+    {
+     "frame": [
+      -1751,
+      377,
+      700,
+      532
+     ],
+     "kind": "float",
+     "visible": 1.0
+    }
+   ]
+  }
+ },
+ "display_record_actions": [],
+ "display_signature": "2147x1168@0,0* 1920x1080@-1920,0",
+ "dock_log": {
+  "full_scans": [],
+  "gate": "passed",
+  "hooked": true,
+  "lines": [
+   "loaded payload..",
+   "checking for macOS 27.2.0 compatibility!",
+   "Detected macOS 27... flagging 'macOSSequoia=true.'",
+   "(0x1046dc000) dock.spaces found at address 0x329BE0 (0xfffffffefbc4dbe0)",
+   "nothing past hint 0x4f000, and the pattern fits nowhere in __TEXT",
+   "could not locate pointer to dppm! moving spaces will not work!",
+   "(0x1046dc000) addSpace found at address 0x104866750 (0x18a750)",
+   "(0x1046dc000) removeSpace found at address 0x104809BCC (0x12dbcc)",
+   "nothing past hint 0x180000, and the pattern fits nowhere in __TEXT",
+   "failed to get pointer to moveSpace function..",
+   "nothing past hint 0x10000, and the pattern fits nowhere in __TEXT",
+   "failed to get pointer to setFrontWindow function..",
+   "(0x1046dc000) animation_time_addr found at address 0x104864FDC (0x188fdc)",
+   "(0x1046dc000) space switch step found at address 0x1047A21B0 (0xc61b0)",
+   "moveSpace not found; moving spaces through SLSTransactionMoveManagedSpaceToDisplayAfterSpace",
+   "now listening..",
+   "space switch step hooked at 0x1047a21c4"
+  ],
+  "listening": true,
+  "macos": "27.2.0",
+  "move_route": "skylight",
+  "read_from": "2026-11-22 12:10:29",
+  "symbols": {
+   "addSpace": {
+    "offset": "0x18a750",
+    "state": "found",
+    "via": "hint"
+   },
+   "animation_time": {
+    "offset": "0x188fdc",
+    "state": "found",
+    "via": "hint"
+   },
+   "dock.spaces": {
+    "offset": "0x329be0",
+    "state": "found",
+    "via": "hint"
+   },
+   "dppm": {
+    "state": "missing",
+    "why": "nowhere"
+   },
+   "moveSpace": {
+    "state": "missing",
+    "why": "nowhere"
+   },
+   "removeSpace": {
+    "offset": "0x12dbcc",
+    "state": "found",
+    "via": "hint"
+   },
+   "setFrontWindow": {
+    "state": "missing",
+    "why": "nowhere"
+   },
+   "space switch step": {
+    "offset": "0xc61b0",
+    "state": "found",
+    "via": "hint"
+   }
+  }
+ },
+ "dock_visibility": {
+  "calibration_rows": 191,
+  "control_hidden": true,
+  "control_visible_after": true,
+  "detector_ok": true,
+  "dock_display": [
+   -1920,
+   0,
+   1920,
+   1080
+  ],
+  "fullscreen_space_type": 4,
+  "orientation": "left",
+  "steps": [
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": false,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": null,
+    "rows": 0,
+    "seen": "hidden",
+    "shows": 1020,
+    "step": "native fullscreen (control)"
+   },
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": true,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": "visible",
+    "landed": true,
+    "latency_ms": 30.45,
+    "rows": 208,
+    "sa_asked": 1,
+    "sa_true": true,
+    "seen": "visible",
+    "shows": 682,
+    "step": "teleport out of fullscreen #1",
+    "teleport": true
+   },
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": false,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": "hidden",
+    "landed": true,
+    "latency_ms": 22.3,
+    "rows": 0,
+    "sa_asked": 1,
+    "sa_true": true,
+    "seen": "hidden",
+    "shows": 1020,
+    "step": "teleport into fullscreen #1",
+    "teleport": true
+   },
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": true,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": "visible",
+    "landed": true,
+    "latency_ms": 16.86,
+    "rows": 208,
+    "sa_asked": 1,
+    "sa_true": true,
+    "seen": "visible",
+    "shows": 682,
+    "step": "teleport out of fullscreen #2",
+    "teleport": true
+   },
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": false,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": "hidden",
+    "landed": true,
+    "latency_ms": 26.38,
+    "rows": 0,
+    "sa_asked": 1,
+    "sa_true": true,
+    "seen": "hidden",
+    "shows": 1020,
+    "step": "teleport into fullscreen #2",
+    "teleport": true
+   },
+   {
+    "dock_window": {
+     "alpha": 1.0,
+     "bounds": [
+      -1920,
+      0,
+      1920,
+      1080
+     ],
+     "layer": 20,
+     "name": "Dock",
+     "number": 17395,
+     "onscreen": true,
+     "owner": "Dock",
+     "pid": 27478
+    },
+    "expect": null,
+    "rows": 191,
+    "seen": "visible",
+    "shows": 682,
+    "step": "after the fullscreen window closed (control)"
+   }
+  ]
+ },
+ "duration_s": 245.2,
+ "forgotten": {
+  "created_after": 4,
+  "created_last": true,
+  "forgotten_id": 1017,
+  "probes": [
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.31,
+    "layout_same": true,
+    "ms": 0.14,
+    "op": "focus",
+    "reply": 0
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.11,
+    "layout_same": true,
+    "ms": 0.16,
+    "op": "destroy",
+    "reply": "closed"
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.26,
+    "layout_same": true,
+    "ms": 0.13,
+    "op": "move it after a live desktop",
+    "reply": "closed"
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.26,
+    "layout_same": true,
+    "ms": 0.15,
+    "op": "move a live desktop after it",
+    "reply": "closed"
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.26,
+    "layout_same": true,
+    "ms": 0.11,
+    "op": "create next to it",
+    "reply": "closed"
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.26,
+    "layout_same": true,
+    "ms": 0.09,
+    "op": "focus id 0",
+    "reply": 0
+   },
+   {
+    "dock_alive": true,
+    "handshake_ms": 0.25,
+    "layout_same": true,
+    "ms": 0.11,
+    "op": "focus an id never issued",
+    "reply": 0
+   }
+  ],
+  "rift_switch": {
+   "dock_alive": true,
+   "err": "",
+   "exit": 0,
+   "index": 18,
+   "layout_same": true,
+   "out": "\"Command executed successfully\"",
+   "sa_asked": 0
+  },
+  "stray_desktops": []
+ },
+ "harness": "scripting-addition",
+ "layout_change": {
+  "appeared": [],
+  "retired_by_rift": [],
+  "vanished": []
+ },
+ "leftovers": [],
+ "macos": {
+  "arch": "arm64",
+  "build": "26B123",
+  "version": "27.2"
+ },
+ "merged_runs": [
+  {
+   "phases": [
+    "desktop-move",
+    "space-crash"
+   ],
+   "recorded_at": "2026-11-22T12:39:34",
+   "run_id": "20261122T123934-54512"
+  }
+ ],
+ "methods": {
+  "auto": {
+   "landed": 3,
+   "latency_ms": {
+    "max": 36.96,
+    "min": 34.7,
+    "n": 3,
+    "p50": 35.95,
+    "p90": 36.76
+   },
+   "n": 3,
+   "overshoot": 0,
+   "sa_asked": 3,
+   "sa_true": 3,
+   "set": true,
+   "switches": [
+    {
+     "cli_ms": 7.82,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": true,
+     "latency_ms": 34.7,
+     "max_read_ms": 26.88,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 8
+    },
+    {
+     "cli_ms": 18.48,
+     "err": "",
+     "exit": 0,
+     "index": 1,
+     "landed": true,
+     "latency_ms": 35.95,
+     "max_read_ms": 17.47,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 681
+    },
+    {
+     "cli_ms": 21.26,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": true,
+     "latency_ms": 36.96,
+     "max_read_ms": 15.7,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 8
+    }
+   ]
+  },
+  "final": "auto",
+  "gesture": {
+   "landed": 0,
+   "latency_ms": null,
+   "n": 3,
+   "overshoot": 0,
+   "sa_asked": 0,
+   "sa_true": 0,
+   "set": true,
+   "switches": [
+    {
+     "cli_ms": 10.91,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": false,
+     "max_read_ms": 17.62,
+     "now": 681,
+     "out": "\"Command executed successfully\"",
+     "target": 8
+    },
+    {
+     "cli_ms": 15.21,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": false,
+     "max_read_ms": 15.76,
+     "now": 681,
+     "out": "\"Command executed successfully\"",
+     "target": 8
+    },
+    {
+     "cli_ms": 22.96,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": false,
+     "max_read_ms": 11.37,
+     "now": 681,
+     "out": "\"Command executed successfully\"",
+     "target": 8
+    }
+   ]
+  },
+  "original": "auto",
+  "restored": true,
+  "scripting_addition": {
+   "landed": 3,
+   "latency_ms": {
+    "max": 36.77,
+    "min": 31.82,
+    "n": 3,
+    "p50": 33.69,
+    "p90": 36.15
+   },
+   "n": 3,
+   "overshoot": 0,
+   "sa_asked": 3,
+   "sa_true": 3,
+   "set": true,
+   "switches": [
+    {
+     "cli_ms": 7.24,
+     "err": "",
+     "exit": 0,
+     "index": 1,
+     "landed": true,
+     "latency_ms": 31.82,
+     "max_read_ms": 24.58,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 681
+    },
+    {
+     "cli_ms": 38.53,
+     "err": "",
+     "exit": 0,
+     "index": 2,
+     "landed": true,
+     "latency_ms": 36.77,
+     "max_read_ms": 18.46,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 8
+    },
+    {
+     "cli_ms": 21.8,
+     "err": "",
+     "exit": 0,
+     "index": 1,
+     "landed": true,
+     "latency_ms": 33.69,
+     "max_read_ms": 11.89,
+     "out": "\"Command executed successfully\"",
+     "overshoot": false,
+     "target": 681
+    }
+   ]
+  }
+ },
+ "occupants": [
+  {
+   "frame": [
+    -1282,
+    290,
+    700,
+    532
+   ],
+   "moved": {
+    "exit": 0,
+    "reply": "\"Command executed successfully\""
+   },
+   "number": 21317,
+   "ok": true,
+   "rift_files_it_under": 682,
+   "space": 682,
+   "window_server_spaces": [
+    682
+   ]
+  }
+ ],
+ "phase_seconds": {
+  "desktop-move": 93.0,
+  "dock-visibility": 30.0,
+  "forgotten": 8.4,
+  "methods": 20.8,
+  "recovery": 11.0,
+  "special": 7.1,
+  "status": 1.9,
+  "sudoers": 0.3,
+  "switch": 71.4
+ },
+ "phases_failed": {},
+ "phases_requested": [
+  "status",
+  "sudoers",
+  "switch",
+  "special",
+  "methods",
+  "forgotten",
+  "desktop-move",
+  "dock-visibility",
+  "recovery"
+ ],
+ "phases_run": [
+  "status",
+  "sudoers",
+  "switch",
+  "special",
+  "methods",
+  "forgotten",
+  "desktop-move",
+  "dock-visibility",
+  "recovery"
+ ],
+ "preflight": {
+  "config": {
+   "run_on_start": [
+    "sudo /Users/vm/rift-harness/bin/rift sa load"
+   ],
+   "space_switch_animation": {
+    "duration_ms": 200,
+    "easing": "apple-default",
+    "enabled": true
+   },
+   "space_switch_method": "auto"
+  },
+  "display_signature": "2147x1168@0,0* 1920x1080@-1920,0",
+  "displays": [
+   {
+    "bounds": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "id": 1,
+    "main": true,
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   {
+    "bounds": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "id": 114,
+    "main": false,
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  ],
+  "dock_orientation": "left",
+  "dock_pid": 27478,
+  "dock_started": "Sun Nov 22 12:10:29 2026",
+  "layout": [
+   {
+    "current": 681,
+    "spaces": [
+     681,
+     8,
+     9,
+     10,
+     11,
+     56,
+     332,
+     497,
+     515,
+     533,
+     548,
+     590,
+     603,
+     615,
+     636,
+     4
+    ],
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   {
+    "current": 682,
+    "spaces": [
+     682
+    ],
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  ],
+  "loadavg": [
+   1.28,
+   1.36,
+   1.78
+  ],
+  "macos": {
+   "arch": "arm64",
+   "build": "26B123",
+   "version": "27.2"
+  },
+  "pointer": [
+   -932,
+   555
+  ],
+  "rift_displays": [
+   {
+    "frame": {
+     "origin": {
+      "x": 0.0,
+      "y": 31.0
+     },
+     "size": {
+      "height": 1137.0,
+      "width": 2147.0
+     }
+    },
+    "space": 681,
+    "space_ids": [
+     681,
+     8,
+     9,
+     10,
+     11,
+     56,
+     332,
+     497,
+     515,
+     533,
+     548,
+     590,
+     603,
+     615,
+     636,
+     4
+    ],
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   {
+    "frame": {
+     "origin": {
+      "x": -1864.0,
+      "y": 31.0
+     },
+     "size": {
+      "height": 1049.0,
+      "width": 1864.0
+     }
+    },
+    "space": 682,
+    "space_ids": [
+     682
+    ],
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  ],
+  "rift_log_lines": 79128,
+  "rift_pid": 18135,
+  "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "textedit_running": false,
+  "types": {
+   "10": 0,
+   "11": 0,
+   "332": 0,
+   "4": 0,
+   "497": 0,
+   "515": 0,
+   "533": 0,
+   "548": 0,
+   "56": 0,
+   "590": 0,
+   "603": 0,
+   "615": 0,
+   "636": 0,
+   "681": 0,
+   "682": 0,
+   "8": 0,
+   "9": 0
+  }
+ },
+ "recorded_at": "2026-11-22T12:16:50",
+ "recovery": {
+  "attributes_after": 221,
+  "attributes_before": 221,
+  "dock_back_s": 0.33,
+  "dock_log": {
+   "full_scans": [],
+   "gate": "passed",
+   "hooked": true,
+   "lines": [
+    "loaded payload..",
+    "checking for macOS 27.2.0 compatibility!",
+    "Detected macOS 27... flagging 'macOSSequoia=true.'",
+    "(0x104ee4000) dock.spaces found at address 0x329BE0 (0xfffffffefb445be0)",
+    "nothing past hint 0x4f000, and the pattern fits nowhere in __TEXT",
+    "could not locate pointer to dppm! moving spaces will not work!",
+    "(0x104ee4000) addSpace found at address 0x10506E750 (0x18a750)",
+    "(0x104ee4000) removeSpace found at address 0x105011BCC (0x12dbcc)",
+    "nothing past hint 0x180000, and the pattern fits nowhere in __TEXT",
+    "failed to get pointer to moveSpace function..",
+    "nothing past hint 0x10000, and the pattern fits nowhere in __TEXT",
+    "failed to get pointer to setFrontWindow function..",
+    "(0x104ee4000) animation_time_addr found at address 0x10506CFDC (0x188fdc)",
+    "(0x104ee4000) space switch step found at address 0x104FAA1B0 (0xc61b0)",
+    "moveSpace not found; moving spaces through SLSTransactionMoveManagedSpaceToDisplayAfterSpace",
+    "now listening..",
+    "space switch step hooked at 0x104faa1c4"
+   ],
+   "listening": true,
+   "macos": "27.2.0",
+   "move_route": "skylight",
+   "read_from": "2026-11-22 12:20:42",
+   "symbols": {
+    "addSpace": {
+     "offset": "0x18a750",
+     "state": "found",
+     "via": "hint"
+    },
+    "animation_time": {
+     "offset": "0x188fdc",
+     "state": "found",
+     "via": "hint"
+    },
+    "dock.spaces": {
+     "offset": "0x329be0",
+     "state": "found",
+     "via": "hint"
+    },
+    "dppm": {
+     "state": "missing",
+     "why": "nowhere"
+    },
+    "moveSpace": {
+     "state": "missing",
+     "why": "nowhere"
+    },
+    "removeSpace": {
+     "offset": "0x12dbcc",
+     "state": "found",
+     "via": "hint"
+    },
+    "setFrontWindow": {
+     "state": "missing",
+     "why": "nowhere"
+    },
+    "space switch step": {
+     "offset": "0xc61b0",
+     "state": "found",
+     "via": "hint"
+    }
+   }
+  },
+  "dock_pid_after": 33197,
+  "dock_pid_before": 27478,
+  "healthy_s": 1.94,
+  "outage_switch": {
+   "at_s": 0.32,
+   "exit": 0,
+   "landed": false,
+   "sa_asked": 1,
+   "sa_true": 0
+  },
+  "post_switch": {
+   "landed": 2,
+   "n": 2,
+   "sa_asked": 2,
+   "sa_true": 2,
+   "seconds_after_kill": 9.4
+  },
+  "sa_load": {
+   "err": "",
+   "exit": 0,
+   "out": "scripting addition v1.3.8 loaded and healthy; rift re-applied its settings to it"
+  },
+  "socket_back_s": 1.92,
+  "status_after": {
+   "attributes": 221,
+   "exit": 0,
+   "healthy": true,
+   "line1": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+   "line2": "the passwordless 'sudo rift sa load' rule is pinned to this binary",
+   "rule_state": "current",
+   "version": "1.3.8"
+  },
+  "supervisor": {
+   "asked_back": true,
+   "failed": [],
+   "lines": [
+    "2026-11-22 17:20:45.978325 WARN rift_wm::sys::osax_supervisor the scripting addition stopped answering (Dock restarted or crashed)",
+    "2026-11-22 17:20:46.301383 INFO rift_wm::sys::osax_supervisor asked for the scripting addition back after a Dock restart",
+    "2026-11-22 17:20:48.319827 INFO rift_wm::sys::osax_supervisor scripting addition is live; re-applied the space switch animation, dock=33197, version=1.3.8"
+   ],
+   "reapplied": true,
+   "stopped": true
+  }
+ },
+ "restore": {
+  "final_layout": [
+   {
+    "current": 681,
+    "spaces": [
+     681,
+     8,
+     9,
+     10,
+     11,
+     56,
+     332,
+     497,
+     515,
+     533,
+     548,
+     590,
+     603,
+     615,
+     636,
+     4
+    ],
+    "uuid": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008"
+   },
+   {
+    "current": 682,
+    "spaces": [
+     682
+    ],
+    "uuid": "05645511-F9A9-402D-AA2B-77241C4739C5"
+   }
+  ],
+  "ok": true,
+  "problems": [],
+  "steps": []
+ },
+ "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "run_id": "20261122T121650-32196",
+ "schema": 1,
+ "space_crash": {
+  "crashed_at": [],
+  "left_behind": [
+   1361
+  ],
+  "probe_b": {
+   "back": 1,
+   "landed": true,
+   "shown": 1360,
+   "to": 682,
+   "verdict": 1
+  },
+  "space_target_before": "pointer",
+  "steps": [
+   {
+    "active": 682,
+    "exit": 0,
+    "made": [
+     1360
+    ],
+    "made_on": [
+     "B"
+    ],
+    "menu_bar_on": "B",
+    "op": "create",
+    "pointer_on": "B",
+    "reply": "\"Command executed successfully\"",
+    "step": "1 create, pointer on B",
+    "took": []
+   },
+   {
+    "active": 1360,
+    "exit": 0,
+    "made": [
+     1361
+    ],
+    "made_on": [
+     "A"
+    ],
+    "menu_bar_on": "B",
+    "op": "create",
+    "pointer_on": "A",
+    "reply": "\"Command executed successfully\"",
+    "step": "2 create, pointer on A",
+    "took": []
+   },
+   {
+    "active": 1361,
+    "exit": 0,
+    "made": [
+     1362
+    ],
+    "made_on": [
+     "A"
+    ],
+    "menu_bar_on": "A",
+    "op": "create",
+    "pointer_on": "B",
+    "reply": "\"Command executed successfully\"",
+    "step": "3a create, space_target focus, menu bar on A, pointer on B",
+    "took": []
+   },
+   {
+    "active": 1362,
+    "exit": 0,
+    "made": [],
+    "made_on": [],
+    "menu_bar_on": "A",
+    "op": "destroy",
+    "pointer_on": "B",
+    "reply": "\"Command executed successfully\"",
+    "step": "3b destroy, space_target focus, menu bar on A, pointer on B",
+    "took": [
+     1362
+    ]
+   },
+   {
+    "active": 681,
+    "exit": 0,
+    "made": [],
+    "made_on": [],
+    "menu_bar_on": "A",
+    "op": "destroy",
+    "pointer_on": "B",
+    "reply": "\"Command executed successfully\"",
+    "step": "4a destroy, pointer on B",
+    "took": [
+     1360
+    ]
+   },
+   {
+    "active": 681,
+    "exit": 1,
+    "made": [
+     1363
+    ],
+    "made_on": [
+     "A"
+    ],
+    "menu_bar_on": "A",
+    "op": "create",
+    "pointer_on": "B",
+    "reply": "{\n  \"message\": \"created a space but could not find it on the display\"\n}",
+    "step": "4b create, pointer on B",
+    "took": []
+   }
+  ]
+ },
+ "special": {
+  "already_showing": {
+   "err": "",
+   "exit": 0,
+   "layout_same": true,
+   "out": "\"Command executed successfully\"",
+   "sa_asked": 0
+  },
+  "out_of_range": {
+   "dock_alive": true,
+   "err": "",
+   "exit": 0,
+   "layout_same": true,
+   "out": "\"Command executed successfully\"",
+   "sa_asked": 0
+  }
+ },
+ "static": {
+  "checkout": "d2af9bb1",
+  "guest_macos_major": 27,
+  "osax_version_common_h": "1.3.8",
+  "osax_version_osax_rs": "1.3.8",
+  "payload_gate_arm64": [
+   12,
+   13,
+   14,
+   15,
+   26,
+   27
+  ]
+ },
+ "status": {
+  "animation": {
+   "anim_time_patched": true,
+   "space_step_found": true,
+   "space_step_hooked": true,
+   "space_switch_animation": {
+    "duration_ms": 200,
+    "easing": "apple-default",
+    "enabled": true
+   }
+  },
+  "attributes": 221,
+  "attributes_hex": "0xdd",
+  "bundle": {
+   "installed": true,
+   "plist_version": "1.3.8"
+  },
+  "caps": {
+   "dock": [
+    {
+     "caps": 128,
+     "subtype": 2
+    },
+    {
+     "caps": 128,
+     "subtype": 12
+    }
+   ],
+   "loader": [
+    {
+     "caps": 128,
+     "subtype": 2
+    }
+   ],
+   "match": true
+  },
+  "exit": 0,
+  "flags": {
+   "add space": true,
+   "animation time": true,
+   "desktop picture manager": false,
+   "dock.spaces": true,
+   "move space": true,
+   "remove space": true,
+   "set front window": false,
+   "space switch step": true
+  },
+  "handshake": {
+   "attributes": 221,
+   "ms": 0.1,
+   "version": "1.3.8"
+  },
+  "healthy": true,
+  "line1": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "line2": "the passwordless 'sudo rift sa load' rule is pinned to this binary",
+  "missing_required": [],
+  "rule_state": "current",
+  "signing": {
+   "loader": {
+    "adhoc": true,
+    "flags": "0x2(adhoc) hashes=4+3 location=embedded",
+    "runtime": false,
+    "signed": true,
+    "team": "not set"
+   },
+   "payload": {
+    "adhoc": true,
+    "flags": "0x2(adhoc) hashes=6+3 location=embedded",
+    "runtime": false,
+    "signed": true,
+    "team": "not set"
+   },
+   "rift": {
+    "adhoc": true,
+    "flags": "0x2(adhoc) hashes=1023+2 location=embedded",
+    "runtime": false,
+    "signed": true,
+    "team": "not set"
+   }
+  },
+  "socket": "/tmp/rift-sa_vm.socket",
+  "version": "1.3.8"
+ },
+ "sudoers": {
+  "copy_identical": "current",
+  "copy_resigned": "stale",
+  "digests_differ": true,
+  "identical_digest_same": true,
+  "real": "current",
+  "real_path": "/Users/vm/rift-harness/bin/rift",
+  "roundtrip": {
+   "install": {
+    "exit": 0,
+    "out": "installed a passwordless 'sa load' sudoers rule at /private/etc/sudoers.d/rift for user 'vm'"
+   },
+   "install_from_copy": {
+    "exit": 0,
+    "out": "installed a passwordless 'sa load' sudoers rule at /private/etc/sudoers.d/rift for user 'vm'"
+   },
+   "pinned_to_copy": {
+    "copy": "current",
+    "real": "stale"
+   },
+   "reinstalled": {
+    "real": "current"
+   },
+   "rule_detail": "identical",
+   "rule_restored": true,
+   "uninstall": {
+    "exit": 0,
+    "out": "removed the sudoers rule at /private/etc/sudoers.d/rift"
+   },
+   "uninstalled": {
+    "real": "missing"
+   }
+  },
+  "rule_present": true,
+  "stale_names": "/Users/vm/rift-harness/bin/rift",
+  "status_exits": {
+   "copy_pinned_to_copy": 0,
+   "identical": 0,
+   "real": 0,
+   "real_pinned_to_copy": 0,
+   "real_reinstalled": 0,
+   "real_uninstalled": 0,
+   "resigned": 0
+  },
+  "texts": {
+   "current": "the passwordless 'sudo rift sa load' rule is pinned to this binary",
+   "missing": "no passwordless 'sudo rift sa load' rule for this user; run 'sudo rift sa install-sudoers' if run_on_start loads the addition",
+   "stale": "the passwordless rule at /private/etc/sudoers.d/rift is pinned to a different build of /Users/vm/rift-harness/bin/rift, so 'sudo rift sa load' will ask for a password (rift was rebuilt, upgraded or moved since); run 'sudo rift sa install-sudoers'"
+  }
+ },
+ "switch": {
+  "display": "FC9FF05D-4DB3-4562-BEF0-1CED58EC9008",
+  "loaded": {
+   "load": {
+    "loadavg_before": 1.74,
+    "loadavg_during": 19.11,
+    "processes": 10
+   },
+   "pair": [
+    681,
+    8
+   ],
+   "rift": {
+    "cli_ms": {
+     "max": 54.55,
+     "min": 8.85,
+     "n": 20,
+     "p50": 15.55,
+     "p90": 34.65
+    },
+    "commands_seen": 20,
+    "landed": 20,
+    "latency_ms": {
+     "max": 48.53,
+     "min": 16.64,
+     "n": 20,
+     "p50": 22.95,
+     "p90": 37.21
+    },
+    "max_read_ms": 33.06,
+    "n": 20,
+    "overshoot": 0,
+    "per_command": [
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     }
+    ],
+    "sa_asked": 20,
+    "sa_true": 20,
+    "switches": [
+     {
+      "cli_ms": 9.78,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 29.45,
+      "max_read_ms": 19.67,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 12.61,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 22.59,
+      "max_read_ms": 9.98,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 54.55,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 48.53,
+      "max_read_ms": 29.64,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 31.31,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 31.13,
+      "max_read_ms": 13.83,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 28.58,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 23.32,
+      "max_read_ms": 14.78,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 11.35,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 31.9,
+      "max_read_ms": 20.56,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 11.14,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 22.49,
+      "max_read_ms": 11.35,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 23.22,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 21.5,
+      "max_read_ms": 12.81,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 17.75,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 17.56,
+      "max_read_ms": 9.06,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 24.5,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 36.46,
+      "max_read_ms": 13.4,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 16.85,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 16.64,
+      "max_read_ms": 8.17,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 33.5,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 32.65,
+      "max_read_ms": 19.66,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 9.26,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 28.89,
+      "max_read_ms": 19.63,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 14.24,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 18.57,
+      "max_read_ms": 4.33,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 45.0,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 43.95,
+      "max_read_ms": 33.06,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 11.65,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 23.86,
+      "max_read_ms": 12.21,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 8.85,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 19.68,
+      "max_read_ms": 10.83,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 18.18,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 17.94,
+      "max_read_ms": 9.6,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 11.36,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 19.58,
+      "max_read_ms": 8.22,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 9.31,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 21.06,
+      "max_read_ms": 11.74,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     }
+    ]
+   },
+   "rift_view": {
+    "agrees": true,
+    "rift": 681,
+    "window_server": 681
+   },
+   "rift_view_after_socket": {
+    "agrees": true,
+    "rift": 681,
+    "window_server": 681
+   },
+   "socket": {
+    "landed": 20,
+    "max_read_ms": 17.0,
+    "n": 20,
+    "no_byte": 0,
+    "no_reply": 0,
+    "overshoot": 0,
+    "readback_ms": {
+     "max": 19.71,
+     "min": 6.79,
+     "n": 20,
+     "p50": 12.45,
+     "p90": 16.38
+    },
+    "readback_within_deadline": 20,
+    "readback_within_deadline_rate": 1.0,
+    "switches": [
+     {
+      "landed": true,
+      "max_read_ms": 13.16,
+      "overshoot": false,
+      "readback_ms": 16.05,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.42
+     },
+     {
+      "landed": true,
+      "max_read_ms": 11.34,
+      "overshoot": false,
+      "readback_ms": 14.07,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.28
+     },
+     {
+      "landed": true,
+      "max_read_ms": 9.5,
+      "overshoot": false,
+      "readback_ms": 12.22,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.21
+     },
+     {
+      "landed": true,
+      "max_read_ms": 10.76,
+      "overshoot": false,
+      "readback_ms": 13.52,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.22
+     },
+     {
+      "landed": true,
+      "max_read_ms": 0.68,
+      "overshoot": false,
+      "readback_ms": 6.79,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.37
+     },
+     {
+      "landed": true,
+      "max_read_ms": 16.63,
+      "overshoot": false,
+      "readback_ms": 19.35,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.18
+     },
+     {
+      "landed": true,
+      "max_read_ms": 10.13,
+      "overshoot": false,
+      "readback_ms": 12.83,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.2
+     },
+     {
+      "landed": true,
+      "max_read_ms": 10.84,
+      "overshoot": false,
+      "readback_ms": 13.63,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.22
+     },
+     {
+      "landed": true,
+      "max_read_ms": 7.72,
+      "overshoot": false,
+      "readback_ms": 9.83,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.26
+     },
+     {
+      "landed": true,
+      "max_read_ms": 7.2,
+      "overshoot": false,
+      "readback_ms": 10.02,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.21
+     },
+     {
+      "landed": true,
+      "max_read_ms": 9.34,
+      "overshoot": false,
+      "readback_ms": 12.09,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.21
+     },
+     {
+      "landed": true,
+      "max_read_ms": 8.38,
+      "overshoot": false,
+      "readback_ms": 11.11,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.22
+     },
+     {
+      "landed": true,
+      "max_read_ms": 10.38,
+      "overshoot": false,
+      "readback_ms": 13.16,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.26
+     },
+     {
+      "landed": true,
+      "max_read_ms": 7.06,
+      "overshoot": false,
+      "readback_ms": 9.81,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.2
+     },
+     {
+      "landed": true,
+      "max_read_ms": 9.78,
+      "overshoot": false,
+      "readback_ms": 12.53,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.21
+     },
+     {
+      "landed": true,
+      "max_read_ms": 7.85,
+      "overshoot": false,
+      "readback_ms": 10.59,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.2
+     },
+     {
+      "landed": true,
+      "max_read_ms": 17.0,
+      "overshoot": false,
+      "readback_ms": 19.71,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.2
+     },
+     {
+      "landed": true,
+      "max_read_ms": 10.77,
+      "overshoot": false,
+      "readback_ms": 13.5,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.19
+     },
+     {
+      "landed": true,
+      "max_read_ms": 9.57,
+      "overshoot": false,
+      "readback_ms": 12.27,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.24
+     },
+     {
+      "landed": true,
+      "max_read_ms": 9.59,
+      "overshoot": false,
+      "readback_ms": 12.36,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.24
+     }
+    ],
+    "verdict_0": 0,
+    "verdict_1": 20,
+    "verdict_ms": {
+     "max": 0.42,
+     "min": 0.18,
+     "n": 20,
+     "p50": 0.21,
+     "p90": 0.29
+    }
+   }
+  },
+  "main_display": true,
+  "unloaded": {
+   "pair": [
+    681,
+    8
+   ],
+   "rift": {
+    "cli_ms": {
+     "max": 42.06,
+     "min": 6.74,
+     "n": 20,
+     "p50": 21.57,
+     "p90": 23.22
+    },
+    "commands_seen": 20,
+    "landed": 20,
+    "latency_ms": {
+     "max": 140.85,
+     "min": 18.48,
+     "n": 20,
+     "p50": 38.28,
+     "p90": 40.71
+    },
+    "max_read_ms": 133.0,
+    "n": 20,
+    "overshoot": 0,
+    "per_command": [
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 2
+     },
+     {
+      "answers": [
+       "true"
+      ],
+      "asked": 1,
+      "index": 1
+     }
+    ],
+    "sa_asked": 20,
+    "sa_true": 20,
+    "switches": [
+     {
+      "cli_ms": 7.85,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 140.85,
+      "max_read_ms": 133.0,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 22.1,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 38.36,
+      "max_read_ms": 16.26,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 8.22,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 20.12,
+      "max_read_ms": 11.9,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 6.74,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 18.48,
+      "max_read_ms": 11.74,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 16.63,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 35.97,
+      "max_read_ms": 19.34,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 23.89,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 40.61,
+      "max_read_ms": 16.72,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 21.51,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 36.01,
+      "max_read_ms": 14.5,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 22.31,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 39.18,
+      "max_read_ms": 16.87,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 20.58,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 37.79,
+      "max_read_ms": 17.21,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 22.39,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 40.6,
+      "max_read_ms": 18.2,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 42.06,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 39.38,
+      "max_read_ms": 19.09,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 21.73,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 35.6,
+      "max_read_ms": 13.88,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 22.33,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 39.55,
+      "max_read_ms": 17.22,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 21.61,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 39.04,
+      "max_read_ms": 17.43,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 21.64,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 41.59,
+      "max_read_ms": 19.95,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 20.07,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 32.64,
+      "max_read_ms": 12.57,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 21.28,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 38.33,
+      "max_read_ms": 17.06,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 23.15,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 37.24,
+      "max_read_ms": 14.08,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     },
+     {
+      "cli_ms": 20.85,
+      "err": "",
+      "exit": 0,
+      "index": 2,
+      "landed": true,
+      "latency_ms": 37.76,
+      "max_read_ms": 16.91,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 8
+     },
+     {
+      "cli_ms": 21.53,
+      "err": "",
+      "exit": 0,
+      "index": 1,
+      "landed": true,
+      "latency_ms": 38.24,
+      "max_read_ms": 16.71,
+      "out": "\"Command executed successfully\"",
+      "overshoot": false,
+      "target": 681
+     }
+    ]
+   },
+   "rift_view": {
+    "agrees": true,
+    "rift": 681,
+    "window_server": 681
+   },
+   "rift_view_after_socket": {
+    "agrees": true,
+    "rift": 681,
+    "window_server": 681
+   },
+   "socket": {
+    "landed": 20,
+    "max_read_ms": 52.48,
+    "n": 20,
+    "no_byte": 0,
+    "no_reply": 0,
+    "overshoot": 0,
+    "readback_ms": {
+     "max": 55.71,
+     "min": 11.43,
+     "n": 20,
+     "p50": 29.05,
+     "p90": 32.53
+    },
+    "readback_within_deadline": 19,
+    "readback_within_deadline_rate": 0.95,
+    "switches": [
+     {
+      "landed": true,
+      "max_read_ms": 52.48,
+      "overshoot": false,
+      "readback_ms": 55.71,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.3
+     },
+     {
+      "landed": true,
+      "max_read_ms": 25.82,
+      "overshoot": false,
+      "readback_ms": 29.34,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 1.01
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.92,
+      "overshoot": false,
+      "readback_ms": 27.72,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.99
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.5,
+      "overshoot": false,
+      "readback_ms": 26.44,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.99
+     },
+     {
+      "landed": true,
+      "max_read_ms": 26.28,
+      "overshoot": false,
+      "readback_ms": 30.65,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 1.03
+     },
+     {
+      "landed": true,
+      "max_read_ms": 25.31,
+      "overshoot": false,
+      "readback_ms": 28.49,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.98
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.84,
+      "overshoot": false,
+      "readback_ms": 27.1,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 1.01
+     },
+     {
+      "landed": true,
+      "max_read_ms": 26.35,
+      "overshoot": false,
+      "readback_ms": 29.97,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.57
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.53,
+      "overshoot": false,
+      "readback_ms": 26.34,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 1.02
+     },
+     {
+      "landed": true,
+      "max_read_ms": 26.92,
+      "overshoot": false,
+      "readback_ms": 30.9,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.92
+     },
+     {
+      "landed": true,
+      "max_read_ms": 8.47,
+      "overshoot": false,
+      "readback_ms": 11.43,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.23
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.61,
+      "overshoot": false,
+      "readback_ms": 26.46,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.94
+     },
+     {
+      "landed": true,
+      "max_read_ms": 19.38,
+      "overshoot": false,
+      "readback_ms": 23.95,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.41
+     },
+     {
+      "landed": true,
+      "max_read_ms": 24.83,
+      "overshoot": false,
+      "readback_ms": 29.73,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.93
+     },
+     {
+      "landed": true,
+      "max_read_ms": 25.26,
+      "overshoot": false,
+      "readback_ms": 30.16,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 1.01
+     },
+     {
+      "landed": true,
+      "max_read_ms": 23.83,
+      "overshoot": false,
+      "readback_ms": 28.76,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.91
+     },
+     {
+      "landed": true,
+      "max_read_ms": 26.11,
+      "overshoot": false,
+      "readback_ms": 30.33,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.47
+     },
+     {
+      "landed": true,
+      "max_read_ms": 22.55,
+      "overshoot": false,
+      "readback_ms": 26.19,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.69
+     },
+     {
+      "landed": true,
+      "max_read_ms": 27.8,
+      "overshoot": false,
+      "readback_ms": 31.79,
+      "target": 8,
+      "verdict": 1,
+      "verdict_ms": 0.47
+     },
+     {
+      "landed": true,
+      "max_read_ms": 35.53,
+      "overshoot": false,
+      "readback_ms": 39.23,
+      "target": 681,
+      "verdict": 1,
+      "verdict_ms": 0.59
+     }
+    ],
+    "verdict_0": 0,
+    "verdict_1": 20,
+    "verdict_ms": {
+     "max": 1.03,
+     "min": 0.23,
+     "n": 20,
+     "p50": 0.93,
+     "p90": 1.01
+    }
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "check": "OSAX_VERSION agrees in src/osax/common.h and src/sys/osax.rs",
+   "detail": "common.h 1.3.8, osax.rs 1.3.8",
+   "guard": true,
+   "id": "SA-02",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload's macOS gate admits the guest's major version",
+   "detail": "guest 27, gate admits [12, 13, 14, 15, 26, 27]",
+   "guard": true,
+   "id": "SA-11",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "`rift sa status` says loaded and healthy, exit 0",
+   "detail": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd) (exit 0)",
+   "guard": true,
+   "id": "SA-01",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "every required attribute present (dock.spaces, add, remove, move space)",
+   "detail": "attributes 0xdd; none missing",
+   "guard": true,
+   "id": "SA-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload answers a handshake on /tmp/rift-sa_vm.socket",
+   "detail": "{\"attributes\": 221, \"ms\": 0.1, \"version\": \"1.3.8\"}",
+   "guard": true,
+   "id": "SA-01",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the handshake and `sa status` agree on the payload version",
+   "detail": "handshake 1.3.8, status 1.3.8",
+   "guard": true,
+   "id": "SA-02",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the bundle is installed and is the payload's version",
+   "detail": "{\"installed\": true, \"plist_version\": \"1.3.8\"}",
+   "guard": true,
+   "id": "SA-01",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the loader's arm64e capability byte matches the running Dock's",
+   "detail": "{\"dock\": [{\"caps\": 128, \"subtype\": 2}, {\"caps\": 128, \"subtype\": 12}], \"loader\": [{\"caps\": 128, \"subtype\": 2}], \"match\": true}",
+   "guard": true,
+   "id": "SA-01",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the injected loader is ad-hoc signed without the hardened runtime",
+   "detail": "0x2(adhoc) hashes=4+3 location=embedded",
+   "guard": true,
+   "id": "SA-03",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the injected payload is ad-hoc signed without the hardened runtime",
+   "detail": "0x2(adhoc) hashes=6+3 location=embedded",
+   "guard": true,
+   "id": "SA-03",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload's macOS gate passed (the running payload)",
+   "detail": "gate passed for macOS 27.2.0",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock's code for every required command was found (the running payload)",
+   "detail": "missing none; move route skylight",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload is listening (the running payload)",
+   "detail": "",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the deployed binary's pin is current at the start (environment)",
+   "detail": "state current",
+   "guard": false,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "a byte-identical copy at another path reads the rule as current (the digest decides)",
+   "detail": "state current",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "a rebuilt (re-signed) binary reads the rule as stale, naming the pinned path",
+   "detail": "state stale, names /Users/vm/rift-harness/bin/rift",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the rule state never changes `sa status`'s exit code while the payload is healthy",
+   "detail": "{\"copy_pinned_to_copy\": 0, \"identical\": 0, \"real\": 0, \"real_pinned_to_copy\": 0, \"real_reinstalled\": 0, \"real_uninstalled\": 0, \"resigned\": 0}",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "install-sudoers from another build re-pins the rule to that build",
+   "detail": "{\"copy\": \"current\", \"real\": \"stale\"}",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "uninstall-sudoers removes the rule (status says missing)",
+   "detail": "{\"real\": \"missing\"}",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "install-sudoers from the deployed binary pins it again (current)",
+   "detail": "{\"real\": \"current\"}",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the rule file is byte for byte what it was",
+   "detail": "identical",
+   "guard": true,
+   "id": "SA-10",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: every `space switch-to` landed on its target",
+   "detail": "20 of 20 landed within 2000 ms",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: no `space switch-to` overshot its target",
+   "detail": "0 overshot",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: rift asked the addition once per switch and was told yes",
+   "detail": "20 asked, 20 true, of 20",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: after `switch-to`, rift's `query displays` names the desktop the window server shows",
+   "detail": "{\"agrees\": true, \"rift\": 681, \"window_server\": 681}",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: after SPACE_FOCUS sent past rift, rift's `query displays` names the desktop the window server shows",
+   "detail": "{\"agrees\": true, \"rift\": 681, \"window_server\": 681}",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: SPACE_FOCUS to a known desktop answered 1 every time",
+   "detail": "20 of 20 answered 1, 0 answered 0, 0 no reply",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: every switch the payload issued landed (the verdict is never a false yes)",
+   "detail": "20 of 20 issued switches landed",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "unloaded: no direct switch overshot",
+   "detail": "0 overshot",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: every `space switch-to` landed on its target",
+   "detail": "20 of 20 landed within 2000 ms",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: no `space switch-to` overshot its target",
+   "detail": "0 overshot",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: rift asked the addition once per switch and was told yes",
+   "detail": "20 asked, 20 true, of 20",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: after `switch-to`, rift's `query displays` names the desktop the window server shows",
+   "detail": "{\"agrees\": true, \"rift\": 681, \"window_server\": 681}",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: after SPACE_FOCUS sent past rift, rift's `query displays` names the desktop the window server shows",
+   "detail": "{\"agrees\": true, \"rift\": 681, \"window_server\": 681}",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: SPACE_FOCUS to a known desktop answered 1 every time",
+   "detail": "20 of 20 answered 1, 0 answered 0, 0 no reply",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: every switch the payload issued landed (the verdict is never a false yes)",
+   "detail": "20 of 20 issued switches landed",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "under load: no direct switch overshot",
+   "detail": "0 overshot",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "`switch-to` the desktop already shown asks the addition nothing and switches nothing",
+   "detail": "asked 0, layout same True",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "`switch-to` past the last desktop asks the addition nothing and leaves Dock up",
+   "detail": "{\"sa_asked\": 0, \"dock_alive\": true, \"layout_same\": true, \"exit\": 0}",
+   "guard": true,
+   "id": "SP-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "space_switch_method = auto: every switch went through the addition and landed",
+   "detail": "{\"set\": true, \"n\": 3, \"sa_asked\": 3, \"sa_true\": 3, \"landed\": 3, \"overshoot\": 0}",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "space_switch_method = scripting_addition: every switch went through the addition and landed",
+   "detail": "{\"set\": true, \"n\": 3, \"sa_asked\": 3, \"sa_true\": 3, \"landed\": 3, \"overshoot\": 0}",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "space_switch_method = gesture: the addition is never asked",
+   "detail": "{\"set\": true, \"n\": 3, \"sa_asked\": 0, \"landed\": 0, \"overshoot\": 0}",
+   "guard": true,
+   "id": "SP-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "space_switch_method put back as it was",
+   "detail": "auto -> auto",
+   "guard": true,
+   "id": "IC",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "focus on a forgotten desktop: Dock stays up and nothing moves, verdict 0",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.31, \"layout_same\": true, \"ms\": 0.14, \"op\": \"focus\", \"reply\": 0}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "destroy on a forgotten desktop: Dock stays up and nothing moves",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.11, \"layout_same\": true, \"ms\": 0.16, \"op\": \"destroy\", \"reply\": \"closed\"}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "move it after a live desktop on a forgotten desktop: Dock stays up and nothing moves",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.26, \"layout_same\": true, \"ms\": 0.13, \"op\": \"move it after a live desktop\", \"reply\": \"closed\"}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "move a live desktop after it on a forgotten desktop: Dock stays up and nothing moves",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.26, \"layout_same\": true, \"ms\": 0.15, \"op\": \"move a live desktop after it\", \"reply\": \"closed\"}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "create next to it on a forgotten desktop: Dock stays up and nothing moves",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.26, \"layout_same\": true, \"ms\": 0.11, \"op\": \"create next to it\", \"reply\": \"closed\"}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "focus id 0 on a forgotten desktop: Dock stays up and nothing moves, verdict 0",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.26, \"layout_same\": true, \"ms\": 0.09, \"op\": \"focus id 0\", \"reply\": 0}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "focus an id never issued on a forgotten desktop: Dock stays up and nothing moves, verdict 0",
+   "detail": "{\"dock_alive\": true, \"handshake_ms\": 0.25, \"layout_same\": true, \"ms\": 0.11, \"op\": \"focus an id never issued\", \"reply\": 0}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "`space switch-to` the index the forgotten desktop had leaves Dock up and the layout alone",
+   "detail": "{\"dock_alive\": true, \"err\": \"\", \"exit\": 0, \"index\": 18, \"layout_same\": true, \"out\": \"\\\"Command executed successfully\\\"\", \"sa_asked\": 0}",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "SPACE_CREATE puts the new desktop last on its display",
+   "detail": "order [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "window server order after moving a desktop behind the first",
+   "detail": "[681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], want [681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock's \u2303\u2192 order after moving a desktop behind the first",
+   "detail": "[681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], want [681, 1359, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "window server order after moving it back",
+   "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock's \u2303\u2192 order after moving it back",
+   "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the window server puts a moved desktop on the other display",
+   "detail": "[{'uuid': 'FC9FF05D-4DB3-4562-BEF0-1CED58EC9008', 'spaces': [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4], 'current': 681}, {'uuid': '05645511-F9A9-402D-AA2B-77241C4739C5', 'spaces': [682, 1359], 'current': 682}]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the moved desktop is gone from its own display",
+   "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock finds the moved desktop on the other display and shows it",
+   "detail": "shows 1359",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "a desktop moved back lands in its old place",
+   "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock finds it back on its own display",
+   "detail": "shows 1359",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "a desktop moved with focus is on the other display and shown there",
+   "detail": "05645511-F9A9-402D-AA2B-77241C4739C5 shows 1359",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "its old display still shows one of its own desktops",
+   "detail": "shows 681",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "back in place after a move with focus",
+   "detail": "[681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359], want [681, 8, 9, 10, 11, 56, 332, 497, 515, 533, 548, 590, 603, 615, 636, 4, 1359]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock never restarted",
+   "detail": "was 36329, now 36329",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "every window on a desktop moved to the other display is on that display",
+   "detail": "[{\"frame\": [-1859, 36, 1854, 1039], \"kind\": \"tiled\", \"visible\": 1.0}, {\"frame\": [-1751, 377, 700, 532], \"kind\": \"float\", \"visible\": 1.0}]",
+   "guard": true,
+   "id": "SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "teleport out of fullscreen #1: the Dock is visible",
+   "detail": "{\"dock_window\": {\"alpha\": 1.0, \"bounds\": [-1920, 0, 1920, 1080], \"layer\": 20, \"name\": \"Dock\", \"number\": 17395, \"onscreen\": true, \"owner\": \"Dock\", \"pid\": 27478}, \"expect\": \"visible\", \"landed\": true, \"latency_ms\": 30.45, \"rows\": 208, \"sa_asked\": 1, \"sa_true\": true, \"seen\": \"visible\", \"shows\": 682, \"step\": \"teleport out of fullscreen #1\", \"teleport\": true}",
+   "guard": true,
+   "id": "SA-06",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "teleport into fullscreen #1: the Dock is hidden",
+   "detail": "{\"dock_window\": {\"alpha\": 1.0, \"bounds\": [-1920, 0, 1920, 1080], \"layer\": 20, \"name\": \"Dock\", \"number\": 17395, \"onscreen\": false, \"owner\": \"Dock\", \"pid\": 27478}, \"expect\": \"hidden\", \"landed\": true, \"latency_ms\": 22.3, \"rows\": 0, \"sa_asked\": 1, \"sa_true\": true, \"seen\": \"hidden\", \"shows\": 1020, \"step\": \"teleport into fullscreen #1\", \"teleport\": true}",
+   "guard": true,
+   "id": "SA-06",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "teleport out of fullscreen #2: the Dock is visible",
+   "detail": "{\"dock_window\": {\"alpha\": 1.0, \"bounds\": [-1920, 0, 1920, 1080], \"layer\": 20, \"name\": \"Dock\", \"number\": 17395, \"onscreen\": true, \"owner\": \"Dock\", \"pid\": 27478}, \"expect\": \"visible\", \"landed\": true, \"latency_ms\": 16.86, \"rows\": 208, \"sa_asked\": 1, \"sa_true\": true, \"seen\": \"visible\", \"shows\": 682, \"step\": \"teleport out of fullscreen #2\", \"teleport\": true}",
+   "guard": true,
+   "id": "SA-06",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "teleport into fullscreen #2: the Dock is hidden",
+   "detail": "{\"dock_window\": {\"alpha\": 1.0, \"bounds\": [-1920, 0, 1920, 1080], \"layer\": 20, \"name\": \"Dock\", \"number\": 17395, \"onscreen\": false, \"owner\": \"Dock\", \"pid\": 27478}, \"expect\": \"hidden\", \"landed\": true, \"latency_ms\": 26.38, \"rows\": 0, \"sa_asked\": 1, \"sa_true\": true, \"seen\": \"hidden\", \"shows\": 1020, \"step\": \"teleport into fullscreen #2\", \"teleport\": true}",
+   "guard": true,
+   "id": "SA-06",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "after `killall Dock`, `sa status` is healthy again within 30s",
+   "detail": "dock back 0.33s, socket 1.92s, healthy 1.94s",
+   "guard": true,
+   "id": "SA-08",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock really restarted (a new pid)",
+   "detail": "27478 -> 33197",
+   "guard": true,
+   "id": "SA-08",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "rift's supervisor noticed, reloaded through run_on_start, and re-applied its settings",
+   "detail": "{\"stopped\": true, \"asked_back\": true, \"reapplied\": true, \"failed\": []}",
+   "guard": true,
+   "id": "SA-08",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the reloaded payload reports the flags the first one did",
+   "detail": "0xdd -> 0xdd",
+   "guard": true,
+   "id": "SA-13",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the first payload in the new Dock found and patched ANIM_TIME",
+   "detail": "0xdd",
+   "guard": true,
+   "id": "SA-07",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload's macOS gate passed (the reloaded payload)",
+   "detail": "gate passed for macOS 27.2.0",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock's code for every required command was found (the reloaded payload)",
+   "detail": "missing none; move route skylight",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the payload is listening (the reloaded payload)",
+   "detail": "",
+   "guard": true,
+   "id": "SA-11/SA-12",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "space_switch_animation was replayed into the new payload (the step is hooked)",
+   "detail": "hooked True",
+   "guard": true,
+   "id": "SA-07",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the first switch after the reload goes through the addition (no cooldown)",
+   "detail": "{\"landed\": 2, \"n\": 2, \"sa_asked\": 2, \"sa_true\": 2, \"seconds_after_kill\": 9.4}",
+   "guard": true,
+   "id": "SA-05",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "`sudo rift sa load` on a live payload reports healthy and that rift re-applied its settings",
+   "detail": "scripting addition v1.3.8 loaded and healthy; rift re-applied its settings to it",
+   "guard": true,
+   "id": "SA-09",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "Dock survives the space_target = focus create/destroy sequence and the next create or destroy on the other display",
+   "detail": "6 steps, crashed at none",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": true
+  },
+  {
+   "check": "the space sequence left no desktop of the harness's behind",
+   "detail": "[1361]",
+   "guard": true,
+   "id": "SA-04",
+   "known": false,
+   "ok": false
+  },
+  {
+   "check": "the run put back everything it moved",
+   "detail": "clean",
+   "guard": true,
+   "id": "harness",
+   "known": false,
+   "ok": true
+  }
+ ],
+ "vm_exec": []
+}

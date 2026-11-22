@@ -1,0 +1,8 @@
+{
+  "doc": "No app rules at all: the admission heuristic alone decides, and floating defaults to false, so whatever is admitted tiles on arrival. Also turns rift's menu bar item on, so rift has a status-bar window of its own for the never-admits-itself check to look at.",
+  "app_rules": [],
+  "catchall": false,
+  "settings": {"settings.ui.menu_bar.enabled": true},
+  "processes": ["alpha", "alpha_sheet", "alpha_child", "alpha_modal", "beta", "plain", "javalike", "accessory", "prohibited", "prohibited_then_regular", "accessory_then_regular"],
+  "toggle": "all"
+}

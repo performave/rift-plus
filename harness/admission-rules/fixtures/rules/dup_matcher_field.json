@@ -1,0 +1,8 @@
+{
+  "doc": "Two rules sharing app_name, one narrowed by a title: they are not duplicates, the narrower wins where both match, so Alpha's \"Float\" window floats and its others tile.",
+  "app_rules": [
+    {"app_name": "AdmitAlpha", "title_regex": "Float", "floating": true},
+    {"app_name": "AdmitAlpha", "floating": false}
+  ],
+  "toggle": ["alpha:title_float", "alpha:std"]
+}

@@ -1,0 +1,45 @@
+{
+  "_comment": [
+    "What the harness holds the build and the addition to, whatever the baseline says.",
+    "attributes: the payload's handshake flags, from src/osax/common.h and",
+    "src/sys/scripting_addition.rs (attrib::REQUIRED). Only the required ones decide",
+    "health; the rest are recorded, and a change in them is a change to review.",
+    "bounds: generous on purpose. A bound is a regression guard, never a latency target:",
+    "the latency bands live in the baseline and are compared as reviews."
+  ],
+  "attributes": [
+    {"bit": 1,   "name": "dock.spaces",             "required": true,
+     "meaning": "the object every space command goes through"},
+    {"bit": 2,   "name": "desktop picture manager", "required": false,
+     "meaning": "paired with Dock's moveSpace until macOS 27.2 took desktop moves out of Dock; folded into MOV_SPACE"},
+    {"bit": 4,   "name": "add space",               "required": true,
+     "meaning": "Dock's addSpace, for space create"},
+    {"bit": 8,   "name": "remove space",            "required": true,
+     "meaning": "Dock's removeSpace, for space destroy"},
+    {"bit": 16,  "name": "move space",              "required": true,
+     "meaning": "a desktop move that can run end to end: moveSpace + DPPM, or on 27.2 SLSTransactionMoveManagedSpaceToDisplayAfterSpace + refreshSpacesIfNeeded"},
+    {"bit": 32,  "name": "set front window",        "required": false,
+     "meaning": "a yabai command rift never sends"},
+    {"bit": 64,  "name": "animation time",          "required": false,
+     "meaning": "the ANIM_TIME patch (zeroes the 0.25 s programmatic jump); found, and patched, only by the first payload loaded into a Dock"},
+    {"bit": 128, "name": "space switch step",       "required": false,
+     "meaning": "the trackpad space-switch step routine space_switch_animation hooks"}
+  ],
+  "symbols": [
+    "dock.spaces", "dppm", "addSpace", "removeSpace", "moveSpace",
+    "setFrontWindow", "animation_time", "space switch step"
+  ],
+  "bounds": {
+    "handshake_ms": 200,
+    "switch_landed_ms": 2000,
+    "overshoot_watch_ms": 400,
+    "recovery_healthy_s": 30,
+    "forgotten_probe_handshake_ms": 500
+  },
+  "switch_counts": {"rift": 20, "socket": 20, "loaded_rift": 20, "loaded_socket": 20, "per_method": 3},
+  "readback_deadline_ms": 40,
+  "known_failures": [
+    "Dock survives the space_target = focus create/destroy sequence"
+  ],
+  "load": {"cpu_burners_per_core": 2, "capture_loops": 2, "ramp_s": 2.0, "max_s": 120}
+}

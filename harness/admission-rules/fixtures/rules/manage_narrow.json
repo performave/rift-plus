@@ -1,0 +1,8 @@
+{
+  "doc": "The developer's two narrow manage rules, Lightroom Classic's (subrole AXDialog) and Premiere Pro's (role AXLayoutArea), aimed at Alpha: only those two windows are let in, and they float until Alt+Shift+T.",
+  "app_rules": [
+    {"app_id": "com.performave.rift-harness.admit-alpha", "ax_subrole": "AXDialog", "manage": true, "floating": true},
+    {"app_id": "com.performave.rift-harness.admit-alpha", "ax_role": "AXLayoutArea", "manage": true, "floating": true}
+  ],
+  "toggle": "all"
+}

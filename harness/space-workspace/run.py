@@ -889,6 +889,7 @@ class Run:
         self.log_offset = log_size()
         self.found = None
         self.made = set()     # every desktop this run made, destroyed or not
+        self.pointer_targets = False  # a destroy was seen to follow the pointer
         self.seen = {}        # desktop id -> its raw tree when this run last had it on screen
         self.sa = False
 
@@ -1370,11 +1371,12 @@ TRACE_ACTS = ("focus_sent_window", "retake_focus_for_sent_window", "hidden_tile_
 # That is a finding for the scripting-addition harness; crashing the shared
 # guest's Dock on every run is not this harness's to do.
 DESTROY_SETTLE = 2.5
-# And after a config reload. Both Dock crashes this harness has seen came from
-# the first desktop create or destroy about two seconds after a hot reload
-# (SIGSEGV reading 0x38 inside Dock's addSpace, then its removeSpace, called
-# from the addition's blocks; Dock-2026-11-22-063311.ips and -084933.ips in
-# the guest), while the same operations further from a reload never did.
+# And after a config reload. Every Dock crash this harness has seen came from
+# the first desktop create or destroy after the space_target = "focus" block
+# (SIGSEGV reading 0x38 inside Dock's addSpace or removeSpace, called from the
+# addition's blocks; Dock-2026-11-22-063311.ips, -084933.ips, -120603.ips and
+# -120706.ips in the guest). This settle did not stop it, so it is the
+# sequence rather than the reload's timing; it stays as a margin.
 RELOAD_SETTLE = 5.0
 
 
@@ -1405,6 +1407,7 @@ def create_desktop(r, key, name, expect, anchor, ref):
     rec = r.rec
     before = set(r.order())
     shown_before = r.showing()
+    menu_bar_before = r.ws.menu_bar_display()
     r.mark(key)
     reply = execute("space", "create")
     new = until(lambda: [s for s in r.order() if s not in before], timeout=8, step=0.25)
@@ -1432,6 +1435,10 @@ def create_desktop(r, key, name, expect, anchor, ref):
     follows = r.name(ids[pos - 1]) if pos > 0 else None
     rec.guard(key + ".display", on == expect, value=on, ref=ref,
               detail="made on display %s, not %s" % (on, expect))
+    # Made where the pointer was while the menu bar was elsewhere: the space
+    # commands follow the pointer, which is what lets the cleanup go by it.
+    if "pointer" in key and on == expect and menu_bar_before != r.uuid_of(expect):
+        r.pointer_targets = True
     rec.guard(key + ".right-after", pos > 0 and ids[pos - 1] == anchor, value=follows, ref="SP-09",
               detail="follows %s, not %s" % (r.long(ids[pos - 1]) if pos > 0 else None, r.long(anchor)))
     rec.guard(key + ".shown", r.ws.current_space(uuid) == sid, value=r.name(r.ws.current_space(uuid)),
@@ -1454,6 +1461,7 @@ def destroy_desktop(r, key, expect_gone, ref):
     rec = r.rec
     before = r.order()
     shown_before = r.showing()
+    active_before = r.ws.active_space()
     neighbours = {}
     for uuid, ids in r.layout():
         if expect_gone in ids:
@@ -1473,6 +1481,8 @@ def destroy_desktop(r, key, expect_gone, ref):
     rec.trait(key + ".reply", r.reply(reply), ref=ref)
     rec.guard(key + ".target", gone == [expect_gone], value=[r.name(s) for s in gone], ref=ref,
               detail="destroyed %s, not %s" % ([r.long(s) for s in gone], r.long(expect_gone)))
+    if gone == [expect_gone] and "pointer" in key and active_before != expect_gone:
+        r.pointer_targets = True
     foreign = [s for s in gone if s not in r.made]
     if foreign:
         rec.guard(key + ".only-ours", False, value=[r.long(s) for s in foreign],
@@ -1494,7 +1504,22 @@ def destroy_desktop(r, key, expect_gone, ref):
     return gone
 
 
-def destroy_ours(r, sid):
+def destroy_ours(r, sid, tries=3):
+    """destroy_ours_once, again after a Dock that crashed under it has its
+    addition back: in the guest a destroy on the second display has crashed
+    Dock (see RELOAD_SETTLE), and a run that gave up there left its desktop
+    behind for the next harness."""
+    for attempt in range(tries):
+        if destroy_ours_once(r, sid):
+            return True
+        if sid not in r.order():
+            return True
+        until(lambda: sa_status()[0], timeout=20, step=1.0)
+        time.sleep(3.0)
+    return sid not in r.order()
+
+
+def destroy_ours_once(r, sid):
     """Destroy one desktop this run made, at the end: shown on its display,
     the pointer and the menu bar both there, so `space_target` cannot matter,
     and nothing on it. Returns whether it went."""
@@ -1508,9 +1533,11 @@ def destroy_ours(r, sid):
         return False
     r.pointer_to(label)
     r.give_menu_bar(label)
-    if r.ws.active_space() != sid and not only_ours_on_screen(r):
+    if r.ws.active_space() != sid and not only_ours_on_screen(r) and not r.pointer_targets:
         # The menu bar is elsewhere and the other display shows someone
         # else's desktop: a build that ignores the pointer would destroy that.
+        # Once this run has seen `space destroy` follow the pointer
+        # (destroy.pointer-on-* passed), the pointer alone is safe to go by.
         return False
     before = r.order()
     execute("space", "destroy")
@@ -2304,6 +2331,7 @@ def group_workspaces(r):
     if home is None:
         raise Abort("space create made no desktop for the workspace checks")
     rec.trait("ws.home.before-fixture", r.workspaces(home))
+    active_id_before = [w[0] for w in r.workspace_ids(home) if w[2]]
 
     # ---- the fixture: four named workspaces, a layout rule, app rules
     r.config.install(["workspaces.toml"], "ws.fixture")
@@ -2312,12 +2340,30 @@ def group_workspaces(r):
         grown.setdefault(r.name(s), set()).add(json.dumps([[w[1], w[2]] for w in r.workspaces(s)]))
     rec.trait("ws.fixture.every-desktop", {n: sorted(json.loads(v) for v in vs) for n, vs in grown.items()})
     listed = r.workspaces(home)
-    rec.guard("ws.fixture.names", [w[1] for w in listed] == FIXTURE_NAMES, value=[w[1] for w in listed],
-              ref="inventory", detail="query workspaces does not name the workspaces as the config does")
-    modes = [w[2] for w in listed]
-    rec.guard("ws.fixture.modes", modes == [default_mode, default_mode, "stack", default_mode], value=modes,
-              ref="inventory", detail="the workspace rule naming sw-three did not set its mode, or the others "
-              "are not in the default %s" % default_mode)
+    names = [w[1] for w in listed]
+    rec.guard("ws.fixture.names", sorted(names) == sorted(FIXTURE_NAMES), value=sorted(names),
+              ref="inventory", detail="query workspaces does not list the names the config gives: %s" % names)
+    # The reload re-sorts each desktop's workspaces by their slotmap keys
+    # (`update_settings`: `workspaces.sort_unstable()`), and a key reused from
+    # a destroyed workspace can sort before the desktop's own: the names then
+    # land on other indices, and the active workspace itself can move. Whether
+    # it happens depends on what rift destroyed before, so this is a guard
+    # that fails in some sittings and not others, and every check after it
+    # goes by the order found, not by the config's.
+    rec.guard("ws.fixture.order", names == FIXTURE_NAMES, value=names, ref="inventory",
+              detail="the config names index 0..3 %s; rift has them as %s" % (FIXTURE_NAMES, names))
+    ids_after = [w[0] for w in r.workspace_ids(home)]
+    rec.guard("ws.fixture.active-kept-its-place",
+              bool(active_id_before) and active_id_before[0] in ids_after and ids_after.index(active_id_before[0]) == 0,
+              value=ids_after.index(active_id_before[0]) if active_id_before and active_id_before[0] in ids_after else None,
+              ref="inventory", detail="the reload moved the desktop's own workspace off index 0")
+    by_name = {w[1]: w[2] for w in listed}
+    want_modes = {n: ("stack" if n == "sw-three" else default_mode) for n in FIXTURE_NAMES}
+    rec.guard("ws.fixture.modes", by_name == want_modes, value=by_name, ref="inventory",
+              detail="the workspace rule naming sw-three did not set its mode, or the others are not in the "
+              "default %s" % default_mode)
+    # Index 0 active, whatever the reload did, so the rest starts from one place.
+    ws_go(r, home, 0)
     for slot, t in enumerate(WS_ALL):
         found = r.launch(t, "A", slot=slot)
         rec.guard("ws.open.%s" % t, bool(found and found["space"] == home and found["workspace"] == 0),
@@ -2423,9 +2469,12 @@ def group_workspaces(r):
     ws_exec(r, home, "set-layout", default_mode)
     ws_exec(r, home, "set-layout", "--workspace-id", "1", "master_stack")
     until(lambda: mode(1) == "master_stack", timeout=3)
-    modes = [w[2] for w in r.workspaces(home)]
-    rec.guard("ws.set-layout.per-workspace", modes == [default_mode, "master_stack", "stack", default_mode],
-              value=modes, detail="set-layout --workspace-id 1 did not change workspace 1 alone")
+    listed = r.workspaces(home)
+    modes = [w[2] for w in listed]
+    want = ["master_stack" if i == 1 else ("stack" if w[1] == "sw-three" else default_mode)
+            for i, w in enumerate(listed)]
+    rec.guard("ws.set-layout.per-workspace", modes == want, value=[[w[1], w[2]] for w in listed],
+              detail="set-layout --workspace-id 1 did not change workspace 1 alone: %s, wanted %s" % (modes, want))
     ws_exec(r, home, "set-layout", "--workspace-id", "1", default_mode)
     reply = ws_exec(r, home, "set-layout", "bogus")
     rec.guard("ws.set-layout.unknown-mode-refused", reply.code != 0, value=reply.code,
@@ -2440,11 +2489,13 @@ def group_workspaces(r):
 
     # ---- app rules file a new window by workspace index and by name
     ws_go(r, home, 0)
-    for t, want in (("sw-rule-index", 2), ("sw-rule-name", 3)):
+    # The index rule is judged by index and the name rule by name: which
+    # index carries which name is not fixed (see ws.fixture.names).
+    for t, key, want in (("sw-rule-index", "workspace", 2), ("sw-rule-name", "workspace_name", "sw-four")):
         found, flash = launch_watched(r, t, "A")
-        rec.guard("ws.rules.%s.filed" % t, bool(found and found["space"] == home and found["workspace"] == want),
-                  value=[r.name(found["space"]), found["workspace"]] if found else None, ref="inventory",
-                  detail="the rule did not put the window on ws-home's workspace %d" % want)
+        rec.guard("ws.rules.%s.filed" % t, bool(found and found["space"] == home and found[key] == want),
+                  value=[r.name(found["space"]), found["workspace_name"]] if found else None, ref="inventory",
+                  detail="the rule did not put the window on ws-home's workspace %r" % (want,))
         # The app activates itself as it starts, and rift follows an
         # activation to another workspace when real input preceded it; whether
         # the desktop stays put is recorded, not demanded.
@@ -2457,8 +2508,12 @@ def group_workspaces(r):
     # to join yet ("No active layout for workspace ... not added to tree" in
     # the log); its workspace coming forward is when the rule's `floating =
     # false` has to take effect.
-    for t, want in (("sw-rule-index", 2), ("sw-rule-name", 3)):
-        ws_go(r, home, want)
+    for t in ("sw-rule-index", "sw-rule-name"):
+        filed_on = (r.find(t) or {}).get("workspace")
+        if filed_on is None:
+            rec.skip("ws.rules.%s.tiled-when-shown" % t, "the window is on no workspace of ws-home")
+            continue
+        ws_go(r, home, filed_on)
         tiled = until(lambda: ((r.find(t) or {}).get("window") or {}).get("is_tiled"), timeout=3)
         f = until(lambda: r.live([t]).get(t), timeout=2)
         rec.guard("ws.rules.%s.tiled-when-shown" % t, bool(tiled), ref="WL-13",
@@ -2515,12 +2570,12 @@ def group_workspaces(r):
               % (f, rift_frame(r, "sw-w2")))
     ws_step(r, home, "ws.destroy.last-forgets-it", ["last"], count - 1, ref="SP-14")
     ws_go(r, home, 0)
-    first = membership(r, home).get(FIXTURE_NAMES[0], [])
+    first = [t for t in r.workspaces(home)[0][4] if t.startswith(PREFIX)]
     ws_exec(r, home, "destroy")
     until(lambda: len(r.workspaces(home)) == count - 1, timeout=3)
     time.sleep(0.6)
     listed = r.workspaces(home)
-    rec.pinned("ws.destroy.first.names", [w[1] for w in listed], ref="SP-14")
+    rec.trait("ws.destroy.first.names", [w[1] for w in listed], ref="SP-14")
     rec.guard("ws.destroy.first.windows-to-right-neighbour",
               bool(first) and all((r.find(t) or {}).get("workspace") == 0 for t in first),
               value=membership(r, home), ref="SP-14",
@@ -2695,6 +2750,16 @@ def leave_as_found(r):
 
 # ------------------------------------------------------------------ the guest's run
 
+DOCK_REPORTS = os.path.join(GHOME, "Library", "Logs", "DiagnosticReports")
+
+
+def dock_reports():
+    try:
+        return set(f for f in os.listdir(DOCK_REPORTS) if f.startswith("Dock-") and f.endswith(".ips"))
+    except OSError:
+        return set()
+
+
 def version():
     return run([RIFT, "--version"])[1].strip()
 
@@ -2714,8 +2779,27 @@ def sa_status():
     return code == 0 and "loaded and healthy" in out, (out or err).splitlines()[0] if (out or err) else ""
 
 
-def measure(group):
+def restart_rift():
+    """A fresh rift process for the run, the same binary. Every workspace the
+    fixture grows and the prune destroys frees a slot in rift's workspace
+    slotmap, and in a rift that has freed them a reload's new workspaces take
+    reused keys: they sort out of the config's order and come up with no
+    layout, so windows opened on them join no tree and are lost off screen
+    after the next switch (see README, "What the current build fails"). The
+    second workspaces run in one rift process cascades from that alone. Opt
+    in (`--fresh-rift`): it is a restart of the guest's shared rift."""
+    before = rift_pid()
+    run(["launchctl", "kickstart", "-k", "gui/%d/rift-harness" % os.getuid()], timeout=60)
+    until(lambda: rift_pid() and rift_pid() != before and query("displays"), timeout=40, step=1.0)
+    until(lambda: sa_status()[0], timeout=40, step=1.0)
+    time.sleep(4.0)
+    return rift_pid() != before and bool(query("displays"))
+
+
+def measure(group, fresh=False):
     """One group, start to finish, in the guest. Returns (recording, status)."""
+    if fresh:
+        say("restarting rift for a fresh workspace store: %s" % ("ok" if restart_rift() else "FAILED"))
     say(version())
     os.makedirs(STATE, exist_ok=True)
     note = ConfigGuard.recover()
@@ -2737,6 +2821,7 @@ def measure(group):
         return None, 2
     r.config = ConfigGuard(r.rec)
     r.found = snapshot_found(r)
+    reports_before = dock_reports()
     say("found: %s, showing %s, menu bar on %s" % (
         r.per_display(long=True), {l: r.long(s) for l, s in sorted(r.found["showing"].items())}, r.found["menu_bar"]))
     if not r.found["saves"]:
@@ -2780,6 +2865,13 @@ def measure(group):
         except Exception as exc:
             back = False
             r.rec.guard("leave-as-found.ran", False, detail="%s: %s" % (type(exc).__name__, exc))
+    crashed = sorted(dock_reports() - reports_before)
+    # Not a guard: Dock crashing under the addition is the scripting-addition
+    # harness's to judge. Said here so that a guard a crash took out is read
+    # as that, not as rift.
+    r.rec.trait("dock.crash-reports-during-run", len(crashed), ref="SA")
+    if crashed:
+        r.rec.note("Dock crashed during this run: %s in %s" % (", ".join(crashed), DOCK_REPORTS))
     meta["seconds"] = round(time.monotonic() - r.started)
     recording = {"meta": meta, "entries": r.rec.entries, "notes": r.rec.notes}
     failures = r.rec.failures()
@@ -3132,7 +3224,8 @@ def host_run_once(group, guest_args=None):
     env = dict(os.environ)
     env.setdefault("HX_LOCK_WAIT", "14400")
     rel = os.path.relpath(PKG, REPO)
-    cmd = [VM_EXEC, "--push", rel, os.path.join(rel, "run.py")] + (guest_args or ["--record", "--group", group])
+    cmd = [VM_EXEC, "--push", rel, os.path.join(rel, "run.py")] + (guest_args or ["--record", "--group", group]) \
+        + HOST_EXTRA
     say("$ HX_LOCK_WAIT=%s %s" % (env["HX_LOCK_WAIT"], " ".join(cmd)))
     proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True)
@@ -3172,6 +3265,9 @@ def host_run_once(group, guest_args=None):
 
 def host_group_arg(groups):
     return "all" if tuple(groups) == GROUPS else groups[0]
+
+
+HOST_EXTRA = []   # guest flags the host passes through (--fresh-rift)
 
 
 def host_baseline(groups):
@@ -3235,10 +3331,14 @@ def main():
     ap.add_argument("--live", action="store_true", help="--selftest: also run the live selftest in the VM")
     ap.add_argument("--recording", help="--check: compare this saved recording instead of running")
     ap.add_argument("--against", help="compare with this baseline directory instead of the newest")
+    ap.add_argument("--fresh-rift", action="store_true",
+                    help="restart the guest's rift (same binary) before each group; see restart_rift")
     args = ap.parse_args()
 
     if not IN_GUEST:
         groups = GROUPS if args.group in (None, "all") else (args.group,)
+        if args.fresh_rift:
+            HOST_EXTRA.append("--fresh-rift")
         if args.baseline:
             return host_baseline(groups)
         if args.check:
@@ -3262,7 +3362,7 @@ def main():
     for group in groups:
         # Each group starts from the guest as the one before left it, which
         # is as it was found: leave_as_found proves that before it returns.
-        recording, code = measure(group)
+        recording, code = measure(group, fresh=args.fresh_rift)
         if recording is None:
             status = max(status, code)
             continue

@@ -1,0 +1,3917 @@
+{
+ "elapsed_s": 111.4,
+ "environment": {
+  "arrangement": {
+   "probe": "left"
+  },
+  "config": {
+   "settings.animate": false,
+   "settings.focus_follows_mouse": false,
+   "settings.layout.mode": "bsp",
+   "settings.mouse.action1": "move",
+   "settings.mouse.action2": "resize",
+   "settings.mouse.edge_grab_px": 8.0,
+   "settings.mouse.edge_resize": true,
+   "settings.mouse.modifier": "Alt + Meta",
+   "settings.mouse.takeover_float_drags": false,
+   "settings.mouse_follows_focus": true,
+   "settings.ui.drop_overlay.clear_style": true,
+   "settings.ui.drop_overlay.corner_radius": 12.0,
+   "settings.ui.drop_overlay.enabled": true,
+   "settings.ui.drop_overlay.follow_rate": 0.35,
+   "settings.ui.drop_overlay.tint": null,
+   "settings.window_snapping.drag_swap_fraction": 0.3
+  },
+  "display_set": {
+   "builtin": [
+    2147,
+    1168
+   ],
+   "probe": [
+    1920,
+    1080
+   ]
+  },
+  "displays": {
+   "builtin": [
+    2147,
+    1137
+   ],
+   "probe": [
+    1864,
+    1049
+   ]
+  },
+  "dock": {
+   "autohide": false,
+   "displays": [
+    "probe"
+   ],
+   "orientation": "left"
+  },
+  "modes": {
+   "builtin": "bsp",
+   "probe": "bsp"
+  },
+  "notes": [],
+  "rift_pid": 55036,
+  "visible": {
+   "builtin": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "probe": [
+    -1864,
+    31,
+    1864,
+    1049
+   ]
+  }
+ },
+ "group": "float",
+ "harness": "drag-drop",
+ "recorded_at": "2026-11-22T14:15:00-0500",
+ "restore_problems": [],
+ "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "scenarios": {
+  "float-cross": {
+   "covers": [
+    "DR-10",
+    "DR-11"
+   ],
+   "detail": {
+    "acts": {
+     "branches": [
+      "geometry"
+     ],
+     "frame_changes": 1,
+     "kinds": {
+      "arrange_calc": 20,
+      "ax_notif": 1,
+      "cursor": 1,
+      "display_current_space": 12,
+      "drag_silence": 2,
+      "drag_space_sync": 1,
+      "drop": 2,
+      "frame_change": 1,
+      "fullscreen_slot": 1,
+      "get_window": 1,
+      "key_focused_window_across": 5,
+      "layout_size_switch": 6,
+      "layout_skip": 40,
+      "live_frame": 1,
+      "mouse_state": 2,
+      "pre_churn": 1,
+      "space_is_fullscreen": 36,
+      "space_is_user": 30,
+      "space_window_list": 6,
+      "visible_spaces": 5,
+      "window_at_point": 1,
+      "window_ordered_in": 5,
+      "window_parent": 5,
+      "window_spaces": 23
+     },
+     "modifier_drag_actions": [],
+     "modifier_drags": 0,
+     "mouse_ups": 2,
+     "release_on_rift_clock": true,
+     "space_syncs": 1,
+     "tap_consumed": {},
+     "writes_after_release": 0,
+     "writes_during_drag": 0,
+     "writes_to_others": 0
+    },
+    "drops": [
+     {
+      "final": "probe",
+      "held": "F",
+      "origin": "builtin",
+      "passes": 3,
+      "pending": null,
+      "session": "F"
+     }
+    ],
+    "fired": [],
+    "frames": {
+     "A": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "B": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "C": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "F": [
+      -1008,
+      604,
+      560,
+      412
+     ],
+     "P": [
+      -1859,
+      36,
+      1854,
+      1039
+     ]
+    },
+    "latched_before": 0,
+    "mtool": "dragpath through 3 points, released at -812,616",
+    "points": [
+     [
+      1247,
+      405
+     ],
+     [
+      -1052,
+      496
+     ],
+     [
+      -812,
+      616
+     ]
+    ],
+    "rebuilt": true,
+    "samples": [
+     [
+      0.006,
+      [
+       1191,
+       406
+      ],
+      [],
+      [
+       1051,
+       393,
+       560,
+       412
+      ]
+     ],
+     [
+      0.067,
+      [
+       1247,
+       405
+      ],
+      [],
+      [
+       1051,
+       393,
+       560,
+       412
+      ]
+     ],
+     [
+      0.606,
+      [
+       1094,
+       411
+      ],
+      [],
+      [
+       1051,
+       393,
+       560,
+       412
+      ]
+     ],
+     [
+      0.635,
+      [
+       1094,
+       411
+      ],
+      [],
+      [
+       897,
+       399,
+       560,
+       412
+      ]
+     ],
+     [
+      0.685,
+      [
+       1017,
+       414
+      ],
+      [],
+      [
+       821,
+       402,
+       560,
+       412
+      ]
+     ],
+     [
+      0.712,
+      [
+       940,
+       417
+      ],
+      [],
+      [
+       744,
+       405,
+       560,
+       412
+      ]
+     ],
+     [
+      0.793,
+      [
+       864,
+       420
+      ],
+      [],
+      [
+       667,
+       408,
+       560,
+       412
+      ]
+     ],
+     [
+      0.871,
+      [
+       787,
+       423
+      ],
+      [],
+      [
+       591,
+       411,
+       560,
+       412
+      ]
+     ],
+     [
+      0.933,
+      [
+       634,
+       429
+      ],
+      [],
+      [
+       514,
+       414,
+       560,
+       412
+      ]
+     ],
+     [
+      0.986,
+      [
+       634,
+       429
+      ],
+      [],
+      [
+       437,
+       417,
+       560,
+       412
+      ]
+     ],
+     [
+      1.068,
+      [
+       481,
+       435
+      ],
+      [],
+      [
+       361,
+       420,
+       560,
+       412
+      ]
+     ],
+     [
+      1.134,
+      [
+       404,
+       438
+      ],
+      [],
+      [
+       284,
+       423,
+       560,
+       412
+      ]
+     ],
+     [
+      1.223,
+      [
+       327,
+       441
+      ],
+      [],
+      [
+       208,
+       426,
+       560,
+       412
+      ]
+     ],
+     [
+      1.269,
+      [
+       327,
+       441
+      ],
+      [],
+      [
+       131,
+       429,
+       560,
+       412
+      ]
+     ],
+     [
+      1.316,
+      [
+       251,
+       444
+      ],
+      [],
+      [
+       54,
+       432,
+       560,
+       412
+      ]
+     ],
+     [
+      1.392,
+      [
+       98,
+       450
+      ],
+      [],
+      [
+       -98,
+       438,
+       560,
+       412
+      ]
+     ],
+     [
+      1.448,
+      [
+       21,
+       454
+      ],
+      [],
+      [
+       -98,
+       438,
+       560,
+       412
+      ]
+     ],
+     [
+      1.527,
+      [
+       -56,
+       457
+      ],
+      [],
+      [
+       -252,
+       445,
+       560,
+       412
+      ]
+     ],
+     [
+      1.635,
+      [
+       -209,
+       463
+      ],
+      [],
+      [
+       -328,
+       448,
+       560,
+       412
+      ]
+     ],
+     [
+      1.683,
+      [
+       -209,
+       463
+      ],
+      [],
+      [
+       -405,
+       451,
+       560,
+       412
+      ]
+     ],
+     [
+      1.713,
+      [
+       -286,
+       466
+      ],
+      [],
+      [
+       -405,
+       451,
+       560,
+       412
+      ]
+     ],
+     [
+      1.749,
+      [
+       -362,
+       469
+      ],
+      [],
+      [
+       -558,
+       457,
+       560,
+       412
+      ]
+     ],
+     [
+      1.817,
+      [
+       -439,
+       472
+      ],
+      [],
+      [
+       -635,
+       460,
+       560,
+       412
+      ]
+     ],
+     [
+      1.893,
+      [
+       -516,
+       475
+      ],
+      [],
+      [
+       -712,
+       463,
+       560,
+       412
+      ]
+     ],
+     [
+      1.944,
+      [
+       -592,
+       478
+      ],
+      [],
+      [
+       -788,
+       466,
+       560,
+       412
+      ]
+     ],
+     [
+      1.99,
+      [
+       -669,
+       481
+      ],
+      [],
+      [
+       -865,
+       469,
+       560,
+       412
+      ]
+     ],
+     [
+      2.067,
+      [
+       -822,
+       487
+      ],
+      [],
+      [
+       -941,
+       472,
+       560,
+       412
+      ]
+     ],
+     [
+      2.15,
+      [
+       -1052,
+       496
+      ],
+      [],
+      [
+       -1248,
+       484,
+       560,
+       412
+      ]
+     ],
+     [
+      2.704,
+      [
+       -1044,
+       500
+      ],
+      [],
+      [
+       -1248,
+       484,
+       560,
+       412
+      ]
+     ],
+     [
+      2.793,
+      [
+       -1036,
+       504
+      ],
+      [],
+      [
+       -1232,
+       492,
+       560,
+       412
+      ]
+     ],
+     [
+      2.818,
+      [
+       -1028,
+       508
+      ],
+      [],
+      [
+       -1224,
+       496,
+       560,
+       412
+      ]
+     ],
+     [
+      2.901,
+      [
+       -1020,
+       512
+      ],
+      [],
+      [
+       -1216,
+       500,
+       560,
+       412
+      ]
+     ],
+     [
+      2.93,
+      [
+       -1012,
+       516
+      ],
+      [],
+      [
+       -1216,
+       500,
+       560,
+       412
+      ]
+     ],
+     [
+      3.013,
+      [
+       -1004,
+       520
+      ],
+      [],
+      [
+       -1208,
+       504,
+       560,
+       412
+      ]
+     ],
+     [
+      3.106,
+      [
+       -996,
+       524
+      ],
+      [],
+      [
+       -1192,
+       512,
+       560,
+       412
+      ]
+     ],
+     [
+      3.194,
+      [
+       -988,
+       528
+      ],
+      [],
+      [
+       -1184,
+       516,
+       560,
+       412
+      ]
+     ],
+     [
+      3.28,
+      [
+       -980,
+       532
+      ],
+      [],
+      [
+       -1176,
+       520,
+       560,
+       412
+      ]
+     ],
+     [
+      3.332,
+      [
+       -972,
+       536
+      ],
+      [],
+      [
+       -1168,
+       524,
+       560,
+       412
+      ]
+     ],
+     [
+      3.4,
+      [
+       -956,
+       544
+      ],
+      [],
+      [
+       -1160,
+       528,
+       560,
+       412
+      ]
+     ],
+     [
+      3.49,
+      [
+       -948,
+       548
+      ],
+      [],
+      [
+       -1144,
+       536,
+       560,
+       412
+      ]
+     ],
+     [
+      3.568,
+      [
+       -924,
+       560
+      ],
+      [],
+      [
+       -1120,
+       548,
+       560,
+       412
+      ]
+     ],
+     [
+      3.61,
+      [
+       -916,
+       564
+      ],
+      [],
+      [
+       -1120,
+       548,
+       560,
+       412
+      ]
+     ],
+     [
+      3.687,
+      [
+       -908,
+       568
+      ],
+      [],
+      [
+       -1112,
+       552,
+       560,
+       412
+      ]
+     ],
+     [
+      3.728,
+      [
+       -908,
+       568
+      ],
+      [],
+      [
+       -1104,
+       556,
+       560,
+       412
+      ]
+     ],
+     [
+      3.81,
+      [
+       -876,
+       584
+      ],
+      [],
+      [
+       -1072,
+       572,
+       560,
+       412
+      ]
+     ],
+     [
+      3.889,
+      [
+       -860,
+       592
+      ],
+      [],
+      [
+       -1064,
+       576,
+       560,
+       412
+      ]
+     ],
+     [
+      3.931,
+      [
+       -852,
+       596
+      ],
+      [],
+      [
+       -1056,
+       580,
+       560,
+       412
+      ]
+     ],
+     [
+      3.996,
+      [
+       -852,
+       596
+      ],
+      [],
+      [
+       -1048,
+       584,
+       560,
+       412
+      ]
+     ],
+     [
+      4.083,
+      [
+       -836,
+       604
+      ],
+      [],
+      [
+       -1040,
+       588,
+       560,
+       412
+      ]
+     ],
+     [
+      4.116,
+      [
+       -828,
+       608
+      ],
+      [],
+      [
+       -1032,
+       592,
+       560,
+       412
+      ]
+     ],
+     [
+      4.194,
+      [
+       -820,
+       612
+      ],
+      [],
+      [
+       -1024,
+       596,
+       560,
+       412
+      ]
+     ],
+     [
+      4.275,
+      [
+       -812,
+       616
+      ],
+      [],
+      [
+       -1008,
+       604,
+       560,
+       412
+      ]
+     ]
+    ],
+    "t_release": 4.899
+   },
+   "doc": "The float F carried by its title bar onto the probe: it stays floating, its desktop follows the display under it, and it rests where it was let go. No overlay for a float.",
+   "elapsed_s": 25.6,
+   "golden": {
+    "acts": {
+     "drops": [
+      {
+       "final": "probe",
+       "origin": "builtin",
+       "pending": null,
+       "session": "F"
+      }
+     ],
+     "empty_drops": 1,
+     "frame_changes_seen": true,
+     "held": true,
+     "modifier_drag": false,
+     "silenced": true,
+     "space_sync": true,
+     "tap_consumed": [],
+     "wrote_after_release": false,
+     "wrote_during_drag": false
+    },
+    "after": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "dragged": {
+     "display": "probe",
+     "in_slot": null,
+     "label": "F",
+     "server_agrees": true,
+     "state": "floating"
+    },
+    "expect": {
+     "dragged.display": true,
+     "dragged.state": true,
+     "float.followed": true,
+     "float.inside": true,
+     "overlay.seen": true,
+     "tree": true
+    },
+    "float": {
+     "flush": [],
+     "followed": true,
+     "inside": "probe",
+     "miss_px": 0,
+     "share": {
+      "builtin": 0.0,
+      "probe": 1.0
+     },
+     "straddles": false
+    },
+    "overlay": {
+     "back_after_release": false,
+     "off_after_release_ms": 0,
+     "seen": false,
+     "stranded": false
+    },
+    "start": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "float_stayed_floating": true,
+     "no_limbo": true,
+     "no_write_while_dragging": true,
+     "overlay_not_stranded": true,
+     "tiles_on_their_display": true,
+     "tiles_settled": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "builtin:tiled",
+     "F": "probe:floating",
+     "P": "probe:tiled"
+    }
+   },
+   "group": "float",
+   "status": "ok"
+  },
+  "float-straddle": {
+   "covers": [
+    "DR-10",
+    "DR-11",
+    "DR-12"
+   ],
+   "detail": {
+    "acts": {
+     "branches": [
+      "geometry"
+     ],
+     "frame_changes": 1,
+     "kinds": {
+      "arrange_calc": 20,
+      "ax_notif": 1,
+      "cursor": 1,
+      "display_current_space": 20,
+      "drag_silence": 2,
+      "drag_space_sync": 2,
+      "drop": 2,
+      "frame_change": 1,
+      "fullscreen_slot": 1,
+      "get_window": 1,
+      "key_focused_window_across": 6,
+      "layout_size_switch": 6,
+      "layout_skip": 40,
+      "live_frame": 1,
+      "mouse_state": 2,
+      "pre_churn": 1,
+      "space_is_fullscreen": 60,
+      "space_is_user": 50,
+      "space_window_list": 10,
+      "visible_spaces": 6,
+      "window_at_point": 1,
+      "window_ordered_in": 5,
+      "window_parent": 5,
+      "window_spaces": 36
+     },
+     "modifier_drag_actions": [],
+     "modifier_drags": 0,
+     "mouse_ups": 2,
+     "release_on_rift_clock": true,
+     "space_syncs": 2,
+     "tap_consumed": {},
+     "writes_after_release": 0,
+     "writes_during_drag": 0,
+     "writes_to_others": 0
+    },
+    "drops": [
+     {
+      "final": "probe",
+      "held": "F",
+      "origin": "builtin",
+      "passes": 3,
+      "pending": null,
+      "session": "F"
+     }
+    ],
+    "fired": [],
+    "frames": {
+     "A": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "B": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "C": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "F": [
+      -358,
+      414,
+      560,
+      412
+     ],
+     "P": [
+      -1859,
+      36,
+      1854,
+      1039
+     ]
+    },
+    "latched_before": 0,
+    "mtool": "dragpath through 3 points, released at -150,426",
+    "points": [
+     [
+      560,
+      406
+     ],
+     [
+      -100,
+      406
+     ],
+     [
+      -150,
+      426
+     ]
+    ],
+    "rebuilt": true,
+    "samples": [
+     [
+      0.006,
+      [
+       504,
+       406
+      ],
+      [],
+      [
+       364,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.1,
+      [
+       560,
+       406
+      ],
+      [],
+      [
+       364,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.617,
+      [
+       538,
+       406
+      ],
+      [],
+      [
+       342,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.718,
+      [
+       494,
+       406
+      ],
+      [],
+      [
+       320,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.768,
+      [
+       494,
+       406
+      ],
+      [],
+      [
+       298,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.85,
+      [
+       472,
+       406
+      ],
+      [],
+      [
+       276,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.935,
+      [
+       428,
+       406
+      ],
+      [],
+      [
+       254,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.984,
+      [
+       428,
+       406
+      ],
+      [],
+      [
+       232,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.068,
+      [
+       384,
+       406
+      ],
+      [],
+      [
+       188,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.133,
+      [
+       340,
+       406
+      ],
+      [],
+      [
+       144,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.241,
+      [
+       318,
+       406
+      ],
+      [],
+      [
+       122,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.293,
+      [
+       296,
+       406
+      ],
+      [],
+      [
+       100,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.377,
+      [
+       274,
+       406
+      ],
+      [],
+      [
+       78,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.433,
+      [
+       230,
+       406
+      ],
+      [],
+      [
+       56,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.516,
+      [
+       208,
+       406
+      ],
+      [],
+      [
+       34,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.548,
+      [
+       208,
+       406
+      ],
+      [],
+      [
+       12,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.625,
+      [
+       186,
+       406
+      ],
+      [],
+      [
+       0,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.695,
+      [
+       164,
+       406
+      ],
+      [],
+      [
+       -44,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.775,
+      [
+       142,
+       406
+      ],
+      [],
+      [
+       -66,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.83,
+      [
+       120,
+       406
+      ],
+      [],
+      [
+       -88,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.881,
+      [
+       98,
+       406
+      ],
+      [],
+      [
+       -88,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.913,
+      [
+       76,
+       406
+      ],
+      [],
+      [
+       -110,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.994,
+      [
+       54,
+       406
+      ],
+      [],
+      [
+       -132,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.075,
+      [
+       32,
+       406
+      ],
+      [],
+      [
+       -176,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.158,
+      [
+       -12,
+       406
+      ],
+      [],
+      [
+       -220,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.244,
+      [
+       -34,
+       406
+      ],
+      [],
+      [
+       -242,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.299,
+      [
+       -56,
+       406
+      ],
+      [],
+      [
+       -242,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.379,
+      [
+       -78,
+       406
+      ],
+      [],
+      [
+       -264,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.417,
+      [
+       -100,
+       406
+      ],
+      [],
+      [
+       -308,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.999,
+      [
+       -102,
+       407
+      ],
+      [],
+      [
+       -310,
+       395,
+       560,
+       412
+      ]
+     ],
+     [
+      3.092,
+      [
+       -105,
+       408
+      ],
+      [],
+      [
+       -311,
+       395,
+       560,
+       412
+      ]
+     ],
+     [
+      3.147,
+      [
+       -105,
+       408
+      ],
+      [],
+      [
+       -313,
+       396,
+       560,
+       412
+      ]
+     ],
+     [
+      3.184,
+      [
+       -107,
+       409
+      ],
+      [],
+      [
+       -315,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      3.252,
+      [
+       -108,
+       409
+      ],
+      [],
+      [
+       -315,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      3.275,
+      [
+       -108,
+       409
+      ],
+      [],
+      [
+       -316,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      3.356,
+      [
+       -112,
+       411
+      ],
+      [],
+      [
+       -318,
+       398,
+       560,
+       412
+      ]
+     ],
+     [
+      3.404,
+      [
+       -112,
+       411
+      ],
+      [],
+      [
+       -320,
+       399,
+       560,
+       412
+      ]
+     ],
+     [
+      3.463,
+      [
+       -115,
+       412
+      ],
+      [],
+      [
+       -321,
+       399,
+       560,
+       412
+      ]
+     ],
+     [
+      3.55,
+      [
+       -120,
+       414
+      ],
+      [],
+      [
+       -328,
+       402,
+       560,
+       412
+      ]
+     ],
+     [
+      3.578,
+      [
+       -122,
+       415
+      ],
+      [],
+      [
+       -328,
+       402,
+       560,
+       412
+      ]
+     ],
+     [
+      3.631,
+      [
+       -123,
+       415
+      ],
+      [],
+      [
+       -331,
+       403,
+       560,
+       412
+      ]
+     ],
+     [
+      3.708,
+      [
+       -125,
+       416
+      ],
+      [],
+      [
+       -333,
+       404,
+       560,
+       412
+      ]
+     ],
+     [
+      3.817,
+      [
+       -127,
+       417
+      ],
+      [],
+      [
+       -335,
+       405,
+       560,
+       412
+      ]
+     ],
+     [
+      3.847,
+      [
+       -128,
+       417
+      ],
+      [],
+      [
+       -335,
+       405,
+       560,
+       412
+      ]
+     ],
+     [
+      3.909,
+      [
+       -128,
+       417
+      ],
+      [],
+      [
+       -336,
+       405,
+       560,
+       412
+      ]
+     ],
+     [
+      3.956,
+      [
+       -132,
+       419
+      ],
+      [],
+      [
+       -338,
+       406,
+       560,
+       412
+      ]
+     ],
+     [
+      4.039,
+      [
+       -135,
+       420
+      ],
+      [],
+      [
+       -341,
+       407,
+       560,
+       412
+      ]
+     ],
+     [
+      4.083,
+      [
+       -137,
+       421
+      ],
+      [],
+      [
+       -345,
+       409,
+       560,
+       412
+      ]
+     ],
+     [
+      4.159,
+      [
+       -138,
+       421
+      ],
+      [],
+      [
+       -346,
+       409,
+       560,
+       412
+      ]
+     ],
+     [
+      4.241,
+      [
+       -142,
+       423
+      ],
+      [],
+      [
+       -348,
+       410,
+       560,
+       412
+      ]
+     ],
+     [
+      4.278,
+      [
+       -142,
+       423
+      ],
+      [],
+      [
+       -350,
+       411,
+       560,
+       412
+      ]
+     ],
+     [
+      4.349,
+      [
+       -143,
+       423
+      ],
+      [],
+      [
+       -351,
+       411,
+       560,
+       412
+      ]
+     ],
+     [
+      4.414,
+      [
+       -145,
+       424
+      ],
+      [],
+      [
+       -353,
+       412,
+       560,
+       412
+      ]
+     ],
+     [
+      4.493,
+      [
+       -147,
+       425
+      ],
+      [],
+      [
+       -355,
+       413,
+       560,
+       412
+      ]
+     ],
+     [
+      4.534,
+      [
+       -148,
+       425
+      ],
+      [],
+      [
+       -355,
+       413,
+       560,
+       412
+      ]
+     ],
+     [
+      4.617,
+      [
+       -150,
+       426
+      ],
+      [],
+      [
+       -358,
+       414,
+       560,
+       412
+      ]
+     ]
+    ],
+    "t_release": 5.212
+   },
+   "doc": "F let go straddling the seam, the pointer 150 px onto the probe. A window-server drag may rest over the seam, clipped, so rift watches the drop and leaves it there; it is filed under the pointer's display (events/drag.rs, the seam watch).",
+   "elapsed_s": 26.7,
+   "golden": {
+    "acts": {
+     "drops": [
+      {
+       "final": "probe",
+       "origin": "builtin",
+       "pending": null,
+       "session": "F"
+      }
+     ],
+     "empty_drops": 1,
+     "frame_changes_seen": true,
+     "held": true,
+     "modifier_drag": false,
+     "silenced": true,
+     "space_sync": true,
+     "tap_consumed": [],
+     "wrote_after_release": false,
+     "wrote_during_drag": false
+    },
+    "after": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "dragged": {
+     "display": "probe",
+     "in_slot": null,
+     "label": "F",
+     "server_agrees": true,
+     "state": "floating"
+    },
+    "expect": {
+     "dragged.display": true,
+     "dragged.state": true,
+     "float.followed": true,
+     "float.straddles": true,
+     "overlay.seen": true,
+     "tree": true
+    },
+    "float": {
+     "followed": true,
+     "inside": null,
+     "miss_px": 12,
+     "share": {
+      "builtin": 0.36,
+      "probe": 0.64
+     },
+     "straddles": true
+    },
+    "overlay": {
+     "back_after_release": false,
+     "off_after_release_ms": 69,
+     "seen": false,
+     "stranded": false
+    },
+    "start": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "float_stayed_floating": true,
+     "no_limbo": true,
+     "no_write_while_dragging": true,
+     "overlay_not_stranded": true,
+     "tiles_on_their_display": true,
+     "tiles_settled": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "builtin:tiled",
+     "F": "probe:floating",
+     "P": "probe:tiled"
+    }
+   },
+   "group": "float",
+   "status": "ok"
+  },
+  "takeover-move": {
+   "covers": [
+    "DR-13",
+    "DR-24"
+   ],
+   "detail": {
+    "acts": {
+     "branches": [],
+     "frame_changes": 0,
+     "kinds": {
+      "arrange_calc": 72,
+      "ax_notif": 58,
+      "cursor": 1,
+      "drop": 1,
+      "get_window": 59,
+      "layout_skip": 144,
+      "live_frame": 59,
+      "modifier_drag": 59,
+      "modifier_drag_end": 1,
+      "mouse_state": 58,
+      "tap": 60,
+      "window_at_point": 1
+     },
+     "modifier_drag_actions": [
+      "Move"
+     ],
+     "modifier_drags": 59,
+     "mouse_ups": 1,
+     "release_on_rift_clock": true,
+     "space_syncs": 0,
+     "tap_consumed": {
+      "CGEventType(2)": 1,
+      "CGEventType(6)": 59
+     },
+     "writes_after_release": 1,
+     "writes_during_drag": 58,
+     "writes_to_others": 0
+    },
+    "drops": [],
+    "fired": [],
+    "frames": {
+     "A": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "B": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "C": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "F": [
+      855,
+      457,
+      560,
+      412
+     ],
+     "P": [
+      -1859,
+      36,
+      1854,
+      1039
+     ]
+    },
+    "latched_before": 0,
+    "mtool": "dragpath through 3 points, released at 1051,469",
+    "points": [
+     [
+      667,
+      349
+     ],
+     [
+      901,
+      409
+     ],
+     [
+      1051,
+      469
+     ]
+    ],
+    "rebuilt": true,
+    "samples": [
+     [
+      0.005,
+      [
+       611,
+       349
+      ],
+      [],
+      [
+       471,
+       337,
+       560,
+       412
+      ]
+     ],
+     [
+      0.096,
+      [
+       667,
+       349
+      ],
+      [],
+      [
+       471,
+       337,
+       560,
+       412
+      ]
+     ],
+     [
+      0.542,
+      [
+       675,
+       351
+      ],
+      [],
+      [
+       471,
+       337,
+       560,
+       412
+      ]
+     ],
+     [
+      0.631,
+      [
+       683,
+       353
+      ],
+      [],
+      [
+       471,
+       337,
+       560,
+       412
+      ]
+     ],
+     [
+      0.705,
+      [
+       690,
+       355
+      ],
+      [],
+      [
+       471,
+       337,
+       560,
+       412
+      ]
+     ],
+     [
+      0.796,
+      [
+       706,
+       359
+      ],
+      [],
+      [
+       510,
+       347,
+       560,
+       412
+      ]
+     ],
+     [
+      0.915,
+      [
+       714,
+       361
+      ],
+      [],
+      [
+       517,
+       349,
+       560,
+       412
+      ]
+     ],
+     [
+      0.948,
+      [
+       722,
+       363
+      ],
+      [],
+      [
+       525,
+       351,
+       560,
+       412
+      ]
+     ],
+     [
+      1.03,
+      [
+       729,
+       365
+      ],
+      [],
+      [
+       533,
+       353,
+       560,
+       412
+      ]
+     ],
+     [
+      1.073,
+      [
+       737,
+       367
+      ],
+      [],
+      [
+       541,
+       355,
+       560,
+       412
+      ]
+     ],
+     [
+      1.139,
+      [
+       745,
+       369
+      ],
+      [],
+      [
+       549,
+       357,
+       560,
+       412
+      ]
+     ],
+     [
+      1.215,
+      [
+       753,
+       371
+      ],
+      [],
+      [
+       556,
+       359,
+       560,
+       412
+      ]
+     ],
+     [
+      1.301,
+      [
+       761,
+       373
+      ],
+      [],
+      [
+       564,
+       361,
+       560,
+       412
+      ]
+     ],
+     [
+      1.38,
+      [
+       776,
+       377
+      ],
+      [],
+      [
+       572,
+       363,
+       560,
+       412
+      ]
+     ],
+     [
+      1.417,
+      [
+       784,
+       379
+      ],
+      [],
+      [
+       580,
+       365,
+       560,
+       412
+      ]
+     ],
+     [
+      1.497,
+      [
+       800,
+       383
+      ],
+      [],
+      [
+       595,
+       369,
+       560,
+       412
+      ]
+     ],
+     [
+      1.581,
+      [
+       807,
+       385
+      ],
+      [],
+      [
+       603,
+       371,
+       560,
+       412
+      ]
+     ],
+     [
+      1.663,
+      [
+       823,
+       389
+      ],
+      [],
+      [
+       627,
+       377,
+       560,
+       412
+      ]
+     ],
+     [
+      1.748,
+      [
+       839,
+       393
+      ],
+      [],
+      [
+       634,
+       379,
+       560,
+       412
+      ]
+     ],
+     [
+      1.797,
+      [
+       846,
+       395
+      ],
+      [],
+      [
+       642,
+       381,
+       560,
+       412
+      ]
+     ],
+     [
+      1.847,
+      [
+       862,
+       399
+      ],
+      [],
+      [
+       666,
+       387,
+       560,
+       412
+      ]
+     ],
+     [
+      1.933,
+      [
+       870,
+       401
+      ],
+      [],
+      [
+       673,
+       389,
+       560,
+       412
+      ]
+     ],
+     [
+      1.999,
+      [
+       878,
+       403
+      ],
+      [],
+      [
+       673,
+       389,
+       560,
+       412
+      ]
+     ],
+     [
+      2.045,
+      [
+       885,
+       405
+      ],
+      [],
+      [
+       681,
+       391,
+       560,
+       412
+      ]
+     ],
+     [
+      2.122,
+      [
+       893,
+       407
+      ],
+      [],
+      [
+       689,
+       393,
+       560,
+       412
+      ]
+     ],
+     [
+      2.156,
+      [
+       901,
+       409
+      ],
+      [],
+      [
+       697,
+       395,
+       560,
+       412
+      ]
+     ],
+     [
+      2.242,
+      [
+       901,
+       409
+      ],
+      [],
+      [
+       705,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      2.788,
+      [
+       906,
+       411
+      ],
+      [],
+      [
+       705,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      2.881,
+      [
+       911,
+       413
+      ],
+      [],
+      [
+       715,
+       401,
+       560,
+       412
+      ]
+     ],
+     [
+      2.916,
+      [
+       916,
+       415
+      ],
+      [],
+      [
+       720,
+       403,
+       560,
+       412
+      ]
+     ],
+     [
+      2.998,
+      [
+       926,
+       419
+      ],
+      [],
+      [
+       725,
+       405,
+       560,
+       412
+      ]
+     ],
+     [
+      3.081,
+      [
+       936,
+       423
+      ],
+      [],
+      [
+       740,
+       411,
+       560,
+       412
+      ]
+     ],
+     [
+      3.148,
+      [
+       941,
+       425
+      ],
+      [],
+      [
+       745,
+       413,
+       560,
+       412
+      ]
+     ],
+     [
+      3.213,
+      [
+       946,
+       427
+      ],
+      [],
+      [
+       750,
+       415,
+       560,
+       412
+      ]
+     ],
+     [
+      3.34,
+      [
+       951,
+       429
+      ],
+      [],
+      [
+       755,
+       417,
+       560,
+       412
+      ]
+     ],
+     [
+      3.389,
+      [
+       961,
+       433
+      ],
+      [],
+      [
+       760,
+       419,
+       560,
+       412
+      ]
+     ],
+     [
+      3.442,
+      [
+       966,
+       435
+      ],
+      [],
+      [
+       765,
+       421,
+       560,
+       412
+      ]
+     ],
+     [
+      3.507,
+      [
+       976,
+       439
+      ],
+      [],
+      [
+       775,
+       425,
+       560,
+       412
+      ]
+     ],
+     [
+      3.575,
+      [
+       981,
+       441
+      ],
+      [],
+      [
+       785,
+       429,
+       560,
+       412
+      ]
+     ],
+     [
+      3.629,
+      [
+       986,
+       443
+      ],
+      [],
+      [
+       785,
+       429,
+       560,
+       412
+      ]
+     ],
+     [
+      3.658,
+      [
+       991,
+       445
+      ],
+      [],
+      [
+       790,
+       431,
+       560,
+       412
+      ]
+     ],
+     [
+      3.708,
+      [
+       991,
+       445
+      ],
+      [],
+      [
+       795,
+       433,
+       560,
+       412
+      ]
+     ],
+     [
+      3.79,
+      [
+       1001,
+       449
+      ],
+      [],
+      [
+       800,
+       435,
+       560,
+       412
+      ]
+     ],
+     [
+      3.877,
+      [
+       1006,
+       451
+      ],
+      [],
+      [
+       810,
+       439,
+       560,
+       412
+      ]
+     ],
+     [
+      3.929,
+      [
+       1011,
+       453
+      ],
+      [],
+      [
+       815,
+       441,
+       560,
+       412
+      ]
+     ],
+     [
+      4.0,
+      [
+       1016,
+       455
+      ],
+      [],
+      [
+       820,
+       443,
+       560,
+       412
+      ]
+     ],
+     [
+      4.045,
+      [
+       1021,
+       457
+      ],
+      [],
+      [
+       825,
+       445,
+       560,
+       412
+      ]
+     ],
+     [
+      4.077,
+      [
+       1026,
+       459
+      ],
+      [],
+      [
+       830,
+       447,
+       560,
+       412
+      ]
+     ],
+     [
+      4.157,
+      [
+       1036,
+       463
+      ],
+      [],
+      [
+       835,
+       449,
+       560,
+       412
+      ]
+     ],
+     [
+      4.19,
+      [
+       1036,
+       463
+      ],
+      [],
+      [
+       840,
+       451,
+       560,
+       412
+      ]
+     ],
+     [
+      4.272,
+      [
+       1046,
+       467
+      ],
+      [],
+      [
+       845,
+       453,
+       560,
+       412
+      ]
+     ],
+     [
+      4.3,
+      [
+       1046,
+       467
+      ],
+      [],
+      [
+       850,
+       455,
+       560,
+       412
+      ]
+     ],
+     [
+      4.336,
+      [
+       1051,
+       469
+      ],
+      [],
+      [
+       850,
+       455,
+       560,
+       412
+      ]
+     ],
+     [
+      4.399,
+      [
+       1051,
+       469
+      ],
+      [],
+      [
+       855,
+       457,
+       560,
+       412
+      ]
+     ]
+    ],
+    "t_release": 4.955
+   },
+   "doc": "A plain drag of F's title bar within the built-in with the takeover on: rift moves F by the drag, the app never sees it, F stays floating.",
+   "elapsed_s": 27.6,
+   "golden": {
+    "acts": {
+     "drops": [],
+     "empty_drops": 1,
+     "frame_changes_seen": false,
+     "held": false,
+     "modifier_drag": true,
+     "silenced": false,
+     "space_sync": false,
+     "tap_consumed": [
+      "CGEventType(2)",
+      "CGEventType(6)"
+     ],
+     "wrote_after_release": true,
+     "wrote_during_drag": true
+    },
+    "after": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "dragged": {
+     "display": "builtin",
+     "in_slot": null,
+     "label": "F",
+     "server_agrees": true,
+     "state": "floating"
+    },
+    "expect": {
+     "acts.modifier_drag": true,
+     "dragged.display": true,
+     "dragged.state": true,
+     "float.followed": true,
+     "float.inside": true,
+     "overlay.seen": true,
+     "tree": true
+    },
+    "float": {
+     "flush": [],
+     "followed": true,
+     "inside": "builtin",
+     "miss_px": 0,
+     "share": {
+      "builtin": 1.0,
+      "probe": 0.0
+     },
+     "straddles": false
+    },
+    "overlay": {
+     "back_after_release": false,
+     "off_after_release_ms": 0,
+     "seen": false,
+     "stranded": false
+    },
+    "start": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "float_stayed_floating": true,
+     "no_limbo": true,
+     "overlay_not_stranded": true,
+     "rift_moved_the_window": true,
+     "tiles_on_their_display": true,
+     "tiles_settled": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "builtin:tiled",
+     "F": "builtin:floating",
+     "P": "probe:tiled"
+    }
+   },
+   "group": "float",
+   "status": "ok"
+  },
+  "takeover-straddle": {
+   "covers": [
+    "DR-12",
+    "DR-13",
+    "DR-24"
+   ],
+   "detail": {
+    "acts": {
+     "branches": [
+      "gate"
+     ],
+     "frame_changes": 29,
+     "kinds": {
+      "arrange_calc": 78,
+      "ax_notif": 29,
+      "cursor": 1,
+      "display_current_space": 4,
+      "drag_silence": 2,
+      "drop": 1,
+      "frame_change": 29,
+      "fullscreen_slot": 2,
+      "get_window": 30,
+      "key_focused_window_across": 2,
+      "layout_size_switch": 2,
+      "layout_skip": 156,
+      "live_frame": 30,
+      "modifier_drag": 59,
+      "modifier_drag_end": 1,
+      "mouse_state": 29,
+      "pre_churn": 1,
+      "space_is_fullscreen": 12,
+      "space_is_user": 10,
+      "space_window_list": 2,
+      "tap": 61,
+      "visible_spaces": 2,
+      "window_at_point": 1,
+      "window_ordered_in": 5,
+      "window_parent": 5,
+      "window_spaces": 8
+     },
+     "modifier_drag_actions": [
+      "Move"
+     ],
+     "modifier_drags": 59,
+     "mouse_ups": 1,
+     "release_on_rift_clock": true,
+     "space_syncs": 0,
+     "tap_consumed": {
+      "CGEventType(2)": 1,
+      "CGEventType(6)": 60
+     },
+     "writes_after_release": 0,
+     "writes_during_drag": 58,
+     "writes_to_others": 0
+    },
+    "drops": [
+     {
+      "final": null,
+      "held": "F",
+      "origin": null,
+      "passes": 1,
+      "pending": null,
+      "session": null
+     }
+    ],
+    "fired": [],
+    "frames": {
+     "A": [
+      5,
+      36,
+      1066,
+      1127
+     ],
+     "B": [
+      1076,
+      36,
+      1066,
+      561
+     ],
+     "C": [
+      1076,
+      602,
+      1066,
+      561
+     ],
+     "F": [
+      -346,
+      414,
+      560,
+      412
+     ],
+     "P": [
+      -1859,
+      36,
+      1854,
+      1039
+     ]
+    },
+    "latched_before": 0,
+    "mtool": "dragpath through 3 points, released at -150,426",
+    "points": [
+     [
+      560,
+      406
+     ],
+     [
+      -100,
+      406
+     ],
+     [
+      -150,
+      426
+     ]
+    ],
+    "rebuilt": true,
+    "samples": [
+     [
+      0.007,
+      [
+       504,
+       406
+      ],
+      [],
+      [
+       364,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.092,
+      [
+       560,
+       406
+      ],
+      [],
+      [
+       364,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.663,
+      [
+       516,
+       406
+      ],
+      [],
+      [
+       364,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.735,
+      [
+       494,
+       406
+      ],
+      [],
+      [
+       320,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.799,
+      [
+       472,
+       406
+      ],
+      [],
+      [
+       298,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.847,
+      [
+       472,
+       406
+      ],
+      [],
+      [
+       276,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.932,
+      [
+       450,
+       406
+      ],
+      [],
+      [
+       254,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      0.978,
+      [
+       406,
+       406
+      ],
+      [],
+      [
+       232,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.058,
+      [
+       384,
+       406
+      ],
+      [],
+      [
+       210,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.135,
+      [
+       362,
+       406
+      ],
+      [],
+      [
+       188,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.214,
+      [
+       340,
+       406
+      ],
+      [],
+      [
+       144,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.25,
+      [
+       318,
+       406
+      ],
+      [],
+      [
+       122,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.281,
+      [
+       296,
+       406
+      ],
+      [],
+      [
+       122,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.361,
+      [
+       274,
+       406
+      ],
+      [],
+      [
+       100,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.414,
+      [
+       230,
+       406
+      ],
+      [],
+      [
+       56,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.494,
+      [
+       208,
+       406
+      ],
+      [],
+      [
+       34,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.58,
+      [
+       164,
+       406
+      ],
+      [],
+      [
+       -32,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.648,
+      [
+       142,
+       406
+      ],
+      [],
+      [
+       -54,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.683,
+      [
+       120,
+       406
+      ],
+      [],
+      [
+       -54,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.714,
+      [
+       120,
+       406
+      ],
+      [],
+      [
+       -76,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.768,
+      [
+       98,
+       406
+      ],
+      [],
+      [
+       -98,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.83,
+      [
+       76,
+       406
+      ],
+      [],
+      [
+       -98,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      1.922,
+      [
+       54,
+       406
+      ],
+      [],
+      [
+       -142,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.004,
+      [
+       32,
+       406
+      ],
+      [],
+      [
+       -164,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.083,
+      [
+       10,
+       406
+      ],
+      [],
+      [
+       -186,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.139,
+      [
+       -12,
+       406
+      ],
+      [],
+      [
+       -186,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.178,
+      [
+       -12,
+       406
+      ],
+      [],
+      [
+       -208,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.259,
+      [
+       -56,
+       406
+      ],
+      [],
+      [
+       -230,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.302,
+      [
+       -78,
+       406
+      ],
+      [],
+      [
+       -252,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.388,
+      [
+       -100,
+       406
+      ],
+      [],
+      [
+       -274,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      2.44,
+      [
+       -100,
+       406
+      ],
+      [],
+      [
+       -296,
+       394,
+       560,
+       412
+      ]
+     ],
+     [
+      3.02,
+      [
+       -103,
+       407
+      ],
+      [],
+      [
+       -298,
+       395,
+       560,
+       412
+      ]
+     ],
+     [
+      3.1,
+      [
+       -105,
+       408
+      ],
+      [],
+      [
+       -300,
+       396,
+       560,
+       412
+      ]
+     ],
+     [
+      3.176,
+      [
+       -107,
+       409
+      ],
+      [],
+      [
+       -301,
+       396,
+       560,
+       412
+      ]
+     ],
+     [
+      3.243,
+      [
+       -108,
+       409
+      ],
+      [],
+      [
+       -303,
+       397,
+       560,
+       412
+      ]
+     ],
+     [
+      3.309,
+      [
+       -112,
+       411
+      ],
+      [],
+      [
+       -306,
+       398,
+       560,
+       412
+      ]
+     ],
+     [
+      3.392,
+      [
+       -113,
+       411
+      ],
+      [],
+      [
+       -310,
+       400,
+       560,
+       412
+      ]
+     ],
+     [
+      3.454,
+      [
+       -117,
+       413
+      ],
+      [],
+      [
+       -311,
+       400,
+       560,
+       412
+      ]
+     ],
+     [
+      3.498,
+      [
+       -118,
+       413
+      ],
+      [],
+      [
+       -313,
+       401,
+       560,
+       412
+      ]
+     ],
+     [
+      3.527,
+      [
+       -120,
+       414
+      ],
+      [],
+      [
+       -315,
+       402,
+       560,
+       412
+      ]
+     ],
+     [
+      3.603,
+      [
+       -122,
+       415
+      ],
+      [],
+      [
+       -318,
+       403,
+       560,
+       412
+      ]
+     ],
+     [
+      3.645,
+      [
+       -123,
+       415
+      ],
+      [],
+      [
+       -318,
+       403,
+       560,
+       412
+      ]
+     ],
+     [
+      3.726,
+      [
+       -125,
+       416
+      ],
+      [],
+      [
+       -320,
+       404,
+       560,
+       412
+      ]
+     ],
+     [
+      3.751,
+      [
+       -127,
+       417
+      ],
+      [],
+      [
+       -321,
+       404,
+       560,
+       412
+      ]
+     ],
+     [
+      3.833,
+      [
+       -128,
+       417
+      ],
+      [],
+      [
+       -325,
+       406,
+       560,
+       412
+      ]
+     ],
+     [
+      3.864,
+      [
+       -130,
+       418
+      ],
+      [],
+      [
+       -325,
+       406,
+       560,
+       412
+      ]
+     ],
+     [
+      3.908,
+      [
+       -132,
+       419
+      ],
+      [],
+      [
+       -326,
+       406,
+       560,
+       412
+      ]
+     ],
+     [
+      3.962,
+      [
+       -133,
+       419
+      ],
+      [],
+      [
+       -330,
+       408,
+       560,
+       412
+      ]
+     ],
+     [
+      4.029,
+      [
+       -137,
+       421
+      ],
+      [],
+      [
+       -331,
+       408,
+       560,
+       412
+      ]
+     ],
+     [
+      4.111,
+      [
+       -140,
+       422
+      ],
+      [],
+      [
+       -333,
+       409,
+       560,
+       412
+      ]
+     ],
+     [
+      4.195,
+      [
+       -143,
+       423
+      ],
+      [],
+      [
+       -338,
+       411,
+       560,
+       412
+      ]
+     ],
+     [
+      4.246,
+      [
+       -147,
+       425
+      ],
+      [],
+      [
+       -341,
+       412,
+       560,
+       412
+      ]
+     ],
+     [
+      4.329,
+      [
+       -148,
+       425
+      ],
+      [],
+      [
+       -343,
+       413,
+       560,
+       412
+      ]
+     ],
+     [
+      4.411,
+      [
+       -150,
+       426
+      ],
+      [],
+      [
+       -345,
+       414,
+       560,
+       412
+      ]
+     ],
+     [
+      4.439,
+      [
+       -150,
+       426
+      ],
+      [],
+      [
+       -346,
+       414,
+       560,
+       412
+      ]
+     ]
+    ],
+    "t_release": 4.953
+   },
+   "doc": "The same straddling drop with mouse.takeover_float_drags on: rift consumes the drag and moves F itself, so the drop is a programmatic placement macOS relocates, and rift finishes it fully onto the pointer's display, flush to the seam.",
+   "elapsed_s": 27.4,
+   "golden": {
+    "acts": {
+     "drops": [
+      {
+       "final": null,
+       "origin": null,
+       "pending": null,
+       "session": null
+      }
+     ],
+     "empty_drops": 0,
+     "frame_changes_seen": true,
+     "held": true,
+     "modifier_drag": true,
+     "silenced": true,
+     "space_sync": false,
+     "tap_consumed": [
+      "CGEventType(2)",
+      "CGEventType(6)"
+     ],
+     "wrote_after_release": false,
+     "wrote_during_drag": true
+    },
+    "after": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "after_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "dragged": {
+     "display": "probe",
+     "in_slot": null,
+     "label": "F",
+     "server_agrees": true,
+     "state": "floating"
+    },
+    "expect": {
+     "acts.modifier_drag": true,
+     "dragged.display": true,
+     "dragged.state": true,
+     "float.flush": false,
+     "float.inside": false,
+     "overlay.seen": true,
+     "tree": true
+    },
+    "float": {
+     "followed": true,
+     "inside": null,
+     "miss_px": 0,
+     "share": {
+      "builtin": 0.38,
+      "probe": 0.62
+     },
+     "straddles": true
+    },
+    "overlay": {
+     "back_after_release": false,
+     "off_after_release_ms": 0,
+     "seen": false,
+     "stranded": false
+    },
+    "start": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "start_raw": {
+     "builtin": "H[A,V[B,C]]",
+     "probe": "P"
+    },
+    "verdicts": {
+     "all_windows_accounted": true,
+     "filed_where_the_server_shows_it": true,
+     "float_stayed_floating": true,
+     "no_limbo": true,
+     "overlay_not_stranded": true,
+     "rift_moved_the_window": true,
+     "tiles_on_their_display": true,
+     "tiles_settled": true
+    },
+    "windows": {
+     "A": "builtin:tiled",
+     "B": "builtin:tiled",
+     "C": "builtin:tiled",
+     "F": "probe:floating",
+     "P": "probe:tiled"
+    }
+   },
+   "group": "float",
+   "status": "ok"
+  }
+ },
+ "schema": 1
+}

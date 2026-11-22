@@ -1,0 +1,10 @@
+{
+  "doc": "Workspace assignment with the guest's one workspace per desktop: by index 0, by the name that exists (\"1\"), and by a name that does not (logged, and the window stays on the active workspace).",
+  "app_rules": [
+    {"app_id": "com.performave.rift-harness.admit-alpha", "workspace": 0, "floating": false},
+    {"app_id": "com.performave.rift-harness.admit-beta", "workspace": "no-such-workspace", "floating": false},
+    {"app_name": "admitapp", "workspace": "1", "floating": false}
+  ],
+  "toggle": ["alpha:std", "beta:std", "plain:std"],
+  "record_workspace": true
+}

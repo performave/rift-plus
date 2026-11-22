@@ -1,0 +1,5 @@
+{
+  "doc": "only_first_window, as the developer's Outlook and Zen rules: the rule applies only while the app has no tiled window anywhere, so one Alpha window tiles and the rest fall through to the catch-all and float. Every process of Alpha is its own app to rift (the check is per pid).",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "floating": false, "only_first_window": true}],
+  "toggle": ["alpha:std", "alpha:fixed", "alpha_sheet:sheet_parent"]
+}

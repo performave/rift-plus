@@ -1,0 +1,8 @@
+{
+  "doc": "title_regex and title_substring rules above the catch-all. Rules are applied at discovery, and with reapply_app_rules_on_title_change off (the developer's setting) a window renamed afterwards keeps what it got.",
+  "app_rules": [
+    {"title_regex": "^AdmitTile", "floating": false},
+    {"title_substring": "substrtile", "floating": false}
+  ],
+  "toggle": ["alpha:title_regex", "alpha:title_substr", "alpha:retitle", "alpha:std"]
+}

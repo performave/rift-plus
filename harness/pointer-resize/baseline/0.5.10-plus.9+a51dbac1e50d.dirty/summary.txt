@@ -1,0 +1,63 @@
+pointer-resize baseline: rift 0.5.10-plus.9+a51dbac1e50d.dirty, recorded 2026-11-22T13:58:10-0500, 205s, display {'main': [2147, 1137], 'main_bounds': [0, 0, 2147, 1168], 'main_visible': [0, 31, 2147, 1137]}
+child-surface/move-on-child: ok
+child-surface/resize-on-child: ok
+edge/corner: ok
+edge/grab-inside: ok
+edge/grab-inside-back: ok
+edge/grab-miss: ok
+edge/gutter-x: ok
+edge/gutter-x-back: ok
+edge/gutter-y: ok
+edge/gutter-y-back: ok
+edge/outer-rim: ok
+float/alt-only-move: ok
+float/alt-only-resize: ok
+float/cmd-only-resize: ok
+float/ctrl-alt-resize: ok
+float/fling: ok
+float/fling-back: ok
+float/move: ok
+float/native-rim-resize: ok
+float/native-rim-resize-back: ok
+float/no-modifier-move: ok
+float/resize-bottom: ok
+float/resize-bottom-back: ok
+float/resize-corner: ok
+float/resize-corner-back: ok
+float/resize-left: ok
+float/resize-left-back: ok
+float/resize-right: ok
+float/resize-right-back: ok
+float/superset-move: ok
+float/update-rate: ok
+limits/control-turnaround: ok
+limits/floor: FAIL edges.bottom r +193 (want +0); edges.top r +193 (want +0)
+limits/partial-return: ok
+limits/six-reversals: ok
+limits/tile-fling: FAIL no-overlap-after tiles overlap by 13px once settled
+refusal/refuse-shrink: FAIL edges.left r +800 (want +646); edges.right r +154 (want +0); neighbour-gives-way left ends at 1871, right at 1876..2296 (420 wide, refuses below 420); refusal-seen 0 refusal_pending, 13 refusal act(s)
+refusal/refuse-shrink-again: FAIL edges.left r +800 (want +646); edges.right r +154 (want +0); neighbour-gives-way left ends at 1871, right at 1876..2296 (420 wide, refuses below 420)
+slow-app/long-drag-fast: ok
+slow-app/long-drag-slow: ok
+slow-app/spam-8-1: FAIL edges.right l -40 (want +0); no-overlap-after tiles overlap by 35px once settled
+slow-app/spam-8-2: FAIL edges.right l +40 (want +0)
+slow-app/spam-8-3: ok
+slow-app/spam-8-4: ok
+slow-app/spam-9: ok
+slow-app/thrash-9: ok
+slow-app/travel-left: ok
+tile-modifier/animate-on: ok
+tile-modifier/animate-on-back: ok
+tile-modifier/bottom-screen-side-vertical: ok
+tile-modifier/bottom-screen-side-vertical-back: ok
+tile-modifier/left-interior: ok
+tile-modifier/left-interior-back: ok
+tile-modifier/left-screen-side: ok
+tile-modifier/left-screen-side-back: ok
+tile-modifier/move-button-on-tile: ok
+tile-modifier/right-screen-side: ok
+tile-modifier/right-screen-side-back: ok
+tile-modifier/short-drag: ok
+tile-modifier/short-drag-back: ok
+tile-modifier/top-interior-vertical: ok
+tile-modifier/top-interior-vertical-back: ok

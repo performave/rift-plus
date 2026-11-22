@@ -1,0 +1,6 @@
+{
+  "doc": "floating = true by bundle id with no catch-all: Alpha floats, everything else tiles on arrival.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "floating": true}],
+  "catchall": false,
+  "toggle": ["alpha:std", "beta:std", "plain:std"]
+}
