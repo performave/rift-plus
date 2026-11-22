@@ -994,6 +994,12 @@ fn reconcile_frame(
         failed.size |= fix_failed.size;
         frame = elem.frame()?;
     }
+    if regrow_after_move(hint, frame, target, planned, failed) {
+        before_write();
+        let regrow = FrameWrites { position: false, size: true };
+        failed.size |= write_frame(elem, frame, target, regrow)?.size;
+        frame = elem.frame()?;
+    }
     // The accepted size may differ (Terminal character cells, app minima).
     // Reuse the readback already required by reconciliation, never requested size.
     let constrained = constrain(CGRect::new(target.origin, frame.size));
@@ -1013,7 +1019,37 @@ fn reconcile_frame(
     Ok(frame)
 }
 
+/// Whether a write that moved a window and grew it left it short of the size
+/// asked, with the window now where it was sent: the size is asked for once
+/// more.
+///
+/// AppKit constrains a resize to the window's screen, and after a
+/// programmatic move that is still the screen it left until the app has run
+/// again. A tile sent back from a shorter display kept that display's height
+/// (multi-display-static: 83 px short after a round trip), and upstream's rule
+/// that a refused size is not asked for again kept it short for good, where
+/// the fork's next arrange asked again. A window that really cannot grow
+/// answers the same twice and is left there.
+fn regrow_after_move(
+    hint: CGRect,
+    frame: CGRect,
+    target: CGRect,
+    planned: FrameWrites,
+    failed: FrameWrites,
+) -> bool {
+    let grew_short = |asked: f64, before: f64, got: f64| asked > before + 0.5 && got < asked - 0.5;
+    planned.position
+        && planned.size
+        && !failed.position
+        && !failed.size
+        && !hint.origin.same_as(target.origin)
+        && frame.origin.same_as(target.origin)
+        && (grew_short(target.size.width, hint.size.width, frame.size.width)
+            || grew_short(target.size.height, hint.size.height, frame.size.height))
+}
+
 /// Writes a high-frequency frame, which is never read back. Every frame is
+/// written because `hint` may hold intended rather than observed geometry./// Writes a high-frequency frame, which is never read back. Every frame is
 /// written because `hint` may hold intended rather than observed geometry.
 fn write_interactive_frame(
     elem: &impl FrameTarget,
@@ -3016,6 +3052,10 @@ mod frame_tests {
         rejects_position: bool,
         unresponsive: bool,
         calls: RefCell<Vec<&'static str>>,
+        // Like AppKit, clamps a resize to the screen the window was on when
+        // the app last ran (a readback), not the one a move just put it on.
+        screens: Vec<CGRect>,
+        screen: Cell<Option<CGRect>>,
     }
 
     impl FrameTarget for FakeWindow {
@@ -3024,7 +3064,15 @@ mod frame_tests {
             if self.unresponsive {
                 return Err(AxError::Ax(AXError::CannotComplete));
             }
-            Ok(self.frame.get())
+            let frame = self.frame.get();
+            if let Some(screen) = self
+                .screens
+                .iter()
+                .find(|screen| crate::sys::geometry::CGRectExt::contains(*screen, frame.origin))
+            {
+                self.screen.set(Some(*screen));
+            }
+            Ok(frame)
         }
 
         fn set_position(&self, origin: CGPoint) -> Result<(), AxError> {
@@ -3053,7 +3101,15 @@ mod frame_tests {
                 .max(self.min_size.width),
                 size.height.max(self.min_size.height),
             );
-            self.place(CGRect::new(self.frame.get().origin, size));
+            let origin = self.frame.get().origin;
+            let size = match self.screen.get() {
+                Some(screen) => CGSize::new(
+                    size.width,
+                    size.height.min(screen.origin.y + screen.size.height - origin.y),
+                ),
+                None => size,
+            };
+            self.place(CGRect::new(origin, size));
             Ok(())
         }
     }
@@ -3077,6 +3133,39 @@ mod frame_tests {
 
     fn reconcile(window: &FakeWindow, target: CGRect) -> Result<CGRect, AxError> {
         reconcile_frame(window, window.frame.get(), target, FrameMode::Full, || {})
+    }
+
+    /// A tile sent back from a shorter display to its slot on a taller one:
+    /// the resize that follows the move is clamped against the display it
+    /// left, and is asked again once the window is there.
+    #[test]
+    fn a_window_moved_to_a_taller_display_gets_the_height_it_was_asked() {
+        let short = rect(-1920., 0., 1920., 1080.);
+        let tall = rect(0., 0., 2147., 1168.);
+        let window = FakeWindow {
+            frame: Cell::new(rect(-1859., 36., 1854., 1039.)),
+            screens: vec![short, tall],
+            screen: Cell::new(Some(short)),
+            ..Default::default()
+        };
+        let target = rect(1879., 36., 263., 1127.);
+        assert_eq!(reconcile(&window, target).unwrap(), target);
+        assert_eq!(window.frame.get(), target);
+
+        // A window that cannot grow there either answers the same twice and
+        // is left at what it took, with no third try.
+        let capped = FakeWindow {
+            frame: Cell::new(rect(-1859., 36., 1854., 1039.)),
+            screens: vec![short, rect(0., 0., 2147., 1100.)],
+            screen: Cell::new(Some(short)),
+            ..Default::default()
+        };
+        let got = reconcile(&capped, target).unwrap();
+        assert_eq!(got.size.height, 1064.);
+        assert_eq!(
+            capped.calls.borrow().iter().filter(|call| **call == "size").count(),
+            3
+        );
     }
 
     #[test]
