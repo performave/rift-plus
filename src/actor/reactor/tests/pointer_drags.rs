@@ -220,3 +220,56 @@ fn a_float_flung_to_its_minimum_grows_from_the_edge_under_the_next_press() {
         "the right edge follows the pointer: {back:?}"
     );
 }
+
+/// The same fling with a write still pending at the release -- the app had not
+/// taken rift's last frame, so the release cannot vouch for where the window
+/// is -- and the next press after the settle: it is measured against where
+/// the window server has the window, not the model's frame from before the
+/// fling, which the silenced drag never updated.
+#[test]
+fn a_float_grabbed_after_the_settle_is_measured_where_the_window_server_has_it() {
+    const APP_MIN: f64 = 300.0;
+    let (mut apps, mut reactor, space, _screen, [left, _], [left_wsid, _]) = settled_pair();
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, left));
+    reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+    apps.simulate_until_quiet(&mut reactor);
+    let start = apps.windows[&left].frame;
+    let press = |reactor: &mut Reactor, at: CGPoint| {
+        reactor.handle_event(Event::ModifierMouseDown {
+            button: MouseButton::Right,
+            point: at,
+            action: MouseDragAction::Resize,
+            window: Some(left_wsid),
+        });
+    };
+
+    apps.windows.get_mut(&left).unwrap().min_width = Some(APP_MIN);
+    let at = CGPoint::new(start.origin.x + 0.75 * start.size.width, start.mid().y);
+    press(&mut reactor, at);
+    for step in 1..=6 {
+        let dx = -(start.size.width + 200.) * f64::from(step) / 6.;
+        drag_to(&mut reactor, CGPoint::new(at.x + dx, at.y));
+        let _silenced = apps.simulate_events();
+    }
+    let kept = apps.windows[&left].frame;
+    crate::sys::window_server::set_live_frame_override(left_wsid, Some(kept));
+    // Released with rift's last write still in flight, and nothing heard.
+    reactor.handle_event(Event::MouseUp(MouseButton::Right));
+    let _silenced = apps.simulate_events();
+    std::thread::sleep(super::super::pointer_drags::SETTLE + std::time::Duration::from_millis(50));
+
+    let at = CGPoint::new(kept.origin.x + 0.75 * kept.size.width, kept.mid().y);
+    press(&mut reactor, at);
+    drag_to(&mut reactor, CGPoint::new(at.x + 400., at.y));
+    apps.simulate_until_quiet(&mut reactor);
+    reactor.handle_event(Event::MouseUp(MouseButton::Right));
+    apps.simulate_until_quiet(&mut reactor);
+    crate::sys::window_server::set_live_frame_override(left_wsid, None);
+
+    let back = apps.windows[&left].frame;
+    assert_eq!(back.origin.x, kept.origin.x, "the left edge stays put: {back:?}");
+    assert!(
+        back.max().x > kept.max().x + 100.,
+        "the right edge follows the pointer: {back:?}"
+    );
+}

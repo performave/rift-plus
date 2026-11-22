@@ -25,7 +25,7 @@ use crate::sys::window_server::WindowServerId;
 /// writes by a frame or two (DR-21). Generous next to the few milliseconds
 /// the reports lag by, and far short of the time it takes to reach for an
 /// edge again.
-const SETTLE: Duration = Duration::from_millis(250);
+pub(super) const SETTLE: Duration = Duration::from_millis(250);
 
 /// The fork's drag state the merged `DragManager` carries.
 #[derive(Default)]
@@ -390,7 +390,20 @@ impl Reactor {
             {
                 frame
             }
-            _ => reported,
+            // Past the settle, where the window server has the window. The
+            // app's reports are silenced while rift drags it and the drag's
+            // writes are never read back, so the model can still hold the
+            // frame from before the last drag: a float flung down to its
+            // minimum and grabbed again in its right half was measured
+            // against its old width, and grew from the left (pointer-resize's
+            // `fling-back`).
+            _ => self
+                .state
+                .windows
+                .window(wid)
+                .and_then(|window| window.info.sys_id)
+                .and_then(crate::sys::window_server::live_window_frame)
+                .unwrap_or(reported),
         }
     }
 
