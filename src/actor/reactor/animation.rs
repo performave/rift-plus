@@ -1118,6 +1118,7 @@ impl AnimationManager {
             }
 
             let target_frame = target_frame.round();
+            distrust_cache_after_reconfigure(&mut reactor.state.windows, wid, target_frame);
             let Some(window) = reactor.state.windows.window(wid) else {
                 continue;
             };
@@ -1237,6 +1238,7 @@ impl AnimationManager {
             // As in `animate_layout`: a window just back from fullscreen is
             // written whatever the cache says (FS-10).
             let unverified = reactor.state.windows.frame_needs_reasserting(wid);
+            distrust_cache_after_reconfigure(&mut reactor.state.windows, wid, target_frame.round());
             let window_store = &mut reactor.state.windows;
             let Some(window) = window_store.window_mut(wid) else {
                 debug!(?wid, "Skipping layout - window no longer exists");
@@ -2849,4 +2851,48 @@ fn note_resend_if_unanswered(
             ),
         );
     }
+}
+
+/// How long after a display change rift's record of where a window is gets
+/// checked against the window server before an arrange skips it (DC-42).
+const DISTRUST_CACHE_AFTER_RECONFIGURE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// In the seconds after a display change the cache is the last thing to
+/// believe. macOS moves windows as a display arrives -- a beat before rift
+/// hears of the display, and again once it has -- and it does not always say
+/// so: Safari's windows went to their remembered spots without a single
+/// frame report, and a write rift made in the middle of it was undone just
+/// as silently. The cache still held the tile, every arrange once the change
+/// had settled found the windows "already there", and they overlapped until
+/// a rediscovery happened to read their real frames. A window the cache has
+/// at its target is asked of the window server, and its real frame taken.
+fn distrust_cache_after_reconfigure(
+    windows: &mut crate::model::window_store::WindowStore,
+    wid: WindowId,
+    target_frame: CGRect,
+) {
+    use crate::sys::geometry::{IsWithin, SameAs};
+    if !crate::sys::display_churn::since_display_change()
+        .is_some_and(|since| since < DISTRUST_CACHE_AFTER_RECONFIGURE)
+    {
+        return;
+    }
+    let Some(window) = windows.window_mut(wid) else {
+        return;
+    };
+    if !target_frame.same_as(window.frame_monotonic) {
+        return;
+    }
+    let Some(live) = window.info.sys_id.and_then(crate::sys::window_server::live_window_frame)
+    else {
+        return;
+    };
+    if live.is_within(1.0, window.frame_monotonic) {
+        return;
+    }
+    crate::sys::trace::act(
+        "layout_stale_cache",
+        &(wid.idx.get(), live.origin.x.round(), live.origin.y.round()),
+    );
+    window.frame_monotonic = live;
 }
