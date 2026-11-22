@@ -55,16 +55,36 @@ mkdir -p "$QUEUE"
 TICKET="$QUEUE/$(python3 -c 'import time; print(int(time.time() * 1000))')-$$"
 printf '%s %s\n' "$$" "$SCRIPT" > "$TICKET"
 trap 'rm -f "$TICKET"' EXIT
+# The lead can reserve the guest for one harness: /tmp/rift-vm-exec.reserve
+# holds "<substring of the script path> <epoch when it lapses>". While it is
+# in force only tickets whose script matches may take the lock, in arrival
+# order; everyone else keeps their place. A baseline that needs several runs
+# back to back cannot otherwise finish behind twenty other waiters.
+RESERVE=/tmp/rift-vm-exec.reserve
+reserved_for() {
+    local tag until
+    [[ -f "$RESERVE" ]] || return 1
+    read -r tag until < "$RESERVE"
+    if [[ -n "$until" ]] && (( $(date +%s) > until )); then rm -f "$RESERVE"; return 1; fi
+    printf '%s' "$tag"
+}
 my_turn() {
-    local t pid
+    local t pid tag script
+    tag="$(reserved_for)"
     for t in "$QUEUE"/*; do
         [[ -e "$t" ]] || continue
         pid="${t##*-}"
         if ! kill -0 "$pid" 2>/dev/null; then rm -f "$t"; continue; fi
+        if [[ -n "$tag" ]]; then
+            script="$(awk '{print $2}' "$t" 2>/dev/null)"
+            [[ "$script" == *"$tag"* ]] || continue
+        fi
         [[ "$t" == "$TICKET" ]] && return 0
         return 1
     done
-    return 0
+    # Nothing eligible ahead of us; under a reservation that is not ours we
+    # still wait.
+    [[ -z "$tag" || "$SCRIPT" == *"$tag"* ]]
 }
 WAITED=0
 until my_turn && mkdir "$LOCK" 2>/dev/null && [[ ! -d "$ABLOCK" ]]; do
