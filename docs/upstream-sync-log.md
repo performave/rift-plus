@@ -1585,3 +1585,215 @@ From the same harness, lower priority, by reading upstream's code:
   writes a stored float frame every arrange and centres a float it has no
   usable frame for; `restore_slot`/`slot_of`, which participation replaces
   (port 6); `set_user_floating` (WL-05, port 3).
+
+## 2026-11-22: Port 6: slot preservation
+
+In `.claude/worktrees/port-6` (branch `sync/port-6`, cut from
+`sync/upstream-0.8.6` at `017da49a`), with `cargo +1.100.0`. Plan section
+(c); decision 14 and the standing decision to take upstream's `0677b05`. The
+code is `54d997c0` (participation as the slot, the detections, the ghost
+rule), `29fac7a6` (the walkers) and `508c6ad0` (Cmd+H racing the ghost rule);
+this entry and the changelog the commit after them. All **unsigned** (`--no-gpg-sign` from the start, as asked); they
+need re-signing (`git rebase --exec 'git commit --amend --no-edit -S'`).
+
+### Participation is the slot
+
+Upstream's mechanism was already in the merged reactor and engine, and needed
+no change to keep a slot: a window set aside keeps its leaf, the geometry
+skips it, and `WindowAdded` puts it back with its old shares. What reaches it:
+
+| transition | detected by | suspends through | comes back through |
+| --- | --- | --- | --- |
+| minimise | `WindowMinimized` (the AX attribute) | `observe_window_minimization` → `is_minimized` → `is_temporarily_unavailable` → `WindowSuspended` | `WindowDeminiaturized` → `admit_ax_window` → `WindowAdded` |
+| Cmd+H | the app actor turns `AXApplicationHidden` into a `WindowMinimized` per window and reports them minimised while hidden (`normalize_window_info`); the window server's order-outs arrive too | as minimise | `AXApplicationShown` → `WindowDeminiaturized` |
+| native fullscreen | appearance on a fullscreen space, discovery, departure with `suitable` | the native-fullscreen record (`Suspended`, `ExitObserved`) | `restore_native_fullscreen` on a user-space appearance or a discovery listing it home |
+| `toggle-fullscreen`, `-within-gaps` | the command | never leaves the arrangement: a mark on the leaf | the toggle again |
+
+**The plan's unverified Cmd+H question is settled at the unit level:** a hidden
+app's windows are suspended, not removed, and come back to their slots. The
+live check is still harness/fullscreen-slots on a deployed build.
+
+`reactor/tests/slots.rs` runs each of the five transitions in each of the five
+layout kinds (bsp, traditional, stack, master_stack, scrolling), each with
+nothing, a desktop switch and a display attached and detached in between: 25
+tests, 75 round trips. Each asserts the leaf kept while away, no tile and
+`is_window_tiled` false while away (rift's own fullscreen: the window covers
+the screen or the tiling area), and every window's frame exactly as before on
+return. Against a revert (suspension replaced by removal) the 15 suspension
+ones fail. Four more pin what the fork's slots had to do by hand: a command
+given meanwhile not undone (FS-08), a window opened meanwhile leaving the slot
+alone (FS-01), the leaf following its desktop to a new id (FS-06), and Cmd+H
+racing the ghost rule in both orders.
+
+### Detections the fork had and upstream did not
+
+- **FS-10, ported.** `WindowStore::frames_to_reassert`, set where the
+  fullscreen record is used up (`restore_window_from_native_fullscreen`) and
+  spent by the first arrange that writes the window. Both `animate_layout`
+  and `instant_layout` write past `covers()` for such a window, the instant
+  one with a full frame rather than a position. Act `layout_reassert`.
+- **FS-13, ported.** The merged frame handler arranges after every frame
+  change it does not attribute to a drag, so an app making itself fullscreen
+  by resizing had its tile put straight back over it. The transition onto the
+  screen is now left alone (act `self_fullscreen_entered`); off it, the usual
+  arrange snaps the window into its slot. Upstream folds no external resize
+  into the ratios, so the fork's "ordinary resize" half has no counterpart and
+  needed none.
+- **Fullscreen space reading as a lost display, ported (`b0fd181`).**
+  `current_screen_center` measures from the menu-bar display when it shows a
+  fullscreen space, and `focus_display` onto a fullscreen display makes the
+  window on top key.
+- **FS-05, ported where it now applies.** Participation has no snapshot to
+  replay, so the swap on every desktop switch cannot happen. Its rule (ask the
+  window server where a window is at an order-in, not the active spaces) now
+  guards the one un-suspension an order-in drives, a ghost's: a ghost ordered
+  in on another user desktop is moved there through
+  `reassign_window_to_authoritative_space`, not resumed in the old tree.
+- **FS-04.** Upstream returns the window at its appearance on the user space,
+  ordered out or not, so the slot is held from then on and the order-in finds
+  it in place. The ghost rule leaves a window back from fullscreen alone for
+  three seconds (`FULLSCREEN_RETURN_GRACE`), or its neighbours would jump
+  twice.
+- **A fullscreen game stalling the readback: nothing to port.**
+  `space_switch.rs` and `scripting_addition.rs` are the fork's files, and the
+  payload's verdict byte is what the merged reactor's `switch_space` uses
+  (`scripting_addition::tests::verdict_reads_the_payload_byte_and_tolerates_none`).
+
+### The ghost rule (WL-10, decision 14)
+
+A fork-owned `reactor/ghosts.rs` (the WL-10 part of the plan's `ghosts.rs`;
+WL-07, WL-08 and WL-11 to WL-13 stay with port 7). It runs at the top of
+`LayoutManager::commit`, so at every arrange, and after every app inventory
+(`hold_ghost_tiles_of`), since an inventory that leaves a hidden window out
+changes nothing and no arrange follows. A participating tile, not minimised
+and not a native tab, that the window server has ordered out on a desktop it
+reports shown is held (`WindowRecord::held_as_ghost`, which
+`is_temporarily_unavailable` and `add_window_to_layout` honour) and suspended:
+its leaf stays (decision 14). An order-in releases it into its slot; so does
+any arrange that finds it ordered in again, because order-ins are quarantined
+while the displays change. Acts `hidden_tile_suspended` and
+`hidden_tile_resumed` replace `hidden_tile_untiled`. The 11
+`hidden_but_tiled` tests are back at their ids; three new ones pin the leaf
+kept, the FS-05 move, and the unannounced return. Against a revert to
+untiling, `a_ghost_is_set_aside_with_its_leaf_kept` fails.
+
+### Walkers
+
+Each has a test in `reactor/tests/walkers.rs` that sets a window aside and
+asserts the walker never targets it.
+
+| walker | state on the merged tree | done here |
+| --- | --- | --- |
+| directional focus | `move_focus_internal` walks `Visible` and filters unavailable windows | test |
+| stack cycle (LE-13) | filters `window_participates` | test |
+| `focus_display` | picked the first window its workspace lists, minimised or not | asks `visible_focus_candidate_in_active_workspace`; test |
+| swap | `LayoutSystem::edit` refuses a non-participating side | test |
+| balance (LE-11) | bsp `equalize` counted a set-aside leaf | counts it as nothing, and a split with nothing taking part on one side keeps its ratio, the share the window comes back to; test (fails against the old count) |
+| drop targets | `drop_scene_windows` added the source's stack members unfiltered | `stack_members_taking_part`; test |
+| drop preview | `drop_preview_frame` refuses a non-participating side | test |
+| stack line | the systems skip set-aside members | test |
+| tile halo | its reactor side is port 7's; the halo actor walks nothing | `stack_members_taking_part` is the stack count to use, `is_window_tiled` the guard; test |
+| `query windows` `is_tiled` | `is_window_tiled` (port 2) | test |
+| ghost rule | `tiled_windows_at` lists participating tiles only | test |
+| display record (gated, port 9) | | pairing evidence leaves set-aside windows out, the recorded trees keep them, tile-mode clustering leaves them where they are; `remap_space_state` calls replaced by `remap_space` |
+
+### Tests
+
+- **Back at their ids (27):** the 11 `hidden_but_tiled`; 5 in
+  `fullscreen_slots` (FS-01 twice, FS-06's `a_slot_follows_its_desktop_to_a_new_id`,
+  FS-08, FS-11), retargeted from the snapshots to suspension; and 11 top-level
+  ones: FS-01 (both modes), FS-02, FS-03, FS-04, FS-05, FS-10, FS-13 (two),
+  FS-14, `focus_display_measures_from_a_fullscreen_display_with_the_menu_bar`.
+  FS-02/03/04 and FS-01 now state the window server's `suitable` answer at a
+  departure, as upstream's tests do, instead of reading the live server.
+  FS-04 no longer asserts the window untiled while still ordered out (see
+  above); FS-05 is rewritten around a ghost's order-in, three switches.
+- **New (41):** 29 in `slots.rs`, 9 in `walkers.rs`, 3 in `hidden_but_tiled`.
+- **Retired: none.** Every fork test this port touched is either back at its
+  id or owed to another port. The `fullscreen_slots` test module is ungated
+  and its remaining 13 are gated one by one, with the module's doc saying
+  whose: the modifier-resize pair (DR-19, port 8), the four held arranges
+  (DC, port 9), and seven that pin a slot across a display change, FS-06's
+  first, FS-07's two and FS-09's four (port 9: the plan's table makes them
+  display-record rules, and they need the record's homing and aftercare).
+- Mutation checks, each failing its test: suspension → removal, FS-10's write,
+  the FS-04 grace, the FS-05 move, untiling ghosts, the drop filter,
+  `focus_display`'s candidate, the balance count, the menu-bar origin.
+
+### Gates
+
+- `RUST_TEST_THREADS=1 cargo +1.100.0 test --locked --lib`: **925 passed**,
+  0 failed (857 at `017da49a`). `check --all-targets`: 19 lib warnings and 2
+  lib test, as before.
+- `ledger.py --check --static`: **220 failing** (247 at `017da49a`), 0 to
+  review; every one `no-longer-compiled` except the two `drag_swap` tests.
+- `trace-golden/run.py --check`: exit 0 having compared nothing; port 4 has
+  not landed, and `golden_trajectories` is still gated.
+- harness/fullscreen-slots: not run (VM, later). Its README, read in the main
+  checkout, has no post-port section yet and `fixtures/matrix.json` an empty
+  `post_port`. Expected on the merged build: `exact_slot` true for
+  `*.min-tiled.*` and `*.hide.*`, `leaf_kept_while_away` true for minimise,
+  hide and native fullscreen, no `fullscreen_slot` acts, and the ghost acts
+  renamed.
+
+### Changelog
+
+In `## [0.8.6-plus.1]`: Added's slot line now names hidden windows and says
+what a minimised and a Cmd+H-hidden window did before; Changed has the ghost
+kept in its place. FS-10, FS-13 and the fullscreen display keep 0.5.10-plus.9's
+behaviour, so they have no entry. "Not ported yet" has no line for this port,
+and nothing on it was completed here.
+
+### Judgement calls
+
+- **No retirements**, against the brief's expectation of one per
+  `fullscreen_slots` test: 5 came back at their ids, and the other 13 pin
+  behaviour other ports still owe, so retiring them would have hidden that.
+- **Cmd+H in the changelog.** Port 10 left it out as unverified; the unit
+  tests drive the events the app actor sends, so it is in. If the live
+  harness disagrees, take it out again.
+- **The ghost rule skips native tabs.** A tab group orders its hidden tabs
+  out by design, and `replace_native_tab` hands the old tab's leaf, with its
+  participation, to the incoming one: a held outgoing tab would suspend the
+  tab that replaced it.
+- **The three-second fullscreen-return grace** is a number, not a
+  measurement.
+- **`focus_display` changed in upstream's code** (one line), to use the
+  focus-candidate helper upstream already had.
+
+### What ports 7, 8 and 9 need to know
+
+- **The API.** Set a window aside with `reconcile_window_membership(changes,
+  wid, None)` once `is_temporarily_unavailable(wid)` is true (or send
+  `LayoutEvent::WindowSuspended(wid)` directly); bring it back with
+  `reconcile_window_membership(changes, wid, Some(space))`, which sends
+  `WindowAdded`. Never `WindowRemoved` for something coming back.
+  `WindowStore::hold_as_ghost`/`release_ghost`/`is_held_as_ghost` is the
+  ghost's hold; `Ghosts::note_fullscreen_return` the FS-04 grace.
+- **Queries for walkers.** `is_window_tiled(wid)` (participating leaf, not
+  floating); `tiled_windows_at(space)` (participating tiles, stack members
+  included); `stack_members_taking_part(space, wid)`; `windows(layout,
+  WindowQuery::Visible)`; `visible_focus_candidate_in_active_workspace`.
+  `windows_on_space_in_layout_order` and `WindowQuery::All`/`Stack` include
+  set-aside windows, which is right for recording and wrong for targeting.
+- **Port 7:** the halo's `flash_tile_halo` must ask `is_window_tiled` and its
+  stack count `stack_members_taking_part`; `ghosts.rs` is the home for the
+  rest of WL-07 to WL-13, and `retire_ax_destroyed_window_if_hidden` (WL-08)
+  will meet windows the ghost rule holds.
+- **Port 8:** drop targets come from `drop_scene_windows` and
+  `drop_preview_frame`, both participation-aware; `sync_tile_frames` should
+  take its frames from `calculate_layout`, which already skips set-aside
+  leaves. The DR-19 pair in `fullscreen_slots` is yours to move.
+- **Port 9:** keep set-aside leaves in recorded trees and out of pairing
+  evidence (both done in the gated code); `cluster_windows_after_selection`
+  must not re-add a set-aside window as a participating leaf (the gated
+  caller now leaves them out). Upstream's authoritative reassignment takes a
+  window macOS carries to another display out of its home tree, slot and
+  all, so the record's aftercare is where FS-07 and FS-09 come back. The 11
+  `fullscreen_slots` tests marked for you need rewriting onto suspension, or
+  retiring with your record's tests as replacements.
+- **For the harnesses and the catalogue:** `query windows` omits a window
+  that is set aside altogether (upstream's `create_window_data`), so a
+  fullscreen window never shows as `is_tiled: false`. The catalogue's FS
+  introduction, FS-14 and WL-10 (and its Observe line) describe the fork's
+  mechanism and want updating.

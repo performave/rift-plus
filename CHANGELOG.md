@@ -41,9 +41,11 @@ From upstream:
   on another swaps or stacks them, and dropping near an edge inserts it on
   that side. The fn + drag move upstream turns on by default is off here; see
   Declined from upstream.
-- **Minimized and fullscreened windows come back to the slot they left**,
-  with the split sizes they had. This replaces this fork's own fullscreen
-  slots.
+- **Minimized, fullscreened and hidden windows come back to the slot they
+  left**, with the split sizes they had, in every tiling layout. This
+  replaces this fork's own fullscreen slots. A minimized window used to come
+  back at the end of the layout, and the windows of an app hidden with Cmd+H
+  wherever the layout put new windows.
 - **Shared workspaces**, numbered across all displays, as `[virtual_workspaces]
   mode = "global"`. Workspaces stay per display unless you ask for this; see
   Declined from upstream.
@@ -153,6 +155,12 @@ From this fork:
   with a monitor attached or the menu bar taken. Now whatever you arrange
   stays arranged across a size change and the way back; a ratio set at one
   size is the ratio at the other.
+- **A tiled window the window server stops drawing keeps its place.** A
+  window its app hides rather than closes, such as Spotify's after ⌘W or
+  Calendar's popovers, used to be taken out of its desktop's tree so that no
+  empty tile was left beside the others. It is now set aside the way a
+  minimized window is: still no empty tile, and when the app shows the window
+  again it is back in the same slot rather than wherever new windows go.
 - **`next_window` and `prev_window` also step through a stack in bsp**,
   which can now hold one: `join_window` gathers windows into a single tile
   there, as it does in the other tree layouts. Outside a stack the keys still
