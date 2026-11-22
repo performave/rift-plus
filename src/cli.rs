@@ -32,6 +32,8 @@ pub enum ClientCommand {
         #[arg(long)]
         json: bool,
     },
+    /// Open Rift’s native Settings window
+    Settings,
     /// Query information from rift
     Query {
         #[command(subcommand)]
@@ -83,12 +85,16 @@ pub enum QueryCommands {
         #[arg(long)]
         workspace_id: Option<usize>,
     },
+    /// Get the active binding mode name
+    BindingMode,
     /// Get performance metrics
     Metrics,
 }
 
 #[derive(Subcommand)]
 pub enum ExecuteCommands {
+    /// Switch to a configured binding mode (use default to reset)
+    BindingMode { mode: String },
     /// Window management commands
     Window {
         #[command(subcommand)]
@@ -133,13 +139,13 @@ pub enum ExecuteCommands {
         #[command(flatten)]
         file: LayoutFileSelection,
     },
-    /// Restore a layout file to the current workspace or macOS Space
+    /// Restore a layout file to the current workspace, macOS Space, or every display
     ///
     /// Use --master instead of PATH to load Rift's master file.
     LoadLayout {
         #[command(flatten)]
         file: LayoutFileSelection,
-        /// Restore one workspace or all saved workspaces for the current macOS Space.
+        /// Restore one workspace, the current macOS Space, or the current Space of every display.
         #[arg(long, value_enum, default_value_t = CliRestoreScope::Workspace)]
         scope: CliRestoreScope,
     },
@@ -224,6 +230,7 @@ pub enum TraceCommands {
 pub enum CliRestoreScope {
     Workspace,
     Space,
+    Displays,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -362,6 +369,11 @@ pub enum LayoutCommands {
     ScrollStrip { delta: f64 },
     /// Snap the strip to the nearest column boundary (scrolling layout only)
     SnapStrip,
+    /// Switch to the next preset column width (scrolling layout only).
+    SwitchPresetColumnWidth {
+        #[arg(long)]
+        backwards: bool,
+    },
     /// Toggle centering of the selected column in scrolling layout.
     /// If invoked again on the same selection, centering is removed.
     CenterSelection,
@@ -497,12 +509,12 @@ pub enum DisplayCommands {
 pub enum SubscribeCommands {
     /// Subscribe to Mach IPC events
     Mach {
-        /// Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)
+        /// Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, binding_mode_changed, config_changed, *)
         event: String,
     },
     /// Subscribe to events via CLI command execution
     Cli {
-        /// Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, *)
+        /// Event to subscribe to (workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, binding_mode_changed, config_changed, *)
         #[arg(long)]
         event: String,
         /// Command to execute when event occurs
@@ -614,6 +626,11 @@ fn build_request(command: ClientCommand) -> Result<RiftRequest, String> {
         ClientCommand::Status { .. } => {
             unreachable!("status reports locally and never builds a request")
         }
+        ClientCommand::Settings => Ok(RiftRequest::ExecuteCommand {
+            command: rift_protocol::RiftCommand::Reactor(
+                rift_protocol::ReactorCommand::OpenSettings,
+            ),
+        }),
         ClientCommand::Query { query } => build_query_request(query),
         ClientCommand::Execute { command } => build_execute_request(command),
         ClientCommand::Subscribe { subscribe } => build_subscribe_request(subscribe),
@@ -636,6 +653,7 @@ fn build_query_request(query: QueryCommands) -> Result<RiftRequest, String> {
         QueryCommands::WorkspaceLayout { space_id, workspace_id } => {
             Ok(RiftRequest::GetWorkspaceLayouts { space_id, workspace_id })
         }
+        QueryCommands::BindingMode => Ok(RiftRequest::GetBindingMode),
         QueryCommands::Metrics => Ok(RiftRequest::GetMetrics),
     }
 }
@@ -662,6 +680,9 @@ fn build_subscribe_request(sub: SubscribeCommands) -> Result<RiftRequest, String
 
 fn build_execute_request(execute: ExecuteCommands) -> Result<RiftRequest, String> {
     let rift_command = match execute {
+        ExecuteCommands::BindingMode { mode } => CliCommand::Reactor(reactor::Command::Reactor(
+            reactor::ReactorCommand::BindingMode(mode),
+        )),
         ExecuteCommands::Window { window_cmd } => map_window_command(window_cmd)?,
         ExecuteCommands::Workspace { workspace_cmd } => map_workspace_command(workspace_cmd)?,
         ExecuteCommands::Layout { layout_cmd } => map_layout_command(layout_cmd)?,
@@ -704,6 +725,7 @@ fn build_execute_request(execute: ExecuteCommands) -> Result<RiftRequest, String
             let scope = match scope {
                 CliRestoreScope::Workspace => layout::RestoreScope::Workspace,
                 CliRestoreScope::Space => layout::RestoreScope::Space,
+                CliRestoreScope::Displays => layout::RestoreScope::Displays,
             };
             CliCommand::Reactor(reactor::Command::Reactor(
                 reactor::ReactorCommand::RestoreLayout { path, scope, source },
@@ -888,9 +910,11 @@ fn parse_event_kind(input: &str) -> Result<EventKind, String> {
         "stacks_changed" => Ok(EventKind::StacksChanged),
         "layout_changed" => Ok(EventKind::LayoutChanged),
         "selection_changed" => Ok(EventKind::SelectionChanged),
+        "binding_mode_changed" => Ok(EventKind::BindingModeChanged),
+        "config_changed" => Ok(EventKind::ConfigChanged),
         "*" => Ok(EventKind::All),
         other => Err(format!(
-            "Invalid event '{}'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *",
+            "Invalid event '{}'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, binding_mode_changed, config_changed, or *",
             other
         )),
     }
@@ -1035,6 +1059,9 @@ fn map_layout_command(cmd: LayoutCommands) -> Result<CliCommand, String> {
         LayoutCommands::SnapStrip => {
             Ok(CliCommand::Reactor(reactor::Command::Layout(LC::SnapStrip)))
         }
+        LayoutCommands::SwitchPresetColumnWidth { backwards } => Ok(CliCommand::Reactor(
+            reactor::Command::Layout(LC::SwitchPresetColumnWidth { backwards }),
+        )),
         LayoutCommands::CenterSelection => Ok(CliCommand::Reactor(reactor::Command::Layout(
             LC::CenterSelection,
         ))),
@@ -1295,6 +1322,192 @@ mod tests {
     /// then panics on the first `-h` of its subcommand.
     #[test]
     fn the_client_tree_is_well_formed() { ClientTree::command().debug_assert(); }
+
+    /// Every leaf that talks to rift builds a request, and the request is
+    /// the same after the round trip through JSON that the wire gives it.
+    /// The CLI names its commands with the reactor's own types and converts
+    /// them by their JSON, so a variant the protocol lost, or one it spells
+    /// differently, fails here rather than as a runtime error in front of
+    /// the user. `load-layout` is left out (it reads the file first),
+    /// `status` and `subscribe mach` because they never build one.
+    #[test]
+    fn every_client_command_builds_a_request_that_survives_the_wire() {
+        let leaves = [
+            "settings",
+            "query workspaces",
+            "query workspaces --space-id 3",
+            "query windows",
+            "query windows --space-id 3",
+            "query displays",
+            r#"query window {"pid":1,"idx":2}"#,
+            "query applications",
+            "query layout --space-id 3 --workspace-id 0",
+            "query workspace-layout --space-id 3 --workspace-id 1",
+            "query binding-mode",
+            "query metrics",
+            "execute binding-mode resize",
+            "execute window next",
+            "execute window prev",
+            "execute window focus left",
+            r#"execute window focus --window-id {"pid":1,"idx":2} --window-server-id 0x10"#,
+            "execute window toggle-float",
+            "execute window toggle-fullscreen",
+            "execute window toggle-fullscreen-within-gaps",
+            "execute window resize-grow --orientation vertical",
+            "execute window resize-shrink --orientation smart",
+            "execute window resize-by -- -0.1",
+            "execute window close --window-id 42",
+            "execute workspace next true",
+            "execute workspace prev",
+            "execute workspace switch 2",
+            "execute workspace move-window 2 7 --follow",
+            "execute workspace create",
+            "execute workspace destroy",
+            "execute workspace last",
+            "execute workspace toggle-layout bsp stack",
+            "execute workspace set-layout --workspace-id 1 scrolling",
+            "execute layout ascend",
+            "execute layout descend",
+            "execute layout move-node left",
+            "execute layout join-window right",
+            "execute layout consume-or-expel-window up",
+            "execute layout toggle-stack",
+            "execute layout toggle-orientation",
+            "execute layout unjoin",
+            "execute layout balance",
+            "execute layout next-window",
+            "execute layout prev-window",
+            "execute layout rotate 270",
+            "execute layout mirror y",
+            "execute layout toggle-focus-float",
+            "execute layout adjust-master-ratio 0.05",
+            "execute layout adjust-master-count 1",
+            "execute layout promote-to-master",
+            "execute layout swap-master-stack",
+            r#"execute layout swap-windows {"pid":1,"idx":1} {"pid":1,"idx":2}"#,
+            "execute layout scroll-strip 0.1",
+            "execute layout snap-strip",
+            "execute layout switch-preset-column-width --backwards",
+            "execute layout center-selection",
+            "execute config set-animate on",
+            "execute config set-animation-duration 0.2",
+            "execute config set-animation-fps 60",
+            "execute config set-animation-easing linear",
+            "execute config set-mouse-follows-focus true",
+            "execute config set-mouse-hides-on-focus false",
+            "execute config set-focus-follows-mouse true",
+            "execute config set-stack-offset 30",
+            "execute config set-stack-default-orientation perpendicular",
+            "execute config set-outer-gaps 1 2 3 4",
+            "execute config set-inner-gaps 5 6",
+            "execute config set-workspace-names one two",
+            "execute config set settings.animate true",
+            "execute config get",
+            "execute config save",
+            "execute config reload",
+            "execute mission-control show-all",
+            "execute mission-control show-current",
+            "execute mission-control dismiss",
+            "execute display focus --direction left",
+            "execute display focus --uuid X",
+            "execute display move-mouse-to-index 0",
+            "execute display move-mouse-to-uuid X",
+            "execute display move-window --index 1 --window-id 3",
+            "execute space toggle-activated",
+            "execute space switch-to 2",
+            "execute space move-window 2 --follow",
+            "execute space create",
+            "execute space destroy",
+            "execute space restore-departure",
+            "execute space switch left",
+            "execute save-and-exit",
+            "execute save-layout /nonexistent/layout.ron",
+            "execute save-layout --master",
+            "execute debug",
+            "execute trace start /nonexistent/rift.trace",
+            "execute trace stop",
+            "execute trace dump /nonexistent/rift.trace",
+            "execute serialize",
+            "execute toggle-space-activated",
+            "execute show-timing",
+            "subscribe cli --event * --command /usr/bin/true --args -x",
+            "subscribe unsub-mach config_changed",
+            "subscribe unsub-cli binding_mode_changed",
+            "subscribe list-cli",
+        ];
+        for leaf in leaves {
+            let request = request(&leaf.split_whitespace().collect::<Vec<_>>());
+            let wire = serde_json::to_value(&request).unwrap();
+            let back: RiftRequest = serde_json::from_value(wire.clone())
+                .unwrap_or_else(|error| panic!("{leaf} sent {wire}: {error}"));
+            assert_eq!(back, request, "{leaf}");
+        }
+        // The debug-text spelling of a window id has spaces in it.
+        let request = request(&["query", "window", "WindowId { pid: 1, idx: 2 }"]);
+        assert_eq!(request, RiftRequest::GetWindowInfo {
+            window_id: rift_protocol::WindowId::new(1, 2).unwrap(),
+        });
+    }
+
+    #[test]
+    fn binding_mode_query_and_subscription_parse() {
+        assert!(matches!(
+            parse(&["query", "binding-mode"]).unwrap(),
+            ClientCommand::Query {
+                query: QueryCommands::BindingMode
+            }
+        ));
+        assert_eq!(
+            build_query_request(QueryCommands::BindingMode).unwrap(),
+            RiftRequest::GetBindingMode
+        );
+        assert_eq!(
+            parse_event_kind("binding_mode_changed").unwrap(),
+            EventKind::BindingModeChanged
+        );
+        assert_eq!(
+            parse_event_kind("config_changed").unwrap(),
+            EventKind::ConfigChanged
+        );
+    }
+
+    /// Upstream's client commands, which the fork's tree had not taken yet.
+    #[test]
+    fn upstream_client_commands_send_upstream_requests() {
+        assert_eq!(
+            serde_json::to_value(request(&["settings"])).unwrap(),
+            serde_json::json!({
+                "execute_command": { "command": { "reactor": "open_settings" } }
+            })
+        );
+        assert_eq!(
+            serde_json::to_value(request(&["execute", "binding-mode", "resize"])).unwrap(),
+            serde_json::json!({
+                "execute_command": { "command": { "reactor": { "binding_mode": "resize" } } }
+            })
+        );
+        assert_eq!(
+            serde_json::to_value(request(&[
+                "execute",
+                "layout",
+                "switch-preset-column-width",
+                "--backwards"
+            ]))
+            .unwrap(),
+            serde_json::json!({
+                "execute_command": {
+                    "command": { "layout": { "switch_preset_column_width": { "backwards": true } } }
+                }
+            })
+        );
+        let ClientCommand::Execute {
+            command: ExecuteCommands::LoadLayout { scope, .. },
+        } = parse(&["execute", "load-layout", "--master", "--scope", "displays"]).unwrap()
+        else {
+            panic!("load-layout parses to load-layout");
+        };
+        assert!(matches!(scope, CliRestoreScope::Displays));
+    }
 
     /// The three switches used to be `bool` positionals clap read as
     /// flags: no value was accepted, so they could only ever turn the

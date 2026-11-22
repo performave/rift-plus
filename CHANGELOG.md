@@ -19,6 +19,11 @@ Entries describe this fork's changes relative to
   into its slot as if the app had placed itself. Windows rift merely finds,
   when it starts or after a wake or a display change, stay quiet. Set
   `on_open = false` under `[settings.ui.tile_halo]` to turn it off.
+- **`rift` takes upstream's new client commands as well as `rift-cli`.** These
+  are `rift settings`, `rift query binding-mode`, `rift execute binding-mode
+  <mode>`, `rift execute layout switch-preset-column-width [--backwards]` and
+  `rift execute load-layout --scope displays`. `rift subscribe` also knows the
+  `binding_mode_changed` and `config_changed` events.
 
 ### Fixed
 
