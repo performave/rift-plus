@@ -1,0 +1,6909 @@
+{
+ "config": {
+  "animate": false,
+  "gaps": {
+   "inner": {
+    "horizontal": 5.0,
+    "vertical": 5.0
+   },
+   "outer": {
+    "bottom": 5.0,
+    "left": 5.0,
+    "right": 5.0,
+    "top": 5.0
+   },
+   "per_display": {}
+  },
+  "mouse": {
+   "action1": "move",
+   "action2": "resize",
+   "edge_grab_px": 8.0,
+   "edge_resize": true,
+   "modifier": "Alt + Meta",
+   "takeover_float_drags": false
+  },
+  "mouse_follows_focus": true
+ },
+ "display": {
+  "main": [
+   2147,
+   1137
+  ],
+  "main_bounds": [
+   0,
+   0,
+   2147,
+   1168
+  ],
+  "main_visible": [
+   0,
+   31,
+   2147,
+   1137
+  ]
+ },
+ "environment": {
+  "displays": [
+   {
+    "bounds": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "insets": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "main": false,
+    "name": "rift-vm-probe",
+    "visible": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   },
+   {
+    "bounds": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "insets": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "main": true,
+    "name": "Apple Virtual",
+    "visible": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   }
+  ],
+  "dock": {
+   "autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  }
+ },
+ "facts": {
+  "fast_min_w": 300,
+  "foreign_floats": [],
+  "latched_at_start": [
+   262144,
+   262144
+  ],
+  "rift_alive_at_end": true,
+  "rift_pid_changed": false,
+  "tile_floor_w": 300
+ },
+ "harness": "pointer-resize",
+ "recorded_at": "2026-11-22T13:58:10-0500",
+ "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "scenarios": {
+  "child-surface": {
+   "dr": [
+    "DR-25"
+   ],
+   "gestures": {
+    "move-on-child": {
+     "argv": [
+      "drag",
+      "640",
+      "652",
+      "940",
+      "692",
+      "cmd+alt",
+      "24",
+      "left"
+     ],
+     "dr": [
+      "DR-25"
+     ],
+     "guards": [
+      {
+       "detail": "b+40 l+300 r+300 t+40",
+       "name": "edges.parent",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:move (want modifier:move)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:move",
+      "d.parent.b": 40,
+      "d.parent.l": 300,
+      "d.parent.r": 300,
+      "d.parent.t": 40,
+      "end.action": "move",
+      "end.aim.dw": 0,
+      "end.aim.dx": 300,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": -13,
+      "end.n": 1,
+      "end.role": "parent",
+      "gap_ms.median": 50,
+      "gap_ms.min": 17,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 50,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 24,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 300,
+      "travel.dy": 40,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.parent": 25,
+      "writes.up.parent": 0
+     },
+     "press": [
+      640,
+      652
+     ],
+     "tol": 10
+    },
+    "resize-on-child": {
+     "argv": [
+      "drag",
+      "1016",
+      "747",
+      "1136",
+      "747",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-25"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+120 t+0",
+       "name": "edges.parent",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.parent.b": 0,
+      "d.parent.l": 0,
+      "d.parent.r": 120,
+      "d.parent.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": -5,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "parent",
+      "gap_ms.median": 70,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 68,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.parent": 25,
+      "writes.up.parent": 0
+     },
+     "press": [
+      1016,
+      747
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 6
+  },
+  "edge": {
+   "dr": [
+    "DR-20",
+    "DR-23",
+    "DR-24"
+   ],
+   "gestures": {
+    "corner": {
+     "argv": [
+      "drag",
+      "1074",
+      "600",
+      "1134",
+      "660",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "r+60",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+60",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:true,true (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 3,
+      "begin": "edge:true,true",
+      "d.bottom.b": 0,
+      "d.bottom.l": 60,
+      "d.bottom.r": 0,
+      "d.bottom.t": 60,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 60,
+      "d.left.t": 0,
+      "d.top.b": 60,
+      "d.top.l": 60,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -60,
+      "end.aim.dx": 60,
+      "end.edges": "[true,true]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "bottom",
+      "gap_ms.median": 34,
+      "gap_ms.min": 16,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 28,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 20,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 60,
+      "travel.dy": 60,
+      "updates": 19,
+      "updates.last": 1,
+      "writes.down.bottom": 17,
+      "writes.down.left": 17,
+      "writes.down.top": 17,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      1074,
+      600
+     ],
+     "tol": 10
+    },
+    "grab-inside": {
+     "argv": [
+      "drag",
+      "1065",
+      "599",
+      "1145",
+      "599",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "l+80",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "l+0 r+80",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+80",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:false,null",
+      "d.bottom.b": 0,
+      "d.bottom.l": 80,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 80,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 80,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 80,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 56,
+      "gap_ms.min": 16,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 55,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 20,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 80,
+      "travel.dy": 0,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 20,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      1065,
+      599
+     ],
+     "tol": 10
+    },
+    "grab-inside-back": {
+     "argv": [
+      "drag",
+      "1145",
+      "599",
+      "1065",
+      "599",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "r-80",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-80",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:false,null",
+      "d.bottom.b": 0,
+      "d.bottom.l": -80,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -80,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -80,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -80,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 66,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 61,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 20,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": -80,
+      "travel.dy": 0,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 21,
+      "writes.down.left": 21,
+      "writes.down.top": 21,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      1145,
+      599
+     ],
+     "tol": 10
+    },
+    "grab-miss": {
+     "argv": [
+      "drag",
+      "1051",
+      "599",
+      "1131",
+      "599",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 80,
+      "travel.dy": 0,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.bottom": 0,
+      "writes.down.left": 0,
+      "writes.down.top": 0,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      1051,
+      599
+     ],
+     "tol": 10
+    },
+    "gutter-x": {
+     "argv": [
+      "drag",
+      "1074",
+      "316",
+      "1194",
+      "316",
+      "",
+      "24",
+      "left"
+     ],
+     "dr": [
+      "DR-23",
+      "DR-24"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+120 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:false,null",
+      "d.bottom.b": 0,
+      "d.bottom.l": 120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 60,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 58,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 24,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 25,
+      "writes.down.left": 25,
+      "writes.down.top": 25,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      1074,
+      316
+     ],
+     "tol": 10
+    },
+    "gutter-x-back": {
+     "argv": [
+      "drag",
+      "1194",
+      "316",
+      "1074",
+      "316",
+      "",
+      "24",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "l-120",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "r-120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-120",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:false,null",
+      "d.bottom.b": 0,
+      "d.bottom.l": -120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 59,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 59,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 24,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 24,
+      "writes.down.left": 24,
+      "writes.down.top": 24,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      1194,
+      316
+     ],
+     "tol": 10
+    },
+    "gutter-y": {
+     "argv": [
+      "drag",
+      "1609",
+      "600",
+      "1609",
+      "700",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+100 l+0 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:null,true (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:null,true",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": 100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": 100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[null,true]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "bottom",
+      "gap_ms.median": 60,
+      "gap_ms.min": 18,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 59,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 20,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 0,
+      "travel.dy": 100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 0,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 0,
+      "writes.up.top": 1
+     },
+     "press": [
+      1609,
+      600
+     ],
+     "tol": 10
+    },
+    "gutter-y-back": {
+     "argv": [
+      "drag",
+      "1609",
+      "700",
+      "1609",
+      "600",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "t-100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b-100",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:null,true (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:null,true",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": -100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": -100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[null,true]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "bottom",
+      "gap_ms.median": 72,
+      "gap_ms.min": 20,
+      "lag.release_ms": 1,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 71,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 20,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 0,
+      "travel.dy": -100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 0,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 0,
+      "writes.up.top": 1
+     },
+     "press": [
+      1609,
+      700
+     ],
+     "tol": 10
+    },
+    "outer-rim": {
+     "argv": [
+      "drag",
+      "2144",
+      "316",
+      "2084",
+      "316",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-20",
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 frame(s) written to it before the release reached the reactor",
+       "name": "no-write-while-dragging.top",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "left edge +54: the width the app took is laid out through the left boundary",
+       "name": "app-resized-itself",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.bottom.b": 0,
+      "d.bottom.l": 54,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 54,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 54,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.n": 0,
+      "fc.geometry": 19,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 104,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": -60,
+      "travel.dy": 0,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.bottom": 0,
+      "writes.down.left": 0,
+      "writes.down.top": 0,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      2144,
+      316
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 26
+  },
+  "float": {
+   "dr": [
+    "DR-15",
+    "DR-16",
+    "DR-21",
+    "DR-22",
+    "DR-24"
+   ],
+   "gestures": {
+    "alt-only-move": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "alt",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "alt-only-resize": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "cmd-only-resize": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "cmd",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "ctrl-alt-resize": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "ctrl+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "fling": {
+     "argv": [
+      "drag",
+      "1425",
+      "769",
+      "525",
+      "769",
+      "cmd+alt",
+      "30",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "width 300 after the fling (the app's floor is 300)",
+       "name": "not-inverted",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 19,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": -400,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -600,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 200,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 64,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 60,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 30,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -900,
+      "travel.dy": 0,
+      "updates": 31,
+      "updates.last": 1,
+      "writes.down.float": 31,
+      "writes.up.float": 0,
+      "x.width_after": 300
+     },
+     "press": [
+      1425,
+      769
+     ],
+     "tol": 10
+    },
+    "fling-back": {
+     "argv": [
+      "drag",
+      "1125",
+      "769",
+      "1525",
+      "769",
+      "cmd+alt",
+      "30",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+400 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 400,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 400,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": -13,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 68,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 68,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 30,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 400,
+      "travel.dy": 0,
+      "updates": 31,
+      "updates.last": 1,
+      "writes.down.float": 31,
+      "writes.up.float": 0
+     },
+     "press": [
+      1125,
+      769
+     ],
+     "tol": 10
+    },
+    "move": {
+     "argv": [
+      "drag",
+      "725",
+      "729",
+      "1425",
+      "769",
+      "cmd+alt",
+      "30",
+      "left"
+     ],
+     "dr": [
+      "DR-15",
+      "DR-24"
+     ],
+     "guards": [
+      {
+       "detail": "b+40 l+700 r+700 t+40",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:move (want modifier:move)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:move",
+      "d.float.b": 40,
+      "d.float.l": 700,
+      "d.float.r": 700,
+      "d.float.t": 40,
+      "end.action": "move",
+      "end.aim.dw": 0,
+      "end.aim.dx": 700,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": -24,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 51,
+      "gap_ms.min": 17,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 51,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 30,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 700,
+      "travel.dy": 40,
+      "updates": 31,
+      "updates.last": 1,
+      "writes.down.float": 31,
+      "writes.up.float": 0
+     },
+     "press": [
+      725,
+      729
+     ],
+     "tol": 10
+    },
+    "native-rim-resize": {
+     "argv": [
+      "drag",
+      "1602",
+      "742",
+      "1702",
+      "742",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+95 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 frame(s) written to it before the release reached the reactor",
+       "name": "no-write-while-dragging.float",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 95,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 0,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1602,
+      742
+     ],
+     "tol": 10
+    },
+    "native-rim-resize-back": {
+     "argv": [
+      "drag",
+      "1697",
+      "742",
+      "1597",
+      "742",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-23"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r-95 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 frame(s) written to it before the release reached the reactor",
+       "name": "no-write-while-dragging.float",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": -95,
+      "d.float.t": 0,
+      "end.n": 0,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": -100,
+      "travel.dy": 0,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1697,
+      742
+     ],
+     "tol": 10
+    },
+    "no-modifier-move": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "resize-bottom": {
+     "argv": [
+      "drag",
+      "1425",
+      "875",
+      "1425",
+      "955",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+80 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "[false,false] (want [false,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 80,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 42,
+      "gap_ms.min": 16,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 33,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 80,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.float": 21,
+      "writes.up.float": 0
+     },
+     "press": [
+      1425,
+      875
+     ],
+     "tol": 10
+    },
+    "resize-bottom-back": {
+     "argv": [
+      "drag",
+      "1425",
+      "935",
+      "1425",
+      "855",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b-80 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": -80,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 66,
+      "gap_ms.min": 18,
+      "lag.release_ms": 1,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 64,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": -80,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.float": 21,
+      "writes.up.float": 0
+     },
+     "press": [
+      1425,
+      935
+     ],
+     "tol": 10
+    },
+    "resize-corner": {
+     "argv": [
+      "drag",
+      "1075",
+      "609",
+      "1015",
+      "559",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l-60 r+0 t-50",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "[true,true] (want [true,true])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": -60,
+      "d.float.r": 0,
+      "d.float.t": -50,
+      "end.action": "resize",
+      "end.aim.dw": 60,
+      "end.aim.dx": -60,
+      "end.edges": "[true,true]",
+      "end.err.w": -3,
+      "end.err.x": 3,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 72,
+      "gap_ms.min": 20,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 69,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -60,
+      "travel.dy": -50,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.float": 21,
+      "writes.up.float": 0
+     },
+     "press": [
+      1075,
+      609
+     ],
+     "tol": 10
+    },
+    "resize-corner-back": {
+     "argv": [
+      "drag",
+      "1030",
+      "572",
+      "1090",
+      "622",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+60 r+0 t+50",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 20,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 60,
+      "d.float.r": 0,
+      "d.float.t": 50,
+      "end.action": "resize",
+      "end.aim.dw": -60,
+      "end.aim.dx": 60,
+      "end.edges": "[true,true]",
+      "end.err.w": 3,
+      "end.err.x": -3,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 47,
+      "gap_ms.min": 19,
+      "lag.release_ms": 1,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 47,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 60,
+      "travel.dy": 50,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.float": 21,
+      "writes.up.float": 0
+     },
+     "press": [
+      1030,
+      572
+     ],
+     "tol": 10
+    },
+    "resize-left": {
+     "argv": [
+      "drag",
+      "1075",
+      "769",
+      "955",
+      "769",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l-120 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "[true,false] (want [true,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": -120,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": -120,
+      "end.edges": "[true,false]",
+      "end.err.w": -5,
+      "end.err.x": 5,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 52,
+      "gap_ms.min": 16,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 50,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.float": 25,
+      "writes.up.float": 0
+     },
+     "press": [
+      1075,
+      769
+     ],
+     "tol": 10
+    },
+    "resize-left-back": {
+     "argv": [
+      "drag",
+      "985",
+      "769",
+      "1105",
+      "769",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 120,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 120,
+      "end.edges": "[true,false]",
+      "end.err.w": 5,
+      "end.err.x": -5,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 51,
+      "gap_ms.min": 17,
+      "lag.release_ms": 0,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 49,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.float": 24,
+      "writes.up.float": 1
+     },
+     "press": [
+      985,
+      769
+     ],
+     "tol": 10
+    },
+    "resize-right": {
+     "argv": [
+      "drag",
+      "1425",
+      "769",
+      "1565",
+      "769",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+140 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "[false,false] (want [false,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 140,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 140,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": -6,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 72,
+      "gap_ms.min": 17,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 70,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 140,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.float": 25,
+      "writes.up.float": 0
+     },
+     "press": [
+      1425,
+      769
+     ],
+     "tol": 10
+    },
+    "resize-right-back": {
+     "argv": [
+      "drag",
+      "1530",
+      "769",
+      "1390",
+      "769",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r-140 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 20,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": -140,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -140,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 6,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 60,
+      "gap_ms.min": 18,
+      "lag.release_ms": 1,
+      "net.float.b": 0,
+      "net.float.l": 0,
+      "net.float.r": 0,
+      "net.float.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 54,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -140,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.float": 25,
+      "writes.up.float": 0
+     },
+     "press": [
+      1530,
+      769
+     ],
+     "tol": 10
+    },
+    "superset-move": {
+     "argv": [
+      "drag",
+      "1250",
+      "795",
+      "1350",
+      "825",
+      "cmd+alt+shift",
+      "20",
+      "left"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 0 down / 0 dragged / 0 up; the app should have had all of them",
+       "name": "tap-passes",
+       "ok": true
+      },
+      {
+       "detail": "none (want none)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "none",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.n": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 0,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 100,
+      "travel.dy": 30,
+      "updates": 0,
+      "updates.last": 0,
+      "writes.down.float": 0,
+      "writes.up.float": 0
+     },
+     "press": [
+      1250,
+      795
+     ],
+     "tol": 10
+    },
+    "update-rate": {
+     "argv": [
+      "sweep",
+      "1425",
+      "769",
+      "150,0,150,0,150,0,150,0",
+      "2",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21",
+      "DR-22"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.float",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 296 dragged / 1 up; posted 1 / 296 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "64 updates for 296 dragged events",
+       "name": "updates-flowed",
+       "ok": true
+      },
+      {
+       "detail": "rate.drag_gap_ms 2 (at most 4.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 24,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.float.b": 0,
+      "d.float.l": 0,
+      "d.float.r": 0,
+      "d.float.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 36,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "float",
+      "gap_ms.median": 10,
+      "gap_ms.min": 8,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 2,
+      "settle_ms": 47,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 296,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 64,
+      "updates.last": 1,
+      "writes.down.float": 64,
+      "writes.up.float": 0
+     },
+     "press": [
+      1425,
+      769
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 49
+  },
+  "limits": {
+   "dr": [
+    "DR-16",
+    "DR-21"
+   ],
+   "gestures": {
+    "control-turnaround": {
+     "argv": [
+      "path",
+      "804",
+      "656",
+      "200,80",
+      "cmd+alt",
+      "16",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "l+0 r+80",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+80",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 32 dragged / 1 up; posted 1 / 32 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 80,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 80,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 80,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 80,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 33,
+      "gap_ms.min": 14,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 124,
+      "presses": 1,
+      "rate.drag_gap_ms": 32,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 32,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 80,
+      "travel.dy": 0,
+      "updates": 33,
+      "updates.last": 1,
+      "writes.down.bottom": 33,
+      "writes.down.left": 33,
+      "writes.down.top": 33,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    },
+    "floor": {
+     "argv": [
+      "path",
+      "804",
+      "656",
+      "1278",
+      "cmd+alt",
+      "40",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "r +193 (want +0)",
+       "name": "edges.bottom",
+       "ok": false
+      },
+      {
+       "detail": "l+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "r +193 (want +0)",
+       "name": "edges.top",
+       "ok": false
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 40 dragged / 1 up; posted 1 / 40 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "the column stopped at 300px (app floor 300, bsp clamp 107)",
+       "name": "stops-at-the-floor",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 32,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 959,
+      "d.bottom.r": 193,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 959,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 959,
+      "d.top.r": 193,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 1278,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": -319,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 36,
+      "gap_ms.min": 11,
+      "lag.release_ms": 7,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 34,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 40,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 1278,
+      "travel.dy": 0,
+      "updates": 41,
+      "updates.last": 1,
+      "writes.down.bottom": 30,
+      "writes.down.left": 31,
+      "writes.down.top": 30,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0,
+      "x.floor_w": 300
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    },
+    "partial-return": {
+     "argv": [
+      "path",
+      "804",
+      "656",
+      "1278,300",
+      "cmd+alt",
+      "30",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "l+300",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "l+0 r+300",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+300 r+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 60 dragged / 1 up; posted 1 / 60 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 48,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 300,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 300,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 300,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 300,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 51,
+      "gap_ms.min": 8,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 51,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 60,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 300,
+      "travel.dy": 0,
+      "updates": 61,
+      "updates.last": 1,
+      "writes.down.bottom": 44,
+      "writes.down.left": 45,
+      "writes.down.top": 44,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    },
+    "six-reversals": {
+     "argv": [
+      "path",
+      "804",
+      "656",
+      "1278,420,1078,600,1278,300",
+      "cmd+alt",
+      "10",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "l+0 r+300",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+300",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 60 dragged / 1 up; posted 1 / 60 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 82,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 300,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 300,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 300,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 300,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 43,
+      "gap_ms.min": 12,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 40,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 60,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 300,
+      "travel.dy": 0,
+      "updates": 61,
+      "updates.last": 1,
+      "writes.down.bottom": 46,
+      "writes.down.left": 49,
+      "writes.down.top": 46,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 30
+    },
+    "tile-fling": {
+     "argv": [
+      "drag",
+      "804",
+      "656",
+      "20",
+      "656",
+      "cmd+alt",
+      "30",
+      "right"
+     ],
+     "dr": [
+      "DR-16"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 13px once settled",
+       "name": "no-overlap-after",
+       "ok": false
+      },
+      {
+       "detail": "width 300 (the app's floor is 300)",
+       "name": "stops-at-its-floor",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 2,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -784,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -766,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -784,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -784,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 26,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 60,
+      "gap_ms.min": 19,
+      "lag.release_ms": 1,
+      "overlap.after": 13,
+      "overlap.during_ms": 630,
+      "presses": 1,
+      "rate.drag_gap_ms": 57,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 30,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -784,
+      "travel.dy": 0,
+      "updates": 31,
+      "updates.last": 1,
+      "writes.down.bottom": 31,
+      "writes.down.left": 30,
+      "writes.down.top": 31,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0,
+      "x.width_after": 300
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 27
+  },
+  "refusal": {
+   "dr": [
+    "DR-21"
+   ],
+   "gestures": {
+    "refuse-shrink": {
+     "argv": [
+      "drag",
+      "1074",
+      "600",
+      "1874",
+      "600",
+      "",
+      "30",
+      "left"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "r +800 (want +646)",
+       "name": "edges.left",
+       "ok": false
+      },
+      {
+       "detail": "r +154 (want +0)",
+       "name": "edges.right",
+       "ok": false
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "left ends at 1871, right at 1876..2296 (420 wide, refuses below 420)",
+       "name": "neighbour-gives-way",
+       "ok": false
+      },
+      {
+       "detail": "0 refusal_pending, 13 refusal act(s)",
+       "name": "refusal-seen",
+       "ok": false
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 13,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 2,
+      "begin": "edge:false,null",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 800,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 800,
+      "d.right.r": 154,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 800,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 43,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 40,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 30,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 800,
+      "travel.dy": 0,
+      "updates": 30,
+      "updates.last": 1,
+      "writes.down.left": 28,
+      "writes.down.right": 28,
+      "writes.up.left": 1,
+      "writes.up.right": 0
+     },
+     "press": [
+      1074,
+      600
+     ],
+     "tol": 10
+    },
+    "refuse-shrink-again": {
+     "argv": [
+      "drag",
+      "1074",
+      "600",
+      "1874",
+      "600",
+      "",
+      "30",
+      "left"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "r +800 (want +646)",
+       "name": "edges.left",
+       "ok": false
+      },
+      {
+       "detail": "r +154 (want +0)",
+       "name": "edges.right",
+       "ok": false
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 30 dragged / 1 up; posted 1 / 30 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "edge:false,null (want edge:*)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "left ends at 1871, right at 1876..2296 (420 wide, refuses below 420)",
+       "name": "neighbour-gives-way",
+       "ok": false
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 13,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "edge:false,null",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 800,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 800,
+      "d.right.r": 154,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 800,
+      "end.aim.dx": 0,
+      "end.edges": "[false,null]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 44,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 42,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 30,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 800,
+      "travel.dy": 0,
+      "updates": 31,
+      "updates.last": 1,
+      "writes.down.left": 30,
+      "writes.down.right": 30,
+      "writes.up.left": 1,
+      "writes.up.right": 0
+     },
+     "press": [
+      1074,
+      600
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 16
+  },
+  "slow-app": {
+   "dr": [
+    "DR-21",
+    "DR-22"
+   ],
+   "gestures": {
+    "long-drag-fast": {
+     "argv": [
+      "path",
+      "204",
+      "656",
+      "300,-300,300,0",
+      "cmd+alt",
+      "25",
+      "right"
+     ],
+     "dr": [
+      "DR-22"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 100 dragged / 1 up; posted 1 / 100 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 46,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 0,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 48,
+      "gap_ms.min": 13,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 330,
+      "presses": 1,
+      "rate.drag_gap_ms": 48,
+      "settle_ms": 108,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 100,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 101,
+      "updates.last": 1,
+      "writes.down.left": 100,
+      "writes.down.right": 53,
+      "writes.up.left": 0,
+      "writes.up.right": 1
+     },
+     "press": [
+      204,
+      656
+     ],
+     "tol": 10
+    },
+    "long-drag-slow": {
+     "argv": [
+      "path",
+      "1808",
+      "656",
+      "300,-300,300,0",
+      "cmd+alt",
+      "25",
+      "right"
+     ],
+     "dr": [
+      "DR-21",
+      "DR-22"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 100 dragged / 1 up; posted 1 / 100 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "49 writes to the slow window against 100 to the fast one over the same drag",
+       "name": "one-write-in-flight",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 50,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 0,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "right",
+      "gap_ms.median": 41,
+      "gap_ms.min": 11,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 596,
+      "presses": 1,
+      "rate.drag_gap_ms": 41,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 100,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 101,
+      "updates.last": 1,
+      "writes.down.left": 99,
+      "writes.down.right": 49,
+      "writes.up.left": 1,
+      "writes.up.right": 1,
+      "x.writes_slow_vs_fast_pct": 49
+     },
+     "press": [
+      1808,
+      656
+     ],
+     "tol": 30
+    },
+    "spam-8-1": {
+     "argv": [
+      "spam",
+      "1876",
+      "656",
+      "120",
+      "16",
+      "8",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l -40 (want +0)",
+       "name": "edges.right",
+       "ok": false
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 16 down / 96 dragged / 16 up; posted 16 / 96 / 16",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 35px once settled",
+       "name": "no-overlap-after",
+       "ok": false
+      },
+      {
+       "detail": "rate.presses_per_s 8.0 (at least 7.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 48,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": -40,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 16,
+      "end.role": "right",
+      "gap_ms.median": 16,
+      "gap_ms.min": 12,
+      "lag.release_ms": 1,
+      "overlap.after": 35,
+      "overlap.during_ms": 510,
+      "presses": 16,
+      "rate.drag_gap_ms": 16,
+      "rate.presses_per_s": 8.0,
+      "settle_ms": 53,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 16,
+      "tap.RightMouseDragged": 96,
+      "tap.RightMouseUp": 16,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 92,
+      "updates.last": 16,
+      "writes.down.left": 78,
+      "writes.down.right": 26,
+      "writes.up.left": 0,
+      "writes.up.right": 0
+     },
+     "press": [
+      1876,
+      656
+     ],
+     "tol": 30
+    },
+    "spam-8-2": {
+     "argv": [
+      "spam",
+      "1866",
+      "656",
+      "120",
+      "16",
+      "8",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l +40 (want +0)",
+       "name": "edges.right",
+       "ok": false
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 16 down / 96 dragged / 16 up; posted 16 / 96 / 16",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "rate.presses_per_s 8.0 (at least 7.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 43,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 40,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 16,
+      "end.role": "right",
+      "gap_ms.median": 16,
+      "gap_ms.min": 13,
+      "lag.release_ms": 5,
+      "overlap.after": 0,
+      "overlap.during_ms": 426,
+      "presses": 16,
+      "rate.drag_gap_ms": 16,
+      "rate.presses_per_s": 8.0,
+      "settle_ms": 110,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 16,
+      "tap.RightMouseDragged": 96,
+      "tap.RightMouseUp": 16,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 96,
+      "updates.last": 16,
+      "writes.down.left": 80,
+      "writes.down.right": 40,
+      "writes.up.left": 0,
+      "writes.up.right": 1
+     },
+     "press": [
+      1866,
+      656
+     ],
+     "tol": 30
+    },
+    "spam-8-3": {
+     "argv": [
+      "spam",
+      "1876",
+      "656",
+      "120",
+      "16",
+      "8",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 16 down / 96 dragged / 16 up; posted 16 / 96 / 16",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "rate.presses_per_s 8.0 (at least 7.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 43,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 0,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 16,
+      "end.role": "right",
+      "gap_ms.median": 16,
+      "gap_ms.min": 12,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 46,
+      "presses": 16,
+      "rate.drag_gap_ms": 16,
+      "rate.presses_per_s": 8.0,
+      "settle_ms": 141,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 16,
+      "tap.RightMouseDragged": 96,
+      "tap.RightMouseUp": 16,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 96,
+      "updates.last": 16,
+      "writes.down.left": 84,
+      "writes.down.right": 36,
+      "writes.up.left": 0,
+      "writes.up.right": 1
+     },
+     "press": [
+      1876,
+      656
+     ],
+     "tol": 30
+    },
+    "spam-8-4": {
+     "argv": [
+      "spam",
+      "1876",
+      "656",
+      "120",
+      "16",
+      "8",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 16 down / 96 dragged / 16 up; posted 16 / 96 / 16",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "rate.presses_per_s 8.0 (at least 7.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 48,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 0,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 16,
+      "end.role": "right",
+      "gap_ms.median": 16,
+      "gap_ms.min": 14,
+      "lag.release_ms": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.right.b": 0,
+      "net.right.l": 0,
+      "net.right.r": 0,
+      "net.right.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 16,
+      "rate.drag_gap_ms": 16,
+      "rate.presses_per_s": 8.0,
+      "settle_ms": 30,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 16,
+      "tap.RightMouseDragged": 96,
+      "tap.RightMouseUp": 16,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 96,
+      "updates.last": 16,
+      "writes.down.left": 86,
+      "writes.down.right": 36,
+      "writes.up.left": 1,
+      "writes.up.right": 0
+     },
+     "press": [
+      1876,
+      656
+     ],
+     "tol": 30
+    },
+    "spam-9": {
+     "argv": [
+      "spam",
+      "1876",
+      "656",
+      "120",
+      "16",
+      "9",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 16 down / 96 dragged / 16 up; posted 16 / 96 / 16",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "rate.presses_per_s 9.0 (at least 8.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 40,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": 0,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 16,
+      "end.role": "right",
+      "gap_ms.median": 14,
+      "gap_ms.min": 10,
+      "lag.release_ms": 5,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 16,
+      "rate.drag_gap_ms": 14,
+      "rate.presses_per_s": 9.0,
+      "settle_ms": 23,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 16,
+      "tap.RightMouseDragged": 96,
+      "tap.RightMouseUp": 16,
+      "travel.dx": 0,
+      "travel.dy": 0,
+      "updates": 95,
+      "updates.last": 16,
+      "writes.down.left": 75,
+      "writes.down.right": 40,
+      "writes.up.left": 0,
+      "writes.up.right": 1
+     },
+     "press": [
+      1876,
+      656
+     ],
+     "tol": 30
+    },
+    "thrash-9": {
+     "argv": [
+      "thrash",
+      "1876",
+      "656",
+      "150",
+      "24",
+      "9",
+      "cmd+alt",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "l+0 r-122",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-122 r+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 24 down / 82 dragged / 24 up; posted 24 / ? / 24",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      },
+      {
+       "detail": "where the pointer was let go, read back from the event system",
+       "name": "pointer-known",
+       "ok": true
+      },
+      {
+       "detail": "rate.presses_per_s 9.6 (at least 7.0)",
+       "name": "rate",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 28,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -122,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": -122,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 220,
+      "end.aim.dx": -220,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 24,
+      "end.role": "right",
+      "gap_ms.median": 18,
+      "gap_ms.min": 9,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 159,
+      "presses": 24,
+      "rate.drag_gap_ms": 16,
+      "rate.presses_per_s": 9.6,
+      "settle_ms": 19,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 24,
+      "tap.RightMouseDragged": 82,
+      "tap.RightMouseUp": 24,
+      "travel.dx": -122,
+      "travel.dy": 0,
+      "updates": 77,
+      "updates.last": 24,
+      "writes.down.left": 75,
+      "writes.down.right": 36,
+      "writes.up.left": 0,
+      "writes.up.right": 1
+     },
+     "press": [
+      1876,
+      656
+     ],
+     "tol": 40
+    },
+    "travel-left": {
+     "argv": [
+      "drag",
+      "1251",
+      "656",
+      "1101",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-21"
+     ],
+     "guards": [
+      {
+       "detail": "r-150",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-150 r+0",
+       "name": "edges.right",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 16,
+      "begin": "modifier:resize",
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -150,
+      "d.left.t": 0,
+      "d.right.b": 0,
+      "d.right.l": -150,
+      "d.right.r": 0,
+      "d.right.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 150,
+      "end.aim.dx": -150,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "right",
+      "gap_ms.median": 58,
+      "gap_ms.min": 18,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 52,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -150,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.left": 24,
+      "writes.down.right": 8,
+      "writes.up.left": 1,
+      "writes.up.right": 1
+     },
+     "press": [
+      1251,
+      656
+     ],
+     "tol": 30
+    }
+   },
+   "seconds": 38
+  },
+  "tile-modifier": {
+   "dr": [
+    "DR-16",
+    "DR-17",
+    "DR-18",
+    "DR-19",
+    "DR-22",
+    "DR-24"
+   ],
+   "gestures": {
+    "animate-on": {
+     "argv": [
+      "drag",
+      "804",
+      "656",
+      "924",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-22"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+120 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 68,
+      "gap_ms.min": 17,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 68,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 25,
+      "writes.down.left": 25,
+      "writes.down.top": 25,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    },
+    "animate-on-back": {
+     "argv": [
+      "drag",
+      "894",
+      "656",
+      "774",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-22"
+     ],
+     "guards": [
+      {
+       "detail": "r-120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-120",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 48,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 46,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 25,
+      "writes.down.left": 24,
+      "writes.down.top": 25,
+      "writes.up.bottom": 0,
+      "writes.up.left": 1,
+      "writes.up.top": 0
+     },
+     "press": [
+      894,
+      656
+     ],
+     "tol": 10
+    },
+    "bottom-screen-side-vertical": {
+     "argv": [
+      "drag",
+      "1662",
+      "1023",
+      "1662",
+      "923",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t-100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b-100 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "[true,true] (want [true,true])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": -100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": -100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,true]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "bottom",
+      "gap_ms.median": 46,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 45,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": -100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 0,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 0,
+      "writes.up.top": 1
+     },
+     "press": [
+      1662,
+      1023
+     ],
+     "tol": 10
+    },
+    "bottom-screen-side-vertical-back": {
+     "argv": [
+      "drag",
+      "1662",
+      "998",
+      "1662",
+      "1098",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 t+100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+100",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": 100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": 100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,true]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "bottom",
+      "gap_ms.median": 66,
+      "gap_ms.min": 18,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 64,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 21,
+      "writes.down.left": 0,
+      "writes.down.top": 21,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      1662,
+      998
+     ],
+     "tol": 10
+    },
+    "left-interior": {
+     "argv": [
+      "drag",
+      "804",
+      "656",
+      "924",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-16",
+      "DR-17"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+120 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "[false,false] (want [false,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 60,
+      "gap_ms.min": 14,
+      "lag.release_ms": 8,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 59,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 25,
+      "writes.down.left": 25,
+      "writes.down.top": 25,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 10
+    },
+    "left-interior-back": {
+     "argv": [
+      "drag",
+      "894",
+      "656",
+      "774",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-17"
+     ],
+     "guards": [
+      {
+       "detail": "l-120",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "r-120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-120",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 37,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 35,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 24,
+      "writes.down.left": 24,
+      "writes.down.top": 24,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      894,
+      656
+     ],
+     "tol": 10
+    },
+    "left-screen-side": {
+     "argv": [
+      "drag",
+      "272",
+      "656",
+      "392",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+120 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+120 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "[false,false] (want [false,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 3,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 66,
+      "gap_ms.min": 16,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 52,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 24,
+      "updates.last": 1,
+      "writes.down.bottom": 22,
+      "writes.down.left": 22,
+      "writes.down.top": 22,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      272,
+      656
+     ],
+     "tol": 10
+    },
+    "left-screen-side-back": {
+     "argv": [
+      "drag",
+      "302",
+      "656",
+      "182",
+      "656",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "l+0 r-120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-120",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 67,
+      "gap_ms.min": 16,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 66,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 24,
+      "writes.down.left": 24,
+      "writes.down.top": 24,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      302,
+      656
+     ],
+     "tol": 10
+    },
+    "move-button-on-tile": {
+     "argv": [
+      "drag",
+      "538",
+      "600",
+      "688",
+      "640",
+      "cmd+alt",
+      "24",
+      "left"
+     ],
+     "dr": [
+      "DR-15"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:move (want modifier:move)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:move",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "move",
+      "end.aim.dw": 0,
+      "end.aim.dx": 150,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": -150,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 50,
+      "gap_ms.min": 17,
+      "lag.release_ms": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 49,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 1,
+      "tap.LeftMouseDragged": 24,
+      "tap.LeftMouseUp": 1,
+      "tap.RightMouseDown": 0,
+      "tap.RightMouseDragged": 0,
+      "tap.RightMouseUp": 0,
+      "travel.dx": 150,
+      "travel.dy": 40,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 0,
+      "writes.down.left": 0,
+      "writes.down.top": 0,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      538,
+      600
+     ],
+     "tol": 10
+    },
+    "right-screen-side": {
+     "argv": [
+      "drag",
+      "1876",
+      "345",
+      "1756",
+      "345",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l-120 r+0 t+0",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "l+0 r-120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l-120 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "[true,false] (want [true,false])",
+       "name": "end.edges",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 120,
+      "end.aim.dx": -120,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "top",
+      "gap_ms.median": 34,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 34,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 24,
+      "writes.down.left": 24,
+      "writes.down.top": 24,
+      "writes.up.bottom": 1,
+      "writes.up.left": 1,
+      "writes.up.top": 1
+     },
+     "press": [
+      1876,
+      345
+     ],
+     "tol": 10
+    },
+    "right-screen-side-back": {
+     "argv": [
+      "drag",
+      "1846",
+      "345",
+      "1966",
+      "345",
+      "cmd+alt",
+      "24",
+      "right"
+     ],
+     "dr": [
+      "DR-19"
+     ],
+     "guards": [
+      {
+       "detail": "r+120",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+120 r+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 24 dragged / 1 up; posted 1 / 24 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 120,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 120,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 120,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -120,
+      "end.aim.dx": 120,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "top",
+      "gap_ms.median": 52,
+      "gap_ms.min": 20,
+      "lag.release_ms": 2,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 51,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 24,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 120,
+      "travel.dy": 0,
+      "updates": 25,
+      "updates.last": 1,
+      "writes.down.bottom": 25,
+      "writes.down.left": 25,
+      "writes.down.top": 25,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      1846,
+      345
+     ],
+     "tol": 10
+    },
+    "short-drag": {
+     "argv": [
+      "drag",
+      "804",
+      "656",
+      "834",
+      "656",
+      "cmd+alt",
+      "6",
+      "right"
+     ],
+     "dr": [
+      "DR-18"
+     ],
+     "guards": [
+      {
+       "detail": "l+30",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "l+0 r+30",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l+30",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 6 dragged / 1 up; posted 1 / 6 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 30,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 30,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": 30,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 30,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 53,
+      "gap_ms.min": 32,
+      "lag.release_ms": 2,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 50,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 6,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 30,
+      "travel.dy": 0,
+      "updates": 7,
+      "updates.last": 1,
+      "writes.down.bottom": 7,
+      "writes.down.left": 7,
+      "writes.down.top": 7,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      804,
+      656
+     ],
+     "tol": 6
+    },
+    "short-drag-back": {
+     "argv": [
+      "drag",
+      "827",
+      "656",
+      "797",
+      "656",
+      "cmd+alt",
+      "6",
+      "right"
+     ],
+     "dr": [
+      "DR-18"
+     ],
+     "guards": [
+      {
+       "detail": "r-30",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "l-30",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 6 dragged / 1 up; posted 1 / 6 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": -30,
+      "d.bottom.r": 0,
+      "d.bottom.t": 0,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": -30,
+      "d.left.t": 0,
+      "d.top.b": 0,
+      "d.top.l": -30,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": -30,
+      "end.aim.dx": 0,
+      "end.edges": "[false,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "left",
+      "gap_ms.median": 44,
+      "gap_ms.min": 32,
+      "lag.release_ms": 1,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 38,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 6,
+      "tap.RightMouseUp": 1,
+      "travel.dx": -30,
+      "travel.dy": 0,
+      "updates": 7,
+      "updates.last": 1,
+      "writes.down.bottom": 7,
+      "writes.down.left": 7,
+      "writes.down.top": 7,
+      "writes.up.bottom": 0,
+      "writes.up.left": 0,
+      "writes.up.top": 0
+     },
+     "press": [
+      827,
+      656
+     ],
+     "tol": 6
+    },
+    "top-interior-vertical": {
+     "argv": [
+      "drag",
+      "1662",
+      "457",
+      "1662",
+      "557",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-16",
+      "DR-17"
+     ],
+     "guards": [
+      {
+       "detail": "b+0 l+0 r+0 t+100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "edges.left",
+       "ok": true
+      },
+      {
+       "detail": "b+100 l+0 r+0 t+0",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": 100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": 100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "top",
+      "gap_ms.median": 49,
+      "gap_ms.min": 17,
+      "lag.release_ms": 1,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 46,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": 100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 0,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 0,
+      "writes.up.top": 1
+     },
+     "press": [
+      1662,
+      457
+     ],
+     "tol": 10
+    },
+    "top-interior-vertical-back": {
+     "argv": [
+      "drag",
+      "1662",
+      "532",
+      "1662",
+      "432",
+      "cmd+alt",
+      "20",
+      "right"
+     ],
+     "dr": [
+      "DR-17"
+     ],
+     "guards": [
+      {
+       "detail": "t-100",
+       "name": "edges.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b-100",
+       "name": "edges.top",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.bottom",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.left",
+       "ok": true
+      },
+      {
+       "detail": "b+0 l+0 r+0 t+0",
+       "name": "net.top",
+       "ok": true
+      },
+      {
+       "detail": "latched 0x0/0x0 after release",
+       "name": "modifiers-released",
+       "ok": true
+      },
+      {
+       "detail": "consumed 1 down / 20 dragged / 1 up; posted 1 / 20 / 1",
+       "name": "tap-claims",
+       "ok": true
+      },
+      {
+       "detail": "modifier:resize (want modifier:resize)",
+       "name": "begin",
+       "ok": true
+      },
+      {
+       "detail": "0 tile report(s) taken as the user moving the window during a rift-driven drag",
+       "name": "echoes",
+       "ok": true
+      },
+      {
+       "detail": "0 pointer warp(s) during the gesture",
+       "name": "no-warp",
+       "ok": true
+      },
+      {
+       "detail": "tiles overlap by 0px once settled",
+       "name": "no-overlap-after",
+       "ok": true
+      }
+     ],
+     "metrics": {
+      "acts.refusal": 0,
+      "acts.refusal_pending": 0,
+      "acts.warp": 0,
+      "acts.write_superseded": 0,
+      "begin": "modifier:resize",
+      "d.bottom.b": 0,
+      "d.bottom.l": 0,
+      "d.bottom.r": 0,
+      "d.bottom.t": -100,
+      "d.left.b": 0,
+      "d.left.l": 0,
+      "d.left.r": 0,
+      "d.left.t": 0,
+      "d.top.b": -100,
+      "d.top.l": 0,
+      "d.top.r": 0,
+      "d.top.t": 0,
+      "end.action": "resize",
+      "end.aim.dw": 0,
+      "end.aim.dx": 0,
+      "end.edges": "[true,false]",
+      "end.err.w": 0,
+      "end.err.x": 0,
+      "end.n": 1,
+      "end.role": "top",
+      "gap_ms.median": 52,
+      "gap_ms.min": 18,
+      "lag.release_ms": 1,
+      "net.bottom.b": 0,
+      "net.bottom.l": 0,
+      "net.bottom.r": 0,
+      "net.bottom.t": 0,
+      "net.left.b": 0,
+      "net.left.l": 0,
+      "net.left.r": 0,
+      "net.left.t": 0,
+      "net.top.b": 0,
+      "net.top.l": 0,
+      "net.top.r": 0,
+      "net.top.t": 0,
+      "overlap.after": 0,
+      "overlap.during_ms": 0,
+      "presses": 1,
+      "rate.drag_gap_ms": 52,
+      "settle_ms": 0,
+      "tap.LeftMouseDown": 0,
+      "tap.LeftMouseDragged": 0,
+      "tap.LeftMouseUp": 0,
+      "tap.RightMouseDown": 1,
+      "tap.RightMouseDragged": 20,
+      "tap.RightMouseUp": 1,
+      "travel.dx": 0,
+      "travel.dy": -100,
+      "updates": 21,
+      "updates.last": 1,
+      "writes.down.bottom": 20,
+      "writes.down.left": 0,
+      "writes.down.top": 20,
+      "writes.up.bottom": 1,
+      "writes.up.left": 0,
+      "writes.up.top": 1
+     },
+     "press": [
+      1662,
+      532
+     ],
+     "tol": 10
+    }
+   },
+   "seconds": 41
+  }
+ },
+ "schema": 1,
+ "seconds": 205
+}
