@@ -1489,6 +1489,39 @@ def ages():
     return {"young": max(m - 40, 5), "old": m + 60}
 
 
+# The upgrade itself (`--upgrade-to BUILD`): every restart cell stops the
+# deployed build, which saves its layout the way it always has, and starts
+# BUILD from that file -- what happens to a user's layout.ron the first time
+# a new release starts. The deployed build is put back after each cell, so
+# the next cell's arrangement is made, and saved, by the build it came from.
+UPGRADE = {}
+
+
+def install_build(path):
+    """Copy a build over the deployed binaries, with rift down. Signed ad hoc
+    in the guest, as vm-deploy does, so the guest's grants still apply."""
+    rc1, _, e1 = run_cmd(f"cp '{path}' '{RIFT_BIN}' && cp '{path}-cli' '{CLI}'")
+    rc2, _, e2 = run_cmd(f"codesign --force --sign - '{RIFT_BIN}' '{CLI}'")
+    return {"path": path, "copied": rc1 == 0, "signed": rc2 == 0, "error": (e1 + e2).strip()[:200],
+            "version": rift_version()}
+
+
+def upgrade_back(cell):
+    """The deployed build running again after an upgrade cell. Its start
+    refuses the file the new build wrote (a newer schema) and begins afresh,
+    and the caller arranges the next cell from there."""
+    stop_rift("sigterm")
+    if rift_pid() is not None:
+        stop_rift("sigkill")
+    back = install_build(UPGRADE["from"])
+    start_job()
+    back["up"] = wait_rift_up(40) or ensure_rift_running()
+    back["running"] = rift_version()
+    cell["upgrade_back"] = back
+    if back["running"] != UPGRADE["from_version"]:
+        note(f"upgrade: could not put back {UPGRADE['from_version']}; running {back['running']}")
+
+
 def restart_cell(out, cid, kind, age, watcher, names, marker=None, need_tick=False,
                  while_down=None, write_file=None):
     """One restart. S0 is the state the cell is about (the one the last
@@ -1526,12 +1559,16 @@ def restart_cell(out, cid, kind, age, watcher, names, marker=None, need_tick=Fal
         cell["file_at_start"] = cell["file_at_stop"]
     if os.path.exists(LAYOUT):
         shutil.copy(LAYOUT, f"{out}/{cid}.stop.ron")
+    if UPGRADE and kind == "kickstart":
+        cell["upgrade"] = {"skipped": "kickstart -k restarts in one step; nothing to swap"}
     if kind != "kickstart":
         if write_file:
             text = write_file(read_text(LAYOUT))
             with open(LAYOUT, "w") as fh:
                 fh.write(text)
             shutil.copy(LAYOUT, f"{out}/{cid}.written.ron")
+        if UPGRADE:
+            cell["upgrade"] = install_build(UPGRADE["to"])
         if while_down:
             cell["while_down"] = while_down()
         if age_s:
@@ -1555,7 +1592,11 @@ def restart_cell(out, cid, kind, age, watcher, names, marker=None, need_tick=Fal
     note(f"{cid}: stop {cell['stop'].get('stopped_in')}s saved_at_stop={cell['saved_at_stop']} "
          f"start {cell['start'].get('started_in')}s settled {cell['settled_in']}s; "
          + " ".join(f"{k}={e.get('mode')}:{e.get('shape')}" for k, e in sorted(cell["S2"]["shown"].items()))
-         + f"; tiled {sorted(n for n in w if w[n]['tiled'])}")
+         + f"; tiled {sorted(n for n in w if w[n]['tiled'])}"
+         + (f"; came back on {cell['upgrade'].get('version')}" if cell.get("upgrade", {}).get("path")
+            else ""))
+    if cell.get("upgrade", {}).get("path"):
+        upgrade_back(cell)
     return cell
 
 
@@ -2619,9 +2660,29 @@ def guest_main(args):
     if unknown:
         print(f"unknown phase(s) {unknown}; known: {', '.join(PHASES)}")
         return 2
+    if getattr(args, "upgrade_to", None):
+        to = f"{GHOME}/rift-harness/builds/{args.upgrade_to}"
+        if not (os.path.exists(to) and os.path.exists(to + "-cli")):
+            print(f"{NAME}: --upgrade-to {args.upgrade_to}: no {to} and {to}-cli in the guest")
+            return 2
+        keep = f"/tmp/{PREFIX}upgrade-from"
+        shutil.copy(RIFT_BIN, keep)
+        shutil.copy(CLI, keep + "-cli")
+        UPGRADE.update({"to": to, "from": keep, "from_version": rift_version(),
+                        "to_version": sh(f"'{to}' --version")})
+        print(f"{NAME}: upgrade run, {UPGRADE['from_version']} saves and "
+              f"{UPGRADE['to_version']} starts from its file", flush=True)
     status = 0
-    for name in names:
-        status = max(status, run_guest_phase(name, tag))
+    try:
+        for name in names:
+            status = max(status, run_guest_phase(name, tag))
+    finally:
+        if UPGRADE and rift_version() != UPGRADE["from_version"]:
+            # A cell that died between its swap and its way back.
+            stop_rift("sigterm")
+            install_build(UPGRADE["from"])
+            ensure_rift_running()
+            print(f"{NAME}: put {rift_version()} back after the upgrade run", flush=True)
     return status
 
 
@@ -2668,6 +2729,8 @@ def run_guest_phase(name, tag):
                                   for d in displays() if d.get("space") is not None}
     try:
         rec = PHASES[name](out)
+        if UPGRADE:
+            rec["upgrade"] = {"from": UPGRADE["from_version"], "to": UPGRADE["to_version"]}
     except Exception as exc:          # keep the cleanup below no matter what
         import traceback
         traceback.print_exc()
@@ -2764,6 +2827,9 @@ PHASE_ORDER = ["files", "matrix-young", "matrix-old", "modes", "special-a", "spe
 # ten minutes of guest time (measured, see the README).
 RUN_GROUPS = ["files,matrix-young", "matrix-old,special-b", "modes,archive",
               "special-a,special-c", "validate"]
+# An upgrade run restarts, so it leaves out the two phases that do not; each
+# cell's way back to the deployed build costs a restart more.
+UPGRADE_GROUPS = ["matrix-young", "matrix-old,special-b", "modes,archive", "special-a,special-c"]
 # The baseline was recorded in these groups, with `files,matrix-young,validate`
 # run again last: once the fixtures existed, and with the marker that ends on
 # the float (see `marker_composite`).
@@ -3092,6 +3158,7 @@ def judge(raw):
     config = files.get("config") or next((r.get("config") for r in raw.values() if r.get("config")), {})
     context = next((r.get("context") for r in raw.values() if r.get("context")), {}) or {}
     results["meta"] = {"version": next((r.get("version") for r in raw.values() if r.get("version")), None),
+                       "upgrade": next((r.get("upgrade") for r in raw.values() if r.get("upgrade")), None),
                        "config": config,
                        # The display set is what a comparison refuses on; the
                        # visible frames and the Dock are context, because
@@ -3565,12 +3632,12 @@ def newest_baseline():
     return max(dirs, key=lambda d: os.path.getmtime(os.path.join(d, "results.json"))) if dirs else None
 
 
-def record_run(dest, groups, tag):
+def record_run(dest, groups, tag, extra=()):
     """Run each group of phases (one locked run each) into dest/raw, then
     judge the lot. Returns (results, format)."""
     raw_dir = os.path.join(dest, "raw")
     for group in groups:
-        status, record = vm_phase(group, tag, raw_dir)
+        status, record = vm_phase(group, tag, raw_dir, extra)
         missing = [p for p in group.split(",") if not record or p not in record]
         if missing:
             print(f"  {', '.join(missing)}: no recording came back (vm-exec exit {status})")
@@ -3762,7 +3829,8 @@ def host_main(args):
             print(render_table(json.load(fh)))
         return 0
     # `--phases a,b+c`: runs a and b together in one locked run, then c.
-    groups = [g for g in (args.phases.split("+") if args.phases else RUN_GROUPS) if g]
+    default_groups = UPGRADE_GROUPS if args.upgrade_to else RUN_GROUPS
+    groups = [g for g in (args.phases.split("+") if args.phases else default_groups) if g]
     phases = [p for g in groups for p in g.split(",") if p]
     for p in phases:
         if p not in PHASES:
@@ -3826,11 +3894,15 @@ def host_main(args):
             results, fmt = summarize_dir(dest)
         else:
             dest = args.out or f"/tmp/{NAME}-check-{tag}"
-            results, fmt = record_run(dest, groups, tag)
+            extra = ("--upgrade-to", args.upgrade_to) if args.upgrade_to else ()
+            results, fmt = record_run(dest, groups, tag, extra)
         with open(os.path.join(against, "results.json")) as fh:
             base = json.load(fh)
         with open(os.path.join(against, "format.json")) as fh:
             base_fmt = json.load(fh)
+        if results["meta"].get("upgrade"):
+            up = results["meta"]["upgrade"]
+            print(f"upgrade run: {up.get('from')} saved, {up.get('to')} started from its file")
         print(f"rift measured: {results['meta'].get('version')}; baseline: {base['meta'].get('version')} "
               f"({os.path.relpath(against, REPO)})")
         if args.phases:
@@ -3874,6 +3946,10 @@ def main():
     p.add_argument("--summarize", metavar="DIR", help="re-judge a recording in place (no VM)")
     p.add_argument("--make-fixtures", metavar="DIR", help="refresh fixtures/ from a recording")
     p.add_argument("--table", metavar="DIR", help="print a recording's restart verdicts as markdown")
+    p.add_argument("--upgrade-to", metavar="BUILD",
+                   help="restart every cell into BUILD (a basename in the guest's "
+                        "~/rift-harness/builds): the deployed build saves, BUILD starts from "
+                        "its file. With --check, compared against the deployed build's baseline")
     p.add_argument("--guest", help="(inside the guest) run one phase")
     p.add_argument("--tag", help="recording tag shared by the phases of one run")
     p.add_argument("--run-phase", help="(host) run one guest phase and pull it")
