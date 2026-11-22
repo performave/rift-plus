@@ -856,6 +856,35 @@ fn forwarded_space_snapshot_respects_toggled_space_activation_policy() {
     assert!(reactor.query_displays()[0].is_active_space);
 }
 
+/// `query displays` lists a display's desktops the way Mission Control
+/// numbers them, because that is the order `space switch-to N` counts in
+/// (SP-07). The snapshot also carries them sorted by id, and the merge with
+/// upstream reported that list: once a desktop had been dragged or inserted
+/// out of id order, an index read off `space_ids` switched to another desktop.
+#[test]
+fn displays_query_lists_desktops_in_mission_control_order() {
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    let (first, second, third) = (SpaceId::new(681), SpaceId::new(1481), SpaceId::new(4));
+    reactor.handle_event(space_state_event_with(
+        vec![screen],
+        vec![Some(second)],
+        |snapshot| {
+            snapshot
+                .display_space_ids
+                .insert("test-display-0".into(), vec![third, first, second]);
+            snapshot
+                .display_space_order
+                .insert("test-display-0".into(), vec![first, second, third]);
+            snapshot.membership_complete = true;
+        },
+    ));
+
+    let displays = reactor.query_displays();
+    assert_eq!(displays[0].space_ids, vec![681, 1481, 4]);
+    assert_eq!(displays[0].inactive_space_ids, vec![681, 4]);
+}
+
 #[test]
 fn gesture_routes_exclude_disabled_displays_and_clear_when_all_are_disabled() {
     let mut reactor = test_reactor();

@@ -641,10 +641,16 @@ impl Reactor {
             .iter()
             .map(|screen| {
                 let space_for_screen = screen.space;
+                // In Mission Control's order, the one `space switch-to N`
+                // counts in, so an index read off this list switches to the
+                // desktop it names (SP-07). `display_space_ids` holds the same
+                // desktops sorted by id, which is Mission Control's order only
+                // until the user drags a desktop or macOS inserts one.
                 let all_space_ids = self
                     .space_state
-                    .display_space_ids
+                    .display_space_order
                     .get(&screen.display_uuid)
+                    .or_else(|| self.space_state.display_space_ids.get(&screen.display_uuid))
                     .cloned()
                     .unwrap_or_else(|| space_for_screen.map(|s| vec![s]).unwrap_or_default());
                 let per_display_active_space_ids: Vec<u64> = all_space_ids

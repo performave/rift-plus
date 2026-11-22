@@ -106,6 +106,13 @@ From this fork:
   `rift execute trace dump` can fail to write its file. Both now make `rift
   execute` exit 1 and say why, where they used to answer "Command executed
   successfully".
+- **`rift execute show-timing` prints its histograms only from a build with
+  `--features timing`.** Upstream made timing collection a build feature, off
+  by default, since it costs a little on every event rift handles. A release
+  build answers that timing collection is disabled and how to turn it on.
+- **`rift execute config get` prints the key bindings as
+  `binding_mode_specs`**, one list for each binding mode, where it printed a
+  single `key_specs` list.
 
 - **Merged upstream through v0.8.6** (`f13c2513`), this fork's second sync.
   Upstream rebuilt the parts this fork had built on most, so the fork's
@@ -234,6 +241,9 @@ From this fork:
   switch 999`, `display focus --index 99` and `space switch-to 99` reported
   success and did nothing; they now exit 1 and name what they could not
   find.
+- **`rift query workspaces --space-id` and `query workspace-layout
+  --space-id` no longer create a workspace** for a desktop rift does not
+  know. They answer with an empty list.
 - **`save-and-exit` answers before rift exits.** Its client used to wait for
   a reply that never came, until it gave up.
 - **Release binaries keep their symbols**, as this changelog has said since
