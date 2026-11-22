@@ -21,8 +21,8 @@ fn settled(count: usize) -> (Apps, Reactor, SpaceId) {
     (apps, reactor, space)
 }
 
-/// A command that ran answers success. The rest of this file is about the
-/// ones that did not, so the reply has to be shown to tell them apart.
+/// A command that ran answers success. Most of this file is about the ones
+/// that did not, so the reply has to be shown to tell them apart.
 #[test]
 fn a_command_that_ran_reports_success() {
     let (_apps, mut reactor, _space) = settled(2);
