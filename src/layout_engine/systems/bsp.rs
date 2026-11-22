@@ -1844,10 +1844,47 @@ mod tests {
         );
     }
 
+    /// The tree as `query layout` reports it, written out: `h(..)` and
+    /// `v(..)` for splits, `s(..)` for a stack, window numbers for windows,
+    /// `_` for an empty leaf, and `*` after whatever is selected. Built from
+    /// `container_tree`, the snapshot the menu bar takes after every command.
+    fn outline(system: &BspLayoutSystem, layout: LayoutId) -> String {
+        use rift_protocol::{ContainerNodeType, ContainerTreeNode, LayoutKind};
+        fn write(node: &ContainerTreeNode, out: &mut String) {
+            match node.node_type {
+                ContainerNodeType::Window => {
+                    out.push_str(&node.window_id.map_or(0, |w| w.idx).to_string());
+                }
+                ContainerNodeType::Placeholder => out.push('_'),
+                _ => {
+                    out.push(match node.layout_kind {
+                        Some(LayoutKind::Horizontal) => 'h',
+                        Some(LayoutKind::Vertical) => 'v',
+                        _ => 's',
+                    });
+                    out.push('(');
+                    for (index, child) in node.children.iter().enumerate() {
+                        if index > 0 {
+                            out.push(' ');
+                        }
+                        write(child, out);
+                    }
+                    out.push(')');
+                }
+            }
+            if node.is_selected {
+                out.push('*');
+            }
+        }
+        let mut out = String::new();
+        write(&system.container_tree(layout), &mut out);
+        out
+    }
+
     /// The tree from the root down is whole: every child names its parent,
     /// every node in the arena is reachable from some layout, and each
-    /// window has one leaf. Snapshotting it for the menu bar and drawing it
-    /// must not meet a dangling node.
+    /// window has one leaf. Snapshotting it and drawing it must not meet a
+    /// dangling node.
     fn assert_whole(system: &BspLayoutSystem, layout: LayoutId) {
         let mut reachable = 0;
         for state in system.layouts.values() {
@@ -1861,75 +1898,151 @@ mod tests {
             }
         }
         assert_eq!(reachable, system.nodes.len(), "nodes the layouts cannot reach");
-        let windows = system.windows(layout, WindowQuery::All);
-        for &window in &windows {
+        for window in system.windows(layout, WindowQuery::All) {
             assert_eq!(
                 leaves_holding(system, window).len(),
                 1,
                 "{window:?} has two leaves"
             );
         }
-        let _ = system.container_tree(layout);
         let _ = system.draw_tree(layout);
     }
 
-    /// The fork's bsp detached a joined leaf's parent and hung the windows'
-    /// new leaves off the grandparent, so `layout unjoin` or
-    /// `consume-or-expel-window` on any leaf with a grandparent left nodes
-    /// without metadata, and the next snapshot of the tree -- the menu bar's
-    /// -- took the reactor thread down ("BSP layout contains a node without
-    /// metadata", bsp.rs:2167 at `a51dbac`, found by harness/layout-ops).
-    /// Upstream's bsp keeps a stack as a leaf's members and unjoins only a
-    /// stack, so the same commands, on the same spiral, leave it whole.
-    #[test]
-    fn unjoin_and_consume_or_expel_beside_a_grandparent_leave_the_tree_whole() {
-        // h(A, v(B, h(C, D))), the spiral harness/layout-ops builds.
-        let seed = || {
-            let (system, layout) = tiled(&[1, 2, 3, 4]);
-            assert_eq!(
-                system.draw_tree(layout).lines().filter(|l| l.contains("Split")).count(),
-                3
-            );
-            (system, layout)
-        };
-        let group = |system: &mut BspLayoutSystem, layout, edit| {
-            system.edit(layout, LayoutEdit::Group(edit)).discard();
-            assert_whole(system, layout);
-        };
+    /// The spiral harness/layout-ops builds by tiling four windows in turn,
+    /// `h(A v(B h(C D)))`, with `selected` focused and selected.
+    fn spiral(selected: u32) -> (BspLayoutSystem, LayoutId) {
+        let (mut system, layout) = tiled(&[1, 2, 3, 4]);
+        assert!(system.focus(layout, Focus::Select(w(selected))).handled);
+        assert_eq!(
+            outline(&system, layout).replace('*', ""),
+            "h(1 v(2 h(3 4)))",
+            "precondition: the harness's spiral"
+        );
+        (system, layout)
+    }
 
-        // The harness's sequence: B selected, every join a no-op here, then
-        // consume-or-expel left; and `unjoin` on the same leaf.
-        for last in [
-            GroupEdit::ConsumeOrExpel(Direction::Left),
-            GroupEdit::ConsumeOrExpel(Direction::Right),
-            GroupEdit::Unjoin,
+    /// Applies `edit` and takes the snapshot the menu bar would, checking the
+    /// tree is whole after it. Returns the outline.
+    fn group_then_snapshot(
+        system: &mut BspLayoutSystem,
+        layout: LayoutId,
+        edit: GroupEdit,
+    ) -> String {
+        system.edit(layout, LayoutEdit::Group(edit)).discard();
+        assert_whole(system, layout);
+        assert_eq!(
+            system.windows(layout, WindowQuery::All).len(),
+            4,
+            "a window was lost"
+        );
+        outline(system, layout)
+    }
+
+    /// layout-ops' first crash, exactly: B focused, `join-window` left,
+    /// right, up and down (each a no-op there), then `consume-or-expel-window
+    /// left`. The fork's bsp took its unjoin branch for any leaf with a
+    /// grandparent, detached the parent and hung new leaves off the
+    /// grandparent, and the menu bar's next snapshot met a node without
+    /// metadata: "BSP layout contains a node without metadata", bsp.rs:2167
+    /// at `a51dbac`. Upstream's bsp keeps a stack as a leaf's members and
+    /// expels only from a stack, so there is nothing to expel here.
+    #[test]
+    fn consume_or_expel_after_every_join_on_the_spiral_keeps_the_tree_whole() {
+        let (mut system, layout) = spiral(2);
+        for direction in [
+            Direction::Left,
+            Direction::Right,
+            Direction::Up,
+            Direction::Down,
         ] {
-            let (mut system, layout) = seed();
-            assert!(system.focus(layout, Focus::Select(w(2))).handled);
+            assert_eq!(
+                group_then_snapshot(&mut system, layout, GroupEdit::Join(direction)),
+                "h(1 v(2* h(3 4)))",
+                "joining {direction:?} from B"
+            );
+        }
+        assert_eq!(
+            group_then_snapshot(&mut system, layout, GroupEdit::ConsumeOrExpel(Direction::Left)),
+            "h(1 v(2* h(3 4)))"
+        );
+    }
+
+    /// `layout unjoin`, the same crash reached directly, on each of the
+    /// spiral's windows that has a grandparent. Upstream unjoins only a
+    /// stack, and none of these is one.
+    #[test]
+    fn unjoin_on_each_window_with_a_grandparent_keeps_the_tree_whole() {
+        for selected in [2, 3, 4] {
+            let (mut system, layout) = spiral(selected);
+            let before = outline(&system, layout);
+            assert_eq!(
+                group_then_snapshot(&mut system, layout, GroupEdit::Unjoin),
+                before
+            );
+        }
+    }
+
+    /// `consume-or-expel-window` in every direction on B, C and D. With no
+    /// stack to expel from it joins, and the second press expels again: C to
+    /// the right and D to the left gather the pair into one stacked tile, C
+    /// or D upwards gathers B's whole split. No other direction has a
+    /// neighbour sharing a split it can fold.
+    #[test]
+    fn consume_or_expel_on_each_window_with_a_grandparent_keeps_the_tree_whole() {
+        for selected in [2, 3, 4] {
             for direction in [
                 Direction::Left,
                 Direction::Right,
                 Direction::Up,
                 Direction::Down,
             ] {
-                group(&mut system, layout, GroupEdit::Join(direction));
+                let (mut system, layout) = spiral(selected);
+                let before = outline(&system, layout);
+                let first =
+                    group_then_snapshot(&mut system, layout, GroupEdit::ConsumeOrExpel(direction));
+                let second =
+                    group_then_snapshot(&mut system, layout, GroupEdit::ConsumeOrExpel(direction));
+                let case = format!("{selected} {direction:?}: {first} then {second}");
+                match (selected, direction) {
+                    (3, Direction::Right) | (4, Direction::Left) => {
+                        assert!(first.starts_with("h(1 v(2 s("), "{case}");
+                    }
+                    (3 | 4, Direction::Up) => assert!(first.starts_with("h(1 s("), "{case}"),
+                    _ => {
+                        assert_eq!((&first, &second), (&before, &before), "{case}");
+                        continue;
+                    }
+                }
+                assert!(!second.contains("s("), "expelled again: {case}");
             }
-            group(&mut system, layout, last);
-            group(&mut system, layout, last);
-            assert_eq!(system.windows(layout, WindowQuery::All).len(), 4);
         }
+    }
 
-        // A real stack two levels down: D joins C, then is expelled and the
-        // stack unjoined again.
-        let (mut system, layout) = seed();
-        assert!(system.focus(layout, Focus::Select(w(4))).handled);
-        group(&mut system, layout, GroupEdit::Join(Direction::Left));
-        assert_eq!(system.windows(layout, WindowQuery::Stack(w(4))).len(), 2);
-        group(&mut system, layout, GroupEdit::ConsumeOrExpel(Direction::Left));
-        assert!(system.windows(layout, WindowQuery::Stack(w(4))).is_empty());
-        group(&mut system, layout, GroupEdit::Join(Direction::Left));
-        group(&mut system, layout, GroupEdit::Unjoin);
-        assert_eq!(system.windows(layout, WindowQuery::All).len(), 4);
+    /// layout-ops' second crash: C focused, `join-window right`. C and D
+    /// share a parent that has a parent of its own, so the fork's bsp
+    /// detached it, dropped its metadata and indexed both windows to one new
+    /// leaf, and the snapshot panicked. Upstream folds the parent into one
+    /// stacked leaf in its place.
+    #[test]
+    fn join_window_right_from_c_on_the_spiral_makes_a_stack_and_keeps_the_tree_whole() {
+        let (mut system, layout) = spiral(3);
+        assert_eq!(
+            group_then_snapshot(&mut system, layout, GroupEdit::Join(Direction::Right)),
+            "h(1 v(2 s(4 3*)*))"
+        );
+        assert_eq!(system.windows(layout, WindowQuery::Stack(w(3))), vec![
+            w(4),
+            w(3)
+        ]);
+        assert_eq!(
+            system.selected_window(layout),
+            Some(w(3)),
+            "the joined window stays shown"
+        );
+
+        // And the stack it made comes apart again the same way.
+        let unjoined = group_then_snapshot(&mut system, layout, GroupEdit::Unjoin);
+        assert!(!unjoined.contains("s("), "{unjoined}");
     }
 }
 
