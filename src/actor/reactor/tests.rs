@@ -2208,15 +2208,16 @@ fn accepted_frame_settles_the_write_without_retrying_an_adjusted_size() {
         Event::WindowFrameChanged(wid, frame, Some(txid), Requested(true), Some(MouseState::Up))
     };
     reactor.handle_event(readback(accepted, txid));
-    assert_eq!(
-        reactor.state.windows.window(wid).unwrap().frame_monotonic,
-        accepted
-    );
-    assert_eq!(reactor.transaction_manager.get_target_frame(wsid), None);
+    // Retargeted from upstream, which settles the write and never asks again:
+    // a first answer larger than asked is asked again at once, because an
+    // app still catching up answers exactly like one refusing (LE-05; the
+    // refusal tests pin what is learnt from the second answer).
+    let second = reactor.transaction_manager.get_last_sent_txid(wsid);
+    assert_ne!(second, txid, "a larger answer is asked again");
+    assert!(reactor.transaction_manager.get_target_frame(wsid).is_some());
+    apps.requests();
     let mut new_target = target;
     new_target.origin.x += 100.;
-    assert!(!arrange(&mut reactor, target));
-    assert!(apps.requests().is_empty());
     assert!(arrange(&mut reactor, new_target));
     let newer = reactor.transaction_manager.get_last_sent_txid(wsid);
     reactor.handle_event(readback(accepted, txid));
@@ -13748,7 +13749,6 @@ fn an_appearance_outside_a_churn_is_still_a_move() {
     assert_eq!(reactor.assigned_space_for_window_id(wid), Some(space2));
 }
 
-#[cfg(feature = "pending-port")]
 /// A write the app never answered does not block the next one. With a resize
 /// kept on the books until its window reaches the frame, a write macOS
 /// swallowed mid-churn stayed "already requested" for good: every arrange
@@ -13760,14 +13760,13 @@ fn an_unanswered_write_is_sent_again() {
     let (app_tx, mut app_rx) = crate::actor::channel();
     reactor.app_manager.apps.get_mut(&wid.pid).unwrap().handle =
         crate::actor::app::AppThreadHandle::new_for_test(app_tx);
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
     reactor.state.windows.window_mut(wid).unwrap().frame_monotonic =
         CGRect::new(CGPoint::new(337., 125.), CGSize::new(673., 439.));
-    let _ = LayoutManager::update_layout(&mut reactor, false, false, Some(space1));
+    let _ = reactor.arrange_test(false, Some(space1));
     let first: Vec<CGRect> = std::iter::from_fn(|| app_rx.try_recv().ok())
         .filter_map(|(_, request)| match request {
-            Request::SetWindowFrame(w, frame, _, _) if w == wid => Some(frame),
-            Request::SetBatchWindowFrame(frames, _, _) => {
+            Request::SetWindowFrames(frames, ..) => {
                 frames.into_iter().find(|(w, _)| *w == wid).map(|(_, frame)| frame)
             }
             _ => None,
@@ -13785,10 +13784,9 @@ fn an_unanswered_write_is_sent_again() {
     reactor
         .transaction_manager
         .backdate_target(wsid, std::time::Duration::from_secs(2));
-    let _ = LayoutManager::update_layout(&mut reactor, false, false, Some(space1));
+    let _ = reactor.arrange_test(false, Some(space1));
     let again = std::iter::from_fn(|| app_rx.try_recv().ok()).any(|(_, request)| match request {
-        Request::SetWindowFrame(w, _, _, _) => w == wid,
-        Request::SetBatchWindowFrame(frames, _, _) => frames.iter().any(|(w, _)| *w == wid),
+        Request::SetWindowFrames(frames, ..) => frames.iter().any(|(w, _)| *w == wid),
         _ => false,
     });
     assert!(
@@ -13820,7 +13818,6 @@ fn confirming_a_windows_own_desktop_keeps_a_resize_in_flight() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// Safari's reply to a write it will not honour, as the guest recorded it:
 /// rift asked for 486 wide, and the same transaction came back 574 wide twice,
 /// once flagged as the requested frame with no button state and once with the
@@ -13869,7 +13866,6 @@ fn a_refusal_reported_twice_under_one_transaction_is_learnt() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// An app that answers one write with the size it still had, and the next
 /// with the size it was asked for, was catching up, not refusing. Learnt from
 /// the first reply, the old size became a minimum: a TextEdit asked for 651
@@ -13912,7 +13908,6 @@ fn an_app_catching_up_on_a_resize_is_not_given_a_minimum() {
     assert_eq!(reactor.layout_manager.layout_engine.observed_min_size(wid), None);
 }
 
-#[cfg(feature = "pending-port")]
 /// The same refusal through a real arrange: the frame and transaction are
 /// whatever rift actually sent, not ones stored by hand. Written while chasing
 /// a guest run where Safari sat 88px wider than its slot; this path turned out
@@ -13930,7 +13925,7 @@ fn a_refusal_to_a_real_arrange_is_learnt() {
     let (app_tx, mut app_rx) = crate::actor::channel();
     reactor.app_manager.apps.get_mut(&wid.pid).unwrap().handle =
         crate::actor::app::AppThreadHandle::new_for_test(app_tx);
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
     // A neighbour, so the slot is half the screen and a refusal can fit on
     // the display. A lone window is asked for the whole screen, and a reply
     // wider than that is -- correctly -- not taken for a minimum at all.
@@ -13938,18 +13933,17 @@ fn a_refusal_to_a_real_arrange_is_learnt() {
     reactor.add_test_window(neighbour, WindowServerId::new(102), Some(space1), screen);
     let workspace = reactor.test_workspace(space1, 0);
     assert!(reactor.assign_test_window_to_workspace(space1, neighbour, workspace));
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(
         space1, neighbour,
     ));
     // Somewhere the layout will not already have it, so the arrange writes.
     reactor.state.windows.window_mut(wid).unwrap().frame_monotonic =
         CGRect::new(CGPoint::new(300., 300.), CGSize::new(200., 200.));
-    let _ = LayoutManager::update_layout(&mut reactor, false, false, Some(space1));
+    let _ = reactor.arrange_test(false, Some(space1));
 
     let sent: Vec<(CGRect, TransactionId)> = std::iter::from_fn(|| app_rx.try_recv().ok())
         .filter_map(|(_, request)| match request {
-            Request::SetWindowFrame(w, frame, txid, _) if w == wid => Some((frame, txid)),
-            Request::SetBatchWindowFrame(frames, txid, _) => {
+            Request::SetWindowFrames(frames, txid, ..) => {
                 frames.into_iter().find(|(w, _)| *w == wid).map(|(_, frame)| (frame, txid))
             }
             _ => None,
@@ -13987,11 +13981,10 @@ fn a_refusal_to_a_real_arrange_is_learnt() {
     // Asked again -- the first refusal cleared the write's target, so the
     // arrange writes rather than skipping it as already requested -- and
     // refused again.
-    let _ = LayoutManager::update_layout(&mut reactor, false, false, Some(space1));
+    let _ = reactor.arrange_test(false, Some(space1));
     let again: Vec<(CGRect, TransactionId)> = std::iter::from_fn(|| app_rx.try_recv().ok())
         .filter_map(|(_, request)| match request {
-            Request::SetWindowFrame(w, frame, txid, _) if w == wid => Some((frame, txid)),
-            Request::SetBatchWindowFrame(frames, txid, _) => {
+            Request::SetWindowFrames(frames, txid, ..) => {
                 frames.into_iter().find(|(w, _)| *w == wid).map(|(_, frame)| (frame, txid))
             }
             _ => None,
@@ -14018,7 +14011,6 @@ fn a_refusal_to_a_real_arrange_is_learnt() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A window the window server is moving for a display change reports sizes
 /// macOS gave it, not ones its app insists on. Learnt as a refusal, the size
 /// became a minimum: in the VM, a TextEdit asked for 536 wide mid-unplug
@@ -14035,7 +14027,7 @@ fn a_size_answered_while_the_window_server_moves_windows_is_not_learnt() {
     let (app_tx, mut app_rx) = crate::actor::channel();
     reactor.app_manager.apps.get_mut(&wid.pid).unwrap().handle =
         crate::actor::app::AppThreadHandle::new_for_test(app_tx);
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
     // A neighbour, so the slot is half the screen and a refusal can fit on
     // the display. A lone window is asked for the whole screen, and a reply
     // wider than that is -- correctly -- not taken for a minimum at all.
@@ -14043,18 +14035,17 @@ fn a_size_answered_while_the_window_server_moves_windows_is_not_learnt() {
     reactor.add_test_window(neighbour, WindowServerId::new(102), Some(space1), screen);
     let workspace = reactor.test_workspace(space1, 0);
     assert!(reactor.assign_test_window_to_workspace(space1, neighbour, workspace));
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(
         space1, neighbour,
     ));
     // Somewhere the layout will not already have it, so the arrange writes.
     reactor.state.windows.window_mut(wid).unwrap().frame_monotonic =
         CGRect::new(CGPoint::new(300., 300.), CGSize::new(200., 200.));
-    let _ = LayoutManager::update_layout(&mut reactor, false, false, Some(space1));
+    let _ = reactor.arrange_test(false, Some(space1));
 
     let sent: Vec<(CGRect, TransactionId)> = std::iter::from_fn(|| app_rx.try_recv().ok())
         .filter_map(|(_, request)| match request {
-            Request::SetWindowFrame(w, frame, txid, _) if w == wid => Some((frame, txid)),
-            Request::SetBatchWindowFrame(frames, txid, _) => {
+            Request::SetWindowFrames(frames, txid, ..) => {
                 frames.into_iter().find(|(w, _)| *w == wid).map(|(_, frame)| (frame, txid))
             }
             _ => None,
@@ -14379,7 +14370,7 @@ fn dropping_with_no_swap_still_arranges_the_window_back() {
 #[test]
 fn drop_after_a_drag_writes_the_slot_even_when_that_write_was_still_pending() {
     let (mut reactor, wid, wsid, space1, _space2, screen) = reactor_with_window_on_space1();
-    reactor.send_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(crate::actor::reactor::LayoutEvent::WindowAdded(space1, wid));
     let (app_tx, mut app_rx) = crate::actor::channel();
     reactor.app_manager.apps.get_mut(&wid.pid).unwrap().handle =
         crate::actor::app::AppThreadHandle::new_for_test(app_tx);
@@ -14878,8 +14869,8 @@ fn ordering_in_a_window_on_another_desktop_leaves_its_tiles_alone() {
 fn modifier_drag_echoes_do_not_hold_the_window() {
     let (mut reactor, wid, wsid, space1, _space2, initial_frame, _screen2) =
         reactor_with_window_on_space1_two_displays();
-    reactor.send_layout_event(LayoutEvent::WindowAdded(space1, wid));
-    reactor.send_layout_event(LayoutEvent::WindowFocused(space1, wid));
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space1, wid));
 
     reactor.handle_event(Event::MouseModifierDragBegin {
         window: wsid,
@@ -15094,7 +15085,6 @@ fn a_window_still_on_the_desktop_it_was_reported_leaving_stays_tiled() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// Two tiled windows side by side on one space, in the given layout mode.
 /// Returns the reactor, the two windows, the space and the second window's frame.
 fn reactor_with_two_tiled_windows(
@@ -15107,7 +15097,6 @@ fn reactor_with_two_tiled_windows(
     let mut reactor = Reactor::new_for_test(LayoutEngine::new(
         &crate::common::config::VirtualWorkspaceSettings::default(),
         &settings,
-        None,
     ));
     let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
     let space = SpaceId::new(1);
@@ -15122,8 +15111,8 @@ fn reactor_with_two_tiled_windows(
     for (wid, wsid, frame) in [(left, 101, left_frame), (right, 102, right_frame)] {
         reactor.add_test_window(wid, WindowServerId::new(wsid), Some(space), frame);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
-        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(wid));
     }
     (reactor, left, right, space, right_frame)
 }
@@ -15241,7 +15230,7 @@ fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
     reactor.add_test_window(dragged, WindowServerId::new(121), Some(space1), initial_frame);
     let space1_workspace = reactor.test_workspace(space1, 0);
     assert!(reactor.assign_test_window_to_workspace(space1, dragged, space1_workspace));
-    reactor.send_layout_event(LayoutEvent::WindowAdded(space1, dragged));
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, dragged));
 
     // A tiled window on the second display, filling it.
     let target = WindowId::new(1, 2);
@@ -15249,7 +15238,7 @@ fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
     reactor.add_test_window(target, WindowServerId::new(122), Some(space2), target_frame);
     let space2_workspace = reactor.test_workspace(space2, 0);
     assert!(reactor.assign_test_window_to_workspace(space2, target, space2_workspace));
-    reactor.send_layout_event(LayoutEvent::WindowAdded(space2, target));
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space2, target));
 
     // The drop resolves the target's space through `window_spaces`, which falls
     // through to the *live* window server for any id without an override. These
@@ -15776,7 +15765,7 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
     for (wid, wsid, frame) in [(left, 101, left_frame), (dragged, 102, right_frame)] {
         reactor.add_test_window(wid, WindowServerId::new(wsid), Some(space1), frame);
         assert!(reactor.assign_test_window_to_workspace(space1, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space1, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
     }
 
     // Dropped low on the top display, the window straddles the seam and the
@@ -15877,7 +15866,7 @@ fn a_drop_follows_the_tree_that_drew_the_target_not_the_window_servers_listing()
     for (wid, wsid, frame) in [(target, 101, left_frame), (dragged, 102, right_frame)] {
         reactor.add_test_window(wid, WindowServerId::new(wsid), Some(drawn), frame);
         assert!(reactor.assign_test_window_to_workspace(drawn, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(drawn, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(drawn, wid));
     }
 
     // The tree drew the target's slot on the top display, but the window
@@ -15915,7 +15904,6 @@ fn a_drop_follows_the_tree_that_drew_the_target_not_the_window_servers_listing()
     );
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn a_window_that_refuses_its_size_is_given_at_least_that_size() {
     let (mut reactor, left, right, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
@@ -15925,7 +15913,7 @@ fn a_window_that_refuses_its_size_is_given_at_least_that_size() {
         let frames: std::collections::HashMap<_, _> = reactor
             .layout_manager
             .layout_engine
-            .calculate_layout(space, screen, &gaps, 0.0, Default::default(), Default::default())
+            .calculate_layout(space, screen, &gaps, Default::default())
             .into_iter()
             .collect();
         (frames[&left].size.width, frames[&right].size.width)
@@ -15995,7 +15983,7 @@ fn a_desktop_handed_over_by_a_departed_display_is_laid_out_for_its_new_screen() 
             reactor.add_test_window(wid, wsid, Some(adopted), external);
             let workspace = reactor.test_workspace(adopted, 0);
             assert!(reactor.assign_test_window_to_workspace(adopted, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(adopted, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(adopted, wid));
             wid
         })
         .collect();
@@ -16099,7 +16087,7 @@ fn a_window_that_arrives_on_a_desktop_nobody_is_showing_is_still_laid_out() {
     reactor.add_test_window(wid, wsid, Some(other), app_chosen);
     let workspace = reactor.test_workspace(other, 0);
     assert!(reactor.assign_test_window_to_workspace(other, wid, workspace));
-    reactor.send_layout_event(LayoutEvent::WindowAdded(other, wid));
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(other, wid));
     reactor.update_layout_or_warn(false, false, None);
 
     assert!(
@@ -16190,8 +16178,8 @@ fn cross_display_drag_of_a_float_keeps_it_floating() {
         .active_workspace(space1)
         .expect("source workspace");
 
-    reactor.send_layout_event(LayoutEvent::WindowAdded(space1, wid));
-    reactor.send_layout_event(LayoutEvent::WindowFocused(space1, wid));
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space1, wid));
     reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
     assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
     reactor.layout_manager.layout_engine.store_floating_position(
@@ -18869,11 +18857,11 @@ mod fullscreen_slots {
             CGRect::new(CGPoint::new(10., 10.), CGSize::new(600., 400.)),
         );
         assert!(reactor.assign_test_window_to_workspace(home, w1, home_workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(home, w1));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, w1));
         assert!(reactor.layout_manager.layout_engine.is_window_tiled(home, w1));
 
         // The slot is taken with the window at home, before any display change.
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w1));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w1));
         assert_eq!(
             reactor.fullscreen_slots_awaiting_insertion(),
             vec![(w1, home)],
@@ -18885,12 +18873,12 @@ mod fullscreen_slots {
         // The window server moves the window, and the tree follows it: mid
         // shuffle the window is tiled on a desktop that is not its own.
         assert!(reactor.assign_test_window_to_workspace(elsewhere, w1, elsewhere_workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(elsewhere, w1));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(elsewhere, w1));
         assert!(
             reactor.layout_manager.layout_engine.is_window_tiled(elsewhere, w1),
             "the shuffle has the window on the other desktop"
         );
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w1));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w1));
 
         assert_eq!(
             reactor.fullscreen_slots_awaiting_insertion(),
@@ -18969,7 +18957,7 @@ mod fullscreen_slots {
         use crate::sys::scripting_addition::test_hooks as sa;
         let (mut reactor, _screen, space, wids, wsids) = bsp_reactor_with_three_tiled();
         let (w, wsid) = (wids[1], wsids[1]);
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
         let elsewhere = SpaceId::new(48);
         reactor.handle_event(space_state_event(
             vec![
@@ -18980,7 +18968,7 @@ mod fullscreen_slots {
         ));
         let workspace = reactor.test_workspace(elsewhere, 0);
         assert!(reactor.assign_test_window_to_workspace(elsewhere, w, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
         crate::sys::window_server::set_window_spaces_override(wsid, Some(vec![elsewhere.get()]));
         crate::sys::display_churn::set_since_windows_last_moved(Some(
             std::time::Duration::from_millis(500),
@@ -19028,7 +19016,7 @@ mod fullscreen_slots {
         sa::set_available(true);
         let moves_before = sa::window_moves().len();
 
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
 
         let moves = sa::window_moves()[moves_before..].to_vec();
         sa::set_available(false);
@@ -19068,7 +19056,7 @@ mod fullscreen_slots {
         sa::set_available(true);
         let moves_before = sa::window_moves().len();
 
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
 
         let moves = sa::window_moves()[moves_before..].to_vec();
         sa::set_available(false);
@@ -19104,7 +19092,7 @@ mod fullscreen_slots {
         sa::set_available(true);
         let moves_before = sa::window_moves().len();
 
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
 
         let moves = sa::window_moves()[moves_before..].to_vec();
         sa::set_available(false);
@@ -19130,7 +19118,7 @@ mod fullscreen_slots {
             .map(|wsid| reactor.transaction_manager.get_target_frame(*wsid))
             .collect();
         // A window leaves, so the next arrange would move the other two.
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wids[0]));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wids[0]));
 
         let mut moved = std::collections::HashMap::default();
         moved.insert(
@@ -19141,7 +19129,7 @@ mod fullscreen_slots {
             ),
         );
         crate::sys::screen::set_live_display_bounds_override(Some(moved));
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         crate::sys::screen::set_live_display_bounds_override(None);
         let during: Vec<_> = wsids
             .iter()
@@ -19154,7 +19142,7 @@ mod fullscreen_slots {
         );
 
         // Once the display is where rift thinks, the same arrange goes ahead.
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         let after: Vec<_> = wsids
             .iter()
             .map(|wsid| reactor.transaction_manager.get_target_frame(*wsid))
@@ -19173,7 +19161,7 @@ mod fullscreen_slots {
         use crate::sys::screen::{ManagedDisplaySpaces, set_managed_display_spaces_override};
         let (mut reactor, _screen, space, wids, wsids) = bsp_reactor_with_three_tiled();
         let before = reactor.transaction_manager.get_target_frame(wsids[1]);
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wids[0]));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wids[0]));
 
         set_managed_display_spaces_override(Some(vec![
             ManagedDisplaySpaces {
@@ -19185,14 +19173,14 @@ mod fullscreen_slots {
                 spaces: vec![space],
             },
         ]));
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         let during = reactor.transaction_manager.get_target_frame(wsids[1]);
 
         set_managed_display_spaces_override(Some(vec![ManagedDisplaySpaces {
             display_uuid: "test-display-0".into(),
             spaces: vec![space],
         }]));
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         let after = reactor.transaction_manager.get_target_frame(wsids[1]);
         set_managed_display_spaces_override(None);
 
@@ -19214,7 +19202,7 @@ mod fullscreen_slots {
     #[test]
     fn a_held_arrange_is_run_again() {
         let (mut reactor, screen, _space, wids, wsids) = bsp_reactor_with_three_tiled();
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wids[0]));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wids[0]));
         let before = reactor.transaction_manager.get_target_frame(wsids[1]);
         let mut moved = std::collections::HashMap::default();
         moved.insert(
@@ -19225,7 +19213,7 @@ mod fullscreen_slots {
             ),
         );
         crate::sys::screen::set_live_display_bounds_override(Some(moved));
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         crate::sys::screen::set_live_display_bounds_override(None);
         assert_eq!(before, reactor.transaction_manager.get_target_frame(wsids[1]));
 
@@ -19246,7 +19234,7 @@ mod fullscreen_slots {
     #[test]
     fn a_display_that_goes_on_disagreeing_is_arranged_anyway() {
         let (mut reactor, screen, _space, wids, wsids) = bsp_reactor_with_three_tiled();
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wids[0]));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wids[0]));
         let before = reactor.transaction_manager.get_target_frame(wsids[1]);
         let mut moved = std::collections::HashMap::default();
         moved.insert(
@@ -19260,7 +19248,7 @@ mod fullscreen_slots {
         reactor
             .display_disagreement
             .insert(0, crate::sys::trace::now() - std::time::Duration::from_secs(3));
-        let _ = LayoutManager::update_layout(&mut reactor, false, false, None);
+        let _ = reactor.arrange_test(false, None);
         crate::sys::screen::set_live_display_bounds_override(None);
         assert_ne!(
             before,
@@ -19280,7 +19268,7 @@ mod fullscreen_slots {
     fn a_restore_that_could_not_place_the_window_keeps_its_slot() {
         let (mut reactor, _screen, space, wids, _wsids) = bsp_reactor_with_three_tiled();
         let w = wids[1];
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
         assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(w, space)]);
 
         // Still on the other desktop when the restore is asked for.
@@ -19294,7 +19282,7 @@ mod fullscreen_slots {
         ));
         let workspace = reactor.test_workspace(elsewhere, 0);
         assert!(reactor.assign_test_window_to_workspace(elsewhere, w, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
         assert!(reactor.layout_manager.layout_engine.is_window_tiled(elsewhere, w));
 
         let _ = reactor.reinstate_fullscreen_slot(w, space);
@@ -19319,7 +19307,7 @@ mod fullscreen_slots {
     fn a_window_being_sent_home_keeps_its_slot_there() {
         let (mut reactor, _screen, space, wids, _wsids) = bsp_reactor_with_three_tiled();
         let w = wids[1];
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
         assert_eq!(reactor.fullscreen_slots_awaiting_insertion(), vec![(w, space)]);
 
         // macOS drops it on another desktop, rift files it there, and
@@ -19334,7 +19322,7 @@ mod fullscreen_slots {
         ));
         let workspace = reactor.test_workspace(elsewhere, 0);
         assert!(reactor.assign_test_window_to_workspace(elsewhere, w, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(elsewhere, w));
         assert!(
             reactor.layout_manager.layout_engine.is_window_tiled(elsewhere, w),
             "filed on the other desktop, or this tests nothing"
@@ -19344,7 +19332,7 @@ mod fullscreen_slots {
         );
         aftercare.sent.insert(w, space);
         reactor.display_archive.aftercare = Some(aftercare);
-        reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(w));
 
         assert_eq!(
             reactor.fullscreen_slots_awaiting_insertion(),
@@ -19509,7 +19497,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         reactor.layout_manager.layout_engine.remove_floating_position(wid);
 
         let gaps = reactor.config.settings.layout.gaps.clone();
@@ -19559,7 +19547,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         let remembered = CGRect::new(CGPoint::new(570., 350.), CGSize::new(300., 200.));
         // Remembered from an earlier workspace switch: no placement intent.
         reactor
@@ -19627,7 +19615,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
 
         let wanted = CGRect::new(CGPoint::new(420., 250.), CGSize::new(600., 400.));
         reactor
@@ -19699,7 +19687,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         (reactor, space, wid, wsid, screen)
     }
 
@@ -19715,7 +19703,7 @@ mod floating_placement {
         reactor.add_test_window(wid, wsid, Some(space), frame);
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
         assert!(
             reactor.transaction_manager.get_target_frame(wsid).is_some(),
@@ -20227,7 +20215,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         reactor
             .layout_manager
             .layout_engine
@@ -20290,7 +20278,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
 
         // The drag: the session's last noted frame lags at the origin (the
         // server never saw the tab-drag move), while the app's own reports
@@ -20377,7 +20365,7 @@ mod floating_placement {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         reactor.ensure_active_drag(wid, &straddling);
 
         let (visible_spaces, visible_space_centers) = reactor.visible_spaces_for_layout(true);
@@ -20604,7 +20592,7 @@ mod display_archive {
                 Some("com.test.app".to_string());
             let workspace = reactor.test_workspace(space, 0);
             assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
             (wid, wsid)
         };
         let (survivor, _) = place(
@@ -20626,7 +20614,7 @@ mod display_archive {
             exiled_wsids.push(wsid);
         }
         let default_layout = test_layout(&mut reactor, space2(), screen2());
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space2(), exiled[2]));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space2(), exiled[2]));
         // Straight to the engine: the fixture has no main window for the
         // reactor to route a command through.
         let _ = reactor.layout_manager.layout_engine.handle_command(
@@ -21265,14 +21253,14 @@ mod display_archive {
 
         f.reactor.capture_pre_churn_layout();
         for wid in was.iter().rev() {
-            f.reactor.send_layout_event(LayoutEvent::WindowRemoved(*wid));
+            f.reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(*wid));
         }
         assert!(order(&mut f).is_empty(), "the rebuild starts from an empty tree");
         let mut rebuilt: Vec<WindowId> = was.clone();
         rebuilt.sort_by_key(|wid| wid.idx.get());
         assert_ne!(rebuilt, was, "re-adding in the same order would prove nothing");
         for wid in &rebuilt {
-            f.reactor.send_layout_event(LayoutEvent::WindowAdded(space2(), *wid));
+            f.reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space2(), *wid));
         }
 
         assert_eq!(
@@ -21320,7 +21308,7 @@ mod display_archive {
             );
             let workspace = reactor.test_workspace(home, 0);
             assert!(reactor.assign_test_window_to_workspace(home, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(home, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, wid));
             wsids.push(wsid);
         }
         set_window_spaces(&wsids, home);
@@ -21407,7 +21395,7 @@ mod display_archive {
             );
             let workspace = reactor.test_workspace(home, 0);
             assert!(reactor.assign_test_window_to_workspace(home, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(home, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, wid));
             wsids.push(wsid);
         }
         set_window_spaces(&wsids, home);
@@ -21494,7 +21482,7 @@ mod display_archive {
         );
         let workspace = reactor.test_workspace(home, 0);
         assert!(reactor.assign_test_window_to_workspace(home, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(home, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, wid));
         set_window_spaces(&[wsid], home);
         reactor.capture_pre_churn_layout();
 
@@ -21561,7 +21549,7 @@ mod display_archive {
             );
             let workspace = reactor.test_workspace(home, 0);
             assert!(reactor.assign_test_window_to_workspace(home, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(home, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, wid));
             wsids.push(wsid);
         }
         set_window_spaces(&wsids, home);
@@ -21630,7 +21618,7 @@ mod display_archive {
             );
             let workspace = reactor.test_workspace(home, 0);
             assert!(reactor.assign_test_window_to_workspace(home, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(home, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, wid));
             wsids.push(wsid);
         }
         set_window_spaces(&wsids, home);
@@ -21709,7 +21697,7 @@ mod display_archive {
         );
         let workspace = reactor.test_workspace(lgs, 0);
         assert!(reactor.assign_test_window_to_workspace(lgs, wid, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(lgs, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(lgs, wid));
         set_window_spaces(&[wsid], lgs);
         reactor.display_archive.given_up.insert(
             DISPLAY2.to_string(),
@@ -21788,10 +21776,10 @@ mod display_archive {
         reactor.add_test_window(home_wid, home_wsid, Some(home), frame);
         let lg_workspace = reactor.test_workspace(lgs, 0);
         assert!(reactor.assign_test_window_to_workspace(lgs, lg_wid, lg_workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(lgs, lg_wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(lgs, lg_wid));
         let home_workspace = reactor.test_workspace(home, 0);
         assert!(reactor.assign_test_window_to_workspace(home, home_wid, home_workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(home, home_wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(home, home_wid));
         set_window_spaces(&[lg_wsid], lgs);
         set_window_spaces(&[home_wsid], home);
         reactor.display_archive.given_up.insert(
@@ -22476,7 +22464,8 @@ mod display_archive {
         // One of the departing display's windows lives on its other desktop.
         let apart = f.exiled[2];
         let apart_wsid = f.exiled_wsids[2];
-        f.reactor.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(apart));
+        f.reactor
+            .handle_test_layout_event(LayoutEvent::WindowRemovedPreserveFloating(apart));
         let workspace = f.reactor.test_workspace(space2_extra(), 0);
         assert!(f.reactor.assign_test_window_to_workspace(space2_extra(), apart, workspace));
         set_window_spaces(&[apart_wsid], space2_extra());
@@ -23031,7 +23020,7 @@ mod display_archive {
             layout.iter().map(|(wid, _)| *wid).filter(|wid| *wid != survivor).collect()
         };
         let first = order(&f.layout_before)[0];
-        f.reactor.send_layout_event(LayoutEvent::WindowFocused(space2(), first));
+        f.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space2(), first));
         let _ = f.reactor.layout_manager.layout_engine.handle_command(
             &mut f.reactor.state.windows,
             Some(space2()),
@@ -23101,7 +23090,7 @@ mod display_archive {
             layout.iter().map(|(wid, _)| *wid).filter(|wid| *wid != survivor).collect()
         };
         let first = order(&f.layout_before)[0];
-        f.reactor.send_layout_event(LayoutEvent::WindowFocused(space2(), first));
+        f.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space2(), first));
         // Through the reactor, not straight into the layout engine. The record
         // learns that a reordering was asked for from the command passing
         // through, and a test that reaches around that is testing a path no
@@ -23338,7 +23327,7 @@ mod display_archive {
         );
         let kept_workspace = f.reactor.test_workspace(extra, 0);
         assert!(f.reactor.assign_test_window_to_workspace(extra, kept_window, kept_workspace));
-        f.reactor.send_layout_event(LayoutEvent::WindowAdded(extra, kept_window));
+        f.reactor.handle_test_layout_event(LayoutEvent::WindowAdded(extra, kept_window));
 
         set_window_spaces(&[survivor_wsid], space2());
         f.reactor.handle_event(Event::WindowServerAppeared(

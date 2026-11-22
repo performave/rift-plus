@@ -32,6 +32,8 @@ mod main_window;
 mod managers;
 mod native_tabs;
 mod query;
+// A window that will not take the size it is asked for (LE-05 to LE-07).
+mod refusals;
 mod replay;
 // The space commands through the scripting addition (SP-06 to SP-13).
 mod space_commands;
@@ -507,6 +509,8 @@ pub struct Reactor {
     native_tabs: native_tabs::NativeTabs,
     /// What the space commands remember (`space_commands`).
     space_commands: space_commands::SpaceCommands,
+    /// Sizes refused once, waiting for a second asking (`refusals`).
+    refusals: refusals::Refusals,
     /// Every point the pointer was sent to, for the tests to read.
     #[cfg(test)]
     pub(crate) test_mouse_warps: Vec<CGPoint>,
@@ -657,6 +661,7 @@ impl Reactor {
             halo: Default::default(),
             native_tabs: Default::default(),
             space_commands: Default::default(),
+            refusals: Default::default(),
             #[cfg(test)]
             test_mouse_warps: Vec::new(),
             #[cfg(test)]
@@ -2041,6 +2046,11 @@ impl Reactor {
                 {
                     self.transaction_manager.clear_target_for_window(wsid);
                 }
+                // Read before the report settles the write it answers.
+                let answer = requested
+                    .0
+                    .then(|| self.read_answer(wid, new_frame, last_seen, true))
+                    .flatten();
                 let needs_layout = window_workflow::frame_change_needs_layout(
                     &mut self.state,
                     &self.transaction_manager,
@@ -2050,6 +2060,12 @@ impl Reactor {
                     requested.0,
                     &mut effective_mouse_state,
                 );
+                if let Some(answer) = answer {
+                    self.judge_answer(changes, answer);
+                }
+                if !self.is_in_drag() && effective_mouse_state != Some(MouseState::Down) {
+                    self.note_window_size_seen(wid, new_frame.size);
+                }
                 // Modifier drags get their real release from the input tap.
                 let infer_release = self.is_dragging_window(wid)
                     && self.drag_manager.actor.kind()

@@ -26,9 +26,30 @@ enum FrameWrite {
 pub struct TxRecord {
     pub txid: TransactionId,
     write: FrameWrite,
+    /// When the pending write was sent, by the recorder's clock, so a write
+    /// the app never answers stops standing for the frame it asked for
+    /// (LE-08). Not recorded in a trace's header: a restored write is taken
+    /// as just sent.
+    sent_at: Option<std::time::Instant>,
 }
 
+/// How long a write may go unanswered before it no longer counts as asked:
+/// apps answer in tens of milliseconds, and one swallowed while macOS changes
+/// the displays is never answered at all. Left on the books, it made every
+/// later arrange skip the window as already requested, and two TextEdits sat
+/// over each other at the frames macOS had cascaded them to (`fast-churn`).
+pub const UNANSWERED_WRITE: std::time::Duration = std::time::Duration::from_secs(1);
+
 impl TxRecord {
+    /// How long the pending write has gone unanswered, if one is pending.
+    pub fn target_age(self) -> Option<std::time::Duration> {
+        self.target()?;
+        Some(crate::sys::trace::now().saturating_duration_since(self.sent_at?))
+    }
+
+    /// Whether the pending write has gone unanswered past `UNANSWERED_WRITE`.
+    pub fn unanswered(self) -> bool { self.target_age().is_some_and(|age| age > UNANSWERED_WRITE) }
+
     pub fn target(self) -> Option<CGRect> {
         match self.write {
             FrameWrite::Pending(frame) => Some(frame),
@@ -39,7 +60,7 @@ impl TxRecord {
     pub fn covers(self, desired: CGRect, current: CGRect) -> bool {
         match self.write {
             FrameWrite::Idle => current.same_as(desired),
-            FrameWrite::Pending(target) => target.same_as(desired),
+            FrameWrite::Pending(target) => target.same_as(desired) && !self.unanswered(),
             FrameWrite::Failed => false,
             FrameWrite::Settled { target, observed } => {
                 target.same_as(desired) && observed.same_as(current)
@@ -84,6 +105,7 @@ impl WindowTxStore {
         *record = TxRecord {
             txid,
             write: target.map_or(FrameWrite::Idle, FrameWrite::Pending),
+            sent_at: target.map(|_| crate::sys::trace::now()),
         };
         txid
     }
@@ -92,7 +114,19 @@ impl WindowTxStore {
         self.0.records.insert(id, TxRecord {
             txid,
             write: FrameWrite::Pending(target),
+            sent_at: Some(crate::sys::trace::now()),
         });
+    }
+
+    /// Moves the pending write's send time back by `by`, as if it had been
+    /// waiting that long. For the reactor's tests.
+    #[cfg(test)]
+    pub fn backdate_target(&self, id: &WindowServerId, by: std::time::Duration) {
+        if let Some(mut record) = self.0.records.get_mut(id)
+            && let Some(at) = record.sent_at
+        {
+            record.sent_at = at.checked_sub(by);
+        }
     }
 
     pub fn get(&self, id: &WindowServerId) -> Option<TxRecord> {
@@ -184,7 +218,12 @@ impl WindowTxStore {
                 (Some(target), None, false) => FrameWrite::Pending(rect_from(target)),
                 (None, _, false) => FrameWrite::Idle,
             };
-            self.0.records.insert(entry.window, TxRecord { txid: entry.txid, write });
+            let sent_at = matches!(write, FrameWrite::Pending(_)).then(crate::sys::trace::now);
+            self.0.records.insert(entry.window, TxRecord {
+                txid: entry.txid,
+                write,
+                sent_at,
+            });
         }
         let sequence = snapshot.sequence.unwrap_or_else(|| {
             snapshot.entries.iter().map(|entry| entry.txid.get()).max().unwrap_or(0)
@@ -197,7 +236,11 @@ impl WindowTxStore {
 
     #[cfg(test)]
     pub fn set_last_txid(&self, id: WindowServerId, txid: TransactionId) {
-        self.0.records.insert(id, TxRecord { txid, write: FrameWrite::Idle });
+        self.0.records.insert(id, TxRecord {
+            txid,
+            write: FrameWrite::Idle,
+            sent_at: None,
+        });
     }
 
     #[cfg(test)]

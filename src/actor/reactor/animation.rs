@@ -1132,6 +1132,7 @@ impl AnimationManager {
             // display, and every arrange after that skips it. A window just
             // back from fullscreen is written once regardless (FS-10).
             let unverified = reactor.state.windows.frame_needs_reasserting(wid);
+            note_resend_if_unanswered(wid, write, target_frame);
             if write.covers(target_frame, current_frame) && !unverified {
                 continue;
             }
@@ -1248,6 +1249,7 @@ impl AnimationManager {
                 .sys_id
                 .and_then(|id| reactor.transaction_manager.store.get(&id))
                 .unwrap_or_default();
+            note_resend_if_unanswered(wid, write, target_frame);
             if !force_frames && !unverified && write.covers(target_frame, current_frame) {
                 trace!(?wid, ?target_frame, "Skipping redundant instant layout request");
                 continue;
@@ -2826,5 +2828,25 @@ mod tests {
             matches!(requests[2], Observed::Request(Request::EndWindowAnimation(req_wid, _)) if req_wid == wid)
         );
         assert_set_window_frame(&requests[3], wid, rect(80.0, 90.0, 10.0, 10.0));
+    }
+}
+
+/// A write the app never answered no longer stands for the frame it asked
+/// for, and is sent again (LE-08). The flight recorder says so, in the fork's
+/// act, with how long it had waited.
+fn note_resend_if_unanswered(
+    wid: WindowId,
+    write: crate::model::tx_store::TxRecord,
+    target_frame: CGRect,
+) {
+    use crate::sys::geometry::SameAs;
+    if write.unanswered() && write.target().is_some_and(|target| target.same_as(target_frame)) {
+        crate::sys::trace::act(
+            "layout_resend_unanswered",
+            &(
+                wid.idx.get(),
+                write.target_age().map(|age| age.as_millis() as u64),
+            ),
+        );
     }
 }

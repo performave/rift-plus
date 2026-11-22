@@ -65,27 +65,22 @@ impl TransactionManager {
         self.store.get(&wsid)?.target()
     }
 
-    // The write ages (LE-08, LE-10) read a send time that upstream's
-    // `WindowTxStore` does not record yet; it comes back with the frame-write
-    // port, and so do these.
-
-    /// Whether a target is pending for the window and was sent within
-    /// `within` — a write still to be believed over the window server's
-    /// report of where the window is.
-    #[cfg(all(test, feature = "pending-port"))]
+    /// Moves the pending write's send time back by `by`. For the tests.
+    #[cfg(test)]
     pub fn backdate_target(&self, wsid: WindowServerId, by: std::time::Duration) {
         self.store.backdate_target(&wsid, by);
     }
 
     /// How long the pending target for `wsid` has gone unanswered, if one is
-    /// pending.
-    #[cfg(feature = "pending-port")]
+    /// pending (LE-08, LE-10).
     pub fn target_age(&self, wsid: WindowServerId) -> Option<std::time::Duration> {
-        self.store.target_age(&wsid)
+        self.store.get(&wsid)?.target_age()
     }
 
-    #[cfg(feature = "pending-port")]
+    /// Whether a target is pending for the window and was sent within
+    /// `within` -- a write still to be believed over the window server's
+    /// report of where the window is.
     pub fn target_sent_within(&self, wsid: WindowServerId, within: std::time::Duration) -> bool {
-        self.store.target_age(&wsid).is_some_and(|age| age <= within)
+        self.target_age(wsid).is_some_and(|age| age <= within)
     }
 }
