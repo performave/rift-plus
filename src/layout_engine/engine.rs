@@ -1746,8 +1746,23 @@ impl LayoutEngine {
             if workspace.last_focused() == Some(wid) {
                 workspace.set_last_focused(None);
             }
-            return (projected || self.floating.is_active(workspace.space, wid))
-                .then_some(workspace.space);
+            let space = workspace.space;
+            // A window reassigned before its removal reaches the engine -- a
+            // drop on another display moves the record first -- is still in
+            // the tree it was tiled in, and left there it is tiled on both
+            // displays and bounces between them.
+            let mut stray = false;
+            for (id, other) in self.workspaces.workspaces.iter_mut() {
+                if id != assignment
+                    && other
+                        .active_layout()
+                        .is_some_and(|layout| other.layout_system.contains_window(layout, wid))
+                {
+                    other.layout_system.update(WindowChange::Remove(wid));
+                    stray = true;
+                }
+            }
+            return (projected || stray || self.floating.is_active(space, wid)).then_some(space);
         }
         let active_space = self.space_with_window(wid);
 
@@ -3134,7 +3149,6 @@ impl LayoutEngine {
     {
         use crate::model::{HiddenWindowPlacement, HideCorner};
         let mut positions = HashMap::default();
-        let center = screen.mid();
         // A stored float frame is in global coordinates, which move with the
         // display arrangement. One remembered beside a monitor that was main
         // (x = -2193) was written back after the monitor left and the
@@ -3152,24 +3166,24 @@ impl LayoutEngine {
                 width <= 3.0 || height <= 3.0
             })
         };
-        let floating_frame = |window, candidate: Option<CGRect>| {
-            candidate
-                .and_then(|rect| {
-                    if !HiddenWindowPlacement::is_hidden(screen, rect, all_screens) {
-                        return Some(rect);
-                    }
-                    (off_every_screen(rect)
-                        && !HiddenWindowPlacement::is_parked(screen, rect, all_screens))
-                    .then(|| onto_screen(rect, screen))
-                })
-                .unwrap_or_else(|| {
-                    let size = get_window_frame(window)
-                        .map_or(CGSize::new(500.0, 500.0), |frame| frame.size);
-                    CGRect::new(
-                        CGPoint::new(center.x - size.width / 2.0, center.y - size.height / 2.0),
-                        size,
-                    )
-                })
+        let place = |rect: CGRect| {
+            if !HiddenWindowPlacement::is_hidden(screen, rect, all_screens) {
+                return Some(rect);
+            }
+            (off_every_screen(rect) && !HiddenWindowPlacement::is_parked(screen, rect, all_screens))
+                .then(|| onto_screen(rect, screen))
+        };
+        // A float with nothing stored for it stays where its app put it,
+        // and one with no usable frame at all gets none (DR-10): upstream
+        // centred both, so a window floated by a rule as it opened, or
+        // floated by the toggle, jumped to the middle of the screen, and a
+        // panel the window server had not laid out yet was written at 0x0.
+        let floating_frame = |window, candidate: Option<CGRect>| -> Option<CGRect> {
+            candidate.and_then(place).or_else(|| {
+                let current = get_window_frame(window)
+                    .filter(|frame| frame.size.width > 0.0 && frame.size.height > 0.0)?;
+                Some(place(current).unwrap_or(current))
+            })
         };
 
         if let Some(active_workspace_id) = self.workspaces.active_workspace(space) {
@@ -3234,8 +3248,8 @@ impl LayoutEngine {
                 if self.floating.is_floating(window_id)
                     && let Some(stored_position) =
                         self.floating_positions.get(active_workspace_id, window_id)
+                    && let Some(frame) = floating_frame(window_id, Some(stored_position))
                 {
-                    let frame = floating_frame(window_id, Some(stored_position));
                     positions.insert(window_id, frame);
                     self.floating_positions.store(active_workspace_id, window_id, frame);
                 }
@@ -3243,9 +3257,15 @@ impl LayoutEngine {
 
             let floating_windows = self.active_floating_windows_in_workspace(window_store, space);
             for wid in floating_windows {
-                let frame = floating_frame(wid, positions.get(&wid).copied());
-                positions.insert(wid, frame);
-                self.floating_positions.store(active_workspace_id, wid, frame);
+                match floating_frame(wid, positions.get(&wid).copied()) {
+                    Some(frame) => {
+                        positions.insert(wid, frame);
+                        self.floating_positions.store(active_workspace_id, wid, frame);
+                    }
+                    None => {
+                        positions.remove(&wid);
+                    }
+                }
             }
 
             for (wid, frame) in &mut positions {
@@ -3277,11 +3297,9 @@ impl LayoutEngine {
                 && self.floating_positions.get(workspace_id, wid).is_none()
             {
                 let candidate = original_frame.or_else(|| positions.get(&wid).copied());
-                self.floating_positions.store_if_absent(
-                    workspace_id,
-                    wid,
-                    floating_frame(wid, candidate),
-                );
+                if let Some(frame) = floating_frame(wid, candidate) {
+                    self.floating_positions.store_if_absent(workspace_id, wid, frame);
+                }
             }
 
             let reference_frame = original_frame
@@ -4151,6 +4169,13 @@ impl LayoutEngine {
                     .is_some_and(|layout| ws.layout_system.contains_window(layout, window_id))
                     && ws.layout_system.window_participates(window_id)
             })
+    }
+
+    /// Float `window_id` before it joins a layout, as an app rule's
+    /// `floating` does on arrival. For the reactor's tests.
+    #[cfg(test)]
+    pub(crate) fn mark_window_floating(&mut self, window_id: WindowId) {
+        self.floating.add_floating(window_id);
     }
 
     pub fn is_window_floating(&self, window_id: WindowId) -> bool {

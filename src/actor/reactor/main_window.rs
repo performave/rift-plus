@@ -128,6 +128,17 @@ impl MainWindowTracker {
     /// actor for it (WL-11).
     pub fn global_frontmost(&self) -> Option<pid_t> { self.global_frontmost }
 
+    /// Register an app as `ApplicationLaunched` would, for tests that drive
+    /// activation events directly.
+    #[cfg(test)]
+    pub(crate) fn register_app_for_test(&mut self, pid: pid_t) {
+        self.apps.insert(pid, AppState {
+            is_frontmost: false,
+            frontmost_is_quiet: Quiet::No,
+            main_window: None,
+        });
+    }
+
     pub fn app_main_window(&self, pid: pid_t) -> Option<WindowId> {
         self.apps.get(&pid)?.main_window
     }

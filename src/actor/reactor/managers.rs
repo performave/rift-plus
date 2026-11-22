@@ -191,10 +191,21 @@ pub struct RefocusManager {
 pub struct CommunicationManager {
     pub input_tx: Option<input::Sender>,
     pub stack_line_tx: Option<stack_line::Sender>,
+    /// The fork's overlays: the tile halo (UI-06) and the drop region the
+    /// drag shows (port 8's).
+    pub tile_halo_tx: Option<crate::actor::tile_halo::Sender>,
+    pub drop_overlay_tx: Option<crate::actor::drop_overlay::Sender>,
     pub raise_manager_tx: raise_manager::Sender,
     pub event_broadcaster: BroadcastSender,
     pub wm_sender: Option<wm_controller::Sender>,
     pub events_tx: Option<actor::Sender<Event>>,
+}
+
+/// The fork's overlay actors, handed to the reactor at spawn.
+#[derive(Default)]
+pub struct Overlays {
+    pub tile_halo: Option<crate::actor::tile_halo::Sender>,
+    pub drop_overlay: Option<crate::actor::drop_overlay::Sender>,
 }
 
 /// Manages recording state
@@ -302,6 +313,8 @@ impl LayoutManager {
         }
         // Whatever route put a ghost in a tree, it gets no frame (WL-10).
         reactor.hold_ghost_tiles(changes);
+        // Floats are laid out where the window server says they are (DR-10).
+        reactor.refresh_floating_frames_from_window_server();
         let publish_stacks = !reactor.communication_manager.event_broadcaster.is_closed();
         let tabs_enabled = reactor.config.settings.ui.stack_line.enabled;
         let collect_groups = publish_stacks

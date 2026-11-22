@@ -18,10 +18,14 @@ mod display_archive;
 #[cfg(feature = "pending-port")]
 mod display_record;
 mod events;
+// Floats stay where the user puts them (DR-10).
+mod floats;
 // The fork's focus and pointer rules (FO-01 to FO-12, FO-14).
 mod focus_warps;
 mod gesture;
 mod ghosts;
+// The tile halo's requests (UI-06, UI-07).
+mod halo;
 pub(crate) use crate::layout_engine::WorkspaceDropRequest as OverviewDrop;
 mod ipc_reply;
 mod main_window;
@@ -146,6 +150,7 @@ use crate::sys::window_server::{
 
 pub type Sender = actor::Sender<Event>;
 type Receiver = actor::Receiver<Event>;
+pub use managers::Overlays;
 pub use query::ReactorQueryHandle;
 
 pub(crate) use crate::model::reactor::{AppState, WindowState};
@@ -493,6 +498,11 @@ pub struct Reactor {
     ghosts: ghosts::Ghosts,
     /// What the fork's focus rules remember between events (`focus_warps`).
     focus_warps: focus_warps::FocusWarps,
+    /// What the tile halo's requests remember (`halo`).
+    halo: halo::HaloState,
+    /// Windows that left the screen a moment ago, for the native-tab
+    /// fallback (`native_tabs`, decision 15).
+    native_tabs: native_tabs::NativeTabs,
     /// Every point the pointer was sent to, for the tests to read.
     #[cfg(test)]
     pub(crate) test_mouse_warps: Vec<CGPoint>,
@@ -516,6 +526,7 @@ impl Reactor {
         window_notify: Option<(crate::actor::window_notify::Sender, WindowTxStore)>,
         one_space: bool,
         native_motion_active: std::sync::Arc<std::sync::atomic::AtomicBool>,
+        overlays: managers::Overlays,
     ) -> (ReactorHandle, oneshot::Receiver<()>) {
         let (events_tx, events) = actor::channel();
         let (ready_tx, ready_rx) = oneshot::channel();
@@ -533,6 +544,8 @@ impl Reactor {
         reactor.communication_manager.input_tx = Some(input_tx);
         reactor.menu_manager.menu_tx = Some(menu_tx);
         reactor.communication_manager.stack_line_tx = Some(stack_line_tx);
+        reactor.communication_manager.tile_halo_tx = overlays.tile_halo;
+        reactor.communication_manager.drop_overlay_tx = overlays.drop_overlay;
         reactor.communication_manager.events_tx = Some(events_tx_clone.clone());
         let query_handle = ReactorQueryHandle::new(events_tx_clone.clone());
         thread::Builder::new()
@@ -590,6 +603,8 @@ impl Reactor {
             communication_manager: managers::CommunicationManager {
                 input_tx: None,
                 stack_line_tx: None,
+                tile_halo_tx: None,
+                drop_overlay_tx: None,
                 raise_manager_tx,
                 event_broadcaster: broadcast_tx,
                 wm_sender: None,
@@ -635,6 +650,8 @@ impl Reactor {
             command_error: None,
             ghosts: Default::default(),
             focus_warps: Default::default(),
+            halo: Default::default(),
+            native_tabs: Default::default(),
             #[cfg(test)]
             test_mouse_warps: Vec::new(),
             #[cfg(test)]
@@ -763,6 +780,18 @@ impl Reactor {
         }
         if self.window_inventory_manager.pending.remove(&pid) {
             self.request_window_inventory(pid);
+        }
+        // A refresh that failed is the one that most needs repeating (WL-12):
+        // `windows()` answers kAXErrorCannotComplete while an app is busy,
+        // which is what a display change makes every app at once. Dropped
+        // here, rift's idea of that app's windows stays as it was, and the
+        // restore after the display returns matches a saved tree against
+        // windows it no longer knows the whereabouts of. Queued rather than
+        // asked again now: an app too busy to answer this instant is still
+        // too busy the next, and the sweep after the churn settles is the
+        // moment that gets an answer.
+        if !successful {
+            self.window_inventory_manager.pending.insert(pid);
         }
         accepted
     }
@@ -1634,6 +1663,19 @@ impl Reactor {
                 main_window,
             } => {
                 let _ = (is_frontmost, main_window);
+                // An app launched since rift started brings windows the user
+                // has just opened; one that was already running only has its
+                // windows found.
+                if self.app_launched_since_start(pid) {
+                    let opened: Vec<WindowId> = visible_windows
+                        .iter()
+                        .map(|(wid, _)| *wid)
+                        .filter(|wid| !self.state.windows.contains_window(*wid))
+                        .collect();
+                    for wid in opened {
+                        self.note_window_opened(wid);
+                    }
+                }
                 self.forget_window_inventory(pid);
                 self.app_manager.apps.insert(pid, AppState { info, handle });
                 if self.spaces_tx.is_some()
@@ -1815,6 +1857,16 @@ impl Reactor {
                 return Ok(());
             }
             Event::WindowCreated(wid, mut window, ws_info, _) => {
+                // A window-server id rift already follows is a window macOS
+                // has handed a fresh accessibility element, which display
+                // churn does, not one the user opened.
+                if !self.state.windows.contains_window(wid)
+                    && window
+                        .sys_id
+                        .is_none_or(|wsid| self.state.windows.tracked_window_id(wsid).is_none())
+                {
+                    self.note_window_opened(wid);
+                }
                 self.replace_native_tab(wid, &mut window);
                 self.observe_created_window(changes, wid, window, ws_info);
                 self.reconcile_observed_focus(changes, raised_window);
@@ -1855,6 +1907,9 @@ impl Reactor {
             }
             Event::WindowServerHidden(wsid) | Event::WindowServerUnhidden(wsid) => {
                 let visible = matches!(event, Event::WindowServerUnhidden(_));
+                if !visible {
+                    self.note_native_tab_departure(wsid);
+                }
                 // WindowServer hidden/unhidden means ordered out/in, not AX
                 // minimization or application hiding. Keep lifecycle suspension
                 // independent of this native visibility evidence.
@@ -2660,6 +2715,10 @@ impl Reactor {
                 return Ok(());
             }
             Event::Command(Command::Layout(command)) => {
+                if self.focused_window_is_unmanaged(changes, &command) {
+                    return Ok(());
+                }
+                self.sync_layout_focus_for_command(changes, &command);
                 self.dispatch_layout_command(changes, command, self.command_context_space(), false);
                 return Ok(());
             }
@@ -3008,6 +3067,13 @@ impl Reactor {
         {
             warn!(%error, "failed to update menu bar config");
         }
+        // Both overlay panels are rebuilt from the new config (IC-11).
+        if let Some(tx) = &self.communication_manager.tile_halo_tx {
+            tx.send(crate::actor::tile_halo::Event::ConfigUpdated(config.clone()));
+        }
+        if let Some(tx) = &self.communication_manager.drop_overlay_tx {
+            tx.send(crate::actor::drop_overlay::Event::ConfigUpdated(config.clone()));
+        }
         if let Some(wm) = &self.communication_manager.wm_sender {
             wm.send(WmEvent::ConfigUpdated(config.clone()));
         }
@@ -3091,6 +3157,7 @@ impl Reactor {
         if let Some(window) = changes.post_arrange_focus_warp.take() {
             self.pay_post_arrange_focus_warp(window);
         }
+        self.flash_halos_after_arrange(&mut changes);
         if let Some(focus) = changes.focus.take() {
             self.submit_raise(focus);
         }
@@ -5029,8 +5096,12 @@ impl Reactor {
             LayoutEvent::WindowObserved(_, window) => Some(window.info.window_id),
             _ => None,
         };
+        let opening = self.window_opening_into_tree(&event);
         let layout_outcome =
             self.layout_manager.layout_engine.handle_event(&mut self.state.windows, event);
+        if let Some(opening) = opening {
+            changes.opened_into_tree.push(opening);
+        }
         let response = layout_outcome.response;
         if let Some(window) = suspended.filter(|_| response.changed) {
             // Preserve the viewport target set by the layout change.

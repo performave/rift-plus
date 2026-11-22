@@ -124,15 +124,17 @@ impl WindowState {
     }
 
     pub(super) fn allows_management(&self, manage_override: Option<bool>) -> bool {
-        // A rule that explicitly manages a window outranks the AX role
-        // heuristics when the only transient marker is the `AXDialog` subrole,
-        // which some apps use for a real main window. Native transient
-        // attachments and other AX chrome stay vetoed.
-        let overrides_dialog_veto = manage_override == Some(true)
-            && self.info.ax_role.as_deref() == Some("AXWindow")
-            && self.info.ax_subrole.as_deref() == Some("AXDialog");
+        // A rule that explicitly manages a root window outranks the AX role
+        // heuristics outright (WL-03): the rule is written for one app's
+        // window by someone who has looked at it. Lightroom Classic's main
+        // window is an `AXWindow`/`AXDialog`, and Premiere Pro's is an
+        // `AXLayoutArea`, which upstream's veto of every role but `AXWindow`
+        // kept out even under `manage = true`. A sheet or a popover, which is
+        // never a root window, and native transient attachments stay vetoed:
+        // the window server, not a rule, says what is attached.
+        let rule_manages_root = manage_override == Some(true) && self.info.is_root;
         !self.native_transient
-            && (overrides_dialog_veto || !crate::sys::app::is_ax_transient(&self.info))
+            && (rule_manages_root || !crate::sys::app::is_ax_transient(&self.info))
             && manage_override != Some(false)
     }
 }

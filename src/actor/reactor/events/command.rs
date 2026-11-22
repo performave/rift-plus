@@ -107,6 +107,18 @@ impl Reactor {
             self.workspace_switch_manager.mark_workspace_switch_inactive();
         }
 
+        // The engine reports neither the direction of a float toggle nor
+        // whether it found anything to do, so ask it the same question on
+        // either side of the command. Its own focused window, not the
+        // reactor's: that is the one the toggle acts on, and the reactor has
+        // already aligned the two (UI-06).
+        let float_toggle_subject = matches!(
+            cmd,
+            LayoutCommand::ToggleWindowFloating | LayoutCommand::ToggleWindowFloatingWithOptions(_)
+        )
+        .then(|| self.layout_manager.layout_engine.focused_window())
+        .flatten()
+        .map(|wid| (wid, self.layout_manager.layout_engine.is_window_floating(wid)));
         let response = if is_virtual_workspace_command {
             command_space
                 .map(|space| {
@@ -134,6 +146,13 @@ impl Reactor {
             )
         };
 
+        // A toggle that found nothing to do leaves the answer unchanged, and
+        // earns no halo.
+        if let Some((window, was_floating)) = float_toggle_subject
+            && self.layout_manager.layout_engine.is_window_floating(window) != was_floating
+        {
+            changes.post_arrange_halo = Some((window, was_floating));
+        }
         if is_virtual_workspace_command && !response.changed && response.workspace_space.is_none() {
             if is_workspace_switch {
                 self.workspace_switch_manager.mark_workspace_switch_inactive();

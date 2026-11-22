@@ -221,6 +221,7 @@ impl Reactor {
                     || window.info.min_size != info.min_size
                     || window.info.max_size != info.max_size;
                 info.frame = window.info.frame;
+                super::admission::keep_shape_under_a_modal(&window.info, &mut info);
                 window.info = info;
                 (false, restored, geometry_changed)
             } else {

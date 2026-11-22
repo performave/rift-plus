@@ -298,9 +298,8 @@ Enable it in System Settings > Desktop & Dock (Mission Control) and restart Rift
     let (input_tx, input_rx) = rift_wm::actor::channel();
     let (menu_tx, menu_rx) = rift_wm::actor::channel();
     let (stack_line_tx, stack_line_rx) = rift_wm::actor::channel();
-    // Nothing sends to the overlays until the reactor port re-attaches its
-    // halo and drop-region requests; they are started so that port only has
-    // to hand the reactor the senders.
+    // The reactor sends the halo its requests; the drop region's come back
+    // with the drag (sync port 8).
     let (drop_overlay_tx, drop_overlay_rx) = rift_wm::actor::channel();
     let (tile_halo_tx, tile_halo_rx) = rift_wm::actor::channel();
     let (wnd_tx, wnd_rx) = rift_wm::actor::channel();
@@ -317,6 +316,10 @@ Enable it in System Settings > Desktop & Dock (Mission Control) and restart Rift
         Some((wnd_tx.clone(), window_tx_store.clone())),
         opt.one,
         native_motion_active.clone(),
+        reactor::Overlays {
+            tile_halo: Some(tile_halo_tx.clone()),
+            drop_overlay: Some(drop_overlay_tx.clone()),
+        },
     );
     let events_tx = reactor.sender();
 

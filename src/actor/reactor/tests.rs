@@ -7471,7 +7471,11 @@ fn ax_destroyed_window_stops_consuming_space_until_positive_ax_return() {
     reactor.discover_test_windows(window.pid, windows, vec![]);
     assert_eq!(test_layout(&mut reactor, space, screen), original);
     // Yab omits its closed settings window from AXWindows while WindowServer
-    // still reports a suitable, ordered-out native window. No WindowClosed follows.
+    // still reports a suitable, ordered-out native window. No WindowClosed
+    // follows. Retargeted: upstream retires it here, the fork keeps it set
+    // aside -- AppKit's `orderOut:` looks exactly the same, and that window
+    // comes back (WL-08) -- so it takes no space, and its app quitting or the
+    // window server destroying it is what lets it go.
     reactor.handle_event(Event::WindowServerHidden(wsid));
     reactor.handle_event(Event::WindowInvalidated(
         window,
@@ -7487,12 +7491,13 @@ fn ax_destroyed_window_stops_consuming_space_until_positive_ax_return() {
             ordered_in: Some(false),
         },
     );
-    for retired in retired {
-        reactor.commit_test(|reactor, changes| reactor.retire_window(changes, retired));
-    }
-    assert!(reactor.state.windows.record(window).is_none());
+    assert!(retired.is_empty());
+    assert!(reactor.state.windows.is_temporarily_unavailable(window));
     reactor.handle_test_layout_command(LayoutCommand::SwitchToWorkspace(1));
     reactor.handle_test_layout_command(LayoutCommand::SwitchToWorkspace(0));
+    assert_eq!(test_layout(&mut reactor, space, screen).len(), 2);
+    reactor.handle_event(Event::WindowClosed(wsid));
+    assert!(reactor.state.windows.record(window).is_none());
     assert_eq!(test_layout(&mut reactor, space, screen).len(), 2);
 }
 
@@ -9476,7 +9481,11 @@ fn inventory_negatives_require_native_authority_even_when_hidden() {
     for (invalidated, inactive) in [(false, false), (true, false), (true, true)] {
         for visible in [true, false] {
             for (suitable, ordered_in, retired) in [
-                (Some(true), Some(false), invalidated && !inactive),
+                // Ordered out and still an app window is hidden, however its
+                // AX element went: AppKit's `orderOut:` posts
+                // `AXUIElementDestroyed` (WL-08). Retargeted from upstream's
+                // `invalidated && !inactive`.
+                (Some(true), Some(false), false),
                 (Some(true), Some(true), false),
                 (Some(true), None, false),
                 (None, Some(true), false),
@@ -13023,13 +13032,19 @@ fn native_only_transient_appearance_preserves_discovery_and_scopes_hover_cancell
 
 #[test]
 fn admission_loss_suspends_membership_until_return_or_destruction() {
-    for (role, subrole, standard, root, manage) in [
-        ("AXWindow", "AXDialog", false, true, None),
-        ("AXWindow", "AXSystemDialog", false, true, Some(true)),
-        ("AXSheet", "", false, false, Some(true)),
-        ("AXPopover", "", false, false, Some(true)),
-        ("AXWindow", "AXStandardWindow", false, true, None),
-        ("AXWindow", "AXStandardWindow", true, false, None),
+    // `kept`: the fork does not take admission away for these (retargeted
+    // from upstream, which suspends every row). A root `AXWindow` that was
+    // standard and is re-reported as not standard is a document under one of
+    // its app's modals, and keeps its place (WL-04); a `manage = true` rule
+    // admits a root window whatever its subrole (WL-03). A sheet, a popover
+    // and a window that stopped being root have really changed shape.
+    for (role, subrole, standard, root, manage, kept) in [
+        ("AXWindow", "AXDialog", false, true, None, true),
+        ("AXWindow", "AXSystemDialog", false, true, Some(true), true),
+        ("AXSheet", "", false, false, Some(true), false),
+        ("AXPopover", "", false, false, Some(true), false),
+        ("AXWindow", "AXStandardWindow", false, true, None, true),
+        ("AXWindow", "AXStandardWindow", true, false, None, false),
     ] {
         let cfg = crate::common::config::VirtualWorkspaceSettings {
             default_workspace_count: 2,
@@ -13063,6 +13078,16 @@ fn admission_loss_suspends_membership_until_return_or_destruction() {
         let popup = WindowId::new(2, 2);
         let mut popup_info = info.clone();
         popup_info.sys_id = Some(WindowServerId::new(20002));
+        if kept {
+            reactor.discover_test_windows(
+                2,
+                vec![(wid, info.clone()), (popup, popup_info.clone())],
+                vec![],
+            );
+            assert!(reactor.state.windows.is_admitted(wid), "{role}/{subrole}");
+            assert_eq!(reactor.test_workspace_for_window(space, wid), Some(home));
+            continue;
+        }
         for _ in 0..2 {
             reactor.discover_test_windows(
                 2,
@@ -13546,7 +13571,6 @@ fn presentation_inventory_tracks_visibility_without_forgetting_layout() {
     }
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn a_saved_window_its_app_no_longer_reports_leaves_the_restored_stack() {
     // Spotify hides its window rather than closing it. The saved layout still
@@ -13570,9 +13594,7 @@ fn a_saved_window_its_app_no_longer_reports_leaves_the_restored_stack() {
             mode: LayoutMode::Stack,
         });
         apps.simulate_until_quiet(&mut reactor);
-        let engine = &mut reactor.layout_manager.layout_engine;
-        engine.refresh_window_fingerprints(&reactor.state.windows);
-        engine.serialize_to_string()
+        reactor.layout_manager.layout_engine.serialize_to_string(&reactor.state.windows)
     };
 
     let restored = LayoutEngine::deserialize_from_str(&saved).unwrap();
@@ -14978,7 +15000,6 @@ fn simulate_login_screen_refresh(apps: &mut Apps, reactor: &mut Reactor, pid: pi
     apps.simulate_until_quiet(reactor);
 }
 
-#[cfg(feature = "pending-port")]
 /// An app too busy to answer `windows()` — which a display change makes every
 /// app at once — used to be dropped from the refresh queue outright, leaving
 /// rift's idea of its windows stale and the next layout restore matching a
@@ -16353,7 +16374,6 @@ fn moving_a_window_to_a_space_that_does_not_exist_reports_it() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// The float toggle is the one command whose effect can leave no trace: a
 /// window already sitting on the frame the layout hands it does not move, and
 /// one that lands in a stack covers its neighbours exactly. The halo is the
@@ -16363,26 +16383,35 @@ fn moving_a_window_to_a_space_that_does_not_exist_reports_it() {
 fn the_float_toggle_reports_which_way_it_went() {
     let (mut reactor, wid, _space, _screen, _floating_frame) = reactor_with_floating_window();
 
-    let tiled = reactor.dispatch_test_layout_command(LayoutCommand::ToggleWindowFloating);
-    assert_eq!(tiled.post_arrange_halo, Some((wid, true)));
+    let tiled = halo_requested_by(&mut reactor, LayoutCommand::ToggleWindowFloating);
+    assert_eq!(tiled, Some((wid, true)));
     assert!(!reactor.layout_manager.layout_engine.is_window_floating(wid));
 
-    let floated = reactor.dispatch_test_layout_command(LayoutCommand::ToggleWindowFloating);
-    assert_eq!(floated.post_arrange_halo, Some((wid, false)));
+    let floated = halo_requested_by(&mut reactor, LayoutCommand::ToggleWindowFloating);
+    assert_eq!(floated, Some((wid, false)));
     assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
 }
 
-#[cfg(feature = "pending-port")]
+/// The halo a layout command asks for, read off its `Changes` before they
+/// are committed.
+fn halo_requested_by(reactor: &mut Reactor, command: LayoutCommand) -> Option<(WindowId, bool)> {
+    let mut halo = None;
+    reactor.commit_test(|reactor, changes| {
+        reactor.dispatch_layout_command(changes, command, reactor.command_context_space(), false);
+        halo = changes.post_arrange_halo;
+    });
+    halo
+}
+
 /// Commands that are not the float toggle leave it alone, so an ordinary move
 /// does not flash anything.
 #[test]
 fn other_layout_commands_do_not_ask_for_a_halo() {
     let (mut reactor, _wid, _space, _screen, _floating_frame) = reactor_with_floating_window();
-    let moved = reactor.dispatch_test_layout_command(LayoutCommand::MoveNode(Direction::Left));
-    assert_eq!(moved.post_arrange_halo, None);
+    let moved = halo_requested_by(&mut reactor, LayoutCommand::MoveNode(Direction::Left));
+    assert_eq!(moved, None);
 }
 
-#[cfg(feature = "pending-port")]
 /// The flash has to survive a toggle that moves nothing, which is the whole
 /// reason it exists. Arrange writes no frames and reports no change when the
 /// window is already where the layout wants it, so anything gated on that
@@ -16397,27 +16426,24 @@ fn a_toggle_that_moves_nothing_still_flashes() {
 
     // Put the floating window on the frame the layout would give it anyway:
     // the only window in the workspace takes the whole screen less the gaps.
-    let screen_frame = reactor.space_state.screen_by_space(space).expect("screen").frame;
-    let settings = reactor.config.settings.clone();
-    let tiled_frame = reactor
-        .layout_manager
-        .layout_engine
-        .calculate_layout(
-            space,
-            screen_frame,
-            &settings.layout.gaps,
-            settings.ui.stack_line.thickness,
-            settings.ui.stack_line.horiz_placement,
-            settings.ui.stack_line.vert_placement,
-        )
-        .into_iter()
-        .find(|(id, _)| *id == wid)
-        .map(|(_, frame)| frame);
+    // Tiled once to read that frame, and floated again, there.
+    let _ = halo_requested_by(&mut reactor, LayoutCommand::ToggleWindowFloating);
+    let tiled_frame = reactor.state.windows.window(wid).map(|window| window.frame_monotonic);
+    let _ = halo_requested_by(&mut reactor, LayoutCommand::ToggleWindowFloating);
+    assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
+    while rx.try_recv().is_ok() {}
     if let Some(frame) = tiled_frame
         && let Some(window) = reactor.state.windows.window_mut(wid)
     {
         window.frame_monotonic = frame;
     }
+    let workspace = reactor.state.windows.workspace_for_window(wid).expect("workspace");
+    reactor.layout_manager.layout_engine.store_floating_position(
+        workspace,
+        wid,
+        tiled_frame.expect("frame"),
+    );
+    let _ = space;
 
     reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
 
@@ -16822,7 +16848,6 @@ fn focus_display_measures_from_a_fullscreen_display_with_the_menu_bar() {
     assert_eq!(focus_window.map(|(wid, _)| wid), Some(WindowId::new(1, 1)));
 }
 
-#[cfg(feature = "pending-port")]
 mod unmanaged_focus {
     use test_log::test;
 
@@ -16843,7 +16868,7 @@ mod unmanaged_focus {
         );
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, main, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, main));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, main));
         reactor.handle_event(Event::ApplicationGloballyActivated(1));
         reactor.handle_event(Event::WindowServerFocusChanged(main, space));
         assert!(has_window_in_layout(&mut reactor, space, screen, main));
@@ -16895,8 +16920,8 @@ mod unmanaged_focus {
         );
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, main, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, main));
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, main));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, main));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, main));
         reactor.handle_event(Event::ApplicationGloballyActivated(2));
         assert_eq!(reactor.main_window(), None);
 
@@ -16926,8 +16951,18 @@ mod unmanaged_focus {
         );
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, premiere, workspace));
-        reactor.layout_manager.layout_engine.mark_window_floating(premiere);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, premiere));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, premiere));
+        // Floating, like everything under a float-by-default catch-all.
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, premiere));
+        let _ = reactor.layout_manager.layout_engine.handle_command(
+            &mut reactor.state.windows,
+            Some(space),
+            &[space],
+            &crate::common::collections::HashMap::default(),
+            LayoutCommand::ToggleWindowFloating,
+        );
+        assert!(reactor.layout_manager.layout_engine.is_window_floating(premiere));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, main));
         // Engine focus is still on `main` from the helper.
         assert_eq!(reactor.layout_manager.layout_engine.focused_window(), Some(main));
 
@@ -17005,7 +17040,6 @@ mod unmanaged_focus {
     }
 }
 
-#[cfg(feature = "pending-port")]
 mod removal_scrubs_every_tree {
     use test_log::test;
 
@@ -17018,30 +17052,43 @@ mod removal_scrubs_every_tree {
     fn a_window_reassigned_before_removal_leaves_its_old_tree() {
         let (mut reactor, wid, _wsid, space1, space2, _frame, screen2) =
             reactor_with_window_on_space1_two_displays();
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space1, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
         let screen1 = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
         assert!(has_window_in_layout(&mut reactor, space1, screen1, wid));
 
         // The store now says space2, as after a drop there; the tree has not
         // been told yet.
-        let target = reactor.layout_manager.layout_engine.active_workspace(space2).unwrap();
+        let target = reactor
+            .layout_manager
+            .layout_engine
+            .workspaces()
+            .active_workspace(space2)
+            .unwrap();
         assert!(
             reactor
                 .layout_manager
                 .layout_engine
-                .virtual_workspace_manager_mut()
+                .workspaces_mut()
                 .assign_window_to_workspace(&mut reactor.state.windows, space2, wid, target)
         );
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wid));
         assert!(!has_window_in_layout(&mut reactor, space1, screen1, wid));
 
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space2, wid));
+        // The removal let the record go too; the window arrives on the other
+        // display as any window does, assigned first.
+        assert!(
+            reactor
+                .layout_manager
+                .layout_engine
+                .workspaces_mut()
+                .assign_window_to_workspace(&mut reactor.state.windows, space2, wid, target)
+        );
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space2, wid));
         assert!(has_window_in_layout(&mut reactor, space2, screen2, wid));
         assert!(!has_window_in_layout(&mut reactor, space1, screen1, wid));
     }
 }
 
-#[cfg(feature = "pending-port")]
 /// AppKit window tabbing: every tab is a window of its own at one frame, and
 /// switching tabs orders one out and the other in. See `native_tabs`.
 mod native_tabs {
@@ -17067,6 +17114,7 @@ mod native_tabs {
 
     impl Drop for Tabs {
         fn drop(&mut self) {
+            crate::sys::window_server::set_visible_spaces_override(None);
             for wsid in self.overridden.drain(..) {
                 set_window_ordered_in_override(wsid, None);
                 set_window_spaces_override(wsid, None);
@@ -17104,6 +17152,9 @@ mod native_tabs {
                 overridden: vec![],
             };
             let (screen, space) = (tabs.screen, tabs.space);
+            // The window server shows the desktop, which is what lets the
+            // ghost rule set aside a tab it has ordered out (WL-10).
+            crate::sys::window_server::set_visible_spaces_override(Some(vec![space.get()]));
             tabs.reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
             if let Some(mode) = mode {
                 tabs.reactor.handle_test_layout_command(LayoutCommand::SetWorkspaceLayout {
@@ -17116,7 +17167,7 @@ mod native_tabs {
             let first = WindowId::new(TABS, 1);
             if float_by_default {
                 assert!(tabs.reactor.layout_manager.layout_engine.is_window_floating(first));
-                tabs.reactor.send_layout_event(LayoutEvent::WindowFocused(space, first));
+                tabs.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, first));
                 tabs.reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
                 tabs.apps.simulate_until_quiet(&mut tabs.reactor);
             }
@@ -17160,8 +17211,8 @@ mod native_tabs {
             self.reactor.track_test_window_server_info(to_wsid, TABS, frame);
             let space = self.space;
             self.reactor.handle_events(vec![
-                Event::WindowServerVisibilityChanged(from_wsid, false),
-                Event::WindowServerVisibilityChanged(to_wsid, true),
+                Event::WindowServerHidden(from_wsid),
+                Event::WindowServerUnhidden(to_wsid),
                 Event::WindowServerAppeared(to_wsid, space, SpaceEventKind::User),
                 Event::WindowServerDestroyed(from_wsid, space, SpaceEventKind::User),
             ]);
@@ -17263,7 +17314,7 @@ mod native_tabs {
         let first = WindowId::new(TABS, 1);
         let second = WindowId::new(TABS, 2);
         let space = tabs.space;
-        tabs.reactor.send_layout_event(LayoutEvent::WindowFocused(space, first));
+        tabs.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, first));
         tabs.reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
         tabs.apps.simulate_until_quiet(&mut tabs.reactor);
         assert!(tabs.reactor.layout_manager.layout_engine.is_window_floating(first));
@@ -17290,7 +17341,7 @@ mod native_tabs {
         let space = tabs.space;
         // Put the tab on the left, where appending would not land it.
         if tabs.layout()[0].0 != first {
-            tabs.reactor.send_layout_event(LayoutEvent::WindowFocused(space, first));
+            tabs.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, first));
             tabs.reactor
                 .handle_test_layout_command(LayoutCommand::MoveNode(Direction::Left));
             tabs.apps.simulate_until_quiet(&mut tabs.reactor);
@@ -17307,7 +17358,7 @@ mod native_tabs {
         tabs.drawn(second_wsid, true);
         tabs.reactor.track_test_window_server_info(second_wsid, TABS, frame);
         tabs.reactor.handle_events(vec![
-            Event::WindowServerVisibilityChanged(first_wsid, false),
+            Event::WindowServerHidden(first_wsid),
             Event::WindowServerAppeared(second_wsid, space, SpaceEventKind::User),
             Event::WindowServerDestroyed(first_wsid, space, SpaceEventKind::User),
         ]);
@@ -17348,7 +17399,7 @@ mod native_tabs {
         tabs.drawn(stray_wsid, true);
         tabs.reactor.track_test_window_server_info(stray_wsid, TABS, frame);
         tabs.reactor.handle_events(vec![
-            Event::WindowServerVisibilityChanged(first_wsid, false),
+            Event::WindowServerHidden(first_wsid),
             Event::WindowServerAppeared(stray_wsid, space, SpaceEventKind::User),
             Event::WindowServerDestroyed(first_wsid, space, SpaceEventKind::User),
         ]);
@@ -17384,9 +17435,9 @@ mod native_tabs {
         let before = tabs.layout();
 
         tabs.drawn(wsid, false);
-        tabs.reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, false));
+        tabs.reactor.handle_event(Event::WindowServerHidden(wsid));
         tabs.drawn(wsid, true);
-        tabs.reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, true));
+        tabs.reactor.handle_event(Event::WindowServerUnhidden(wsid));
         tabs.apps.simulate_until_quiet(&mut tabs.reactor);
 
         assert_eq!(tabs.layout(), before);
@@ -17705,7 +17756,13 @@ mod mouse_follows_focus {
         // Both float: the pointer must follow regardless of window state.
         for window in [a, b] {
             reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, window));
-            reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+            let _ = reactor.layout_manager.layout_engine.handle_command(
+                &mut reactor.state.windows,
+                Some(space),
+                &[space],
+                &crate::common::collections::HashMap::default(),
+                LayoutCommand::ToggleWindowFloating,
+            );
             assert!(reactor.layout_manager.layout_engine.is_window_floating(window));
         }
         apps.simulate_until_quiet(&mut reactor);
@@ -18446,7 +18503,6 @@ mod hidden_but_tiled {
     }
 }
 
-#[cfg(feature = "pending-port")]
 /// The halo the float toggle shows also marks a window opening straight into
 /// the tree, so an app rule tiling it on arrival is visibly rift's doing.
 mod halo_on_open {
@@ -18480,7 +18536,7 @@ mod halo_on_open {
         reactor.config.virtual_workspaces = settings;
         reactor.config.settings.ui.tile_halo.enabled = true;
         let pid = if launched_since_start {
-            reactor.started_at = std::time::UNIX_EPOCH;
+            reactor.halo.started_at = std::time::UNIX_EPOCH;
             launched_pid()
         } else {
             1
@@ -18547,7 +18603,7 @@ mod halo_on_open {
 
         let wid = open_window(&mut reactor, 2);
 
-        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(wid));
         let target = reactor.state.windows.window(wid).expect("window").frame_monotonic;
         assert_eq!(
             tile_flashes(&mut rx),
@@ -18572,12 +18628,7 @@ mod halo_on_open {
     fn windows_found_at_discovery_do_not_flash() {
         let (reactor, mut rx) = reactor_watching_halo(Vec::new(), false);
 
-        assert!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .is_window_tiled(space(), WindowId::new(1, 1))
-        );
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(WindowId::new(1, 1)));
         assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
     }
 
@@ -18589,7 +18640,7 @@ mod halo_on_open {
         let (reactor, mut rx) = reactor_watching_halo(Vec::new(), true);
 
         let wid = WindowId::new(launched_pid(), 1);
-        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(wid));
         let target = reactor.state.windows.window(wid).expect("window").frame_monotonic;
         assert_eq!(tile_flashes(&mut rx), vec![target]);
     }
@@ -18600,10 +18651,12 @@ mod halo_on_open {
         let wid = open_window(&mut reactor, 2);
         assert_eq!(tile_flashes(&mut rx).len(), 1);
 
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wid));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space(), wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wid));
+        // The removal lets the record go too; back as any window comes back.
+        reactor.assign_test_window_to_active_workspace(space(), wid);
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space(), wid));
 
-        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(wid));
         assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
     }
 
@@ -18614,7 +18667,7 @@ mod halo_on_open {
 
         let wid = open_window(&mut reactor, 2);
 
-        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(wid));
         assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
     }
 
@@ -18636,7 +18689,7 @@ mod halo_on_open {
             Some(MouseState::Up),
         ));
 
-        assert!(!reactor.opened_windows.contains_key(&replacement));
+        assert!(!reactor.halo.opened_windows.contains_key(&replacement));
         assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
     }
 }
@@ -20384,7 +20437,6 @@ mod floating_placement {
     }
 }
 
-#[cfg(feature = "pending-port")]
 mod float_frames_are_never_invented {
     use test_log::test;
 
@@ -20402,7 +20454,7 @@ mod float_frames_are_never_invented {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
         reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         (reactor, wid, wsid, space, screen)
     }
 
@@ -20416,16 +20468,16 @@ mod float_frames_are_never_invented {
         reactor
             .layout_manager
             .layout_engine
-            .calculate_layout_with_virtual_workspaces(
+            .calculate_layout_with_groups(
                 &reactor.state.windows,
                 space,
                 screen,
                 &gaps,
-                0.0,
-                Default::default(),
                 Default::default(),
                 |w| reactor.state.windows.window(w).map(|s| s.frame_monotonic),
                 &[screen],
+                None,
+                false,
             )
             .into_iter()
             .find(|(w, _)| *w == wid)
@@ -20467,12 +20519,12 @@ mod float_frames_are_never_invented {
     fn a_users_tile_choice_survives_removal_from_a_workspace() {
         let at = CGRect::new(CGPoint::new(100., 100.), CGSize::new(300., 200.));
         let (mut reactor, wid, _wsid, space, _screen) = reactor_with_float(at);
-        reactor.send_layout_event(LayoutEvent::WindowFocused(space, wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, wid));
         reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
         assert!(!reactor.layout_manager.layout_engine.is_window_floating(wid));
         assert_eq!(reactor.state.windows.user_floating(wid), Some(false));
 
-        reactor.send_layout_event(LayoutEvent::WindowRemoved(wid));
+        reactor.handle_test_layout_event(LayoutEvent::WindowRemoved(wid));
         assert_eq!(
             reactor.state.windows.user_floating(wid),
             Some(false),
@@ -24454,7 +24506,6 @@ mod display_archive {
     }
 }
 
-#[cfg(feature = "pending-port")]
 /// Preview closes a window and leaves its window-server window behind,
 /// ordered out but still listed on its desktop, for up to a minute. rift keeps
 /// any window the window server still knows, so the closed window's tile stood
@@ -24488,6 +24539,12 @@ mod closed_but_left_behind {
         set_window_suitability_override(wsid, None);
     }
 
+    /// Retargeted onto participation (decision 14). Upstream sets a window
+    /// aside the moment its AX element is destroyed, so the tile is given
+    /// back while the close animation still draws it -- sooner than the
+    /// fork's wait for the order-out. The window is kept, set aside, until
+    /// the window server lets it go: an AppKit window ordered out with
+    /// `orderOut:` is reported the same way, and comes back (WL-08).
     #[test]
     fn a_destroyed_window_ordered_out_leaves_the_layout_at_once() {
         let (mut apps, mut reactor, screen, space, closed, wsid) = two_tiled();
@@ -24501,12 +24558,11 @@ mod closed_but_left_behind {
             super::super::WindowInvalidationSource::AxDestroyedNotification,
         ));
         apps.simulate_until_quiet(&mut reactor);
-        assert!(has_window_in_layout(&mut reactor, space, screen, closed));
+        assert!(!has_window_in_layout(&mut reactor, space, screen, closed));
 
         set_window_ordered_in_override(wsid, Some(false));
-        reactor.handle_event(Event::WindowServerVisibilityChanged(wsid, false));
+        reactor.handle_event(Event::WindowServerHidden(wsid));
         apps.simulate_until_quiet(&mut reactor);
-        clear(wsid);
 
         let layout = test_layout(&mut reactor, space, screen);
         assert_eq!(
@@ -24514,7 +24570,12 @@ mod closed_but_left_behind {
             1,
             "the closed window's tile is given back: {layout:?}"
         );
+        assert!(reactor.state.windows.is_temporarily_unavailable(closed));
+
+        reactor.handle_event(Event::WindowClosed(wsid));
+        clear(wsid);
         assert!(!reactor.state.windows.contains_window(closed));
+        assert_eq!(test_layout(&mut reactor, space, screen).len(), 1);
     }
 
     #[test]
@@ -24527,17 +24588,64 @@ mod closed_but_left_behind {
             super::super::WindowInvalidationSource::AxDestroyedNotification,
         ));
         apps.simulate_until_quiet(&mut reactor);
-        clear(wsid);
 
         assert_eq!(test_layout(&mut reactor, space, screen).len(), 1);
+        assert!(reactor.state.windows.is_temporarily_unavailable(closed));
+        reactor.handle_event(Event::WindowClosed(wsid));
+        clear(wsid);
         assert!(!reactor.state.windows.contains_window(closed));
     }
 
+    /// An AppKit window hidden with `orderOut:` and shown again: AppKit posts
+    /// `AXUIElementDestroyed` on the hide and lists the window under a new
+    /// element on the show, which on `main` read as Preview's close and
+    /// brought the window back as a stranger, floating under the catch-all
+    /// rule. Hidden is not closed: it comes back to its own slot (WL-08).
+    #[test]
+    fn a_window_hidden_by_its_app_comes_back_to_its_slot() {
+        let (mut apps, mut reactor) = test_context();
+        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+        let space = SpaceId::new(1);
+        apps.make_app_and_settle_on_screen(&mut reactor, screen, space, APP, make_windows(3));
+        let hidden = WindowId::new(APP, 1);
+        let wsid = reactor.test_window_server_id(hidden);
+        set_window_suitability_override(wsid, Some(true));
+        let before = test_layout(&mut reactor, space, screen);
+        let info = reactor.state.windows.window(hidden).unwrap().info.clone();
+
+        apps.windows.remove(&hidden);
+        set_window_ordered_in_override(wsid, Some(false));
+        reactor.handle_event(Event::WindowInvalidated(
+            hidden,
+            super::super::WindowInvalidationSource::AxDestroyedNotification,
+        ));
+        reactor.handle_event(Event::WindowServerHidden(wsid));
+        apps.simulate_until_quiet(&mut reactor);
+        assert_eq!(test_layout(&mut reactor, space, screen).len(), 2);
+        assert!(
+            reactor.state.windows.contains_window(hidden),
+            "hidden, not closed"
+        );
+
+        set_window_ordered_in_override(wsid, Some(true));
+        reactor.handle_event(Event::WindowServerUnhidden(wsid));
+        reactor.handle_event(Event::WindowCreated(hidden, info, None, Some(MouseState::Up)));
+        apps.simulate_until_quiet(&mut reactor);
+        clear(wsid);
+
+        assert_eq!(test_layout(&mut reactor, space, screen), before);
+        assert!(!reactor.layout_manager.layout_engine.is_window_floating(hidden));
+    }
+
     /// An element replaced rather than destroyed -- the reason invalidation
-    /// alone never retires a window -- is untouched while it stays drawn.
+    /// alone never retires a window -- keeps the window's slot while it
+    /// stays drawn, and the app listing it again under a fresh element puts
+    /// it back there. Retargeted: the fork left the tile up meanwhile, and
+    /// upstream sets the window aside until the element returns.
     #[test]
     fn a_destroyed_element_on_a_window_still_drawn_is_kept() {
         let (mut apps, mut reactor, screen, space, closed, wsid) = two_tiled();
+        let before = test_layout(&mut reactor, space, screen);
 
         set_window_ordered_in_override(wsid, Some(true));
         reactor.handle_event(Event::WindowInvalidated(
@@ -24545,9 +24653,21 @@ mod closed_but_left_behind {
             super::super::WindowInvalidationSource::AxDestroyedNotification,
         ));
         apps.simulate_until_quiet(&mut reactor);
+        assert!(
+            reactor
+                .layout_manager
+                .layout_engine
+                .windows_on_space_in_layout_order(space)
+                .contains(&closed),
+            "the slot is kept"
+        );
+
+        let info = reactor.state.windows.window(closed).unwrap().info.clone();
+        reactor.discover_test_windows(APP, vec![(closed, info)], vec![WindowId::new(APP, 1)]);
         clear(wsid);
 
         assert!(has_window_in_layout(&mut reactor, space, screen, closed));
+        assert_eq!(test_layout(&mut reactor, space, screen), before);
     }
 }
 
@@ -24659,7 +24779,6 @@ mod child_window_focus {
     }
 }
 
-#[cfg(feature = "pending-port")]
 mod admission {
     use test_log::test;
 
@@ -24682,7 +24801,7 @@ mod admission {
         reactor.add_test_window(sibling, WindowServerId::new(101), Some(space), frame);
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, sibling, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, sibling));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, sibling));
         reactor.handle_event(Event::ApplicationGloballyActivated(1));
         reactor.handle_event(Event::ApplicationActivated(1, Quiet::No));
 
@@ -24731,14 +24850,14 @@ mod admission {
             Requested(false),
             Some(MouseState::Down),
         ));
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
         assert!(!has_window_in_layout(&mut reactor, space, screen, panel));
         assert!(!reactor.test_active_workspace_windows(space).contains(&panel));
         assert!(!reactor.layout_manager.layout_engine.is_window_floating(panel));
 
         // Nor by a plain WindowAdded from any other path.
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, panel));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, panel));
         assert!(!has_window_in_layout(&mut reactor, space, screen, panel));
     }
 
@@ -24764,8 +24883,8 @@ mod admission {
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, ide, workspace));
         assert!(reactor.assign_test_window_to_workspace(space, neighbour, workspace));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, ide));
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, neighbour));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, ide));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, neighbour));
         {
             let window = reactor.state.windows.window_mut(ide).unwrap();
             window.info.bundle_id = Some("com.jetbrains.PhpStorm".into());

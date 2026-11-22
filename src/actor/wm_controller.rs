@@ -50,6 +50,9 @@ pub enum WmEvent {
     DiscoverRunningApps,
     AppEventsRegistered,
     AppLaunch(pid_t, AppInfo, AppDiscoverySource),
+    /// Take on `pid` if rift has no actor for it, from the reactor's side: a
+    /// command found the frontmost app unknown (WL-11).
+    AdoptApp(pid_t),
     AppGloballyActivated(pid_t),
     AppGloballyDeactivated(pid_t),
     AppTerminated(pid_t),
@@ -363,6 +366,7 @@ impl WmController {
                 }
                 self.new_app(pid, info, source);
             }
+            AdoptApp(pid) => self.retry_unattached_app(pid),
             AppGloballyActivated(pid) => {
                 _ = self.input_tx.send(input::Request::EnforceHidden);
                 self.events_tx.send(Event::ApplicationGloballyActivated(pid));

@@ -1,9 +1,10 @@
+use std::time::{Duration, Instant};
+
 use objc2_core_foundation::CGRect;
 use tracing::debug;
 
 use super::{Reactor, WindowId, WindowInfo, WindowState};
 use crate::sys::window_server;
-#[cfg(not(test))]
 use crate::sys::window_server::WindowServerId;
 
 fn same_tab_frame(a: CGRect, b: CGRect) -> bool {
@@ -11,6 +12,73 @@ fn same_tab_frame(a: CGRect, b: CGRect) -> bool {
         && (a.origin.y - b.origin.y).abs() <= 1.0
         && (a.size.width - b.size.width).abs() <= 1.0
         && (a.size.height - b.size.height).abs() <= 1.0
+}
+
+/// How far apart the two halves of a tab switch may be heard: the tab shown
+/// ordered out, the tab chosen named by discovery. They arrive in the same
+/// millisecond or two, and discovery of a tab rift has never seen takes a few
+/// more. Long enough for that, short enough that a window closed and a sibling
+/// opened later is not taken for a switch.
+const TAB_SWITCH_WINDOW: Duration = Duration::from_secs(1);
+
+/// The fork's window-server reading of a tab switch (decision 15 of the
+/// v0.8.6 sync): a window of an app stops being drawn, and within a moment
+/// another window of the same app is found at the same frame. Upstream's
+/// hand-off asks for AX tab evidence, which some apps never give
+/// (`AXTabGroup` is missing from their windows); this is the fallback for
+/// them, and the one place to remove once the evidence covers them.
+#[derive(Default)]
+pub(super) struct NativeTabs {
+    /// Windows that were on screen, tiled or floating, when the window server
+    /// ordered them out, with the frame they had and when.
+    departures: Vec<(WindowId, CGRect, Instant)>,
+}
+
+impl Reactor {
+    /// The window server has ordered `wsid` out. A window of the layout's
+    /// leaving like this may be a tab whose sibling is about to be named in
+    /// its place.
+    pub(super) fn note_native_tab_departure(&mut self, wsid: WindowServerId) {
+        let now = crate::sys::trace::now();
+        self.native_tabs
+            .departures
+            .retain(|(_, _, at)| now.saturating_duration_since(*at) < TAB_SWITCH_WINDOW);
+        let Some(window) = self.state.windows.tracked_window_id(wsid) else {
+            return;
+        };
+        let engine = &self.layout_manager.layout_engine;
+        if !self.state.windows.is_admitted(window)
+            || (engine.space_with_window(window).is_none() && !engine.is_window_floating(window))
+        {
+            return;
+        }
+        let Some(state) = self.state.windows.window(window) else {
+            return;
+        };
+        let frame = window_server::live_window_frame(wsid).unwrap_or(state.frame_monotonic);
+        self.native_tabs.departures.retain(|(left, ..)| *left != window);
+        self.native_tabs.departures.push((window, frame, now));
+    }
+
+    /// Whether `old` and the window described by `incoming` are two tabs of
+    /// one group: AX says so, or the window server saw `old` leave from the
+    /// incoming window's frame a moment ago.
+    fn native_tab_evidence(
+        &self,
+        old: WindowId,
+        old_info: &WindowInfo,
+        incoming: &WindowInfo,
+    ) -> bool {
+        if old_info.has_native_tabs || incoming.has_native_tabs {
+            return true;
+        }
+        let now = crate::sys::trace::now();
+        self.native_tabs.departures.iter().any(|(left, frame, at)| {
+            *left == old
+                && now.saturating_duration_since(*at) < TAB_SWITCH_WINDOW
+                && same_tab_frame(*frame, incoming.frame)
+        })
+    }
 }
 
 impl Reactor {
@@ -33,11 +101,19 @@ impl Reactor {
             .filter_map(|old| {
                 let window = self.state.windows.window(old)?;
                 let wsid = window.info.sys_id?;
-                let space = self.layout_manager.layout_engine.space_with_window(old)?;
+                let engine = &self.layout_manager.layout_engine;
+                // A floating group hands over its float as a tiled one hands
+                // over its leaf.
+                let space = engine.space_with_window(old).or_else(|| {
+                    engine
+                        .is_window_floating(old)
+                        .then(|| self.assigned_space_for_window_id(old))
+                        .flatten()
+                })?;
                 if Some(wsid) == info.sys_id
                     || !self.is_space_active(space)
                     || self.window_in_non_active_workspace(space, old)
-                    || !(info.has_native_tabs || window.info.has_native_tabs)
+                    || !self.native_tab_evidence(old, &window.info, info)
                     || !(same_tab_frame(window.frame_monotonic, info.frame)
                         || native_frame
                             .get_or_init(|| {

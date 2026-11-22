@@ -44,6 +44,12 @@ pub(super) struct Changes {
     /// frame once arrange is done, whether or not arrange moved anything,
     /// and skipped while the pointer is inside it (FO-08, FO-09).
     pub(super) post_arrange_focus_warp: Option<WindowId>,
+    /// The float toggle's halo: the window, and whether it went into the
+    /// tree (UI-06).
+    pub(super) post_arrange_halo: Option<(WindowId, bool)>,
+    /// Windows just opened that a layout event may have put into the tree,
+    /// with the desktop, for the halo once arrange has placed them (UI-07).
+    pub(super) opened_into_tree: Vec<(SpaceId, WindowId)>,
     pub(super) drop_haptic: bool,
     pub(super) inventory_all: bool,
     pub(super) flush_inventory: bool,

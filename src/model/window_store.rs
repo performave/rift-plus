@@ -643,13 +643,15 @@ impl WindowStore {
                 }
                 let wsid = record.window_server_id?;
                 let observation = observe(wsid, self.get_window_server_info(wsid));
-                if observation.suitable == Some(true)
-                    && observation.ordered_in == Some(false)
-                    && !record.ax_invalidated
-                {
-                    // AX omission can be caused by native ordering. After AX
-                    // invalidation, omission plus ordering out confirms retirement;
-                    // native suitability describes type, not AX liveness.
+                if observation.suitable == Some(true) && observation.ordered_in == Some(false) {
+                    // AX omission can be caused by native ordering. So can an
+                    // AX invalidation: AppKit's `orderOut:` posts
+                    // `AXUIElementDestroyed` and lists the window again under
+                    // a new element when it is ordered back in (WL-08). A
+                    // window the window server still holds as an app window
+                    // is hidden, not closed; it stays set aside, its slot
+                    // kept, until it comes back or the window server destroys
+                    // it -- Preview's closed window, gone within a minute.
                     return None;
                 }
                 (observation.suitable == Some(false)

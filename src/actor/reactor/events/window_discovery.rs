@@ -33,6 +33,12 @@ impl Reactor {
             focused_window,
         } = payload;
         if self.state.windows.window_ids_for_pid(pid).next().is_none() {
+            // A windowless app's discovery is a finished discovery too: the
+            // saved windows it no longer reports go now (PE-07). Spotify
+            // hides its window rather than closing it, the saved layout still
+            // names it, and left waiting it stayed in its stack for
+            // next_window to step onto and raise nothing.
+            self.discard_unmatched_saved_windows(changes, pid, app_info, &active_spaces);
             return;
         }
 
@@ -106,24 +112,34 @@ impl Reactor {
         // Matching is allowed to observe every native-space slice for this application before stale
         // saved identities are discarded. Cleaning after an individual slice would incorrectly drop
         // windows that are discovered on a later space in the same batch.
+        self.discard_unmatched_saved_windows(changes, pid, app_info, &active_spaces);
+
+        if let Some((space, main_window)) = focused_window {
+            self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, main_window));
+        }
+    }
+
+    fn discard_unmatched_saved_windows(
+        &mut self,
+        changes: &mut Changes,
+        pid: pid_t,
+        app_info: &Option<AppInfo>,
+        active_spaces: &[SpaceId],
+    ) {
         let ignored = self.layout_manager.layout_engine.discard_unmatched_candidates_for_app(
             pid,
             app_info.as_ref().and_then(|info| info.bundle_id.as_deref()),
-            &active_spaces,
+            active_spaces,
         );
         if ignored > 0 {
             debug!(
                 pid,
                 ignored, "Ignored unmatched persisted windows after application discovery"
             );
-            for space in active_spaces {
+            for &space in active_spaces {
                 changes.membership_for(Some(space));
                 changes.arrange(Some(space), Presentation::Animated);
             }
-        }
-
-        if let Some((space, main_window)) = focused_window {
-            self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, main_window));
         }
     }
 }
