@@ -1,5 +1,8 @@
-//! The reactor's side of what the CLI relies on: what a command's reply says
-//! (IC-02) and what `query metrics` reports (IC-03).
+//! The reactor's side of what the CLI and subscribers rely on: what a
+//! command's reply says (IC-02), what `query metrics` reports (IC-03), and
+//! which events are still published.
+
+use std::collections::BTreeSet;
 
 use test_log::test;
 
@@ -161,4 +164,52 @@ fn metrics_name_the_running_version() {
         reactor.query_metrics()["version"],
         serde_json::json!(env!("CARGO_PKG_VERSION"))
     );
+}
+
+fn kinds(broadcasts: &mut actor::Receiver<BroadcastEvent>) -> BTreeSet<&'static str> {
+    std::iter::from_fn(|| broadcasts.try_recv().ok())
+        .map(|(_, event)| event.kind().as_str())
+        .collect()
+}
+
+/// Every event kind a subscriber can ask for by name is still published,
+/// each by the change that has always published it. The broadcasts ride on
+/// flags set deep in the reactor; the last merge nearly turned every layout
+/// broadcast off with nothing in the diff to show for it (IC-12).
+#[test]
+fn every_event_kind_a_subscriber_names_is_still_published() {
+    let (mut apps, mut reactor) = test_context();
+    let space = SpaceId::new(1);
+    reactor.handle_event(space_state_event(vec![SCREEN], vec![Some(space)]));
+    let (tx, mut broadcasts) = actor::channel();
+    reactor.communication_manager.event_broadcaster = tx;
+
+    reactor.handle_events(apps.make_app(1, make_windows(3)));
+    apps.simulate_until_quiet(&mut reactor);
+    let opened = kinds(&mut broadcasts);
+    assert!(opened.contains("windows_changed"), "{opened:?}");
+    assert!(opened.contains("layout_changed"), "{opened:?}");
+
+    reactor.handle_event(Event::WindowTitleChanged(WindowId::new(1, 1), "Renamed".into()));
+    let renamed = kinds(&mut broadcasts);
+    assert!(renamed.contains("window_title_changed"), "{renamed:?}");
+
+    reactor.handle_event(Event::ApplicationGloballyActivated(1));
+    reactor.handle_event(Event::WindowServerFocusChanged(WindowId::new(1, 2), space));
+    let focused = kinds(&mut broadcasts);
+    assert!(focused.contains("focused_window_changed"), "{focused:?}");
+
+    reactor.handle_test_layout_command(LayoutCommand::Ascend);
+    let ascended = kinds(&mut broadcasts);
+    assert!(ascended.contains("selection_changed"), "{ascended:?}");
+
+    reactor.handle_test_layout_command(LayoutCommand::ToggleStack);
+    apps.simulate_until_quiet(&mut reactor);
+    let stacked = kinds(&mut broadcasts);
+    assert!(stacked.contains("stacks_changed"), "{stacked:?}");
+    assert!(stacked.contains("layout_changed"), "{stacked:?}");
+
+    reactor.handle_test_layout_command(LayoutCommand::NextWorkspace(None));
+    let switched = kinds(&mut broadcasts);
+    assert!(switched.contains("workspace_changed"), "{switched:?}");
 }
