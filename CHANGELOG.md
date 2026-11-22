@@ -139,6 +139,10 @@ From this fork:
   in the log, until rift was restarted. Rift now takes on any app it has no
   record of as soon as that app comes to the front, or when a command finds
   it there.
+- **Release binaries keep their symbols**, as this changelog has said since
+  0.5.3-plus.1. The release profile stripped them all along, a setting
+  inherited from upstream, so a crash report from a Homebrew install could
+  not name a single function of rift's. The download is about a tenth larger.
 - **Upstream's fixes from 0.6.0 to 0.8.6 come with the merge**, among them
   crashes on a keyboard layout change and on promoting a window to master,
   bsp trees that held a window twice, focus lost after closing a window or

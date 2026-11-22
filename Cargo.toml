@@ -42,7 +42,10 @@ codegen-units = 1
 panic = "unwind"
 incremental = false
 lto = "thin"
-strip = true
+# Upstream strips release builds (c6283c2). This fork ships them with their
+# symbol table, so a crash report from a Homebrew install names rift's own
+# functions (BR-09): about a tenth more to download.
+strip = false
 
 [profile.release-fast]
 inherits = "release"
