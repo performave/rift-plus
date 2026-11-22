@@ -78,6 +78,11 @@ From this fork:
   <mode>`, `rift execute layout switch-preset-column-width [--backwards]` and
   `rift execute load-layout --scope displays`. `rift subscribe` also knows the
   `binding_mode_changed` and `config_changed` events.
+- **`rift execute workspace set-layout floating`**, and `floating` among
+  `toggle-layout`'s modes. Upstream's client has taken the mode since its
+  floating layout arrived in v0.5.9; this fork's own command tree was cut just
+  before that, so the floating layout could be reached only from the menu bar
+  or a workspace rule.
 - **Settings can bind a key to dumping the flight recorder.** The shortcut
   editor offers "Dump flight recorder to file", the same dump as `rift
   execute trace dump <path>`.

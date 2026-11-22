@@ -311,7 +311,7 @@ pub enum WorkspaceCommands {
     Last,
     /// Cycle the active workspace through layout modes, e.g. `toggle-layout bsp stack`
     ToggleLayout {
-        /// Two or more of: traditional, bsp, stack, master_stack, scrolling
+        /// Two or more of: traditional, bsp, stack, master_stack, scrolling, floating
         #[arg(required = true, num_args = 1..)]
         modes: Vec<String>,
     },
@@ -320,7 +320,7 @@ pub enum WorkspaceCommands {
         /// Workspace index (0-based). Defaults to active workspace if omitted.
         #[arg(long)]
         workspace_id: Option<usize>,
-        /// Layout mode: traditional, bsp, stack, master_stack, scrolling
+        /// Layout mode: traditional, bsp, stack, master_stack, scrolling, floating
         mode: String,
     },
 }
@@ -924,11 +924,16 @@ fn parse_layout_mode(value: &str) -> Result<LayoutMode, String> {
     match value.trim().to_ascii_lowercase().as_str() {
         "traditional" => Ok(LayoutMode::Traditional),
         "bsp" => Ok(LayoutMode::Bsp),
+        // Upstream's CLI has taken `floating` since its floating layout
+        // (`1628c1c2`, v0.5.9). This tree was cut from it just before, and
+        // the mode stayed out across two merges, leaving the floating layout
+        // to the menu bar and to workspace rules.
+        "floating" => Ok(LayoutMode::Floating),
         "stack" => Ok(LayoutMode::Stack),
         "master_stack" => Ok(LayoutMode::MasterStack),
         "scrolling" => Ok(LayoutMode::Scrolling),
         other => Err(format!(
-            "Invalid layout mode '{}'; must be traditional, bsp, stack, master_stack, or scrolling",
+            "Invalid layout mode '{}'; must be traditional, bsp, stack, master_stack, scrolling, or floating",
             other
         )),
     }
@@ -1323,6 +1328,54 @@ mod tests {
     #[test]
     fn the_client_tree_is_well_formed() { ClientTree::command().debug_assert(); }
 
+    /// `floating` is a layout mode like the others to `set-layout` and
+    /// `toggle-layout`, as it is to upstream's CLI. Without it the floating
+    /// layout could be reached only from the menu bar or a workspace rule.
+    #[test]
+    fn set_layout_and_toggle_layout_take_floating() {
+        let modes = |args: &[&str]| {
+            let Ok(ClientCommand::Execute {
+                command: ExecuteCommands::Workspace { workspace_cmd },
+            }) = parse(args)
+            else {
+                panic!("{args:?}: not a workspace command");
+            };
+            match map_workspace_command(workspace_cmd) {
+                Ok(CliCommand::Reactor(reactor::Command::Layout(
+                    layout::LayoutCommand::SetWorkspaceLayout { mode, .. },
+                ))) => vec![mode],
+                Ok(CliCommand::Reactor(reactor::Command::Layout(
+                    layout::LayoutCommand::ToggleWorkspaceLayout(modes),
+                ))) => modes,
+                Ok(_) => panic!("{args:?}: not a layout-mode command"),
+                Err(error) => panic!("{args:?}: {error}"),
+            }
+        };
+        assert_eq!(modes(&["execute", "workspace", "set-layout", "floating"]), [
+            LayoutMode::Floating
+        ]);
+        assert_eq!(
+            modes(&[
+                "execute",
+                "workspace",
+                "set-layout",
+                "--workspace-id",
+                "2",
+                "Floating"
+            ]),
+            [LayoutMode::Floating]
+        );
+        assert_eq!(
+            modes(&["execute", "workspace", "toggle-layout", "bsp", "floating"]),
+            [LayoutMode::Bsp, LayoutMode::Floating]
+        );
+        let refused = parse_layout_mode("tiling").unwrap_err();
+        assert!(
+            refused.contains("floating"),
+            "the refusal lists every mode: {refused}"
+        );
+    }
+
     /// Every leaf that talks to rift builds a request, and the request is
     /// the same after the round trip through JSON that the wire gives it.
     /// The CLI names its commands with the reactor's own types and converts
@@ -1366,6 +1419,7 @@ mod tests {
             "execute workspace last",
             "execute workspace toggle-layout bsp stack",
             "execute workspace set-layout --workspace-id 1 scrolling",
+            "execute workspace set-layout floating",
             "execute layout ascend",
             "execute layout descend",
             "execute layout move-node left",
