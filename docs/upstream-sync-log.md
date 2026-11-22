@@ -2107,3 +2107,236 @@ pointer-resize, drag-drop, space-workspace, performance):
   `window_server_space_events_survive_the_recorder` are back.
 - rustfmt (nightly, `--skip-children`): every changed file is clean; none
   had drift before.
+
+## 2026-11-22: Port 7: reactor core
+
+In `.claude/worktrees/port-7` (branch `sync/port-7`, cut from
+`sync/upstream-0.8.6` at `3bca3d23` and fast-forwarded onto `c9db2791` when
+port 4 landed, before any commit of this port), with `cargo +1.100.0`.
+Nothing here ran rift; the VM harnesses (focus-warps, admission-rules,
+window-lifecycle, space-workspace, cli-contract) are still to run against a
+deployed build. Every commit was made with `--no-gpg-sign` from the start, so
+all need re-signing (`git rebase --exec 'git commit --amend --no-edit -S'`),
+which rewrites their hashes.
+
+| commit | what |
+| --- | --- |
+| `cee21548` `feat(reactor)` | focus and pointer: `focus_warps.rs`, `admission.rs` (readmission), FO-16's resolver |
+| `531ab080` `feat(reactor)` | admission and lifecycle: WL-02/03/04/08/11/12/13, PE-07, DR-10, removal, native-tab fallback, the halo (`halo.rs`, `floats.rs`) |
+| `f7581434` `feat(reactor)` | `space_commands.rs`, SP-06, SP-14, the out-of-range replies, `save-and-exit` |
+| `fefdab8d` `feat(reactor)` | LE-08 write ages, `refusals.rs` (LE-05 to LE-07) |
+| `7c581e83` `fix(reactor)` | DC-42's live-frame check |
+| `fb3504b1`, `6457c3a8` `test(reactor)` | the frame-path tests, the retirements |
+| this entry | `docs` |
+
+### Where the fork's reactor functions live now
+
+Fork-owned submodules of `reactor/`, each hooked at a named call site:
+
+- **`focus_warps.rs`** (FO-01 to FO-12, FO-14): `follow_focus_change` is
+  called in `handle_event_inner` between `dispatch` and `finish`, with
+  `follow_focus_with_mouse`, `hand_focus_back_after_last_window`,
+  `pay_pending_focus_warp`, `follow_dock_click_with_mouse`,
+  `mouse_follows_focus_allowed_for`/`_permitted_for_app`, `live_frame_for`,
+  `admitted_root_for`. `follow_space_switch` (FO-01, FO-02, FO-04) runs from
+  `reconcile_space_snapshot` when the snapshot is not ending a recovery.
+  `arrive_on_already_shown_space`, `note_switch_toward_sent_window`,
+  `retake_focus_for_sent_window` (from `ApplicationGloballyActivated`),
+  `note_window_sent_to_space`, and the `sent_to_space` record.
+  `stage_layout_focus` now asks `mouse_follows_focus_allowed_for` and the
+  move-node warp `_permitted_for_app`; FO-14's remap is at the top of
+  `dispatch`. `Changes::post_arrange_focus_warp` keeps the fork's meaning
+  (aimed once arrange is done, whether or not it moved anything), beside
+  upstream's `post_arrange_mouse_warp`.
+- **`admission.rs`** (WL-02, WL-04, WL-13): `readmit_rejected_window`,
+  `keep_shape_under_a_modal` (called in `observe_ax_window`),
+  `focused_window_is_unmanaged` and `sync_layout_focus_for_command` (the
+  `Command::Layout` arm), `targets_focused_window`.
+- **`halo.rs`** (UI-06, UI-07): `note_window_opened` (`WindowCreated`, and
+  `ApplicationLaunched` for an app launched since start),
+  `window_opening_into_tree` (in `reconcile_layout_event`),
+  `flash_halos_after_arrange` (in `finish`, after the commit), `flash_tile_halo`
+  (asks `is_window_tiled`), the stack count from `stack_members_taking_part`.
+  The toggle's direction is read in `dispatch_layout_command`
+  (`Changes::post_arrange_halo`).
+- **`space_commands.rs`** (SP-06 to SP-10, SP-13): `switch_to_space`,
+  `move_focused_window_to_space`, `create_space`, `destroy_space`,
+  `space_command_target`, `remap_is_own_destroy` (in the remap loop of
+  `handle_authoritative_space_snapshot`).
+- **`refusals.rs`** (LE-05 to LE-07): `read_answer` before
+  `frame_change_needs_layout`, `judge_answer` after it,
+  `note_window_size_seen` on every report outside a drag.
+- **`floats.rs`** (DR-10): `refresh_floating_frames_from_window_server`,
+  at the top of `LayoutManager::commit`.
+- Elsewhere: the native-tab fallback in `native_tabs.rs`
+  (`note_native_tab_departure`, `native_tab_evidence`); WL-08's rule in
+  `WindowStore::inventory_retirements`; WL-03 in `WindowState::allows_management`;
+  PE-07 in `reconcile_discovered_windows`; WL-12 in `finish_window_inventory`;
+  DC-42 and the LE-08 act in `animation.rs`; the write ages in `tx_store.rs`;
+  SP-14 in the engine (`destroy_active_workspace`) and the store
+  (`workspace_absorbing`, `remove_workspace`); the overlays' senders in
+  `managers::Overlays`, passed to `Reactor::spawn`.
+
+### Ported, by entry
+
+- **Focus:** FO-01, FO-02, FO-03, FO-04, FO-05 and FO-07 (the reactor half:
+  `last_focused_window_in_space` walks the workspace's focus history and
+  honours `preserve_focus_per_workspace`), FO-08, FO-09, FO-10, FO-11, FO-12,
+  FO-14, FO-15, FO-16 (`window_notify` resolves focus across every visible
+  desktop again).
+- **Admission and lifecycle:** WL-02, WL-03 (a `manage = true` rule admits a
+  root window of any AX role; sheets, popovers and native transients stay
+  out), WL-04, WL-08 (below), WL-11's command half (`WmEvent::AdoptApp`), WL-12,
+  WL-13, PE-07, DR-10 (below), the removal that scrubs every tree, the
+  native-tab fallback (decision 15), UI-06, UI-07.
+- **Commands:** SP-06, SP-07, SP-08, SP-09, SP-10, SP-13, SP-14, IC-02's
+  remaining cases (no such space, no focused window, no window-server id, no
+  addition, an unmanaged focused window), out-of-range workspace, display and
+  desktop indices, `save-and-exit` answering, IC-12 (checked: every layout
+  command that moves a window publishes `layout_changed`, `balance` and the
+  joins through the frames they move).
+- **Write pacing:** LE-05, LE-06, LE-07 (the reactor calls port 5 named),
+  LE-08, DC-42.
+
+Already upstream's, taken as they are: FO-13's empty display (upstream's
+`focus_display` warps to the display's centre; pinned by a new test);
+focus follows the mouse (upstream's `transient_focus` holds it around
+dialogs and popups and admits only placeable windows, which is stricter than
+the fork's rule, so it stays); the raise manager; WL-01 (no path adds an
+unadmitted window; pinned by the fork's drag test, now passing); WL-11's
+activation half (`retry_unattached_app`); WL-14 (`is_current_window_element`
+and the stale cleanup, with upstream's tests); WL-10 (port 6); `query
+workspaces --space-id N` no longer making workspaces (upstream's query reads
+the catalog without initialising it; pinned by a new test); the lifecycle
+saves (port 3).
+
+### Judgement calls
+
+- **WL-08 under participation.** Upstream suspends a window the moment its
+  AX element is destroyed and retires it when an inventory then finds it
+  omitted and ordered out. That is also what AppKit's `orderOut:` looks like,
+  so a hidden window came back as a stranger (window-lifecycle's
+  `appkit-hide`). An AX-destroyed window the window server still holds as an
+  app window is now kept set aside until it comes back or the window server
+  destroys it. Preview's closed window leaves no tile at once, as before,
+  and goes when its window-server window does (about a minute); Yab's closed
+  settings window, which the window server never destroys, stays set aside
+  until Yab quits. The window-lifecycle harness's `axclose` and `close`
+  guards that read the tree will see the set-aside leaf; `query windows`
+  omits it.
+- **A destroyed element on a window still drawn is set aside**, as upstream
+  does, where the fork left its tile up; it returns to its slot when the app
+  lists it again. Upstream's own test asserts it.
+- **LE-05's second asking** contradicts upstream's settle, which never asks
+  again for a size an app answered differently. A first larger answer is
+  asked once more at once, a second learnt; `accepted_frame_settles_…` is
+  retargeted to that.
+- **DR-10 in the engine.** A float with nothing stored is laid out at its own
+  frame, and one with no usable frame gets none; upstream centred both. The
+  floats' refresh stores a shown float's window-server frame, so a move AX
+  never reported is not written back.
+- **`workspace destroy` is per-display only**: in the global catalogue a
+  workspace may be shown on another display. It answers nothing there.
+- **`save-and-exit` exits 250 ms after its reply** from a thread; under test
+  the request is noted instead.
+- **The act names:** port 6 renamed `hidden_tile_untiled` to
+  `hidden_tile_suspended` and `hidden_tile_resumed`; the harnesses grepping the
+  old name must be told. `native_tab`'s fork strings "hold released",
+  "placed beside the old neighbour" and "nothing to hand off" have no
+  counterpart: upstream's hand-off always swaps in, and a hold nobody takes
+  over is let go by its inventory. Emitted: `focus_sent_window`,
+  `retake_focus_for_sent_window`, `remap_skipped_destroyed`, `refusal`,
+  `refusal_pending`, `refusal_stale`, `layout_resend_unanswered`,
+  `layout_stale_cache`. Not emitted: `ax_destroyed_retired` (nothing is
+  retired for it now), `float_rescued`, `refusal_untracked`,
+  `resize_ignored_*`, `layout_skip`, `write_superseded` (their code is ports
+  8's and 9's or has no counterpart).
+
+### Not done, and whose
+
+- **Space commands:** `restore-departure` waits for port 9; the other four
+  work and are offered in Settings.
+- **DC-43 and DC-44's frame-path halves** (a size report after a display
+  change is an echo; a relocation before a plug is not written back
+  mid-change): upstream never reads a frame change without a rift-owned drag
+  as a resize, so the read-as-drag guard is upstream's by construction, but it
+  does arrange such a window straight back, which is display-attach-detach's
+  divergence. That is the display record's aftercare (port 9); the three
+  tests stay gated with the drag ones (port 8).
+- **DC-48, DC-49** (float rescue after a display change) and DC-27, DC-28:
+  port 9.
+
+### Tests
+
+- **Back at their ids: 78** (the ledger's failing findings 217 at
+  `c9db2791`, 132 now, with 7 retirements): `mouse_follows_focus` 24,
+  `child_window_focus` 2, `unmanaged_focus` 6, `admission` 3,
+  `closed_but_left_behind` 3, `native_tabs` 7, `halo_on_open` 7,
+  `float_frames_are_never_invented` 3, `removal_scrubs_every_tree` 1,
+  `window_notify` 1, and 21 top level (the five space commands and SP-06, the
+  three halo tests, WL-12, PE-07, LE-08, the five refusal tests, four frame
+  path).
+- **Retargeted fork tests**, each failing against a revert: the three
+  `closed_but_left_behind` onto suspension, the native-tab fixture showing its
+  desktop to the ghost rule, the appearance outside a churn onto the snapshot.
+- **Retargeted upstream tests** (each proved to fail against a revert of the
+  fork rule): `admission_loss_suspends_membership_until_return_or_destruction`
+  (WL-03, WL-04 rows), `ax_destroyed_window_stops_consuming_space_until_positive_ax_return`
+  and `inventory_negatives_require_native_authority_even_when_hidden` (WL-08),
+  `accepted_frame_settles_the_write_without_retrying_an_adjusted_size`
+  (LE-05), `ipc::tests::a_command_that_did_nothing_is_answered_with_why` and
+  `a_command_not_ported_yet_says_which_port_brings_it_back` (the not-ported
+  list is down to `restore-departure`).
+- **Retired: 7**, in `retired.toml` with replacements: the resize in flight
+  a desktop confirmation could wipe (upstream has no such clearing), three
+  DR-10 float tests written against the fork's engine, and the DC-42 and
+  LE-08 display-change tests, all re-pinned on the merged reactor.
+- **New: 14**: `focus_rules` 3 (FO-12 twice, FO-13), `commands` 6 (the
+  out-of-range replies, the query that makes nothing, SP-14, IC-12),
+  `frame_path` 4 (DC-42 twice, DR-10 twice), and the `orderOut:` comeback.
+- **Mutation checks**, each failing its tests: the FO-12 gate, the focus-change
+  hook, WL-08's rule, the native-tab fallback, SP-06's guard, LE-08's age,
+  the refusal judging, DC-42's window, DR-10's engine fallback and refresh.
+
+### Gates
+
+- `RUST_TEST_THREADS=1 cargo +1.100.0 test --locked --workspace`: **1024 lib
+  tests**, 11 client, 11 protocol, 1 config_compat; 0 failed. `check
+  --all-targets`: 17 lib warnings (port 4's 17) and 2 lib test.
+- `ledger.py --check --static`: **132 failing, 0 to review**, every one ports
+  8's or 9's: `display_archive` 62, `spaces` 7, `virtual_workspace` 1, the
+  DC-27/DC-28/aftercare/stack-order four (port 9); `fullscreen_slots` 13 (2
+  port 8, 11 port 9, as port 6 split them); `floating_placement` 15 (DC-48,
+  DC-49 and the minted desktops port 9; the drop and seam ones and
+  `a_placement_the_app_answers_differently_is_not_reissued` port 8);
+  `drag_swap` 2 and 28 top-level drag, drop and resize tests, among them
+  DC-43's and the two DC-44 ones (port 8).
+- `config-compat --check` offline: **4 regressions**, all
+  `settings.layout.move_across_displays`'s default (port 5's `9ffd37b5`,
+  which wrote `LayoutSettings::default()` out with it on); this port changed
+  no config. 675 to review, as before.
+- `trace-golden --check`: at `c9db2791` nine traces already diverge at the
+  prelude (0 ms, line 3, or the first lines), so DR-10's two
+  (`bsp-open-close`, `tile-untile`) and `native-fullscreen` (1400 ms, as
+  before) cannot show a change. WL-03's three moved back: `user_altdrag2`
+  diverges at the baseline's own 9628 ms (2381 ms before),
+  `seam_drops_after_fix` past the baseline's point (13317 ms against 9909;
+  5885 before), `seam_drops_tiled_premiere` at 9993 ms (10085 in the
+  baseline; 5868 before).
+
+### What ports 8 and 9 need to know
+
+- **Port 8:** the drop overlay's sender is wired (`Overlays::drop_overlay`,
+  `CommunicationManager::drop_overlay_tx`) and gets `ConfigUpdated`; nothing
+  else sends to it. Call `forget_observed_min_size` at drag start as port 5
+  said; refusals are not judged while `is_in_drag()`. `focus_warps` holds no
+  warp during a drag (`follows_no_focus_now`). `reactor_with_two_tiled_windows`
+  is ungated for the drop tests.
+- **Port 9:** `remap_is_own_destroy` is in the remap loop; a record that
+  sends windows with the scripting addition should call
+  `note_window_sent_to_space` and may fill `focus_warps.sent_to_space`.
+  `follow_space_switch` is skipped for a snapshot that ends a recovery; the
+  record's settles should keep it that way. DC-42's window reads
+  `display_churn::since_display_change`, which only the window server's
+  clock feeds until port 9 calls `note_began`/`note_ended`. LE-08 resends
+  any write after a second, so the record's aftercare need not.

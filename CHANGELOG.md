@@ -79,6 +79,10 @@ From this fork:
 - **Settings can bind a key to dumping the flight recorder.** The shortcut
   editor offers "Dump flight recorder to file", the same dump as `rift
   execute trace dump <path>`.
+- **Settings can bind keys to the desktop commands and the fork's layout
+  commands**: switching to a desktop by number, moving a window to one,
+  creating and destroying desktops, rotate, mirror, toggling a workspace's
+  layout and destroying a workspace.
 - **Settings can bind a key to recording a trace.** The shortcut editor offers
   "Record a trace to file", the same as `rift execute trace start <path>`;
   the same binding without a path stops it, as `trace stop` does.
@@ -164,6 +168,11 @@ From this fork:
   empty tile was left beside the others. It is now set aside the way a
   minimized window is: still no empty tile, and when the app shows the window
   again it is back in the same slot rather than wherever new windows go.
+- **A window its app hides and shows again comes back to its own slot.**
+  AppKit apps that hide a window rather than close it (`orderOut:`) report it
+  destroyed when it goes, which rift read as a close: the window came back
+  as a new one, floated by a catch-all rule. It is now set aside, like a
+  minimized window, until it is shown again or really closed.
 - **`next_window` and `prev_window` also step through a stack in bsp**,
   which can now hold one: `join_window` gathers windows into a single tile
   there, as it does in the other tree layouts. Outside a stack the keys still
@@ -188,6 +197,12 @@ From this fork:
   in the log, until rift was restarted. Rift now takes on any app it has no
   record of as soon as that app comes to the front, or when a command finds
   it there.
+- **A command aimed at something that is not there says so.** `workspace
+  switch 999`, `display focus --index 99` and `space switch-to 99` reported
+  success and did nothing; they now exit 1 and name what they could not
+  find.
+- **`save-and-exit` answers before rift exits.** Its client used to wait for
+  a reply that never came, until it gave up.
 - **Release binaries keep their symbols**, as this changelog has said since
   0.5.3-plus.1. The release profile stripped them all along, a setting
   inherited from upstream, so a crash report from a Homebrew install could
@@ -216,16 +231,9 @@ when its part lands.
 
 - **Display restoration.** A display that returns from an unplug or sleep
   does not get its desktops and windows back yet.
-- **Desktop commands through the scripting addition**: switching to a desktop
-  by number, moving a window to one, creating and destroying desktops, and
-  putting back a departed display's layout. They log that they are not
-  ported, and the CLI still reports success, as it does for any command that
-  did nothing.
-- **The `[settings.mouse]` modifier drags, the drop overlay and the tile
-  halo**, including the halo's flash on open under Added.
-- **This fork's focus and admission fixes** from its 0.5.10 releases,
-  mouse-follows-focus among them, and taking on an app that restarted itself
-  (under Fixed).
+- **`space restore-departure`**, putting back a departed display's layout,
+  which needs the display record. It answers that it is not ported yet.
+- **The `[settings.mouse]` modifier drags and the drop overlay.**
 - **Saving from the Settings window** (see Added).
 
 ### Declined from upstream
