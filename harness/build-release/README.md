@@ -66,7 +66,8 @@ workflows,versioning` narrows a run; `--against <name>` picks a baseline;
 `--out <dir>` writes the run's own recording next to it for a manual diff.
 
 `--worktree` adds a detached worktree of HEAD at
-`$TMPDIR/rift-build-release-worktree`, builds it in
+`$TMPDIR/rift-build-release-worktree-<8 hex>`, one path per checkout so that
+runs from several worktrees at once leave each other alone, builds it in
 `target/harness-build-release/worktree`, and removes it afterwards. Use it
 whenever someone else is editing the checkout: it measures HEAD and nothing
 else.
@@ -151,7 +152,7 @@ APPLE_SIGNING_IDENTITY secret") rather than falling back; `bogus` stops at
   `target/release` has 473 symbols and none of rift's own; release-fast has
   about 37,000. Upstream's `261a980 feat: unstripped release profile` added a
   separate `[profile.profiling]` and left `release` alone. Recorded as
-  standing.
+  standing, and fixed in the v0.8.6 sync's port 10 (`strip = false`).
 - **tag.yml is live.** It came with the v0.5.10 sync and was never declined;
   only docs.yml was. It runs on every push to main that changes Cargo.toml.
   For each release from 0.5.10-plus.2 to plus.9 it said "already exists at
@@ -159,7 +160,8 @@ APPLE_SIGNING_IDENTITY secret") rather than falling back; `bogus` stops at
   same push. A version bump pushed without its tag, as the sync's own was, is
   the case where it creates and pushes `v<version>` itself: that is what made
   the unasked-for `v0.5.10-plus.1`. Upstream v0.8.6 has the same file, byte for
-  byte, so a merge leaves it in place. Recorded as a standing hazard.
+  byte, so a merge leaves it in place. Recorded as a standing hazard, and
+  deleted in the v0.8.6 merge.
 - **build.rs bakes its checkout path in.** `build_osax` finds `src/osax`
   with `env!("CARGO_MANIFEST_DIR")`, fixed when the build script is compiled.
   Cargo hashes a workspace by relative paths, so a copy of the tree built into
@@ -211,8 +213,9 @@ APPLE_SIGNING_IDENTITY secret") rather than falling back; `bogus` stops at
 - **The certificate's last 30 days** are a review item, and the only clock the
   harness reads. The free Apple Development certificate is valid until
   2027-11-02.
-- **x86_64 not installed for a toolchain** (1.100.0 has only aarch64 today):
-  reported for review as not checked, with the `rustup target add` to run.
+- **x86_64 not installed for a toolchain** (1.100.0 had only aarch64 at
+  first): reported for review as not checked, with the `rustup target add` to
+  run.
 - **Documents still being written.** Only tracked files are link-checked, so
   someone's draft in `docs/` is not this tree's broken link.
 - **The selftest's upstream case** needs upstream v0.8.6's blobs locally (the
@@ -235,8 +238,8 @@ fmt --all` in the justfile, `--skip-children` and the upstream subtraction
 dropped from the CI gate, a README past 8 KiB or
 without its install line, broken file and heading links, LICENSE-yabai
 dropped, upstream's bundle identifier, an ad-hoc justfile identity, an
-unexpanded `@VERSION@`; then upstream v0.8.6's workflows and Info.plist taken
-wholesale. On recorded baselines: a dropped framework, doubled size, a
+`@VERSION@` placeholder embedded unexpanded; then upstream v0.8.6's workflows
+and Info.plist taken wholesale. On recorded baselines: a dropped framework, doubled size, a
 removed and a changed command, a rift-cli-only command, a version without the
 suffix or disagreeing with git, a placeholder in the embedded plist, new
 warnings, a failed build, a reused foreign build script (not measured, not a
@@ -253,8 +256,11 @@ signature mode that no longer comes from `MACOS_SIGNING`, no hardened runtime,
 `--identifier git.acsandmann.rift`, an archive of `Rift.app` the formula does
 not expect, an asset name tap.yml would 404 on, writes to
 `acsandmann/homebrew-tap` and dispatches to `acsandmann/rift-docs`, `cargo
-+nightly fmt --all`, the bundle identifier `git.acsandmann.rift`, and an
-`@VERSION@` placeholder the fork's `rift.rs` would embed unexpanded.
++nightly fmt --all`, and the bundle identifier `git.acsandmann.rift`. Its
+`@VERSION@` placeholders were on that list until the merge took upstream's
+version stamp (`92e086d3`): `rift.rs` now embeds the copy `build.rs` expands,
+so a placeholder no longer reaches the binary, and the placeholder case above
+proves the rule from the other side.
 
 ## What it does not do
 

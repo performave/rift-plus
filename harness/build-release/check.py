@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import copy
 import difflib
+import glob
 import hashlib
 import json
 import os
@@ -3187,12 +3188,15 @@ def header(ctx, cur, base_meta=None, base_folder=None):
                   f"{FORMAT}; differences in shape are the harness's")
 
 
-WORKTREE = os.path.join(tempfile.gettempdir(), "rift-build-release-worktree")
+# One per checkout. A sync has several worktrees of this repository running
+# the harness at once, and with one shared path each run's first step removed
+# whatever worktree another run was still measuring.
+WORKTREE = os.path.join(tempfile.gettempdir(), f"rift-build-release-worktree-{sha256(REPO)[:8]}")
 
 
 def add_worktree():
-    # Always at the same path, so cargo's fingerprints for the workspace
-    # crates stay comparable from one run to the next.
+    # Always at the same path for a checkout, so cargo's fingerprints for the
+    # workspace crates stay comparable from one run to the next.
     run(["git", "-C", REPO, "worktree", "remove", "--force", WORKTREE], env=git_env())
     shutil.rmtree(WORKTREE, ignore_errors=True)
     rc, out, err = run(["git", "-C", REPO, "worktree", "add", "--force", "--detach", WORKTREE, "HEAD"],
@@ -3476,11 +3480,25 @@ STATIC_CASES = [
     ("the justfile signs ad-hoc",
      lambda r: _sub(r, "justfile", r'(identity := env\("RIFT_CODESIGN_IDENTITY", )"[^"]*"', r'\1"-"'),
      [("regression", "signing.identity-adhoc")]),
-    ("assets/Info.plist gains a placeholder rift.rs embeds unexpanded",
-     lambda r: _edit(r, "assets/Info.plist", "<key>CFBundleName</key>",
-                     "<key>CFBundleVersion</key>\n\t<string>@VERSION@</string>\n\t<key>CFBundleName</key>"),
+    ("rift.rs embeds an Info.plist placeholder unexpanded",
+     lambda r: _embed_plist_unexpanded(r),
      [("regression", "signing.info-plist-placeholder")]),
 ]
+
+
+def _embed_plist_unexpanded(root):
+    """The hazard the placeholder rule guards, made whichever way the tree
+    stands. Since the v0.8.6 merge, assets/Info.plist carries `@VERSION@` and
+    rift.rs embeds the copy build.rs expands into OUT_DIR, so the way back to
+    the hazard is rift.rs embedding the asset itself; before it, the plist had
+    no placeholder to leak."""
+    rift_rs = "src/bin/rift.rs"
+    expanded = 'concat!(env!("OUT_DIR"), "/Info.plist")'
+    if expanded in (read(os.path.join(root, rift_rs)) or ""):
+        _edit(root, rift_rs, expanded, 'concat!(env!("CARGO_MANIFEST_DIR"), "/assets/Info.plist")')
+    if "@VERSION@" not in (read(os.path.join(root, "assets", "Info.plist")) or ""):
+        _edit(root, "assets/Info.plist", "<key>CFBundleName</key>",
+              "<key>CFBundleVersion</key>\n\t<string>@VERSION@</string>\n\t<key>CFBundleName</key>")
 
 
 def _upstream_overlay(root):
@@ -3498,11 +3516,15 @@ def _upstream_overlay(root):
     _write(root, "assets/Info.plist", text)
 
 
+# Upstream's Info.plist placeholders are not among these since the v0.8.6
+# merge took 92e086d3's version stamp: rift.rs embeds the plist build.rs
+# expands, upstream's or this fork's, so a placeholder no longer reaches the
+# binary. The case above still proves the rule fires when one would.
 UPSTREAM_EXPECTED = [("review", "workflows.new-workflow"), ("regression", "workflows.hazard"),
                      ("regression", "workflows.signing-mode-source"), ("regression", "workflows.hardened-runtime"),
                      ("regression", "workflows.identifier-override"), ("regression", "workflows.asset-name"),
                      ("regression", "hygiene.fmt"), ("regression", "signing.bundle-identifier-changed"),
-                     ("regression", "signing.info-plist-placeholder"), ("error", "workflows.signing-emulation")]
+                     ("error", "workflows.signing-emulation")]
 
 
 def baseline_cases(base):
@@ -3598,12 +3620,12 @@ def binary_cases(tmp):
     of build.rs's payload signed or thinned the wrong way."""
     out = []
     rift = os.path.join(REPO, "target", "release-fast", "rift")
+    # build/<package>-<hash>/out until cargo 1.100, build/<package>/<hash>/out
+    # from it on.
+    build = os.path.join(REPO, "target", "release-fast", "build")
     payloads = sorted(
-        (os.path.getmtime(p), p) for p in
-        (os.path.join(REPO, "target", "release-fast", "build", d, "out", "payload")
-         for d in (os.listdir(os.path.join(REPO, "target", "release-fast", "build"))
-                   if os.path.isdir(os.path.join(REPO, "target", "release-fast", "build")) else []))
-        if os.path.exists(p))
+        (os.path.getmtime(p), p) for pattern in ("*", os.path.join("*", "*"))
+        for p in glob.glob(os.path.join(build, pattern, "out", "payload")))
     ctx = Ctx(static=False, quiet=True)
     try:
         if os.path.exists(rift):
