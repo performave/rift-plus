@@ -7,7 +7,6 @@ use std::collections::BTreeSet;
 use test_log::test;
 
 use super::*;
-use crate::common::config::LayoutMode;
 
 const SCREEN: CGRect = CGRect {
     origin: CGPoint { x: 0., y: 0. },
