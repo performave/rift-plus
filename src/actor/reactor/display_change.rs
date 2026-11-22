@@ -476,38 +476,34 @@ impl Reactor {
         if !self.display_archive_enabled() {
             return false;
         }
-        let within = |frame: CGRect, point: CGPoint| {
-            point.x >= frame.origin.x
-                && point.x <= frame.max().x
-                && point.y >= frame.origin.y
-                && point.y <= frame.max().y
-        };
-        let mid = new.mid();
-        let relocated = if old.size.same_as(new.size) {
-            space
+        if !old.size.same_as(new.size) {
+            // The geometry is the drag path's (`relocated_not_resized`), which
+            // names the act.
+            if !self.relocated_not_resized(wid, old, new) {
+                return false;
+            }
+        } else {
+            let within = |frame: CGRect, point: CGPoint| {
+                point.x >= frame.origin.x
+                    && point.x <= frame.max().x
+                    && point.y >= frame.origin.y
+                    && point.y <= frame.max().y
+            };
+            let carried_off = space
                 .and_then(|space| {
                     self.space_state.screens.iter().find(|screen| screen.space == Some(space))
                 })
-                .is_some_and(|screen| within(screen.frame, old.mid()) && !within(screen.frame, mid))
-        } else {
-            let moved_whole = |a0: f64, a1: f64, b0: f64, b1: f64| {
-                (b0 - a0).abs() > 0.5
-                    && (b1 - a1).abs() > 0.5
-                    && ((b0 + b1) / 2.0 - (a0 + a1) / 2.0).abs() > 8.0
-            };
-            let off_screen = !self.space_state.screens.is_empty()
-                && !self.space_state.screens.iter().any(|screen| within(screen.frame, mid));
-            moved_whole(old.origin.x, old.max().x, new.origin.x, new.max().x)
-                || moved_whole(old.origin.y, old.max().y, new.origin.y, new.max().y)
-                || off_screen
-        };
-        if !relocated {
-            return false;
+                .is_some_and(|screen| {
+                    within(screen.frame, old.mid()) && !within(screen.frame, new.mid())
+                });
+            if !carried_off {
+                return false;
+            }
+            crate::sys::trace::act(
+                "resize_ignored_relocation",
+                &(wid.idx.get(), new.origin.x, new.origin.y),
+            );
         }
-        crate::sys::trace::act(
-            "resize_ignored_relocation",
-            &(wid.idx.get(), new.origin.x, new.origin.y),
-        );
         self.schedule_rearrange(REARRANGE_AFTER_DESKTOP_MOVED);
         true
     }

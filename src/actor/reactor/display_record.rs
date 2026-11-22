@@ -2135,6 +2135,7 @@ impl Reactor {
         let mut moved = 0usize;
         let mut refused = 0usize;
         let mut sent: Vec<(WindowId, WindowServerId)> = Vec::new();
+        let mut unassigned: Vec<(WindowId, SpaceId)> = Vec::new();
         for wid in record.windows.keys().chain(record.placed.keys()) {
             let Some(desired) = record.desired(*wid) else {
                 continue;
@@ -2153,22 +2154,10 @@ impl Reactor {
                 if assigned.is_none() {
                     // Rift had it on the fresh desktop already and the
                     // remap above dropped that; nothing will report it
-                    // again, so it is assigned here, for the restore to
+                    // again, so it is assigned below, for the restore to
                     // match. One still assigned elsewhere is left to the
                     // report of its move, which takes it out of that tree.
-                    let workspaces = self.layout_manager.layout_engine.workspaces_mut();
-                    let assigned_now =
-                        workspaces.active_workspace(desired).is_some_and(|workspace| {
-                            workspaces.assign_window_to_workspace(
-                                &mut self.state.windows,
-                                desired,
-                                *wid,
-                                workspace,
-                            )
-                        });
-                    if !assigned_now {
-                        waiting.insert(*wid, desired);
-                    }
+                    unassigned.push((*wid, desired));
                 } else if assigned != Some(desired) {
                     waiting.insert(*wid, desired);
                 }
@@ -2223,6 +2212,33 @@ impl Reactor {
             .filter(|(_, lost)| subst.contains_key(lost))
             .map(|(made, _)| *made)
             .collect();
+        let kept_made: Vec<u64> = record
+            .stopgaps
+            .iter()
+            .filter(|(made, _)| !retire.contains(made))
+            .map(|(made, _)| made.get())
+            .collect();
+        // The windows the window server already has home, which rift had
+        // lost track of. A window the user is dragging, or has just
+        // dropped, is the drag's to place, as in
+        // `reassign_window_to_authoritative_space`; it is waited for.
+        for (wid, desired) in unassigned {
+            let held = self.hold_if_dragged_across_spaces(wid, desired)
+                || self.drop_pin_holds(wid, desired);
+            let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+            let assigned_now = !held
+                && workspaces.active_workspace(desired).is_some_and(|workspace| {
+                    workspaces.assign_window_to_workspace(
+                        &mut self.state.windows,
+                        desired,
+                        wid,
+                        workspace,
+                    )
+                });
+            if !assigned_now {
+                waiting.insert(wid, desired);
+            }
+        }
         if refused > 0 {
             warn!(
                 refused,
@@ -2237,7 +2253,7 @@ impl Reactor {
             windows_waited_for = waiting.len(),
             restores = restores.len(),
             rearranged_while_away = ?touched,
-            kept_made = ?record.stopgaps.iter().filter(|(made, _)| !retire.contains(made)).map(|(made, _)| made.get()).collect::<Vec<_>>(),
+            ?kept_made,
             "Displays back; put everything where the record has it"
         );
         crate::sys::trace::act(
