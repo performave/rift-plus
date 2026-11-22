@@ -75,6 +75,14 @@ impl Reactor {
         self.state.windows.replace_window_identity(old, incoming);
         self.replace_window_identity(old, incoming, Some(old_wsid));
         debug!(?old, ?incoming, "Replaced native tab in existing layout slot");
+        // The fork's act for a tab switch, in its shape: the tab left, the one
+        // brought forward, how the slot was handed over, and whether the old
+        // tab floated (TR-04). Upstream's hand-off always swaps in.
+        let floating = self.layout_manager.layout_engine.is_window_floating(incoming);
+        crate::sys::trace::act(
+            "native_tab",
+            &(old.idx.get(), incoming.idx.get(), "swapped in", floating),
+        );
     }
 
     /// Keep the old slot until the coalesced AX inventory can identify the new
@@ -114,6 +122,10 @@ impl Reactor {
         }
         self.request_window_inventory(old.pid);
         debug!(?old, ?native, "Retaining native tab slot until AX inventory");
+        crate::sys::trace::act(
+            "native_tab",
+            &(old.idx.get(), native.idx.get(), "held for discovery"),
+        );
         true
     }
 }

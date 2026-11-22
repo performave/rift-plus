@@ -1724,6 +1724,7 @@ impl State {
                 ));
             }
             Request::Raise(wids, token, sequence_id, quiet) => {
+                crate::sys::trace::act("raise", &wids);
                 self.raises_tx.send(RaiseRequest(wids, token, sequence_id, quiet));
             }
         }
@@ -1838,6 +1839,7 @@ impl State {
                 if let Some(window) = self.windows.get_mut(&wid) {
                     window.frame_source = FrameSource::Ordinary;
                 }
+                let ax_read_started = Instant::now();
                 let frame = match elem.frame() {
                     Ok(frame) => frame,
                     // During display teardown, macOS can send AXWindowMoved after
@@ -1862,6 +1864,23 @@ impl State {
                 };
                 if let Some(window) = self.windows.get_mut(&wid) {
                     window.last_known_frame = frame;
+                }
+                // A frame report with the button down is a drag the user may
+                // be making: the flight recorder keeps which notification it
+                // was and how long Accessibility took to answer (TR-02). The
+                // fork also read some frames from the window server ("server");
+                // this actor reads them all from Accessibility.
+                if crate::sys::trace::is_recording() && mouse_state == Some(event::MouseState::Down)
+                {
+                    crate::sys::trace::act(
+                        "ax_notif",
+                        &(
+                            wid.idx.get(),
+                            notif.name(),
+                            "ax",
+                            ax_read_started.elapsed().as_micros() as u64,
+                        ),
+                    );
                 }
                 self.send_event(Event::WindowFrameChanged(
                     wid,

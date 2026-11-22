@@ -519,6 +519,7 @@ impl Input {
                     Request::Warp(point) => point,
                     _ => unreachable!(),
                 };
+                crate::sys::trace::act("warp", &(point.x, point.y));
                 if let Err(e) = event::warp_mouse(point) {
                     warn!("Failed to warp mouse: {e:?}");
                 }
@@ -1363,6 +1364,7 @@ unsafe extern "C-unwind" fn input_callback(
     };
 
     let was_holding = this.gesture_filter.borrow().hold_deadline().is_some();
+    let tap_entered = std::time::Instant::now();
     let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
         if let Some(point) = mouse_point {
             this.on_mouse_moved(event, point)
@@ -1370,6 +1372,18 @@ unsafe extern "C-unwind" fn input_callback(
             this.on_event(event_type, event, Some(proxy))
         }
     }));
+
+    // The tap sits in the input latency path of every application. Keep a
+    // record of anything it did that an app could feel: an event it consumed,
+    // or a callback slow enough to delay delivery (TR-02). The harnesses read
+    // `tap` as `[CGEventType's Debug, consumed, microseconds]`.
+    if crate::sys::trace::is_recording() {
+        let us = tap_entered.elapsed().as_micros() as u64;
+        let consumed = matches!(result, Ok(false));
+        if consumed || us > 1_000 {
+            crate::sys::trace::act("tap", &(format!("{event_type:?}"), consumed, us));
+        }
+    }
 
     if !was_holding && this.gesture_filter.borrow().hold_deadline().is_some() {
         let _ = ctx.recovery_tx.send(Recovery::NativeGestureHeld);

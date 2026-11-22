@@ -1195,6 +1195,14 @@ impl SpacesActor {
         let membership_complete = forwarded.membership_complete;
         self.wm_tx.send(wm_controller::WmEvent::SpaceStateUpdated(forwarded, converter));
         if self.state.display_churn_active {
+            // The end of the display change, as the fork's `[expected epoch,
+            // epoch, active]`: upstream ends a change in this one place, so
+            // the epochs always agree and it is always the change in force
+            // (TR-04).
+            crate::sys::trace::act(
+                "display_churn_end",
+                &(self.state.revision, self.state.revision, true),
+            );
             tracing::info!(revision = self.state.revision,
                 elapsed_ms = self.state.churn_started.take().map(|at| at.elapsed().as_millis()),
                 flags = ?self.state.display_churn_flags,
@@ -1251,6 +1259,9 @@ impl SpacesActor {
     }
 
     fn handle_display_reconfig_event(&mut self, _display_id: u32, flags: DisplayReconfigFlags) {
+        // The start of a display change as the harnesses find it in the
+        // flight recorder: `[display id, flag bits]` (TR-04).
+        crate::sys::trace::act("display_reconfig", &(_display_id, flags.bits()));
         if !Self::should_begin_display_churn(flags) {
             return;
         }

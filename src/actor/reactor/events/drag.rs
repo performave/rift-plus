@@ -58,6 +58,27 @@ impl Reactor {
         let Some(commit) = self.drag_manager.actor.finish(button) else {
             return;
         };
+        if kind == Some(crate::actor::drag::DragKind::ModifierMove) {
+            // One line per release of a modifier drag, in the fork's shape:
+            // where the gesture began, what it last aimed at and where the
+            // window was left, so a drag that ends somewhere other than where
+            // it was aimed can be read from any dump (TR-04). Upstream's
+            // modifier drags only move; the resize ones come back with sync
+            // port 8, and with them the edges.
+            let source = &commit.source;
+            let left_at = self.state.windows.window(source.window).map(|w| w.frame_monotonic);
+            crate::sys::trace::act(
+                "modifier_drag_end",
+                &serde_json::json!({
+                    "wid": source.window.idx.get(),
+                    "action": "Move",
+                    "edges": [null, null],
+                    "from": [source.origin_frame.origin.x, source.origin_frame.size.width],
+                    "aimed": [source.last_frame.origin.x, source.last_frame.size.width],
+                    "left_at": left_at.map(|f| [f.origin.x, f.size.width]),
+                }),
+            );
+        }
         self.drag_manager.release_preview();
         if self.refreshes_blocked() {
             return;
