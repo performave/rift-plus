@@ -509,4 +509,4 @@ probe display sat left of the main one throughout (see above); record them
 with `--baseline --only 'matrix-scrolling-*'` on a guest with nothing there,
 on the same build, before the merged build is checked.
 
-Checked against itself on the same build (six chunks): one regression and 24 changes to review, all of them the noise described under Findings (the clamp frames, and focus and selection in cells that do not touch them), which the comparison has since stopped comparing; a second self-check was queued with that comparison.
+Checked against itself on the same build (six chunks): one regression and 24 changes to review, all of them the noise described under Findings (the clamp frames, and focus and selection in cells that do not touch them), which the comparison has since stopped comparing. The second self-check, with that comparison, over seven chunks (bsp at both sizes, traditional at the small one, the four scenarios): 0 regressions, 0 changes to review.
