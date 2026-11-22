@@ -1,0 +1,3 @@
+# Fetched check and dev runs, for reading on the host; not a baseline.
+.runs/
+__pycache__/

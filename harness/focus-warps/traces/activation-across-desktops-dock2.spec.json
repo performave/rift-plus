@@ -1,0 +1,200 @@
+{
+ "harness": "focus-warps",
+ "scenario": "activation-across-desktops",
+ "step": "dock2",
+ "trace": "activation-across-desktops-dock2.trace",
+ "catalogue": [
+  "FO-01",
+  "FO-11",
+  "FO-10",
+  "FO-09"
+ ],
+ "rift_version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "recorded_at": "2026-11-22T11:28:16-0500",
+ "displays": [
+  {
+   "role": "builtin",
+   "name": "Apple Virtual",
+   "bounds": [
+    0,
+    0,
+    2147,
+    1168
+   ],
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "desktops": 16
+  },
+  {
+   "role": "probe",
+   "name": "rift-vm-probe",
+   "bounds": [
+    -1920,
+    0,
+    1920,
+    1080
+   ],
+   "frame": [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   "desktops": 1
+  }
+ ],
+ "flow": "S1 alone on B2, B1 shown with doc1 in front. Safari activated by its Dock tile (pointer on the Dock, outside the built-in), by `open -a` (pointer on the probe), and launched from its Dock tile after a quit, so that its window is one rift has not admitted when macOS switches the built-in to it. The race of FO-01; each trial is recorded as a trace.",
+ "desktops": {
+  "B1": 681,
+  "B2": 8,
+  "P1": 682
+ },
+ "windows": {
+  "doc1": {
+   "pid": 81504,
+   "idx": 14547,
+   "wsid": 14547,
+   "app": "TextEdit",
+   "title": "fw-1.txt"
+  },
+  "doc3": {
+   "pid": 81504,
+   "idx": 14548,
+   "wsid": 14548,
+   "app": "TextEdit",
+   "title": "fw-3.txt"
+  },
+  "doc2": {
+   "pid": 81504,
+   "idx": 14549,
+   "wsid": 14549,
+   "app": "TextEdit",
+   "title": "fw-2.txt"
+  },
+  "S1": {
+   "pid": 83722,
+   "idx": 14691,
+   "wsid": 14691,
+   "app": "Safari",
+   "title": "Start Page"
+  }
+ },
+ "outcome": {
+  "front": "Safari",
+  "rift_focus": "S1",
+  "ax_focus": "S1",
+  "agrees": true,
+  "ax_element": "S1/AXTextField",
+  "pointer": "centre:S1",
+  "focused_visible": true,
+  "pointer_on": "builtin",
+  "at_display_centre": "builtin",
+  "shown": "builtin=B2,probe=P1",
+  "cursor_visible": 1,
+  "warps": [
+   "centre:S1"
+  ],
+  "raises": [],
+  "decisions": []
+ },
+ "expected_acts": [
+  {
+   "kind": "warp",
+   "near": [
+    1073.5,
+    599.5
+   ],
+   "tolerance_px": 4,
+   "must": true,
+   "window": {
+    "pid": 83722,
+    "idx": 14691
+   },
+   "why": "FO-10/FO-11: the pointer goes to S1, the window the app has key"
+  },
+  {
+   "kind": "focus",
+   "window": {
+    "pid": 83722,
+    "idx": 14691
+   },
+   "must": true,
+   "why": "FO-16: rift's focused window is S1, the app's own key window"
+  },
+  {
+   "kind": "raise",
+   "window": {
+    "pid": 81504,
+    "idx": 14547
+   },
+   "must": false,
+   "why": "FO-01: doc1, B1's window, is not raised over the app just activated"
+  },
+  {
+   "kind": "raise",
+   "window": {
+    "pid": 81504,
+    "idx": 14549
+   },
+   "must": false,
+   "why": "FO-01: doc2, B1's window, is not raised over the app just activated"
+  }
+ ],
+ "recorded_acts": [
+  [
+   0.153,
+   "warp",
+   [
+    1073.5,
+    599.5
+   ]
+  ]
+ ],
+ "recorded_events": [
+  [
+   -0.227,
+   "SpaceStateChanged"
+  ],
+  [
+   -0.227,
+   "ApplicationGloballyActivated"
+  ],
+  [
+   -0.227,
+   "WindowServerFocusChanged"
+  ],
+  [
+   0.142,
+   "MouseUp"
+  ],
+  [
+   0.152,
+   "ApplicationGloballyActivated"
+  ],
+  [
+   0.153,
+   "ApplicationGloballyDeactivated"
+  ],
+  [
+   0.185,
+   "ApplicationActivated"
+  ],
+  [
+   0.219,
+   "WindowServerFocusChanged"
+  ],
+  [
+   0.219,
+   "SpaceStateChanged"
+  ],
+  [
+   1.294,
+   "Command"
+  ]
+ ],
+ "note": "Act lines are replay-inert; these are for a golden trajectory to assert on, up to the trace's divergence point."
+}
