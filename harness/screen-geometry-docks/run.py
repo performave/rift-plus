@@ -2448,7 +2448,26 @@ def place_tiles(r: Run) -> None:
               f"{[(w.get('app_name'), w.get('window_server_id')) for w in foreign]}", flush=True)
 
 
+def refuse_outside_the_guest():
+    """A live run restarts rift, loads the scripting addition with sudo and
+    rewrites the Dock's settings. Started on the host by mistake -- a driver
+    called this file directly instead of through scripts/vm-exec -- it got as
+    far as `sudo -n ... sa load`; only a missing password stopped it. So it
+    checks for the hypervisor and the guest's user first, as standby-lock
+    does, and refuses anywhere else."""
+    import getpass
+    vmm = subprocess.run(["/usr/sbin/sysctl", "-n", "kern.hv_vmm_present"],
+                         capture_output=True, text=True).stdout.strip()
+    user = getpass.getuser()
+    want = os.environ.get("RIFT_VM_USER", "vm")
+    if vmm != "1" or user != want:
+        sys.exit(f"screen-geometry-docks: refusing a live run here (hv_vmm_present={vmm!r}, "
+                 f"user={user!r}); it belongs in the VM: scripts/vm-exec --push "
+                 f"harness/screen-geometry-docks harness/screen-geometry-docks/run.py --check")
+
+
 def live(args) -> int:
+    refuse_outside_the_guest()
     version = rift_version()
     print(version, flush=True)
     print(f"  rift-cli: {run([CLI, '--version'])[1]}", flush=True)
@@ -2673,6 +2692,7 @@ def main(argv) -> int:
     if args.pull:
         return pull()
     if args.restore:
+        refuse_outside_the_guest()
         r = Run()
         state = {}
         if os.path.exists(STATE):
