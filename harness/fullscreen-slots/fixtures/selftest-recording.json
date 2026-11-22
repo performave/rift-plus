@@ -1,0 +1,561 @@
+{
+ "action": "min-tiled",
+ "after": {
+  "area": [
+   5,
+   36,
+   2137,
+   1127
+  ],
+  "cg": 2,
+  "displays": 2,
+  "flags": {},
+  "floating": [
+   "F"
+  ],
+  "home_display_space": 4,
+  "home_shown": true,
+  "label": "after",
+  "live": {
+   "F": [
+    700,
+    300,
+    673,
+    439
+   ],
+   "S1": [
+    5,
+    36,
+    1173,
+    1127
+   ],
+   "S2": [
+    1183,
+    36,
+    959,
+    561
+   ],
+   "T1": [
+    1183,
+    602,
+    477,
+    561
+   ],
+   "T2": [
+    1665,
+    602,
+    477,
+    561
+   ]
+  },
+  "mode": "bsp",
+  "readings": [],
+  "settled": true,
+  "slots": {
+   "S1": [
+    5,
+    36,
+    1173,
+    1127
+   ],
+   "S2": [
+    1183,
+    36,
+    959,
+    561
+   ],
+   "T1": [
+    1183,
+    602,
+    477,
+    561
+   ],
+   "T2": [
+    1665,
+    602,
+    477,
+    561
+   ]
+  },
+  "t": 1.0,
+  "tree": {
+   "c": [
+    "S1",
+    {
+     "c": [
+      "S2",
+      {
+       "c": [
+        "T1",
+        "T2"
+       ],
+       "k": "horizontal",
+       "s": [
+        0.5,
+        0.5
+       ]
+      }
+     ],
+     "k": "vertical",
+     "s": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "k": "horizontal",
+   "s": [
+    0.55,
+    0.45
+   ]
+  },
+  "windows": {
+   "F": {
+    "floating": true,
+    "focused": false,
+    "tiled": false
+   },
+   "S1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "S2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "T1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "T2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   }
+  }
+ },
+ "away": [
+  {
+   "area": [
+    5,
+    36,
+    2137,
+    1127
+   ],
+   "cg": 2,
+   "displays": 2,
+   "flags": {},
+   "floating": [
+    "F"
+   ],
+   "home_display_space": 4,
+   "home_shown": true,
+   "label": "away",
+   "live": {
+    "F": [
+     700,
+     300,
+     673,
+     439
+    ],
+    "S1": [
+     5,
+     36,
+     1173,
+     1127
+    ],
+    "S2": [
+     1183,
+     36,
+     959,
+     561
+    ],
+    "T1": null,
+    "T2": [
+     1183,
+     602,
+     959,
+     561
+    ]
+   },
+   "mode": "bsp",
+   "readings": [],
+   "settled": true,
+   "slots": {
+    "S1": [
+     5,
+     36,
+     1173,
+     1127
+    ],
+    "S2": [
+     1183,
+     36,
+     959,
+     561
+    ],
+    "T2": [
+     1183,
+     602,
+     959,
+     561
+    ]
+   },
+   "t": 1.0,
+   "tree": {
+    "c": [
+     "S1",
+     {
+      "c": [
+       "S2",
+       "T2"
+      ],
+      "k": "vertical",
+      "s": [
+       0.5,
+       0.5
+      ]
+     }
+    ],
+    "k": "horizontal",
+    "s": [
+     0.55,
+     0.45
+    ]
+   },
+   "windows": {
+    "F": {
+     "floating": true,
+     "focused": false,
+     "tiled": false
+    },
+    "S1": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "S2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    },
+    "T1": {
+     "floating": false,
+     "focused": false,
+     "tiled": false
+    },
+    "T2": {
+     "floating": false,
+     "focused": false,
+     "tiled": true
+    }
+   }
+  }
+ ],
+ "before": {
+  "area": [
+   5,
+   36,
+   2137,
+   1127
+  ],
+  "cg": 2,
+  "displays": 2,
+  "flags": {},
+  "floating": [
+   "F"
+  ],
+  "home_display_space": 4,
+  "home_shown": true,
+  "label": "before",
+  "live": {
+   "F": [
+    700,
+    300,
+    673,
+    439
+   ],
+   "S1": [
+    5,
+    36,
+    1173,
+    1127
+   ],
+   "S2": [
+    1183,
+    36,
+    959,
+    561
+   ],
+   "T1": [
+    1183,
+    602,
+    477,
+    561
+   ],
+   "T2": [
+    1665,
+    602,
+    477,
+    561
+   ]
+  },
+  "mode": "bsp",
+  "readings": [],
+  "settled": true,
+  "slots": {
+   "S1": [
+    5,
+    36,
+    1173,
+    1127
+   ],
+   "S2": [
+    1183,
+    36,
+    959,
+    561
+   ],
+   "T1": [
+    1183,
+    602,
+    477,
+    561
+   ],
+   "T2": [
+    1665,
+    602,
+    477,
+    561
+   ]
+  },
+  "t": 1.0,
+  "tree": {
+   "c": [
+    "S1",
+    {
+     "c": [
+      "S2",
+      {
+       "c": [
+        "T1",
+        "T2"
+       ],
+       "k": "horizontal",
+       "s": [
+        0.5,
+        0.5
+       ]
+      }
+     ],
+     "k": "vertical",
+     "s": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "k": "horizontal",
+   "s": [
+    0.55,
+    0.45
+   ]
+  },
+  "windows": {
+   "F": {
+    "floating": true,
+    "focused": false,
+    "tiled": false
+   },
+   "S1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "S2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "T1": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   },
+   "T2": {
+    "floating": false,
+    "focused": false,
+    "tiled": true
+   }
+  }
+ },
+ "between": "still",
+ "cast": [
+  "F",
+  "S1",
+  "S2",
+  "T1",
+  "T2"
+ ],
+ "catalogue": [
+  "FS-14"
+ ],
+ "facts": {
+  "after": "h[S1:.55 v[S2:.50 h[T1:.50 T2:.50]:.50]:.45]",
+  "after_leaves": [
+   "S1",
+   "S2",
+   "T1",
+   "T2"
+  ],
+  "away_display_space": [
+   "home"
+  ],
+  "away_trees": [
+   "h[S1:.55 v[S2:.50 T2:.50]:.45]"
+  ],
+  "before": "h[S1:.55 v[S2:.50 h[T1:.50 T2:.50]:.50]:.45]",
+  "before_leaves": [
+   "S1",
+   "S2",
+   "T1",
+   "T2"
+  ],
+  "exact_slot": true,
+  "floating_after": [
+   "F"
+  ],
+  "fullscreen_spaces_while_away": [
+   null
+  ],
+  "leaf_kept_while_away": {
+   "T1": false
+  },
+  "moved": [],
+  "order_same": true,
+  "other_acts": {},
+  "shape_same": true,
+  "shares_same": true,
+  "slot_acts": {
+   "T1": [
+    "recorded",
+    "restored"
+   ]
+  },
+  "targets_tiled_after": {
+   "T1": true
+  }
+ },
+ "invariants": [
+  {
+   "detail": [],
+   "id": "I1",
+   "ok": true,
+   "what": "every window is back on its desktop"
+  },
+  {
+   "detail": [],
+   "id": "I2",
+   "ok": true,
+   "what": "nothing left minimised, hidden or fullscreen"
+  },
+  {
+   "detail": [],
+   "id": "I3",
+   "ok": true,
+   "what": "the window server has every tiled window in its slot"
+  },
+  {
+   "detail": [],
+   "id": "I4",
+   "ok": true,
+   "what": "no empty slot on screen after the return"
+  },
+  {
+   "detail": [],
+   "id": "I4.away0",
+   "ok": true,
+   "what": "no empty slot on screen while away (away)"
+  },
+  {
+   "detail": [],
+   "id": "I5",
+   "ok": true,
+   "what": "rift lists every display, also while one shows a fullscreen space"
+  },
+  {
+   "detail": [],
+   "id": "I6",
+   "ok": true,
+   "what": "no fullscreen_slot outcome that drops, loses or keeps replaying a slot"
+  },
+  {
+   "detail": [],
+   "id": "I7",
+   "ok": true,
+   "what": "the float is still floating where it was"
+  },
+  {
+   "detail": [],
+   "id": "I8",
+   "ok": true,
+   "what": "no tiled windows overlap"
+  },
+  {
+   "detail": [],
+   "id": "I9",
+   "ok": true,
+   "what": "no overlap or empty slot lasting a second after the return"
+  },
+  {
+   "detail": [],
+   "id": "I10",
+   "ok": true,
+   "what": "no rift fullscreen mark left behind"
+  }
+ ],
+ "layout": "bsp",
+ "sampler": {
+  "episodes": [],
+  "mark": 1.0,
+  "samples": 12
+ },
+ "scenario": "bsp.min-tiled.still",
+ "schema": 1,
+ "setup": {
+  "built": true
+ },
+ "synthetic": "made by hand to exercise the verdict code before any real recording existed",
+ "targets": [
+  "T1"
+ ],
+ "trace": {
+  "acts": [
+   [
+    100,
+    "fullscreen_slot",
+    "T1",
+    "recorded"
+   ],
+   [
+    200,
+    "fullscreen_slot",
+    "T1",
+    "restored"
+   ]
+  ],
+  "events": [],
+  "marks_ms": {
+   "start": 50
+  }
+ },
+ "version": "synthetic",
+ "winfs_after": {
+  "F": false,
+  "T1": false,
+  "T2": false
+ }
+}

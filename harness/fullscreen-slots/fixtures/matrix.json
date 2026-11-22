@@ -1,0 +1,244 @@
+{
+  "comment": [
+    "What run.py drives, and what it expects to change when upstream's slot",
+    "preservation (0677b05) is ported. Labels, never ids: A1, A2 and the float F",
+    "are windows of one instance of the harness's own app (fsapp.m, run as",
+    "fsslots-a), B1 and B2 of another (fsslots-b), so Cmd+H can take two tiles",
+    "and a float while the other two stay. Every action is aimed at one window",
+    "by name; see fsapp.m for why the harness no longer uses TextEdit and Safari."
+  ],
+  "windows": {
+    "A1": {
+      "app": "fsslots-a",
+      "title": "fsslots A1"
+    },
+    "A2": {
+      "app": "fsslots-a",
+      "title": "fsslots A2"
+    },
+    "F": {
+      "app": "fsslots-a",
+      "title": "fsslots F",
+      "floating": true
+    },
+    "B1": {
+      "app": "fsslots-b",
+      "title": "fsslots B1"
+    },
+    "B2": {
+      "app": "fsslots-b",
+      "title": "fsslots B2"
+    }
+  },
+  "tile_order": [
+    "A1",
+    "A2",
+    "B1",
+    "B2"
+  ],
+  "layouts": {
+    "bsp": {
+      "mode": "bsp",
+      "restructure": [],
+      "skew": "A1",
+      "doc": "the bsp spiral the insertion order makes, A1's split moved off even"
+    },
+    "traditional": {
+      "mode": "traditional",
+      "restructure": [
+        [
+          "focus",
+          "A2"
+        ],
+        [
+          "exec",
+          "layout join-window right"
+        ],
+        [
+          "exec",
+          "layout toggle-orientation"
+        ]
+      ],
+      "skew": "A1",
+      "doc": "three columns, the middle one A2 over B1, A1's column widened"
+    },
+    "stack": {
+      "mode": "stack",
+      "restructure": [],
+      "skew": null,
+      "doc": "the stack layout system: every window in one stack, order is the slot"
+    }
+  },
+  "action_order": [
+    "rift-fs",
+    "rift-fs-gaps",
+    "min-float",
+    "min-tiled",
+    "hide",
+    "native-fs"
+  ],
+  "actions": {
+    "rift-fs": {
+      "targets": [
+        "B1"
+      ],
+      "catalogue": [
+        "FS-11"
+      ],
+      "doc": "rift's own `window toggle-fullscreen` on and off; the window never leaves its tree"
+    },
+    "rift-fs-gaps": {
+      "targets": [
+        "B1"
+      ],
+      "catalogue": [
+        "FS-11",
+        "FS-12"
+      ],
+      "doc": "`window toggle-fullscreen-within-gaps` on and off"
+    },
+    "min-float": {
+      "targets": [
+        "F"
+      ],
+      "catalogue": [
+        "FS-14"
+      ],
+      "doc": "Cmd+M's miniaturize on the float, back by deminiaturizing it"
+    },
+    "min-tiled": {
+      "targets": [
+        "B1"
+      ],
+      "catalogue": [
+        "FS-14",
+        "FS-01",
+        "FS-10"
+      ],
+      "doc": "Cmd+M's miniaturize on a tiled window, back by deminiaturizing it (as the Dock does)"
+    },
+    "hide": {
+      "targets": [
+        "A1",
+        "A2",
+        "F"
+      ],
+      "catalogue": [
+        "FS-14"
+      ],
+      "doc": "Cmd+H's hide on fsslots-a, which holds two of the four slots and the float; back by unhiding it"
+    },
+    "native-fs": {
+      "targets": [
+        "B1"
+      ],
+      "catalogue": [
+        "FS-01",
+        "FS-02",
+        "FS-03",
+        "FS-04",
+        "FS-10"
+      ],
+      "doc": "the green button's toggleFullScreen in and out, the space reading null while it is away"
+    }
+  },
+  "betweens": [
+    "still",
+    "switch",
+    "churn"
+  ],
+  "between_catalogue": {
+    "still": [],
+    "switch": [
+      "FS-05",
+      "SP-07"
+    ],
+    "churn": [
+      "FS-06",
+      "FS-07",
+      "FS-09"
+    ],
+    "command": [
+      "FS-08"
+    ]
+  },
+  "excluded": {
+    "native-fs.churn": "chaos:native-fullscreen-across-churn already drives macOS fullscreen across a probe unplug and replug; not duplicated",
+    "rift-fs.churn": "chaos:fullscreen-across-churn already drives rift's toggle-fullscreen across a probe unplug and replug; not duplicated"
+  },
+  "extra": {
+    "bsp.min-tiled.command": "FS-08: a layout command (`layout balance`) while the window is away",
+    "bsp.order-in.switch": "FS-05: a window (B2) moved to the other desktop and back keeps a stale slot; switching desktops must not swap tiles"
+  },
+  "monitor": {
+    "label": "mon-fsslots",
+    "width": 1920,
+    "height": 1080,
+    "serial": 106
+  },
+  "tolerance": {
+    "frame_px": 3,
+    "share": 0.02,
+    "persist_s": 1.0,
+    "hole_fraction": 0.01
+  },
+  "bad_outcomes": [
+    "landed elsewhere; dropped",
+    "nothing matched"
+  ],
+  "post_port": [
+    {
+      "scenario": "*",
+      "fact": "slot_acts",
+      "report": false,
+      "why": "fullscreen_slots.rs goes, and its fullscreen_slot acts with it; whatever the port logs instead is a new vocabulary to pin"
+    },
+    {
+      "scenario": "*.min-tiled.*",
+      "fact": "leaf_kept_while_away",
+      "report": true,
+      "why": "upstream keeps a minimised window's leaf, marked non-participating; it shows here if the port reports such leaves in query layout"
+    },
+    {
+      "scenario": "*.hide.*",
+      "fact": "leaf_kept_while_away",
+      "report": true,
+      "why": "upstream keeps a hidden app's leaves, marked non-participating"
+    },
+    {
+      "scenario": "*.native-fs.*",
+      "fact": "leaf_kept_while_away",
+      "report": true,
+      "why": "upstream keeps a fullscreen window's leaf, marked non-participating (readable here only after a switch back to the home desktop)"
+    },
+    {
+      "scenario": "*.min-tiled.*",
+      "fact": "away_trees",
+      "report": false,
+      "why": "the tree while away keeps the window's leaf"
+    },
+    {
+      "scenario": "*.hide.*",
+      "fact": "away_trees",
+      "report": false,
+      "why": "the tree while away keeps the hidden windows' leaves"
+    },
+    {
+      "scenario": "*.native-fs.*",
+      "fact": "away_trees",
+      "report": false,
+      "why": "the tree while away keeps the fullscreen window's leaf"
+    }
+  ],
+  "apps": {
+    "fsslots-a": [
+      "A1",
+      "A2",
+      "F"
+    ],
+    "fsslots-b": [
+      "B1",
+      "B2"
+    ]
+  }
+}

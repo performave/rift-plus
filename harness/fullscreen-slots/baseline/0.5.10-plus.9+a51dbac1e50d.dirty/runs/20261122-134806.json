@@ -1,0 +1,164 @@
+{
+ "argv": [
+  "--baseline",
+  "--layout",
+  "bsp",
+  "--budget",
+  "1500"
+ ],
+ "cleared_fullscreen": [],
+ "display_set": {
+  "count": 2,
+  "main": [
+   2147,
+   1168
+  ],
+  "others": [
+   [
+    1920,
+    1080
+   ]
+  ]
+ },
+ "displays": [
+  {
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "name": "Apple Virtual",
+   "space_ids": [
+    681,
+    8,
+    9,
+    10,
+    11,
+    56,
+    332,
+    497,
+    515,
+    533,
+    548,
+    590,
+    603,
+    615,
+    636,
+    4
+   ]
+  },
+  {
+   "frame": [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   "name": "rift-vm-probe",
+   "space_ids": [
+    1366
+   ]
+  }
+ ],
+ "dock": {
+  "autohide": "0",
+  "displays": [
+   {
+    "cg": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "display": "Apple Virtual",
+    "inset": {
+     "bottom": 0,
+     "left": 0,
+     "right": 0,
+     "top": 31
+    },
+    "screen_id": 1,
+    "visible": [
+     0,
+     31,
+     2147,
+     1137
+    ]
+   },
+   {
+    "cg": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "display": "rift-vm-probe",
+    "inset": {
+     "bottom": 0,
+     "left": 56,
+     "right": 0,
+     "top": 31
+    },
+    "screen_id": 114,
+    "visible": [
+     -1864,
+     31,
+     1864,
+     1049
+    ]
+   }
+  ],
+  "on_display": "rift-vm-probe",
+  "orientation": "left"
+ },
+ "home": 681,
+ "main_visible_frame": [
+  0,
+  31,
+  2147,
+  1137
+ ],
+ "notes": [
+  "flight recorder kept at /Users/vm/rift-harness/traces/fsslots-bsp.min-tiled.churn-135005.txt",
+  "recovered: home desktop shown again: True; B2 back on screen: True",
+  "recovered: home desktop shown again: True; B2 back on screen: True"
+ ],
+ "other": 8,
+ "residue": [
+  "Safari 'Start Page' on 681"
+ ],
+ "rift_pid": 55036,
+ "rift_pid_end": 55036,
+ "run_id": "20261122-134806",
+ "schema": 1,
+ "scripting_addition": true,
+ "seconds": 291.0,
+ "selected": [
+  "bsp.rift-fs.still",
+  "bsp.rift-fs.switch",
+  "bsp.rift-fs-gaps.still",
+  "bsp.rift-fs-gaps.switch",
+  "bsp.rift-fs-gaps.churn",
+  "bsp.min-float.still",
+  "bsp.min-float.switch",
+  "bsp.min-float.churn",
+  "bsp.min-tiled.still",
+  "bsp.min-tiled.switch",
+  "bsp.min-tiled.churn",
+  "bsp.hide.still",
+  "bsp.hide.switch",
+  "bsp.hide.churn",
+  "bsp.native-fs.still",
+  "bsp.native-fs.switch",
+  "bsp.min-tiled.command",
+  "bsp.order-in.switch"
+ ],
+ "start_mode": "bsp",
+ "start_shown": 681,
+ "started_at": "2026-11-22 13:48:07 EST",
+ "switch_on_activate": "default (on)",
+ "teardown": [],
+ "version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "void": null
+}
