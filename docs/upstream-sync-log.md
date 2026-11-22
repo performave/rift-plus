@@ -928,3 +928,231 @@ The 68-line shim is unchanged (decision 3). Both binaries flatten the same
   - `space_ids` order;
   - `config get` is upstream's config shape (port 1's).
 - **Events:** the two new kinds may appear under `*`.
+
+## 2026-11-22: port 10, build, release, docs
+
+In `.claude/worktrees/port-10` (branch `sync/port-10`, cut from
+`sync/upstream-0.8.6` at `aa2fbb1f`), built with `cargo +1.100.0`. Seven
+commits, all **unsigned**: 1Password's prompt went unanswered ("failed to fill
+whole buffer") on the first, so the rest were made with `--no-gpg-sign` rather
+than raise more prompts. They need re-signing (`git rebase --exec 'git commit
+--amend --no-edit -S'`), which rewrites their hashes.
+
+| commit | what |
+| --- | --- |
+| `831b0a92` `docs(changelog)` | 0.8.6-plus.1's section; `just tag` refuses it undated; releasing.md's pre-release state |
+| `d5d2e285` `fix(build)` | BR-09: `strip = false` in `[profile.release]` |
+| `a4c79696` `ci(release)` | both architectures in one cargo invocation; `lipo -verify_arch` per binary |
+| `a9bd15fc` `test(harness)` | build-release's selftest after the merge; cargo 1.100's build-dir layout; a worktree path per checkout |
+| `0c76a136` `docs` | upstream-sync.md rewritten; AGENTS.md, CONTRIBUTING.md, development.md |
+| `8dfd9b65` `docs` | two corrections: which saves still write `layout.ron`; why fork keys are declared |
+| this entry | `docs(sync)` |
+
+### Version and changelog
+
+- **`Cargo.toml` and `Cargo.lock` say `0.8.6-plus.1`**, read both ways
+  release.yml reads `Cargo.toml` (sed and awk) and as its awk reads the lock.
+- **`CHANGELOG.md`**: an empty `## [Unreleased]`, then `## [0.8.6-plus.1] -
+  Unreleased` with Added (from upstream, then from this fork), Changed, Fixed,
+  Not ported yet, and Declined from upstream. Phase 1's declines moved into
+  it; the release-workflow decline now says which two ideas were taken.
+  The section is 181 lines of release notes as release.yml extracts them.
+- **The pre-release form is new, and documented** in releasing.md ("A version
+  waiting to be tagged"), AGENTS.md and CONTRIBUTING.md: while the version
+  is untagged, a port adds its entry to the version's own section and takes
+  its line off **Not ported yet**. The release commit dates the heading,
+  folds in anything that landed under `[Unreleased]`, and points the
+  `[Unreleased]` link at the tag. `just tag` now refuses a heading that still
+  says `Unreleased`; release.yml does not check that, because build-release
+  runs its metadata step against the tree as it stands, and an undated
+  section is the tree's correct state until the release commit.
+- **Which port takes which "Not ported yet" line**: display restoration, 9;
+  the saved layout, 3; desktop commands through the scripting addition, 7
+  and 9, with the success reply for a command that did nothing (IC-02), 7;
+  `[settings.mouse]`, the drop overlay and the tile halo, 8, with the
+  requests the reactor sends them, 7; the layout commands, 5; focus and
+  admission (mouse-follows-focus, taking on a relaunched app), 7; trace
+  recording and replay, 4. Saving from Settings is decision 4's
+  config-compat live check, not a port.
+- **Claims left out of the notes because they are unverified on the merged
+  build**: slot preservation for Cmd+H-hidden windows (the plan's unverified
+  list; Added says minimized and fullscreened only), and anything about
+  native tabs (decision 15's fallback is not ported).
+
+### Toolchain
+
+- `rust-version = "1.100"` was already in `Cargo.toml` from phase 1. The
+  workspace crates declare none and need none: `rift-client`,
+  `rift-protocol` and `rift-config-derive` do not depend on `cgs`. No
+  `rust-toolchain.toml`.
+- test.yml and release.yml stay on `dtolnay/rust-toolchain@stable`, which is
+  1.100 now, so cargo itself enforces `rust-version` there.
+- development.md already said `rustup update` and why (phase 1); it now also
+  says how CI meets `rust-version`, and gives `cargo +1.100.0` and
+  `RUSTUP_TOOLCHAIN=1.100.0` for a machine whose stable cannot move.
+- `cgs` 0.5.3 calls `AtomicUsize::try_update` in
+  `compositor/preview/capture.rs` (lines 366 and 379), as the plan said.
+
+### The release workflow
+
+Evaluated against the 0.5.10-plus.9 run (`43357983335`): 11.7 minutes, 643 s
+of it in "Build (universal)", the two `cargo build`s one after the other.
+Measured here, cold, at `-j 3` for the runner's three cores:
+
+| build | wall | largest rustc |
+| --- | --- | --- |
+| aarch64, then x86_64 (release.yml until now) | 250 + 207 = 457 s | 2.4 GB |
+| one invocation, both `--target`s | 311 s | 1.8 GB |
+
+- **Taken: the parallel build of `96dd46dc`**, as one cargo invocation. Most
+  of a release build is rift-wm's single-threaded codegen and link (340 s of
+  CPU in 250 s of wall time for aarch64 alone), and one invocation runs the
+  two targets' tails at once. A runner per architecture would gain little
+  more and would move the signing mode or the version across a job boundary.
+- **Taken: `22a69793`'s per-architecture check**, `lipo <bin> -verify_arch`
+  for arm64 and x86_64 in both binaries, tried here on a universal and a thin
+  binary.
+- **Declined: the matrix itself**, its artifact upload and download, and
+  `22a69793`'s `trigger_docs` input, which dispatches to upstream's docs.
+  "Manual reruns" were already this fork's: release.yml has had a
+  `workflow_dispatch` with a `tag` input since it was written.
+- **What would have to come first** if the runner split is wanted later:
+  build-release's emulator walks jobs in file order with an empty `needs`
+  context and a fresh status per job, so a job whose dependency failed is
+  still run, and outputs that cross jobs read as empty. A split release.yml
+  would be judged as so many independent jobs.
+- **The decision table comes out exactly as the baseline's** for every
+  `MACOS_SIGNING` value, with and without secrets: no `signing-changed`
+  item. The only release.yml item is `workflows.changed: release.yml: cargo`.
+
+### Build script, payload, tests
+
+- **build.rs is unchanged here.** Under 1.100 the payload and the loader are
+  fat x86_64 + arm64e, ad-hoc and linker-signed (`flags=0x20002`, no
+  runtime flag), `minos 11.0`, `sdk 27.2`.
+- **`sys::osax::tests`**: all 4 pass, `version_matches_the_payload_header`
+  among them; `OSAX_VERSION` is `1.3.8` in both `common.h` and `osax.rs`.
+- **`.cargo/config.toml`** has `RUST_TEST_THREADS = "1"`. development.md
+  says why (upstream's #638: the parallel suite aborted in a SkyLight call;
+  BR-08's process-wide values) and how to override it.
+
+### BR-09, settled
+
+`[profile.release]` had upstream's `strip = true` (`c6283c2`) under every
+fork release, against the changelog, release.yml's comment and BR-09. It is
+`strip = false` now:
+
+- the aarch64 `rift` grows from 13.1 to 17.1 MB, and from 5.7 to 6.3 MB
+  compressed;
+- it keeps 24,411 symbols, 9,009 of them rift-wm's, where it had 586 and
+  none of rift's;
+- `strip -S` (`strip = "debuginfo"`) would keep the same 9,009 for 16.1 MB,
+  but build-release counts any stripping as stripping, and BR-09 says
+  unstripped. That is the lead's call if the size matters.
+
+It is its own commit, so it can be dropped alone.
+
+### The formatting gate
+
+Verified rather than assumed, by running test.yml's commands for a push of
+`aa2fbb1f` over `origin/main` (`3964dd7e`), and the justfile's
+`_fmt-files` in the worktree:
+
+- the endpoints differ in 159 Rust files; both gates take the same 8;
+- they are the files the fork's own unpushed commits touched (`3c2144c3`
+  and the rest): `build.rs`, `reactor.rs`, `replay.rs`, `replay_golden.rs`,
+  `reactor/tests.rs`, `wm_controller.rs`, `sys/process.rs`,
+  `tests/config_compat.rs`;
+- none is one of upstream's 46 new files, because upstream's commits are
+  subtracted (`--not --remotes=upstream`) and the merge commit is skipped
+  (`--no-merges`);
+- against the local nightly (2026-08-27), 7 of the 8 are clean, and
+  `tests/config_compat.rs` has 2 hunks of drift from `cc1c91bb`, before the
+  merge. CI takes the newest nightly, so the sync's push may or may not
+  flag it.
+- Tree-wide, 19 of 187 tracked Rust files drift against that nightly, the
+  fork's and upstream's alike. Any port that touches one hands the whole
+  file to the gate; the playbook says to format it in a commit of its own.
+
+### build-release harness fixes
+
+- **The selftest failed 2 cases from the merge commit on**, both
+  `signing.info-plist-placeholder`: since 92e086d3's stamp, rift.rs embeds the
+  expanded plist from `OUT_DIR`, so adding `@VERSION@` to the asset leaks
+  nothing, and neither does upstream's plist. The placeholder case now
+  reproduces the hazard by pointing rift.rs back at the asset, and the
+  upstream case no longer expects it. Every declined change still fails
+  that case.
+- **The payload cases were skipped under cargo 1.100**, which puts a build
+  script's output at `build/<package>/<hash>/out`; both layouts are
+  searched.
+- **`--worktree` used one fixed path**, `$TMPDIR/rift-build-release-worktree`,
+  for every checkout on the machine, and its first step force-removes
+  whatever is there: two engineers' runs at once delete each other's tree.
+  The path now carries a hash of the checkout. Until this lands, other
+  worktrees' copies of the harness still share the old path.
+
+### Gates
+
+- `cargo +1.100.0 check --locked --all-targets`: passes, with phase 1's 19
+  warnings in the lib and 2 in the lib test build.
+- `RUSTUP_TOOLCHAIN=1.100.0 python3 harness/build-release/check.py --check
+  --worktree --toolchain 1.100.0`, on a clean worktree of `0c76a136` (the
+  commits after it change only prose): **0 regressions, 0 not
+  measured, 22 to review, 0 standing**, exit 3, in 3 min 22 s. Phase 1's
+  static run had 15 regressions, all the missing section.
+  - **To review, from this port (2):** the changelog's new kind of
+    subsection, "Not ported yet"; release.yml's cargo command.
+  - **To review, from the merge (20):** 19 warnings where the baseline had
+    2 (in `cargo check`, the release-fast build and the x86_64 check alike);
+    the release-fast `rift` at 24,394 KiB, up 48%, and `rift-cli` at 5,069
+    KiB, down 20%; the embedded Info.plist's five new values
+    (`CFBundleInfoDictionaryVersion` 6.0, both version keys 0.8.6-plus.1,
+    `LSUIElement`, the Screen Recording usage text); the plist's source and
+    placeholders; upstream's five dev-profile changes; `tag.yml` gone; the
+    plan and the log as new docs; `rustfmt.toml`.
+  - **Info:** the release profile no longer strips; `tag.yml`'s auto-tag is
+    gone; the version is ready to tag.
+  - **Signing:** the designated requirement is the baseline's, `identifier
+    "com.performave.rift-plus" and anchor apple generic and certificate
+    leaf[subject.CN] = "Apple Development: eric.wang401@gmail.com
+    (2RTC9978WY)" and …`, for the `just dev` signature and the
+    release-shaped one, and the hardened-runtime copy starts. The payload
+    and loader, signed the way `sa load` signs them, are ad-hoc with no
+    runtime flag on both slices.
+- `--selftest`: 52 passed, 0 failed, 0 skipped (with a release-fast build in
+  the worktree's `target/`, which the binary cases need).
+- `ledger.py --check --static`: 291 failing findings, 0 to review, as phase
+  1 left it. No test was touched.
+
+### For the lead, before the release
+
+- **`cgs` is GPL-3.0** (`acsandmann/cgs`, 0.5.3), and rift is Apache-2.0.
+  0.8.6-plus.1 is the first release that links it. The archive carries no
+  licence text today and the formula says `license "Apache-2.0"`. Not
+  decided here: whether to ship `LICENSE` and cgs's GPL-3.0 text in the
+  archive and change the formula's `license`.
+- **`save_and_exit` and the menu bar's master-file save still write
+  upstream's format over `layout.ron`**: phase 1 gated the saves on SIGTERM
+  and the heartbeat, not these. The menu bar's Quit Rift sends
+  `save_and_exit`, and rift.default.toml binds it to `Alt + Ctrl + Q`.
+  0.5.10-plus.9 cannot read the result back, so a rollback after quitting
+  rift from the menu loses the saved layout. For port 3, or gate them
+  meanwhile.
+- **The strict key bindings** (Changed) refuse the whole config, and rift
+  then runs on the defaults. Config-compat's finding 6 is still the lead's
+  call; the notes describe the build as it is.
+- **Nothing new in GitHub settings**: `MACOS_SIGNING` is `signed`; the
+  certificate secrets were set 2026-11-13 and the free Apple Development
+  certificate is valid until 2027-11-02; `HOMEBREW_TAP_TOKEN` was set
+  2026-09-01 and last worked for 0.5.10-plus.9, so check it has not
+  expired. The App Store Connect secrets are still the revoked team's and
+  are not read under `signed`.
+- **The tap formula needs no change to take the release**: tap.yml rewrites
+  `version` and `sha256`, the asset name is unchanged, and its test runs
+  `rift-cli --help`, which the shim keeps. Its `license` is the question
+  above, and its `--HEAD` build now needs Homebrew's `rust` at 1.100 or
+  newer.
+- **Cutting it**: "Not ported yet" empty or accepted; date the heading and
+  move the `[Unreleased]` link in `chore(release): 0.8.6-plus.1`; `just tag`;
+  push. Then `rift --version` on the machine.
