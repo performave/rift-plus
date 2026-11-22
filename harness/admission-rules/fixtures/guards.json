@@ -1,0 +1,33 @@
+{
+  "doc": "Which differences from the baseline are regressions. compare() reports every difference; one that matches a rule here is a REGRESSION, anything else a REVIEW (a change that needs a reason, which the merge may well have). The rules encode what the developer's way of working rests on: float by default, Alt+Shift+T tiles, the narrow manage rules for Lightroom Classic and Premiere, only_first_window, manage = false, shared matchers, and junk never being admitted.",
+  "rules": [
+    {"fixture": "dev", "process": ["alpha", "alpha_sheet", "alpha_child", "alpha_modal", "beta", "plain"], "field": "admitted", "from": true, "to": false,
+     "why": "the developer's config stopped managing a window it managed"},
+    {"fixture": ["dev", "none"], "tag_in": ["sheet", "child", "modal", "level_floating", "level_status", "sticky", "borderless", "utility", "hud"], "field": "admitted", "from": false, "to": true,
+     "why": "a sheet, child, panel, raised-level or sticky window is now admitted"},
+    {"fixture": "dev", "field": "state", "from": "floating", "not_to": "floating",
+     "why": "float by default: the catch-all no longer floats this window"},
+    {"fixture": "dev", "field": "toggle", "from": "tiled",
+     "why": "Alt+Shift+T no longer tiles a floating window"},
+    {"fixture": "real-dev", "field": "admitted", "from": true, "to": false,
+     "why": "a real app's window the developer's config managed is no longer managed"},
+    {"fixture": "real-dev", "field": "toggle", "from": "tiled",
+     "why": "Alt+Shift+T no longer tiles a real app's window"},
+    {"fixture": "manage_narrow", "cells": ["alpha:ax_dialog", "alpha:ax_layout_area"], "field": "admitted", "from": true,
+     "why": "the developer's Lightroom Classic (AXDialog) or Premiere Pro (AXLayoutArea) manage rule no longer admits"},
+    {"fixture": "manage_narrow", "cells": ["alpha:ax_dialog", "alpha:ax_layout_area"], "field": "toggle", "from": "tiled",
+     "why": "a window let in by the narrow manage rules can no longer be tiled"},
+    {"fixture": "manage_narrow", "cells": ["alpha:ax_unknown", "alpha_sheet:sheet", "alpha_child:child"], "field": "admitted", "from": false, "to": true,
+     "why": "the narrow manage rules now let in Lightroom-panel-shaped windows"},
+    {"fixture": "only_first", "field": "state",
+     "why": "only_first_window (Outlook, Zen) now tiles a different set of windows"},
+    {"fixture": "*", "field": "unknown_key", "to": "only_first_window",
+     "why": "only_first_window is no longer a key this build knows; five of the developer's rules use it"},
+    {"fixture": "manage_false", "process": ["alpha", "alpha_sheet", "alpha_child", "alpha_modal"], "field": "admitted", "from": false, "to": true,
+     "why": "manage = false (CleanShot) no longer keeps an app out"},
+    {"fixture": "shared", "field": "state",
+     "why": "rules for different apps sharing a matcher now resolve differently"},
+    {"fixture": ["dev", "app_name", "bundle_id", "title", "only_first", "manage_narrow", "manage_false", "shared", "dup_matcher_field", "unknown_keys"], "field": "outcome", "from": "applied",
+     "why": "a config of this shape is no longer accepted, so every reload of it would be refused"}
+  ]
+}

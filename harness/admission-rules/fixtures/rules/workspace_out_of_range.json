@@ -1,0 +1,6 @@
+{
+  "doc": "workspace = 1 when only one workspace is configured. validate refuses the whole config, so the hot reload is rejected and the previous rules (the developer's) stay in force.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "workspace": 1, "floating": false}],
+  "expect": "refused",
+  "toggle": []
+}

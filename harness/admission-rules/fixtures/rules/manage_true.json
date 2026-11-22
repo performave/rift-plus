@@ -1,0 +1,5 @@
+{
+  "doc": "A broad manage = true for every Alpha window, floating like the catch-all: the override admits whatever the heuristic rejects, sheets, child windows, floating and status levels and sticky windows included.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "manage": true, "floating": true}],
+  "toggle": "all"
+}

@@ -1,0 +1,6 @@
+{
+  "doc": "The guest's own config, byte for byte: the developer's float-by-default catch-all { ax_role = \"AXWindow\", floating = true } with his app-specific rules above it. Every other fixture is this file with its app_rules array replaced.",
+  "form": "original",
+  "processes": ["alpha", "alpha_sheet", "alpha_child", "alpha_modal", "beta", "plain", "javalike", "accessory", "prohibited", "prohibited_then_regular", "accessory_then_regular"],
+  "toggle": "all"
+}

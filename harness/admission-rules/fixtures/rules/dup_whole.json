@@ -1,0 +1,9 @@
+{
+  "doc": "Two rules whose whole matcher repeats: validate calls the second a duplicate that never applies and refuses the config.",
+  "app_rules": [
+    {"app_name": "AdmitAlpha", "floating": false},
+    {"app_name": "AdmitAlpha", "floating": true}
+  ],
+  "expect": "refused",
+  "toggle": []
+}

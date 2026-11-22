@@ -1,0 +1,8 @@
+{
+  "doc": "Rules for different apps sharing a matcher, the shape that once made the developer's whole config invalid: Alpha and Beta rules both naming AXWindow, above the catch-all naming it too. Two matchers beat one, so Alpha tiles and Beta floats.",
+  "app_rules": [
+    {"app_id": "com.performave.rift-harness.admit-alpha", "ax_role": "AXWindow", "floating": false},
+    {"app_id": "com.performave.rift-harness.admit-beta", "ax_role": "AXWindow", "floating": true}
+  ],
+  "toggle": ["alpha:std", "beta:std", "plain:std"]
+}

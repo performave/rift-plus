@@ -1,0 +1,622 @@
+{
+ "admitapp_sha256": "0f34496b33e2a90f6374a764f09a645126269de3eca41deaecf2bb20f021a6f8",
+ "config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b",
+ "display_names": [
+  "Apple Virtual",
+  "rift-vm-probe"
+ ],
+ "displays": [
+  [
+   -1864,
+   31,
+   1864,
+   1049
+  ],
+  [
+   0,
+   31,
+   2147,
+   1137
+  ]
+ ],
+ "elapsed_s": 91.1,
+ "environment": {
+  "display_names": [
+   "Apple Virtual",
+   "rift-vm-probe"
+  ],
+  "displays": [
+   [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   [
+    0,
+    31,
+    2147,
+    1137
+   ]
+  ],
+  "dock": {
+   "autohide": false,
+   "orientation": "left",
+   "tilesize": 36
+  },
+  "screens": [
+   {
+    "display_id": 1,
+    "frame": [
+     0,
+     0,
+     2147,
+     1168
+    ],
+    "main": true,
+    "name": "Apple Virtual",
+    "visible_frame": [
+     0,
+     30,
+     2147,
+     1138
+    ]
+   },
+   {
+    "display_id": 114,
+    "frame": [
+     -1920,
+     0,
+     1920,
+     1080
+    ],
+    "main": false,
+    "name": "rift-vm-probe",
+    "visible_frame": [
+     -1864,
+     30,
+     1864,
+     1050
+    ]
+   }
+  ]
+ },
+ "failures": [],
+ "fixtures": {
+  "real-dev": {
+   "cells": {
+    "real:calculator:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       5,
+       515,
+       230,
+       408
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Calculator",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15771
+    },
+    "real:finder:browser": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       613,
+       206,
+       920,
+       436
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15743
+    },
+    "real:finder:connect_to_server": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       830,
+       257,
+       486,
+       234
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15745
+    },
+    "real:finder:get_info": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       10,
+       40,
+       265,
+       899
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15744
+    },
+    "real:script_editor:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       20,
+       33,
+       700,
+       734
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Script Editor",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15781
+    },
+    "real:script_editor:new_document": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       49,
+       62,
+       700,
+       734
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Script Editor",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15784
+    },
+    "real:system_settings:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       394,
+       212,
+       740,
+       470
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "System Settings",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15761
+    },
+    "real:terminal:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       1076,
+       573,
+       863,
+       499
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Terminal",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15811
+    },
+    "real:textedit_open_panel:open_panel": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       247,
+       84,
+       603,
+       505
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "TextEdit",
+     "seen": true,
+     "state": "floating",
+     "toggle": {
+      "after": "tiled",
+      "attempted": true,
+      "before": "floating",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15799
+    }
+   },
+   "doc": "real apps under the dev fixture",
+   "notes": [],
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.01,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  },
+  "real-none": {
+   "cells": {
+    "real:calculator:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       5,
+       36,
+       230,
+       408
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Calculator",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15844
+    },
+    "real:finder:browser": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       4,
+       35,
+       2139,
+       1129
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15815
+    },
+    "real:finder:connect_to_server": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       1076,
+       926,
+       1066,
+       237
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15819
+    },
+    "real:finder:get_info": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       1877,
+       36,
+       265,
+       899
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Finder",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15818
+    },
+    "real:script_editor:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       18,
+       32,
+       2131,
+       1129
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Script Editor",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15854
+    },
+    "real:script_editor:new_document": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       1076,
+       36,
+       1066,
+       1127
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Script Editor",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15857
+    },
+    "real:system_settings:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       5,
+       36,
+       740,
+       1127
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "System Settings",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15833
+    },
+    "real:terminal:main": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       1076,
+       573,
+       863,
+       499
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "Terminal",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15884
+    },
+    "real:textedit_open_panel:open_panel": {
+     "admitted": true,
+     "ax": "AXWindow/AXStandardWindow",
+     "display": "Apple Virtual",
+     "helper": {
+      "bounds": [
+       5,
+       36,
+       2137,
+       1127
+      ],
+      "layer": 0
+     },
+     "is_root": true,
+     "owner": "TextEdit",
+     "seen": true,
+     "state": "tiled",
+     "toggle": {
+      "after": "floating",
+      "attempted": true,
+      "before": "tiled",
+      "exit": 0,
+      "others_changed": [],
+      "restored": true
+     },
+     "wsid": 15872
+    }
+   },
+   "doc": "real apps under the none fixture",
+   "notes": [],
+   "own_windows": {
+    "admitted": [],
+    "rift_layers": [
+     25
+    ],
+    "rift_pid_found": true,
+    "rift_windows": 1
+   },
+   "reload": {
+    "expected_outcome": "applied",
+    "outcome": "applied",
+    "reload_s": 0.35,
+    "rift_said": [],
+    "unknown_to_build": []
+   }
+  }
+ },
+ "foreign_changed": [],
+ "group": "real",
+ "rift_pid": 18135,
+ "rift_pid_at_end": 18135,
+ "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+ "schema": 1,
+ "started": "2026-11-22 11:53:12"
+}

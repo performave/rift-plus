@@ -1,0 +1,12 @@
+{
+  "doc": "Rules changed under windows that already exist. Alpha opens under the developer's config, then this fixture is installed with no relaunch: a manage = true rule for its AXDialog window and a tiling rule for the rest. This build applies rules at discovery and at space activation, not at a reload, so neither changes until the app relaunches (WL-03: a new manage rule needs a restart). Then Alpha relaunches as the control.",
+  "kind": "reload",
+  "reload_from": "dev",
+  "app_rules": [
+    {"app_id": "com.performave.rift-harness.admit-alpha", "ax_subrole": "AXDialog", "manage": true, "floating": true},
+    {"app_id": "com.performave.rift-harness.admit-alpha", "floating": false}
+  ],
+  "processes": ["alpha"],
+  "reload_windows": ["std", "ax_dialog", "fixed"],
+  "toggle": []
+}

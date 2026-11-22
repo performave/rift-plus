@@ -1,0 +1,5 @@
+{
+  "doc": "An app_name rule above the catch-all tiles AdmitAlpha's windows on arrival; Beta and the bare binary still float.",
+  "app_rules": [{"app_name": "AdmitAlpha", "floating": false}],
+  "toggle": ["alpha:std", "alpha:ax_dialog", "beta:std", "plain:std"]
+}

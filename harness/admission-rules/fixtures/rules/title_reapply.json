@@ -1,0 +1,9 @@
+{
+  "doc": "The title rules with reapply_app_rules_on_title_change = true: the renamed window is judged again.",
+  "app_rules": [
+    {"title_regex": "^AdmitTile", "floating": false},
+    {"title_substring": "substrtile", "floating": false}
+  ],
+  "virtual_workspaces": {"reapply_app_rules_on_title_change": true},
+  "toggle": ["alpha:retitle"]
+}

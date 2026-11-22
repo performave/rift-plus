@@ -1,0 +1,6 @@
+{
+  "doc": "A rule written as a [[virtual_workspaces.app_rules]] table with keys this build does not know on lines of their own: display (a display assignment) and window_tags (upstream v0.8.6 matches SkyLight window tags). Each is cut and logged and the rest of the rule applies, so Alpha tiles. A build that knows window_tags will match on it instead.",
+  "form": "tables",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "floating": false, "display": "builtin", "window_tags": 2}],
+  "toggle": ["alpha:std", "alpha:second_display"]
+}

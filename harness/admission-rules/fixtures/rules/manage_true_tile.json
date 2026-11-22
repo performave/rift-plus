@@ -1,0 +1,5 @@
+{
+  "doc": "manage = true without floating: Alpha's windows, whatever their shape, tile on arrival.",
+  "app_rules": [{"app_id": "com.performave.rift-harness.admit-alpha", "manage": true}],
+  "toggle": "all"
+}
