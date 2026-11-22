@@ -907,20 +907,37 @@ def trace_metrics(tr, scene, obs):
     drags = stamps(("LeftMouseDragged", "RightMouseDragged"))
     if len(drags) > 2:
         m["rate.drag_gap_ms"] = round(statistics.median(b - a for a, b in zip(drags, drags[1:])), 1)
+    # Two vocabularies. Up to 0.5.10-plus.9 a drag was MouseModifierDragBegin
+    # or MouseEdgeDragBegin, then MouseModifierDrag {dx, dy} per step with the
+    # release's report marked `last`. The merge with upstream (0.8.6-plus.1)
+    # records the press as ModifierMouseDown {action} or EdgeMouseDown, each
+    # step as DragMotion {point}, and the release as MouseUp, which carries the
+    # final position the way the `last` report did. The same gesture yields
+    # the same metrics from either, so a build is compared with a baseline from
+    # the other on what the drag did, not on what it was called.
     begins = []
+    merged = False
     for ms, body in evs:
         k = ev_kind(body)
-        if k == "MouseModifierDragBegin":
-            begins.append(f"modifier:{str(body[k].get('action')).lower()}")
-        elif k == "MouseEdgeDragBegin":
+        if k in ("MouseModifierDragBegin", "ModifierMouseDown"):
+            merged = merged or k == "ModifierMouseDown"
+            action = str(body[k].get("action")).lower()
+            if action != "none":
+                begins.append(f"modifier:{action}")
+        elif k in ("MouseEdgeDragBegin", "EdgeMouseDown"):
+            merged = merged or k == "EdgeMouseDown"
             b = body[k]
             begins.append(f"edge:{json.dumps(b.get('horizontal'))},{json.dumps(b.get('vertical'))}")
     m["presses"] = len(begins)
     m["begin"] = begins[0] if begins else "none"
-    upd = [ms for ms, body in evs if ev_kind(body) == "MouseModifierDrag"]
+    step = "DragMotion" if merged else "MouseModifierDrag"
+    upd = [ms for ms, body in evs if ev_kind(body) == step]
     m["updates"] = len(upd)
-    m["updates.last"] = sum(1 for ms, body in evs if ev_kind(body) == "MouseModifierDrag"
-                            and body["MouseModifierDrag"].get("last"))
+    if merged:
+        m["updates.last"] = sum(1 for ms, body in evs if ev_kind(body) == "MouseUp") if upd else 0
+    else:
+        m["updates.last"] = sum(1 for ms, body in evs if ev_kind(body) == "MouseModifierDrag"
+                                and body["MouseModifierDrag"].get("last"))
     gaps = [b - a for a, b in zip(upd, upd[1:])]
     if gaps:
         m["gap_ms.median"] = round(statistics.median(gaps))

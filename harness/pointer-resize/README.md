@@ -29,9 +29,13 @@ For every gesture it records, against the frames when that gesture began:
   (`net.*`);
 - what the **event tap consumed** (`tap.*`, from the flight recorder's `tap`
   acts), what the reactor **began** (`MouseModifierDragBegin` /
-  `MouseEdgeDragBegin`), how many **updates** it handled and how far apart,
-  and the **`modifier_drag_end`** act: action, edges, aim and where the window
-  was left;
+  `MouseEdgeDragBegin`; from 0.8.6-plus.1 `ModifierMouseDown` /
+  `EdgeMouseDown`), how many **updates** it handled and how far apart
+  (`MouseModifierDrag`; from 0.8.6-plus.1 `DragMotion`, with the release's
+  `MouseUp` standing for the old `last` report), and the
+  **`modifier_drag_end`** act: action, edges, aim and where the window was
+  left. Either vocabulary gives the same metrics, so a build is compared with
+  a baseline recorded on the other;
 - **every frame rift wrote** to each window (`Out` lines), split at the
   reactor's handling of the release, and how the app's reports of them were
   **classified** (`frame_change` branches);
