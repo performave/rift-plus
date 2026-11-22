@@ -88,8 +88,16 @@ esac
 ARGS=""
 for a in "$@"; do ARGS+=" $(printf '%q' "$a")"; done
 
+# A harness that crashes rift leaves every later run measuring a guest with
+# no window manager, and nothing in those runs says so. Bring rift back before
+# each run and say so loudly, and say so again if this run leaves it dead.
 "$SC/vm-ssh" "U=\$(id -u)
 mkdir -p ~/$GUEST_DIR
+if ! pgrep -x rift >/dev/null; then
+    echo 'vm-exec: rift was NOT running in the guest; restarting it before this run' >&2
+    launchctl kickstart -k gui/\$U/rift-harness 2>/dev/null; sleep 8
+    sudo -n ~/rift-harness/bin/rift sa load 2>&1 | tail -1 >&2
+fi
 launchctl bootout gui/\$U/$LABEL 2>/dev/null
 rm -f ~/Library/LaunchAgents/$LABEL.plist
 : > $LOG
@@ -128,6 +136,6 @@ while (( SECONDS < DEADLINE )); do
     fi
     sleep 3
 done
-"$SC/vm-ssh" "launchctl bootout gui/\$(id -u)/$LABEL 2>/dev/null" >/dev/null 2>&1
+"$SC/vm-ssh" "launchctl bootout gui/\$(id -u)/$LABEL 2>/dev/null; pgrep -x rift >/dev/null || echo 'vm-exec: rift is NOT running after this run; it crashed or was stopped. Read /tmp/rift.err in the guest.'" 2>&1 | grep -v '^$' >&2
 (( STATUS == 124 )) && echo "vm-exec: timed out after ${HX_TIMEOUT:-1800}s; the job may still be running in the guest" >&2
 exit "$STATUS"
