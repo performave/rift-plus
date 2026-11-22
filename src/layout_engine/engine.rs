@@ -482,7 +482,10 @@ impl LayoutEngine {
     }
 
     /// Return the visible logical tiles eligible for drag targeting.
-    /// Hidden members of stacked/grouped containers are excluded.
+    /// Hidden members of stacked/grouped containers are excluded, and so are
+    /// the dragged window's own stack's: every member of a stack is given the
+    /// container's whole rect, so the pointer is over all of them at once and
+    /// a swap trades two identical places (DR-03). Upstream offered them.
     pub(crate) fn drop_scene_windows(&self, space: SpaceId, source: WindowId) -> Vec<WindowId> {
         if self.active_layout_mode_at(space) == LayoutMode::Floating {
             return Vec::new();
@@ -490,13 +493,10 @@ impl LayoutEngine {
         let Some((workspace, layout)) = self.workspaces.active_layout_for_space(space) else {
             return Vec::new();
         };
+        let siblings = self.stack_members_taking_part(space, source);
         let system = &self.workspaces[workspace].layout_system;
         let mut windows = system.windows(layout, WindowQuery::Visible);
-        for window in self.stack_members_taking_part(space, source) {
-            if !windows.contains(&window) {
-                windows.push(window);
-            }
-        }
+        windows.retain(|window| !siblings.contains(window));
         windows
     }
 
@@ -541,8 +541,10 @@ impl LayoutEngine {
     ) -> Option<DropPreview> {
         let (workspace, layout) = self.workspaces.active_layout_for_space(space)?;
         let system = &self.workspaces[workspace].layout_system;
-        let before = system.window_slot(layout, source)?;
-        if !system.window_participates(source)
+        // A window dragged in from another display's tree is added to a copy
+        // of this one first, as the drop will add it (DR-06).
+        let before = system.window_slot(layout, source);
+        if (before.is_some() && !system.window_participates(source))
             || !system.window_participates(target)
             || !system.contains_window(layout, target)
         {
@@ -550,6 +552,9 @@ impl LayoutEngine {
         }
         let gaps = self.layout_settings.gaps.effective_for_display(display_uuid);
         let mut system = system.preview_clone()?;
+        if before.is_none() {
+            system.update(WindowChange::Add(layout, source, None));
+        }
         system
             .edit(layout, LayoutEdit::Drop { source, target, action })
             .changed()
@@ -561,7 +566,7 @@ impl LayoutEngine {
             .find_map(|(window, frame)| (window == source).then_some(frame))?;
         Some(DropPreview {
             frame,
-            same_slot: system.window_slot(layout, source)? == before,
+            same_slot: before.is_some() && system.window_slot(layout, source) == before,
         })
     }
 

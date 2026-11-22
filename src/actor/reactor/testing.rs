@@ -727,6 +727,7 @@ impl Apps {
                 }
                 Request::Raise(..) => todo!(),
                 Request::CloseWindow(..) => todo!(),
+                Request::SetDragNotificationSilence(..) => {}
             }
         }
         debug!(?events);

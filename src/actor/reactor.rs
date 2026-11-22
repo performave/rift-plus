@@ -1565,7 +1565,7 @@ impl Reactor {
         }
         self.drag_manager.sync_motion_gate();
         self.sync_input_drag_tables();
-        self.assert_seam_finish();
+        self.after_drag_event();
     }
 
     fn dispatch(&mut self, mut event: Event, changes: &mut Changes) -> anyhow::Result<()> {
@@ -2225,9 +2225,16 @@ impl Reactor {
             }
             Event::DragMotion(motion) => {
                 let mut intent_changed = self.drag_manager.actor.motion(motion);
-                if self.drag_manager.actor.kind()
-                    == Some(crate::actor::drag::DragKind::ModifierMove)
-                {
+                // The display under the pointer decides which tree is being
+                // dropped into, for a title-bar drag too (DR-06): the frame is
+                // only ever as far onto the next display as the user got it.
+                if matches!(
+                    self.drag_manager.actor.kind(),
+                    Some(
+                        crate::actor::drag::DragKind::ModifierMove
+                            | crate::actor::drag::DragKind::NativeMove
+                    )
+                ) {
                     let current_space =
                         self.screen_for_point(motion.point)
                             .and_then(|screen| screen.space)
@@ -2237,12 +2244,15 @@ impl Reactor {
                                 })
                             });
                     if self.drag_manager.actor.update_current_space(current_space) {
+                        // Its targets come from that display's tree.
+                        self.refresh_active_drag_scene();
                         intent_changed |= self.drag_manager.actor.motion(motion);
                     }
                 }
                 if intent_changed {
                     self.resolve_drag_preview();
                 }
+                self.sync_dragged_float_space();
                 if self.continue_rift_resize(changes) {
                     return Ok(());
                 }
@@ -3459,6 +3469,9 @@ impl Reactor {
         // AX discovery remains the source of truth for enumerating app windows.
         // Native-space membership/visibility is supplied separately by the spaces
         // actor; do not replace this with the global CG on-screen window list.
+        if self.defer_inventories_during_drag() {
+            return;
+        }
         if self.refreshes_blocked() {
             self.defer_window_inventory_refresh();
             return;

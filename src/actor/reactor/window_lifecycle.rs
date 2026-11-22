@@ -497,7 +497,8 @@ impl Reactor {
         preserve_workspace_ordinal: bool,
     ) {
         // A claim holds the destination; release replays this reconciliation.
-        if self.is_dragging_window(wid)
+        if self.hold_if_dragged_across_spaces(wid, space)
+            || self.is_dragging_window(wid)
             || self.state.windows.is_claimed(wid)
             || self
                 .state

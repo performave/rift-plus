@@ -38,6 +38,12 @@ pub(super) struct PointerDrags {
     float_strips: Vec<(u32, i32, CGRect)>,
     /// A float dropped straddling the display seam, under watch (DR-12).
     pub(super) seam_finish: Option<super::drops::SeamFinish>,
+    /// The dragged float whose own notifications are stopped (DR-11).
+    pub(super) silenced: Option<WindowId>,
+    /// When a dragged float's desktop was last matched to its display.
+    pub(super) space_synced_at: Option<std::time::Instant>,
+    /// An inventory of every app is owed for after the drag (DR-14).
+    pub(super) inventories_owed: bool,
 }
 
 impl Reactor {

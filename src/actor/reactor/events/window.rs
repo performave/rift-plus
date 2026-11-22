@@ -154,7 +154,18 @@ impl Reactor {
                 .store_floating_position(workspace, wid, new_frame);
         }
 
-        if self.drag_manager.actor.update_native(wid, new_frame, new_space) {
+        // While the pointer is followed, it says which display the drag is
+        // over, not the frame (DR-06); the frame only says so until it is.
+        let drag_space = if self
+            .drag_manager
+            .native_motion_active
+            .load(std::sync::atomic::Ordering::Acquire)
+        {
+            self.drag_manager.actor.source().and_then(|source| source.current_space)
+        } else {
+            new_space
+        };
+        if self.drag_manager.actor.update_native(wid, new_frame, drag_space) {
             self.drag_manager.sync_preview();
             if !old_frame.size.same_as(new_frame.size)
                 && active_resize_space.is_some()

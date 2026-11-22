@@ -22,6 +22,16 @@ use crate::sys::screen::SpaceId;
 
 const HYSTERESIS_POINTS: f64 = 8.0;
 
+/// How far outside every target the pointer may be and still drop onto the
+/// nearest one: the gutter between tiles, which belongs to neither (DR-02,
+/// DR-06). Upstream took the nearest target at any distance.
+const GAP_GRACE: f64 = 24.0;
+
+/// How long the pointer has to stay in a new zone of the same target before
+/// the drop follows it there (DR-06). Samples near a boundary land on either
+/// side of it, and following each one flapped the preview at report rate.
+const ZONE_DWELL: std::time::Duration = std::time::Duration::from_millis(150);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum MouseButton {
     Left,
@@ -87,6 +97,9 @@ pub struct Session {
     /// edges an update moved is read against it, not against the window's
     /// report, which trails the write (DR-18).
     applied: CGRect,
+    /// A zone of the current target the pointer has moved into, and since
+    /// when: believed once it has lasted `ZONE_DWELL`.
+    zone_candidate: Option<(DropIntent, std::time::Instant)>,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -124,6 +137,7 @@ impl Session {
     ) -> Self {
         Self {
             applied: source.origin_frame,
+            zone_candidate: None,
             source,
             button,
             pointer,
@@ -138,6 +152,38 @@ impl Session {
     fn invalidate_drop(&mut self) {
         self.target = TargetState::None;
         self.unavailable.clear();
+        self.zone_candidate = None;
+    }
+
+    /// Holds a move into another zone of the same target until the pointer
+    /// has stayed there for `ZONE_DWELL`; a move to another target, or off
+    /// every target, is believed at once.
+    fn dwell(&mut self, next: Option<DropIntent>) -> Option<DropIntent> {
+        let (Some(current), Some(new)) = (self.target.intent(), next) else {
+            self.zone_candidate = None;
+            return next;
+        };
+        if current.window != new.window || current.zone == new.zone {
+            self.zone_candidate = None;
+            return next;
+        }
+        let now = crate::sys::trace::now();
+        match self.zone_candidate {
+            Some((candidate, since))
+                if candidate.window == new.window && candidate.zone == new.zone =>
+            {
+                if now.saturating_duration_since(since) >= ZONE_DWELL {
+                    self.zone_candidate = None;
+                    next
+                } else {
+                    Some(current)
+                }
+            }
+            _ => {
+                self.zone_candidate = Some((new, now));
+                Some(current)
+            }
+        }
     }
 }
 
@@ -160,32 +206,18 @@ impl DragActor {
 
     pub fn target(&self) -> Option<DropTarget> { self.session()?.target.validated() }
 
+    /// The drop the preview shows: only one validated to rearrange something,
+    /// so what is drawn is a promise about the drop (UI-02). Upstream also
+    /// drew the dragged window's own tile while the pointer was over it,
+    /// which promised nothing; the fork's overlay shows exactly while a drop
+    /// is pending. A resize is never a drop, wherever it leaves the pointer.
     pub fn preview_target(&self) -> Option<DropTarget> {
         let session = self.session()?;
-        // A resize is not a drop, wherever it leaves the pointer (UI-02).
         if session.kind.resize_edges().is_some() {
             return None;
         }
-        if let Some(target) = session.target.validated() {
-            return (session.source.tiled || target.intent.action == WindowDropAction::Stack)
-                .then_some(target);
-        }
-        if !session.source.tiled
-            || !matches!(session.target, TargetState::None)
-            || !contains(session.source.origin_frame, session.pointer, 0.0)
-        {
-            return None;
-        }
-        Some(DropTarget {
-            intent: DropIntent {
-                window: session.source.window,
-                space: session.source.current_space?,
-                frame: session.source.origin_frame,
-                zone: DropZone::Center,
-                action: WindowDropAction::Swap,
-            },
-            preview_area: session.source.origin_frame,
-        })
+        let target = session.target.validated()?;
+        (session.source.tiled || target.intent.action == WindowDropAction::Stack).then_some(target)
     }
 
     pub fn intent(&self) -> Option<DropIntent> { self.session()?.target.intent() }
@@ -220,7 +252,6 @@ impl DragActor {
         if self.settings.enabled
             && session.source.tiled
             && matches!(session.kind, DragKind::NativeMove | DragKind::ModifierMove)
-            && session.source.origin_space == session.source.current_space
         {
             let next = hit_test_available(
                 &session.scene,
@@ -392,7 +423,6 @@ impl DragActor {
             || session.kind == DragKind::NativeResize
             || session.kind.resize_edges().is_some()
             || !session.source.tiled
-            || session.source.origin_space != session.source.current_space
         {
             None
         } else {
@@ -407,7 +437,9 @@ impl DragActor {
                 None,
             )
         };
-        let changed = next != session.target.intent();
+        let next = session.dwell(next);
+        let changed = next != session.target.intent()
+            || next.is_some_and(|next| session.target.intent().is_none_or(|i| i.zone != next.zone));
         if changed {
             session.target = next.map_or(TargetState::None, TargetState::Candidate);
         }
@@ -537,6 +569,29 @@ fn zone_frame(frame: CGRect, zone: DropZone, fraction: f64) -> CGRect {
     )
 }
 
+/// The side of `frame` a point is on, ignoring the centre: the whole
+/// rectangle divided into four triangles by its diagonals, ties going to the
+/// horizontal sides. For a drop that has no swap to offer -- one from
+/// another display -- every point over the target is an insert (DR-06).
+pub fn classify_edge(frame: CGRect, point: CGPoint) -> Option<DropZone> {
+    if frame.size.width <= 0.0 || frame.size.height <= 0.0 || !contains(frame, point, 0.0) {
+        return None;
+    }
+    let nx = (point.x - frame.origin.x) / frame.size.width - 0.5;
+    let ny = (point.y - frame.origin.y) / frame.size.height - 0.5;
+    Some(if nx.abs() >= ny.abs() {
+        if nx < 0.0 {
+            DropZone::West
+        } else {
+            DropZone::East
+        }
+    } else if ny < 0.0 {
+        DropZone::North
+    } else {
+        DropZone::South
+    })
+}
+
 pub fn resolve_action(zone: DropZone, center: MouseDropAction) -> WindowDropAction {
     match zone {
         DropZone::Center => center.into(),
@@ -595,12 +650,27 @@ fn hit_test_available(
     source: Option<DragSource>,
     excluded: Option<WindowId>,
 ) -> Option<DropIntent> {
-    if !source.is_some_and(|source| contains(source.origin_frame, point, 0.0))
+    // Dragged onto another display, the window is no member of the tree the
+    // targets there come from: a swap between two trees does not exist, so
+    // every point over a target is an insert on the side it is nearest, and
+    // the preview never blinks out in a target's middle (DR-06).
+    let elsewhere = source.is_some_and(|source| source.origin_space != source.current_space);
+    // The dragged window's own slot is never a target (DR-02). Upstream
+    // offered its edges as the keyboard's moves (7936260c); declined.
+    if source.is_some_and(|source| !elsewhere && contains(source.origin_frame, point, 0.0)) {
+        return None;
+    }
+    // A scene left from the display the drag came from has no targets here.
+    let here = |target: &&DragSceneTarget| {
+        Some(target.window) != excluded
+            && source.is_none_or(|source| Some(target.space) == source.current_space)
+    };
+    if !elsewhere
         && let Some(previous) = previous
         && let Some(target) = scene
             .targets
             .iter()
-            .find(|target| target.window == previous.window && Some(target.window) != excluded)
+            .find(|target| target.window == previous.window && here(target))
     {
         let retained = zone_frame(target.frame, previous.zone, fraction);
         if contains(retained, point, HYSTERESIS_POINTS) {
@@ -615,17 +685,31 @@ fn hit_test_available(
         }
     }
     let intent_for = |target: &DragSceneTarget, point: CGPoint| {
-        let zone = classify_zone(target.frame, point, fraction)?;
+        let (zone, action) = if elsewhere {
+            // A layout that can only swap has nothing to offer a window from
+            // another tree.
+            if scene.action_override.is_some() {
+                return None;
+            }
+            let zone = classify_edge(target.frame, point)?;
+            (zone, resolve_action(zone, center))
+        } else {
+            let zone = classify_zone(target.frame, point, fraction)?;
+            (
+                zone,
+                scene.action_override.unwrap_or_else(|| resolve_action(zone, center)),
+            )
+        };
         Some(DropIntent {
             window: target.window,
             space: target.space,
             frame: target.frame,
             zone,
-            action: scene.action_override.unwrap_or_else(|| resolve_action(zone, center)),
+            action,
         })
     };
 
-    for target in scene.targets.iter().filter(|target| Some(target.window) != excluded) {
+    for target in scene.targets.iter().filter(here) {
         if contains(target.frame, point, 0.0)
             && let Some(intent) = intent_for(target, point)
             && !unavailable.contains(&(intent.window, intent.zone, intent.action))
@@ -634,35 +718,11 @@ fn hit_test_available(
         }
     }
 
-    if let Some(source) = source
-        && let Some(space) = source.current_space
-        && let Some(zone) = classify_zone(source.origin_frame, point, fraction)
-    {
-        if let (None, WindowDropAction::Insert(direction)) =
-            (scene.action_override, resolve_action(zone, center))
-            && !scene.source_neighbors[match direction {
-                Direction::Left => 0,
-                Direction::Right => 1,
-                Direction::Up => 2,
-                Direction::Down => 3,
-            }]
-            && !unavailable.contains(&(source.window, zone, WindowDropAction::Move(direction)))
-        {
-            return Some(DropIntent {
-                window: source.window,
-                space,
-                frame: source.origin_frame,
-                zone,
-                action: WindowDropAction::Move(direction),
-            });
-        }
-        return None;
-    }
-
     let nearest = scene.targets.iter().enumerate().filter(|(_, target)| {
-        Some(target.window) != excluded
+        here(target)
             && target.frame.size.width > 0.0
             && target.frame.size.height > 0.0
+            && distance_to_rect_squared(target.frame, point) <= GAP_GRACE * GAP_GRACE
     });
     if unavailable.is_empty() {
         let (_, target) = nearest.min_by(|(a_order, a), (b_order, b)| {
@@ -887,26 +947,20 @@ mod tests {
         assert!(actor.finish(MouseButton::Left).is_none());
     }
 
+    /// Upstream's `original_tile_edges_offer_keyboard_equivalent_moves`,
+    /// retargeted: the dragged tile's own edges offer no move (7936260c
+    /// declined). The dragged window's own slot is never a target, edges
+    /// included (DR-02), so letting go there arranges it back.
     #[test]
-    fn original_tile_edges_offer_keyboard_equivalent_moves() {
+    fn the_dragged_tiles_own_edges_offer_no_move() {
         // Diagonal, so no window lies straight past any edge of the source's tile.
         let scene = scene(frame(220.0, 120.0, 200.0, 100.0));
-        for ((x, y), direction) in [
-            ((1.0, 50.0), Direction::Left),
-            ((199.0, 50.0), Direction::Right),
-            ((100.0, 1.0), Direction::Up),
-            ((100.0, 99.0), Direction::Down),
-        ] {
+        for (x, y) in [(1.0, 50.0), (199.0, 50.0), (100.0, 1.0), (100.0, 99.0)] {
             let mut actor = native(true, rect(), scene.clone());
             motion(&mut actor, x, y);
-            let intent = actor.intent().unwrap();
-            assert_eq!(intent.window, w(1));
-            assert_eq!(intent.action, WindowDropAction::Move(direction));
-            actor.set_preview(intent, Some(rect()));
-            assert_eq!(
-                actor.finish(MouseButton::Left).unwrap().target.unwrap().intent.action,
-                WindowDropAction::Move(direction)
-            );
+            assert!(actor.intent().is_none(), "({x}, {y}) offered a drop");
+            assert!(actor.preview_target().is_none());
+            assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
         }
     }
 
@@ -929,16 +983,18 @@ mod tests {
         assert!(modifier_drag.preview_target().is_none());
     }
 
+    /// Upstream's `source_tile_edge_is_preview_only_until_pointer_enters_neighbor`,
+    /// retargeted: over its own tile the dragged window previews nothing at
+    /// all. The preview is shown exactly while a drop is pending (UI-02), and
+    /// a drop into its own slot rearranges nothing.
     #[test]
-    fn source_tile_edge_is_preview_only_until_pointer_enters_neighbor() {
+    fn the_dragged_tiles_own_slot_previews_nothing() {
         let mut drag_scene = scene(frame(200.0, 0.0, 200.0, 100.0));
         drag_scene.source_neighbors[1] = true;
         let mut actor = native(true, rect(), drag_scene.clone());
-        // Home is preview-only; mouse-up has no validated operation to commit.
         motion(&mut actor, 199.0, 50.0);
         assert!(actor.intent().is_none());
-        assert!(actor.preview_target().is_some());
-        assert!(actor.target().is_none());
+        assert!(actor.preview_target().is_none(), "no promise over its own slot");
         assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
 
         let mut actor = native(true, rect(), drag_scene);
@@ -949,6 +1005,10 @@ mod tests {
         );
         let intent = actor.intent().unwrap();
         actor.set_preview(intent, Some(rect()));
+        assert!(
+            actor.preview_target().is_some(),
+            "the neighbour's edge is a drop"
+        );
         assert!(!motion(&mut actor, 225.0, 50.0));
         assert_eq!(
             actor.intent().unwrap().action,
@@ -956,29 +1016,22 @@ mod tests {
         );
         assert!(motion(&mut actor, 199.0, 50.0));
         assert!(actor.intent().is_none());
-        assert_eq!(actor.preview_target().unwrap().preview_area, rect());
+        assert!(
+            actor.preview_target().is_none(),
+            "back home, nothing is promised"
+        );
         assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
     }
 
+    /// Upstream's `unavailable_source_tile_edge_does_not_retry_the_same_move`,
+    /// retargeted: with no move offered on the dragged tile's own edges there
+    /// is nothing for the reactor's resolution loop to retry, and nothing to
+    /// commit.
     #[test]
-    fn unavailable_source_tile_edge_does_not_retry_the_same_move() {
-        for ((x, y), direction) in [
-            ((1.0, 50.0), Direction::Left),
-            ((199.0, 50.0), Direction::Right),
-            ((100.0, 1.0), Direction::Up),
-            ((100.0, 99.0), Direction::Down),
-        ] {
+    fn the_dragged_tiles_own_edges_leave_nothing_to_retry() {
+        for (x, y) in [(1.0, 50.0), (199.0, 50.0), (100.0, 1.0), (100.0, 99.0)] {
             let mut actor = native(true, rect(), scene_with(vec![]));
-            motion(&mut actor, x, y);
-            let intent = actor.intent().unwrap();
-            assert_eq!(intent.window, w(1));
-            assert_eq!(intent.action, WindowDropAction::Move(direction));
-
-            // A rejected preview must terminate the reactor's resolution loop.
-            assert!(
-                !actor.set_preview(intent, None),
-                "retries rejected {direction:?} move"
-            );
+            assert!(!motion(&mut actor, x, y), "({x}, {y}) changed the drop");
             assert!(actor.intent().is_none());
             assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
         }
@@ -986,37 +1039,56 @@ mod tests {
 
     #[test]
     fn unavailable_preview_does_not_expose_a_target() {
-        let mut actor = native(true, rect(), scene(rect()));
-        motion(&mut actor, 1.0, 50.0);
+        // Beside the dragged tile, not over it: its own slot is no target.
+        let mut actor = native(true, rect(), scene(frame(200.0, 0.0, 200.0, 100.0)));
+        motion(&mut actor, 201.0, 50.0);
         let intent = actor.intent().unwrap();
         actor.set_preview(intent, None);
         assert!(actor.target().is_none());
         assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
     }
 
+    /// The fallback to the next target holds within the grace band beside the
+    /// pointer (DR-02); upstream's took the next target at any distance.
     #[test]
     fn unavailable_nearest_target_falls_back_to_the_next_target() {
         let nearest = w(2);
         let fallback = w(3);
         let scene = scene_with(vec![
             target(2, frame(220.0, 0.0, 200.0, 100.0)),
-            target(3, frame(440.0, 0.0, 200.0, 100.0)),
+            target(3, frame(425.0, 0.0, 200.0, 100.0)),
         ]);
         let mut actor = native(true, rect(), scene);
-        motion(&mut actor, 230.0, 50.0);
+        motion(&mut actor, 418.0, 50.0);
         let intent = actor.intent().unwrap();
         assert_eq!(intent.window, nearest);
         assert!(actor.set_preview(intent, None));
         assert_eq!(actor.intent().unwrap().window, fallback);
     }
 
+    /// Past the grace band the pointer is over nothing: upstream took the
+    /// nearest target at any distance, so a drop on empty desktop landed on a
+    /// tile across the screen (DR-02).
+    #[test]
+    fn a_pointer_far_from_every_target_has_no_drop() {
+        let scene = scene_with(vec![target(2, frame(220.0, 0.0, 200.0, 100.0))]);
+        let mut actor = native(true, rect(), scene);
+        motion(&mut actor, 240.0, 115.0);
+        assert!(actor.intent().is_some(), "within 24 px of the target's edge");
+        motion(&mut actor, 600.0, 400.0);
+        assert!(actor.intent().is_none());
+        assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
+    }
+
+    /// In the gutter between two targets, as far from both, the first in the
+    /// scene wins; the gutter is within the grace band (DR-02).
     #[test]
     fn equidistant_outside_targets_keep_scene_order() {
         let scene = scene_with(vec![
             target(2, frame(0.0, 0.0, 100.0, 100.0)),
-            target(3, frame(200.0, 0.0, 100.0, 100.0)),
+            target(3, frame(120.0, 0.0, 100.0, 100.0)),
         ]);
-        let point = point(150.0, 50.0);
+        let point = point(110.0, 50.0);
         assert_eq!(
             hit_test(&scene, point, 0.25, MouseDropAction::Swap, None).unwrap().window,
             w(2)
@@ -1040,7 +1112,8 @@ mod tests {
         actor.set_preview(intent, Some(rect()));
         assert!(actor.target().is_some());
 
-        let moved = frame(300.0, 0.0, 200.0, 100.0);
+        // Moved, but still within the grace band of the pointer.
+        let moved = frame(215.0, 0.0, 200.0, 100.0);
         actor.replace_scene(scene(moved));
         assert!(actor.target().is_none());
         let moved_intent = actor.intent().unwrap();
@@ -1064,8 +1137,15 @@ mod tests {
     #[test]
     fn modifier_space_change_invalidates_origin_drop_state() {
         let destination = SpaceId::new(2);
-        let mut actor = modifier(MouseAction::Move, true);
-        motion(&mut actor, 100.0, 50.0);
+        let mut actor = DragActor::new(DragDropSettings::default());
+        actor.begin_modifier(
+            source(true),
+            MouseButton::Left,
+            point(100.0, 50.0),
+            MouseAction::Move,
+            scene(frame(200.0, 0.0, 200.0, 100.0)),
+        );
+        motion(&mut actor, 201.0, 50.0);
         let intent = actor.intent().unwrap();
         actor.set_preview(intent, Some(rect()));
         assert!(actor.target().is_some());
@@ -1074,9 +1154,108 @@ mod tests {
         assert_eq!(actor.source().unwrap().current_space, Some(destination));
         assert!(actor.intent().is_none());
         assert!(actor.target().is_none());
-        motion(&mut actor, 100.0, 50.0);
+        // The scene left from the origin display offers nothing on this one.
+        motion(&mut actor, 201.0, 50.0);
         assert!(actor.intent().is_none());
         assert!(actor.finish(MouseButton::Left).unwrap().target.is_none());
+    }
+
+    /// The fork's `drag_swap` zones, re-homed (DR-01): with the default
+    /// fraction the middle half on each axis swaps, and each of the four
+    /// triangles running in from the edges inserts on its side. A degenerate
+    /// target cannot be divided.
+    #[test]
+    fn drop_zones_follow_the_cursor_within_the_target() {
+        let target = frame(100.0, 100.0, 400.0, 400.0);
+        let at = |x: f64, y: f64| {
+            classify_zone(target, point(x, y), 0.25)
+                .map(|zone| resolve_action(zone, MouseDropAction::Swap))
+        };
+
+        // The middle half in each axis swaps.
+        assert_eq!(at(300.0, 300.0), Some(WindowDropAction::Swap));
+        assert_eq!(at(210.0, 210.0), Some(WindowDropAction::Swap));
+
+        // Each edge triangle inserts on that side.
+        assert_eq!(at(300.0, 110.0), Some(WindowDropAction::Insert(Direction::Up)));
+        assert_eq!(
+            at(490.0, 300.0),
+            Some(WindowDropAction::Insert(Direction::Right))
+        );
+        assert_eq!(at(300.0, 490.0), Some(WindowDropAction::Insert(Direction::Down)));
+        assert_eq!(at(110.0, 300.0), Some(WindowDropAction::Insert(Direction::Left)));
+
+        // A degenerate target cannot be divided.
+        assert_eq!(
+            classify_zone(frame(0.0, 0.0, 0.0, 0.0), point(0.0, 0.0), 0.25),
+            None
+        );
+    }
+
+    /// The fork's `drag_swap::edge_direction`, re-homed as `classify_edge`
+    /// (DR-06): for a drop from another display the whole target is divided
+    /// into four triangles by its diagonals, and the exact middle still
+    /// answers something.
+    #[test]
+    fn edge_direction_divides_the_whole_target_into_four_triangles() {
+        let target = frame(100.0, 100.0, 400.0, 400.0);
+        let at = |x: f64, y: f64| classify_edge(target, point(x, y));
+
+        assert_eq!(at(300.0, 150.0), Some(DropZone::North));
+        assert_eq!(at(450.0, 300.0), Some(DropZone::East));
+        assert_eq!(at(300.0, 450.0), Some(DropZone::South));
+        assert_eq!(at(150.0, 300.0), Some(DropZone::West));
+        assert_eq!(at(300.0, 300.0), Some(DropZone::East));
+        assert_eq!(at(50.0, 300.0), None, "outside the target");
+    }
+
+    /// Dragged onto another display, a target's whole face is edge zones: a
+    /// swap between two trees does not exist, so even its middle inserts
+    /// (DR-06).
+    #[test]
+    fn a_target_on_another_display_offers_only_inserts() {
+        let elsewhere = SpaceId::new(2);
+        let mut actor = native(true, rect(), DragScene::default());
+        assert!(actor.update_current_space(Some(elsewhere)));
+        actor.replace_scene(scene_with(vec![DragSceneTarget {
+            window: w(2),
+            space: elsewhere,
+            frame: frame(1000.0, 0.0, 400.0, 400.0),
+        }]));
+        motion(&mut actor, 1200.0, 200.0);
+        assert!(matches!(
+            actor.intent().unwrap().action,
+            WindowDropAction::Insert(_)
+        ));
+        motion(&mut actor, 1010.0, 200.0);
+        // A different zone of the same target waits out the dwell.
+        std::thread::sleep(ZONE_DWELL);
+        motion(&mut actor, 1010.0, 200.0);
+        assert_eq!(
+            actor.intent().unwrap().action,
+            WindowDropAction::Insert(Direction::Left)
+        );
+    }
+
+    /// A sample on the other side of a zone boundary of the same target does
+    /// not move the drop; a pointer that stays there does, after the dwell
+    /// (DR-06).
+    #[test]
+    fn a_zone_change_waits_out_the_dwell() {
+        let mut actor = native(true, rect(), scene(frame(200.0, 0.0, 400.0, 400.0)));
+        motion(&mut actor, 210.0, 200.0);
+        assert_eq!(
+            actor.intent().unwrap().action,
+            WindowDropAction::Insert(Direction::Left)
+        );
+        assert!(!motion(&mut actor, 400.0, 200.0), "one sample in the middle");
+        assert_eq!(
+            actor.intent().unwrap().action,
+            WindowDropAction::Insert(Direction::Left)
+        );
+        std::thread::sleep(ZONE_DWELL);
+        assert!(motion(&mut actor, 400.0, 200.0));
+        assert_eq!(actor.intent().unwrap().action, WindowDropAction::Swap);
     }
 
     #[test]

@@ -643,6 +643,12 @@ pub enum Request {
     /// parameter for the last window only. Events for other windows will be
     /// marked `Quiet::Yes` automatically.
     Raise(Vec<WindowId>, CancellationToken, u64, Quiet),
+
+    /// Stop (`true`) or resume the window's move and resize notifications
+    /// for the length of the user's drag of it (DR-11). An app that animates
+    /// its own drag (Warp's tab bar) posts one per animation frame, and
+    /// running its accessibility bridge mid-gesture glitched the drag.
+    SetDragNotificationSilence(WindowId, bool),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -807,6 +813,9 @@ struct AppWindowState {
     // Latest observed or intended geometry; only a hint for choosing AX setters.
     last_known_frame: CGRect,
     frame_source: FrameSource,
+    /// The user is dragging the window and its move and resize notifications
+    /// are stopped (`Request::SetDragNotificationSilence`).
+    drag_silenced: bool,
 }
 
 /// The AX geometry operations used to place a window.
@@ -1680,7 +1689,7 @@ impl State {
                     let app = self.app.clone();
                     self.enhanced_ui.release(&app);
                 }
-                if ended_animation {
+                if ended_animation && !self.window(wid).is_ok_and(|window| window.drag_silenced) {
                     self.restart_notifications_after_animation(&elem);
                 }
                 let result = trace("frame", &elem, || elem.frame());
@@ -1726,6 +1735,25 @@ impl State {
             Request::Raise(wids, token, sequence_id, quiet) => {
                 crate::sys::trace::act("raise", &wids);
                 self.raises_tx.send(RaiseRequest(wids, token, sequence_id, quiet));
+            }
+            Request::SetDragNotificationSilence(wid, silence) => {
+                let elem = match self.window_mut(wid) {
+                    Ok(window) if window.drag_silenced != silence => {
+                        window.drag_silenced = silence;
+                        // An animation stops and restarts the same ones; the
+                        // silence leaves them as the animation wants them.
+                        (!window.is_animating).then(|| window.elem.clone())
+                    }
+                    _ => None,
+                };
+                if let Some(elem) = elem {
+                    crate::sys::trace::act("drag_silence", &(wid.idx.get(), silence));
+                    if silence {
+                        self.stop_notifications_for_animation(&elem);
+                    } else {
+                        self.restart_notifications_after_animation(&elem);
+                    }
+                }
             }
         }
         Ok(false)
@@ -2379,6 +2407,7 @@ impl State {
             last_animation_frame: None,
             last_known_frame: info.frame,
             frame_source: FrameSource::Ordinary,
+            drag_silenced: false,
         });
         debug_assert!(old.is_none(), "Duplicate window id {wid:?}");
         self.elem_to_wid.insert(elem, wid);

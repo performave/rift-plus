@@ -274,3 +274,156 @@ pub(crate) fn seam_fitted(
     }
     Some(fitted)
 }
+
+impl Reactor {
+    /// While the user drags a float, the float's own move and resize
+    /// notifications are stopped at the source (DR-11). An app that animates
+    /// the drag itself (Warp's tab bar) posts one per animation frame, and
+    /// running its accessibility bridge mid-gesture glitched the drag: the
+    /// window snapped back to where the drag began. Evaluated after every
+    /// event, so however the drag ends the next event restores them.
+    pub(super) fn sync_drag_notification_silence(&mut self) {
+        let target = self
+            .drag_manager
+            .actor
+            .source()
+            .filter(|_| self.drag_manager.actor.kind() == Some(DragKind::NativeMove))
+            .map(|source| source.window)
+            .filter(|wid| self.layout_manager.layout_engine.is_window_floating(*wid));
+        let current = self.drag_manager.pointer_drags.silenced;
+        if target == current {
+            return;
+        }
+        if let Some(previous) = current
+            && let Some(app) = self.app_manager.apps.get(&previous.pid)
+        {
+            _ = app.handle.send(Request::SetDragNotificationSilence(previous, false));
+        }
+        if let Some(wid) = target
+            && let Some(app) = self.app_manager.apps.get(&wid.pid)
+        {
+            _ = app.handle.send(Request::SetDragNotificationSilence(wid, true));
+        }
+        self.drag_manager.pointer_drags.silenced = target;
+    }
+
+    /// While the user drags a float across the display seam, keeps its
+    /// desktop matched to the display holding most of it (DR-11). macOS
+    /// relocates a window whose position has left its desktop's display; for
+    /// an app animating its own drag that is a fight over the seam, position
+    /// bounced and re-asserted. A bare desktop move has no position in it, so
+    /// matching the desktop as the window crosses removes the trigger without
+    /// touching the drag.
+    pub(super) fn sync_dragged_float_space(&mut self) {
+        const EVERY: std::time::Duration = std::time::Duration::from_millis(100);
+        let Some(source) = self.drag_manager.actor.source() else {
+            return;
+        };
+        if self.drag_manager.actor.kind() != Some(DragKind::NativeMove)
+            || !self.layout_manager.layout_engine.is_window_floating(source.window)
+        {
+            return;
+        }
+        let now = crate::sys::trace::now();
+        if self
+            .drag_manager
+            .pointer_drags
+            .space_synced_at
+            .is_some_and(|at| now.saturating_duration_since(at) < EVERY)
+        {
+            return;
+        }
+        self.drag_manager.pointer_drags.space_synced_at = Some(now);
+        let Some(wsid) = self.state.windows.window(source.window).and_then(|w| w.info.sys_id)
+        else {
+            return;
+        };
+        let Some(live) = window_server::live_window_frame(wsid) else {
+            return;
+        };
+        let majority = self
+            .space_state
+            .screens
+            .iter()
+            .filter_map(|screen| {
+                let space = screen.space?;
+                let i = screen.frame.intersection(&live);
+                (i.size.width > 1.0 && i.size.height > 1.0)
+                    .then_some((space, i.size.width * i.size.height))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(space, _)| space);
+        let Some(space) = majority.filter(|space| self.is_space_active(*space)) else {
+            return;
+        };
+        if window_server::window_space(wsid) == Some(space) {
+            return;
+        }
+        if crate::sys::scripting_addition::move_window_to_space(wsid.as_u32(), space.get()) {
+            debug!(window = ?source.window, ?space, "matching a dragged float's desktop to its display");
+            self.note_window_sent_to_space(wsid);
+            crate::sys::trace::act("drag_space_sync", &(wsid.as_u32(), space.get()));
+        }
+    }
+
+    /// The window server hands a dragged window to the display under the
+    /// pointer before the app reports the first frame with the button down:
+    /// the desktop change is the first rift hears of the drag (DR-09). A
+    /// window that changes desktop while the button is down is taken to be in
+    /// the user's hand and held as a drag, rather than re-tiled on the new
+    /// display under the cursor; the drop decides where it belongs. Returns
+    /// whether it is held.
+    pub(super) fn hold_if_dragged_across_spaces(
+        &mut self,
+        wid: WindowId,
+        target: crate::sys::screen::SpaceId,
+    ) -> bool {
+        if self.is_in_drag()
+            || crate::sys::event::get_mouse_state() != Some(crate::sys::event::MouseState::Down)
+            || !self.can_start_drag(wid)
+        {
+            return false;
+        }
+        let Some(assigned) = self.assigned_space_for_window_id(wid) else {
+            return false;
+        };
+        if assigned == target || !self.is_space_active(assigned) {
+            return false;
+        }
+        let Some(frame) = self.state.windows.window(wid).map(|w| w.frame_monotonic) else {
+            return false;
+        };
+        debug!(
+            ?wid,
+            ?assigned,
+            ?target,
+            "window changed desktop with the button down; holding it until the drop"
+        );
+        self.begin_native_drag(wid, frame, frame, Some(assigned), Some(target));
+        true
+    }
+
+    /// Defers an inventory of every app while a drag is in flight (DR-14). A
+    /// drag across the display seam makes the window server send a space
+    /// snapshot per flip, and each asked for a census of every app: about
+    /// eleven a second for the whole drag. Returns whether it was deferred.
+    pub(super) fn defer_inventories_during_drag(&mut self) -> bool {
+        if !self.is_in_drag() {
+            return false;
+        }
+        self.drag_manager.pointer_drags.inventories_owed = true;
+        true
+    }
+
+    /// After a drag, the one inventory it owes, and the other per-event
+    /// upkeep of the fork's drags.
+    pub(super) fn after_drag_event(&mut self) {
+        self.sync_drag_notification_silence();
+        self.assert_seam_finish();
+        if !self.is_in_drag()
+            && std::mem::take(&mut self.drag_manager.pointer_drags.inventories_owed)
+        {
+            self.request_window_inventories();
+        }
+    }
+}

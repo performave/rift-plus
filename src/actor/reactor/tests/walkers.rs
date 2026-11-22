@@ -198,33 +198,47 @@ fn balance_weighs_only_the_windows_taking_part() {
     );
 }
 
-/// A drag offers the dragged window's own stack members as targets; one set
-/// aside is not there to drop onto, and no preview is drawn for it.
+/// A window set aside is not there to drop onto, in any tree, and no preview
+/// is drawn for it. Port 6 pinned it on the stack layout's members, which
+/// upstream offered as targets; the fork offers a dragged window none of its
+/// own stack's members, since each is given the stack's whole rect (DR-03),
+/// so the stack layout now offers nothing at all.
 #[test]
 fn a_stack_member_set_aside_is_no_drop_target() {
+    let stack_line = crate::common::config::StackLineSettings::default();
+    for mode in TREES {
+        let scene = with_one_away(mode);
+        let source = others(&scene)[0];
+        let engine = engine(&scene);
+        let targets = engine.drop_scene_windows(home(), source);
+        assert!(
+            !targets.is_empty(),
+            "{mode:?}: precondition, the tree offers targets"
+        );
+        assert!(
+            !targets.contains(&target()),
+            "{mode:?}: the window set aside is a drop target: {targets:?}"
+        );
+        assert!(
+            engine
+                .drop_preview_frame(
+                    home(),
+                    source,
+                    target(),
+                    crate::layout_engine::WindowDropAction::Swap,
+                    super::slots::SCREEN,
+                    None,
+                    &stack_line,
+                )
+                .is_none(),
+            "{mode:?}: a preview was drawn for a drop onto the window set aside"
+        );
+    }
     let scene = with_one_away(LayoutMode::Stack);
     let source = others(&scene)[0];
-    let engine = engine(&scene);
-    let targets = engine.drop_scene_windows(home(), source);
-    assert!(!targets.is_empty(), "precondition: the stack offers targets");
     assert!(
-        !targets.contains(&target()),
-        "the member set aside is a drop target: {targets:?}"
-    );
-    let stack_line = crate::common::config::StackLineSettings::default();
-    assert!(
-        engine
-            .drop_preview_frame(
-                home(),
-                source,
-                target(),
-                crate::layout_engine::WindowDropAction::Swap,
-                super::slots::SCREEN,
-                None,
-                &stack_line,
-            )
-            .is_none(),
-        "a preview was drawn for a drop onto the member set aside"
+        engine(&scene).drop_scene_windows(home(), source).is_empty(),
+        "a stack's members are not each other's drop targets"
     );
 }
 

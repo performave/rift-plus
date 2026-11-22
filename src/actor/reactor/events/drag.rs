@@ -124,8 +124,25 @@ impl Reactor {
 
         // Where a float actually is, which a lagging session can miss (DR-10).
         let dropped_at = self.dropped_float_frame(&commit, kind);
+        // A drop on a target is a statement about the tree that drew it,
+        // however far the dragged frame hangs over the seam and wherever the
+        // window server lists the target (DR-07, DR-08). Otherwise the window
+        // goes where the pointer let go of it: the frame is only ever as far
+        // onto the next display as the user got it.
+        let target = commit.target.filter(|target| {
+            self.is_space_active(target.intent.space)
+                && self.state.windows.contains_window(target.intent.window)
+        });
+        let pointer_space = crate::sys::window_server::current_cursor_location()
+            .ok()
+            .and_then(|point| self.screen_for_point(point))
+            .and_then(|screen| screen.space)
+            .filter(|space| self.is_space_active(*space));
         let start = self.best_space_for_frame(&source.origin_frame);
-        let landing = self.best_space_for_frame(&source.last_frame);
+        let landing = target
+            .map(|target| target.intent.space)
+            .or(pointer_space)
+            .or_else(|| self.best_space_for_frame(&source.last_frame));
         let crossing =
             landing.filter(|space| Some(*space) != start && self.is_space_active(*space));
         let crossing = crossing.or_else(|| {
@@ -154,10 +171,10 @@ impl Reactor {
             return;
         };
 
-        if let Some(target) = commit.target
+        let mut dropped_across = false;
+        if let Some(target) = target
             && owner == space
             && target.intent.space == space
-            && self.state.windows.contains_window(target.intent.window)
         {
             trace!(source=?window, target=?target.intent.window, action=?target.intent.action, "performing window drop");
             if self.layout_manager.layout_engine.apply_window_drop(
@@ -171,9 +188,30 @@ impl Reactor {
                 changes.space(space).layout_changed = true;
                 changes.drop_haptic = self.drag_manager.haptics_enabled;
             }
+        } else if let Some(target) = target
+            && target.intent.space == space
+        {
+            // From another display: out of its own tree and in beside the
+            // target in one step, so the split the preview promised is the
+            // only membership it ends up with (DR-06).
+            trace!(source=?window, target=?target.intent.window, action=?target.intent.action, "performing a drop from another display");
+            dropped_across = self.layout_manager.layout_engine.relocate_window_with_drop(
+                &mut self.state.windows,
+                &crate::layout_engine::WorkspaceDropRequest {
+                    window,
+                    workspace: destination,
+                    target: Some((target.intent.window, target.intent.action)),
+                    frame: None,
+                },
+            );
+            if dropped_across {
+                changes.space(space).layout_changed = true;
+                changes.drop_haptic = self.drag_manager.haptics_enabled;
+                changes.move_between(owner, space, Presentation::Animated);
+            }
         }
 
-        if crossing.is_some() || landing == Some(space) {
+        if !dropped_across && (crossing.is_some() || landing == Some(space)) {
             let floating = self.layout_manager.layout_engine.is_window_floating(window);
             let frame = floating.then(|| {
                 self.space_state
