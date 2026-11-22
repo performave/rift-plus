@@ -19,10 +19,14 @@ tiling window manager for macOS. Rust; one binary (`rift`) plus a CLI
 git fetch upstream --tags
 ```
 
-Taking upstream's work in is a **merge**, not a rebase — this fork is a hundred
-and sixty commits ahead, and rebasing would replay every one of them onto a
-tree that has moved underneath. **[docs/upstream-sync.md](docs/upstream-sync.md)**
-is the playbook: what it costs, what is worth taking, and what to decline.
+Taking upstream's work in is a **merge**, not a rebase — this fork is over four
+hundred commits ahead (426 when it merged upstream v0.8.6), and rebasing would
+replay every one of them onto a tree that has moved underneath.
+**[docs/upstream-sync.md](docs/upstream-sync.md)** is the playbook: what a sync
+costs, what is worth taking, what to decline, and the decisions that stand from
+one sync to the next. [docs/upstream-sync-plan.md](docs/upstream-sync-plan.md)
+and [docs/upstream-sync-log.md](docs/upstream-sync-log.md) are the record of
+the v0.8.6 one.
 
 ## Conventions
 
@@ -30,10 +34,12 @@ is the playbook: what it costs, what is worth taking, and what to decline.
   commit: `<type>(<scope>): <summary>`.
 - **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/)** in
   `CHANGELOG.md`. Add user-visible changes under `## [Unreleased]` as you make
-  them. Entries describe this fork relative to *upstream*. The release notes are
+  them, or, while `Cargo.toml` holds a version that is not tagged yet, under
+  that version's `- Unreleased` section ([releasing.md](docs/releasing.md#a-version-waiting-to-be-tagged)).
+  Entries describe this fork relative to *upstream*. The release notes are
   extracted from this file verbatim.
 - **[Semantic Versioning](https://semver.org/spec/v2.0.0.html)**, with the fork
-  suffix `<upstream>-plus.<n>` (e.g. `0.5.3-plus.1`). `Cargo.toml` is the source
+  suffix `<upstream>-plus.<n>` (e.g. `0.8.6-plus.1`). `Cargo.toml` is the source
   of truth; the tag is `v` + that string, and CI refuses to release when the
   tag, `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md` disagree.
 - **Documentation lives in [`docs/`](docs/).** Keep `README.md` lean — what rift
@@ -42,9 +48,10 @@ is the playbook: what it costs, what is worth taking, and what to decline.
 - Match the surrounding code style. Comments explain *why*, in prose, at the
   density of the code around them.
 - `just fmt` formats only the files you changed. **Never `cargo fmt --all`** —
-  the tree inherited from upstream does not satisfy current nightly rustfmt, and
-  reformatting it wholesale destroys rebasing onto upstream. CI checks only
-  changed files, for the same reason.
+  the tree inherited from upstream does not all satisfy current nightly
+  rustfmt, and reformatting it wholesale makes every later upstream merge
+  conflict on lines nobody changed. CI checks only the files this fork's own
+  commits touched, for the same reason.
 
 Full detail in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -92,13 +99,33 @@ Store Connect secrets are still there, and its certificate is revoked.
   second entry point, deprecated and kept only so existing scripts and installs
   keep working — document `rift` everywhere.
 - `src/actor/` — the actors: `reactor` is the core, with `app`, `spaces`,
-  `drag_swap`, `wm_controller` and friends around it.
-- `src/layout_engine/` — the tree and the layout systems (bsp, stack, scrolling,
-  traditional, master-stack).
+  `drag`, `config`, `wm_controller` and friends around it. In the reactor,
+  `changes.rs` collects what handling an event changed, for one layout pass at
+  the end, and `window_lifecycle.rs` decides which windows are managed.
+- `src/layout_engine/` — the layout systems (bsp, stack, scrolling,
+  traditional, master-stack, floating) over the shared tree code in
+  `systems/groups.rs` and `systems/tiles.rs`. One tree per workspace.
+- `src/common/config/` — the config. `types.rs` is upstream's, derived with
+  `crates/rift-config-derive` (`#[setting]`, which is also what the Settings
+  window is generated from). This fork's own keys live in `fork.rs`, each
+  `#[setting(ignore)]`, so a sync conflicts in the field lines and not in the
+  types. `parse.rs` drops an unknown key with a warning rather than refusing
+  the file.
+- `src/ui/` — what rift draws: the menu bar, the overview
+  (`mission_control.rs`), the Settings window (`settings/`, which runs as `rift
+  --settings` in a process of its own), the drag preview, and this fork's drop
+  overlay and tile halo. Upstream draws through the `cgs` crate, which replaced
+  `src/sys/cgs_window.rs`.
 - `src/model/` — window/space state that outlives a single event.
 - `src/sys/` — the macOS edge: accessibility, SkyLight, events, screens.
 - `crates/rift-protocol`, `crates/rift-client` — the IPC surface, for the CLI
   and for anything else that wants to drive rift.
+
+Until the v0.8.6 sync's ports have all landed, fork code that does not build on
+the merged tree yet sits behind the `pending-port` cargo feature, which is off
+and is not meant to build when on; each port removes its own gates.
+[docs/upstream-sync-log.md](docs/upstream-sync-log.md) lists what is behind
+it.
 
 ### The scripting addition
 

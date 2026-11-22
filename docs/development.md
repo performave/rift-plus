@@ -17,7 +17,11 @@ It needs Rust 1.100 or newer: the `cgs` crate upstream's v0.8.6 brought in
 uses `AtomicUsize::try_update`, and `rust-version` in `Cargo.toml` makes an
 older cargo refuse the build with that number rather than an error deep in a
 dependency. There is no `rust-toolchain.toml`; `rustup update` brings the
-stable toolchain `just` runs up to date.
+stable toolchain `just` runs up to date. CI takes whatever stable is on the
+day, which is 1.100 or newer now, so `rust-version` is checked there too
+without anything in the workflows saying so. Where stable cannot move yet,
+`cargo +1.100.0` builds with an installed 1.100, and `RUSTUP_TOOLCHAIN=1.100.0`
+does the same for the harness scripts, which call plain `cargo`.
 
 ### Why swap into the Cellar rather than run from `target/`
 
@@ -58,7 +62,18 @@ now: `MACOS_SIGNING` is `signed`, with the same Apple Development certificate
 | `just sa` | re-inject the scripting addition (after a Dock restart or reboot) |
 | `just check` | what CI runs: fmt, `cargo check --locked`, `cargo test` |
 | `just fmt` | format **only** the files you changed and have not pushed |
-| `just release <version>` | see [releasing.md](releasing.md) |
+| `just bump <version>`, `just tag` | see [releasing.md](releasing.md) |
+
+## Tests run one at a time
+
+`.cargo/config.toml` sets `RUST_TEST_THREADS = "1"`, so every `cargo test`,
+`just check` and CI's own run take the tests one after another. It came with
+upstream's v0.8.6 (`6101a78a`): run in parallel, the suite aborted inside a
+SkyLight call, and a test that sets a process-wide value races the tests that
+read it ([BR-08](regression-catalogue.md#br-08)). The cost is a slower suite.
+To try a parallel run anyway, set the variable yourself:
+`RUST_TEST_THREADS=8 cargo test` overrides the file, since cargo's `[env]`
+never replaces a variable that is already set.
 
 ## Display churn
 

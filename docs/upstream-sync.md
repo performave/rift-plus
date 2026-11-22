@@ -1,129 +1,169 @@
 # Syncing with upstream
 
-Written 2026-09-21, against upstream `c345d6a7` (v0.5.10) and fork
-`5c97bbe1`. Measurements go stale; the reasoning should not.
+The playbook for taking upstream rift's work into this fork. Rewritten
+2026-11-22, after the v0.8.6 merge (`aa2fbb1f`), for whoever runs the next
+sync. Measurements go stale; the reasoning should not.
+
+The v0.8.6 sync has its own record, and the next one should start by reading
+it: [upstream-sync-plan.md](upstream-sync-plan.md) is the work order (every
+conflicted file, every port, every gate) and
+[upstream-sync-log.md](upstream-sync-log.md) is what happened, including every
+place the plan was wrong.
 
 ## Where the fork sits
 
 ```
 $ git fetch upstream --tags
 $ git rev-list --left-right --count upstream/main...main
-61  160
 ```
 
-Sixty-one upstream commits the fork does not have, a hundred and sixty of its
-own. None of the sixty-one carry a `(cherry picked from commit …)` trailer in
-this fork's history, so none of them have been taken in.
+The left number is what upstream has that the fork does not; only a merge
+brings it to zero. After the v0.8.6 merge it was `0 426`.
 
-**Upstream at that commit compiles cleanly.** The note that it does not was
-about `v0.5.8`, which is long past.
+| sync | upstream | taken in | conflicts | record |
+| --- | --- | --- | --- | --- |
+| v0.5.10, 2026-09-25 | `c345d6a7` | 61 commits | 25 files, 53 hunks | `[0.5.10-plus.1]` in [CHANGELOG.md](../CHANGELOG.md) |
+| v0.8.6, 2026-11-22 | `f13c2513` | 262 commits | 85 files, 392 hunks | the plan and the log above, `[0.8.6-plus.1]` in the changelog |
 
 ## Merge, not cherry-pick
 
-The fork's earlier practice was to take upstream in commit by commit, because
-the CI format gate would otherwise hand nightly rustfmt every file upstream
-touched — the wholesale reformatting [AGENTS.md](../AGENTS.md) exists to
-prevent. That reason is gone: the gate in
-[`.github/workflows/test.yml`](../.github/workflows/test.yml) now skips merges
-(`--no-merges`) and subtracts anything upstream already carries (`--not
---remotes=upstream`), which is exactly the sync-merge case.
+The fork once took upstream in commit by commit, because the CI format gate
+would otherwise hand nightly rustfmt every file upstream touched: the wholesale
+reformatting [AGENTS.md](../AGENTS.md) exists to prevent. That reason is gone.
+The gate in [`.github/workflows/test.yml`](../.github/workflows/test.yml) skips
+merges (`--no-merges`) and subtracts anything upstream already carries (`--not
+--remotes=upstream`), which is exactly the sync-merge case; see
+[the format gate across a merge](#the-format-gate-across-a-merge).
 
 And cherry-picks never move the number. A fork that picks upstream's work one
-commit at a time stays sixty-one behind for ever, because the commits it has
-taken are not the commits upstream has. Only a merge makes `git rev-list` say
-zero.
+commit at a time stays behind for ever, because the commits it has taken are
+not the commits upstream has.
 
 So: merge, and decline the upstream commits this fork does not want by taking
 our side inside the resolution rather than by leaving them out of the range.
-Write the declines down under "Declined from upstream" in
-[CHANGELOG.md](../CHANGELOG.md).
+Write each decline down under "Declined from upstream" in
+[CHANGELOG.md](../CHANGELOG.md), in the same commit.
 
-## What it costs
+## Sizing the next one
 
-```
-$ git merge --no-commit --no-ff upstream/main
-25 conflicted files, 53 conflict hunks, 72 files auto-merged
-```
-
-Most of it is small. The hunks concentrate where you would expect:
-
-| file | hunks |
-| --- | --- |
-| `src/actor/reactor.rs` | 12 |
-| `src/layout_engine/engine.rs` | 9 |
-| `.github/workflows/release.yml` | 4 |
-| `src/bin/rift-cli.rs`, `src/actor/reactor/events/outcome.rs` | 3 each |
-| eleven more files | 1–2 each |
-
-One thing in the merge is not a conflict at all and is the single largest piece
-of work. `2ec98815 perf: combine event taps` **deletes**
-`src/actor/event_tap.rs` and `src/actor/gesture_tap.rs`, folding both into a
-new `src/actor/input.rs`; git reports them as `UD` (modified by us, deleted by
-them). The fork has 428 lines of its own in those two files — edge-drag resize,
-the tile-frame hit test, the 8 ms modifier-drag interval.
-
-The saving grace, worth checking again before starting: **upstream made no
-logic change to either file before moving them.**
+Do a trial merge before planning anything, in a throwaway detached worktree:
 
 ```
-$ git diff --stat $(git merge-base main upstream/main) 2ec98815~1 \
-    -- src/actor/event_tap.rs src/actor/gesture_tap.rs
-(empty)
+$ git worktree add --detach ../rift-trial main
+$ git -C ../rift-trial merge --no-commit --no-ff upstream/main
 ```
 
-So `input.rs` is a pure reorganisation of the versions the fork branched from,
-and the fork's 428 lines re-apply into the corresponding regions rather than
-needing a rewrite.
+Then look past the conflict count, which misleads in both directions:
 
-## Reading the sixty-one
+- **It overstates.** Fifteen of v0.8.6's conflicted files held no fork
+  behaviour at all, only the rustfmt reflow of an earlier sync. Compare the
+  fork's side with the base, whitespace, commas and braces stripped, before
+  pricing a file as a port.
+- **It understates where upstream replaced a file rather than editing it.**
+  At v0.5.10 that was `event_tap.rs` and `gesture_tap.rs` folded into
+  `input.rs`. At v0.8.6 it was the layout engine (PR 688), the reactor's
+  event outcome and window admission (#700, #702), the spaces actor, and
+  `drag_swap.rs` into `drag.rs`. Look for `UD` and `DU` files, and for files
+  upstream rewrote that the fork has built on.
+- **Price the fork's tests**, with `harness/test-ledger/ledger.py
+  --simulate-merge theirs`. It merges with `-X theirs`, which keeps the fork's
+  non-conflicting hunks, so it undercounts what a whole-file `checkout
+  --theirs` loses: 296 tests at v0.8.6, where it predicted 262.
+- **The toolchain.** v0.8.6 needed Rust 1.100, for one call in the `cgs`
+  crate. `cargo +<version> check` on upstream's tip says so before the merge
+  does.
+- **New dependencies**: read each one's licence and build script once. `cgs`,
+  which v0.8.6 brought in for the Settings window, the overview and the stack
+  line, is GPL-3.0 and is linked into every release since 0.8.6-plus.1.
+- **New workflows**: see [The workflows come too](#the-workflows-come-too).
 
-Twenty-two `fix`, seventeen `chore`, nine `perf`, nine `feat`, one `ci`, one
-revert. Seven have a commit body; the rest are a subject line, and some of
-those are `chore: lol`, `chore: brandng` and `fix: avoid redundant layout
-[asses`. Read the diffs, not the subjects.
+## How the v0.8.6 sync was run
 
-A useful way to order the work is by how far this fork has already moved the
-files each upstream commit touches — the risk is not the size of the upstream
-change, it is how much of the fork's own work sits in the same place.
+Worth repeating, because it held up:
 
-**Take, cheaply.** These cherry-pick clean against `main` today, which is a
-good proxy for "merges without argument":
+1. **Baselines first.** build-release, config-compat, test-ledger and
+   trace-golden are recorded on the pre-merge build; every VM harness records
+   its baseline in the same sitting as its check
+   ([harness/README.md](../harness/README.md)).
+2. **A plan with one resolution per conflicted file**: take theirs; take
+   theirs and port the fork's behaviour back; keep ours and apply upstream's
+   hunks by hand; or re-home the fork's logic out of a file upstream deleted.
+   Each file's entry says why.
+3. **A merge commit that compiles**, and does nothing else. Fork code that
+   does not build on the new tree yet goes behind a temporary cargo feature
+   (`pending-port`, off). The test ledger reports its tests as cfg'd out, so
+   their count is the progress meter, and nothing is lost quietly. The version
+   goes to `<upstream>-plus.1` in the same commit, with a changelog section of
+   its own ([releasing.md](releasing.md#a-version-waiting-to-be-tagged)):
+   build-release refuses a version that names an older upstream than HEAD
+   contains, and refuses an untagged version without a section.
+4. **One port per fork subsystem**, a Conventional Commit each, in dependency
+   order, each removing its own gates, each with a harness as its gate.
+5. **rerere on** in the integration worktree, so redoing the merge onto a
+   later upstream, or onto a newer `main`, replays the resolutions.
+6. **Never `git rebase` across the merge commit.** A plain rebase drops the
+   merge and replays upstream's commits one at a time onto the new base,
+   throwing the resolution away. Move port commits with `git rebase --onto
+   <merge> <old-base>`, and take a newer `main` in by redoing the merge.
 
-- `be3bbeaa fix: memory leaks in ipc`
-- `9b4f133f fix(traditional): avoid panic when join collapses the shared parent (#470)`
-- `1714f90a fix: windowtitlechanged not firing (#471)` — two lines
-- `c33cf4a7 fix: add missing outcome`
-- `e9eafba7 fix: pause mouse focus while menu open`
-- `dd9ad8f4 perf: menu bar`
+## What the last two syncs taught
 
-**Take, carefully — high value, lands in the fork's most-rewritten code.**
+- **Resolve an interleaved file whole.** Where git paired unrelated
+  functions (`reactor.rs`, `engine.rs`, `bsp.rs`, `input.rs` at v0.8.6),
+  neither side of a hunk is a coherent function. Check one side out and port
+  from the other with `git show main:<file>`.
+- **`mod` lines are where tests vanish.** A module list resolved to the other
+  side drops a whole test module without a compile error. Run `ledger.py
+  --check --static` after every file.
+- **A silent conflict compiles.** Auto-merged files can pair the fork's half
+  of a function with upstream's other half: at v0.8.6 a trace wrapper
+  returning `Vec` around a body that now returned `Option`, and upstream's
+  placement of the input tap replacing the fork's without a conflict. Read the
+  auto-merged diff of every file the fork has opinions about.
+- **Imported upstream tests assert upstream's behaviour**, where the fork
+  diverges. The code change is usually still right: retarget the test rather
+  than dropping it, and confirm the retarget fails against a revert of the
+  fork's change.
+- **The config.** Upstream's parser refuses keys it does not declare. The
+  fork's keys are declared in `src/common/config/fork.rs`, each
+  `#[setting(ignore)]`, so a sync conflicts in field lines and not in types.
+  config-compat needs the developer's gitignored `dev/` fixtures copied into
+  the worktree, or it silently skips the two fixtures that matter most.
+- **The Settings window writes the config file.** Its saves stay off until a
+  config-compat live run shows a save keeps every fork key and comment.
+- **The harness scripts call plain `cargo`.** When a sync needs a newer
+  compiler than the machine's stable, run them with
+  `RUSTUP_TOOLCHAIN=<version>`.
+- **Format only the lines you port.** A file taken from upstream keeps
+  upstream's formatting. `just fmt` formats whole files, so after porting into
+  an upstream file, check what it changed before committing.
 
-- `05fbe10d fix: release the display-churn gate on an edge, not on every
-  snapshot (#503)` is thirty-four lines with the best commit message in the
-  range, and it is a bug this fork still has: `releases_display_churn_refresh_quarantine`
-  is set on every coherent snapshot and read as a level, so a screenshot
-  overlay or a browser dropdown triggers a full inventory refresh and a raise.
-  Upstream measured 320 refreshes and 241 raises from one screenshot overlay.
-  Its own churn work makes this fork *more* exposed to that, not less.
-- `d3be1bc1 perf: bulk window attributes (2-4x faster)` — real, and it touches
-  AX paths the fork has opinions about.
-- `2ec98815 perf: combine event taps` — see above.
-- `52b2846b feat: move-workspace-to-display (#314)`, `1628c1c2 feat: floating
-  layout`, `44d7fa11 feat: more display/space scoping` — features, additive,
-  but they land in `layout_engine` where the fork has diverged most.
+## The format gate across a merge
 
-**Look hard before taking.**
+CI's format job (`test.yml`) checks only the Rust files this fork's own
+commits touched in the push: `git log <before>..HEAD --no-merges --not
+--remotes=upstream`, intersected with the endpoint diff so a file touched and
+then reverted drops out. `just fmt` and `just fmt-check` ask the same question
+of `origin/main..HEAD`, plus the working tree. Three things keep a sync merge
+out of it: upstream's own commits are reachable from `upstream/*` and
+subtracted; the merge commit is skipped, resolution and all; and upstream's
+new files are touched by nothing else.
 
-- `83f3b666 feat: experimentally ignore axuielementdestroyed` puts the whole
-  `AXUIElementDestroyed` handler behind a feature flag that returns early. The
-  fork has a more careful fix for the same class of problem in the same place —
-  `remove_stale_windows` for apps that never fire window-closed, and
-  `is_current_window_element` so a late destroy for a superseded element cannot
-  tear down its replacement. Keep the fork's body; the flag is not worth the
-  branch.
-- `c8d3afa3 chore: lol` strips the comments crediting OmniWM for two pieces of
-  reasoning this codebase borrowed. Attribution is cheap to keep.
-- `7a59369b` reverts `6baa565a`; take both or neither.
+Checked on the v0.8.6 merge by running the gate's commands for a push of
+`aa2fbb1f` over `origin/main` (`3964dd7e`): the two endpoints differ in 159
+Rust files, and the gate takes 8. They are the files the fork's own commits
+since its last push touched, however the merge then resolved them: `build.rs`,
+`reactor.rs`, `replay.rs`, `replay_golden.rs`, `reactor/tests.rs`,
+`wm_controller.rs`, `sys/process.rs` and `tests/config_compat.rs`. None of
+upstream's 46 new files is among them. Seven pass nightly rustfmt;
+`tests/config_compat.rs` has two hunks of drift from before the merge.
+
+What it does mean: once a port commit touches an upstream file, the gate
+checks all of that file, upstream's lines included. Against the nightly of
+2026-08-27, 19 of the 187 tracked Rust files drift at the merge, the fork's
+and upstream's alike, and CI takes the newest nightly, which can differ. A
+port that has to touch one formats that file in a commit of its own first, so
+the port's own diff stays readable.
 
 ## Standing decision: keep the fork's display restoration
 
@@ -192,6 +232,48 @@ rule in `update_layout`. This changes what happens once rift has decided a
 window is gone for now; it does not decide that, so the ghost-tile tracking
 question stays open on its own.
 
+## Decisions taken at v0.8.6
+
+Taken by the lead on 2026-11-22 so the merge could start, each following a
+standing decision or the fork's established position; the reasoning for each
+is under "Decisions for the lead" in
+[upstream-sync-plan.md](upstream-sync-plan.md#decisions-for-the-lead). The next
+sync starts from them and reopens one only with a reason. Those marked *Eric*
+change what users get and are his to overturn.
+
+1. Workspaces default to `per_display`; upstream's `643ee84f` (shared by
+   default) declined.
+2. Upstream's `tag.yml`, `docs.yml` and `rust.yml` stay out. *Eric*
+3. `rift-cli` stays, as a deprecated shim over `rift`. *Eric*
+4. The Settings window is taken, built and reachable, with its saves off until
+   a config-compat live run shows a save keeps every fork key. *Eric*
+5. The overview, the stack-line tab bar and the menu bar are taken as upstream
+   has them.
+6. The identity stays `com.performave.rift-plus`, signed as `MACOS_SIGNING`
+   says; upstream's `--identifier git.acsandmann.rift` (`c4551653`) and
+   `Rift.app` bundle (`92e086d3`) declined, since either would void every
+   user's Accessibility grant.
+7. The input tap stays at the head of the chain; `80d54f0d` declined.
+8. `[settings.mouse]` keeps loading as the fork's table and maps onto the
+   merged drag model, with exact modifier matching; upstream's default-on
+   fn + move drag is off. *Eric*
+9. Drop feedback: the fork's glass overlay, with upstream's drag preview as
+   the fallback.
+10. Persistence: a schema 6 for the merged format, with readers for the fork's
+    schema 3 and upstream's 3 to 5.
+11. No `rust-toolchain.toml`; `rust-version` in `Cargo.toml`, CI on stable.
+    *Eric*
+12. `balance` keeps the fork's window-weighted splits.
+13. `next_window` and `prev_window` keep the fork's stack-only cycle.
+14. Ghost tiles under participation are suspended, keeping their slot.
+15. Native tabs: upstream's AX evidence, with the fork's window-server
+    heuristic as a fallback behind one function.
+16. One layout tree per workspace, as upstream has it; the fork's per-size
+    trees retire.
+17. `RUST_TEST_THREADS=1` in `.cargo/config.toml`.
+18. Upstream's eviction-ordinal and native-layout recovery (`4309b11b`) stays
+    off while the display record runs.
+
 ## The workflows come too
 
 Easy to miss, because they are not conflicts and they do not fail until the
@@ -199,33 +281,40 @@ merge is *pushed*: upstream ships GitHub Actions workflows, and a sync adds
 them to this fork, pointed at upstream's infrastructure and firing on this
 fork's pushes.
 
-The v0.5.10 sync brought two. `docs.yml` dispatches a docs rebuild at
-`acsandmann/rift-docs` and fails on every qualifying push with "Resource not
-accessible by personal access token" — declined. `tag.yml` tags any push to
-`main` that changes `Cargo.toml`, so the sync's own version bump auto-created
-and pushed `v0.5.10-plus.1`, which nobody asked for; the tag was deleted.
+The v0.5.10 sync brought two. `docs.yml` dispatched a docs rebuild at
+`acsandmann/rift-docs` and failed on every qualifying push, and was declined.
+`tag.yml` tags any push to `main` that changes `Cargo.toml`, so the sync's own
+version bump auto-created and pushed `v0.5.10-plus.1`, which nobody asked for.
+It stayed in the tree until the v0.8.6 sync deleted it, together with
+upstream's `rust.yml`; this fork's CI is `test.yml`. Upstream's `release.yml`
+signs as upstream, publishes to upstream's tap and docs, and has been kept
+ours at both syncs, its useful ideas taken as fork commits.
 
-So: after resolving, before pushing, diff `.github/workflows/` and decide on
-each new file deliberately. `git diff --name-status <base> HEAD -- .github/`.
+So: after resolving, before pushing, diff `.github/` and decide on each file
+deliberately (`git diff --name-status <base> HEAD -- .github/`), then run
+`harness/build-release/check.py --check --worktree`, which reports a new
+workflow, a write to a repository outside `performave/`, a push that creates
+tags, and the release signing contract each `MACOS_SIGNING` mode should
+produce.
 
 ## Order of operations
 
-1. `git fetch upstream --tags`, then merge in a throwaway detached worktree
-   (`git worktree add --detach …`) — Eric often has another session in the main
+1. `git fetch upstream --tags`, then size the sync with a trial merge in a
+   throwaway detached worktree. Eric often has another session in the main
    checkout, and a half-merged `main` there is the worst outcome.
-2. Resolve. Take our side wherever the fork has deliberately diverged, and
-   note the declines for the changelog as you go.
-3. Port the fork's `event_tap.rs`/`gesture_tap.rs` work into `input.rs`.
-4. `just check`, then the VM battery and the hands-on pointer pass in
-   [vm-harness.md](vm-harness.md) — the merge touches the churn, layout and
+2. Record the harness baselines on the pre-merge build.
+3. Write the plan, and settle its decisions with the lead before resolving.
+4. Merge in a detached integration worktree with rerere on, gate what does not
+   compile, bump the version to `<upstream>-plus.1` with its changelog
+   section, and commit.
+5. Port, one commit and one gate at a time. Each port adds its changelog entry
+   and takes its line off the section's "Not ported yet".
+6. Decide on every workflow; build-release `--check --worktree` must show no
+   regressions.
+7. `just check`, then the VM battery and the hands-on pointer pass in
+   [vm-harness.md](vm-harness.md). The merge touches the churn, layout and
    input paths those exist for, and `cargo test` will not see a regression
    there.
-5. Version: upstream is `0.5.10`, so the fork becomes `0.5.10-plus.1`. CI
-   refuses to release when the tag, `Cargo.toml`, `Cargo.lock` and
-   `CHANGELOG.md` disagree.
-6. Only then move `main` onto the result.
-
-Expect imported upstream *tests* to assert upstream behaviour this fork
-diverges from. The code change is usually still right: retarget the test rather
-than dropping it, and confirm the retargeted test fails against a revert of the
-fix.
+8. Only then move `main` onto the result, and push.
+9. Release it as [releasing.md](releasing.md) says: date the section, `just
+   tag`, push.
