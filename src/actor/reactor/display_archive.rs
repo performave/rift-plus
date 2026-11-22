@@ -1044,12 +1044,19 @@ impl Reactor {
             .collect();
         for uuid in uuids {
             let entry = &self.display_archive.entries[&uuid];
+            // A window set aside -- minimised, hidden, in native fullscreen --
+            // is left out of the clustering: it moves leaves by taking them out
+            // and adding them again, and a leaf added again takes part, which
+            // would give a minimised window a tile.
             let tiled: Vec<WindowId> = entry
                 .windows
                 .iter()
                 .filter(|window| window.was_tiled)
                 .map(|window| window.wid)
-                .filter(|wid| self.state.windows.window(*wid).is_some())
+                .filter(|wid| {
+                    self.state.windows.window(*wid).is_some()
+                        && !self.state.windows.is_temporarily_unavailable(*wid)
+                })
                 .collect();
             let destinations: HashSet<SpaceId> =
                 tiled.iter().filter_map(|wid| self.assigned_space_for_window_id(*wid)).collect();

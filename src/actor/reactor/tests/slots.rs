@@ -18,7 +18,7 @@ use test_log::test;
 use super::*;
 use crate::common::config::LayoutMode;
 
-const SCREEN: CGRect = CGRect {
+pub(super) const SCREEN: CGRect = CGRect {
     origin: CGPoint { x: 0., y: 0. },
     size: CGSize { width: 1200., height: 1000. },
 };
@@ -29,7 +29,7 @@ const ARRIVING: CGRect = CGRect {
     size: CGSize { width: 1000., height: 800. },
 };
 
-fn home() -> SpaceId { SpaceId::new(1) }
+pub(super) fn home() -> SpaceId { SpaceId::new(1) }
 
 fn other_desktop() -> SpaceId { SpaceId::new(2) }
 
@@ -40,7 +40,7 @@ fn fullscreen_space() -> SpaceId { SpaceId::new(0x400000001) }
 /// The window every transition but the app hide is aimed at: the second of
 /// four in the tree, so a return at the insertion point (after the selection,
 /// or at the end) lands somewhere else.
-fn target() -> WindowId { WindowId::new(1, 1) }
+pub(super) fn target() -> WindowId { WindowId::new(1, 1) }
 
 /// Both windows of the app a Cmd+H hides.
 fn hidden_app() -> [WindowId; 2] { [WindowId::new(1, 1), WindowId::new(1, 2)] }
@@ -109,11 +109,13 @@ impl Scene {
         layout
     }
 
-    fn settle(&mut self) { self.apps.simulate_until_quiet(&mut self.reactor); }
+    pub(super) fn settle(&mut self) { self.apps.simulate_until_quiet(&mut self.reactor); }
 
-    fn wsid(&self, wid: WindowId) -> WindowServerId { self.reactor.test_window_server_id(wid) }
+    pub(super) fn wsid(&self, wid: WindowId) -> WindowServerId {
+        self.reactor.test_window_server_id(wid)
+    }
 
-    fn focus(&mut self, wid: WindowId) {
+    pub(super) fn focus(&mut self, wid: WindowId) {
         self.reactor.handle_test_layout_event(LayoutEvent::WindowFocused(home(), wid));
     }
 

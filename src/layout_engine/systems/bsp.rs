@@ -775,6 +775,13 @@ impl BspLayoutSystem {
     /// side, where counting the perpendicular split as one tile gave the lone
     /// window half the screen (LE-11, decision 12). Every ratio stays inside
     /// the clamp the other edits keep.
+    ///
+    /// Only windows taking part are counted: balance evens out what is on
+    /// screen. A leaf whose windows are all set aside -- minimised, hidden, in
+    /// native fullscreen -- counts for nothing, and a split with nothing
+    /// taking part on one side keeps its ratio, which is the share the absent
+    /// window comes back to; evened against zero it would come back at the
+    /// clamp's five percent.
     fn equalize(&mut self, node: NodeId) -> (f64, f64) {
         let NodeKind::Split {
             orientation,
@@ -782,18 +789,24 @@ impl BspLayoutSystem {
             ..
         } = self.nodes[node].kind
         else {
-            return (1.0, 1.0);
+            return if self.participating_window(node).is_some() {
+                (1.0, 1.0)
+            } else {
+                (0.0, 0.0)
+            };
         };
         let (fx, fy) = self.equalize(first);
         let (sx, sy) = self.equalize(second);
-        let (share, weights) = match orientation {
-            Orientation::Horizontal => (fx / (fx + sx), (fx + sx, fy.max(sy))),
-            Orientation::Vertical => (fy / (fy + sy), (fx.max(sx), fy + sy)),
+        let ((a, b), weights) = match orientation {
+            Orientation::Horizontal => ((fx, sx), (fx + sx, fy.max(sy))),
+            Orientation::Vertical => ((fy, sy), (fx.max(sx), fy + sy)),
         };
-        let NodeKind::Split { ratio, .. } = self.kind_mut(node) else {
-            unreachable!("equalizing children does not replace their parent");
-        };
-        *ratio = (share as f32).clamp(0.05, 0.95);
+        if a > 0.0 && b > 0.0 {
+            let NodeKind::Split { ratio, .. } = self.kind_mut(node) else {
+                unreachable!("equalizing children does not replace their parent");
+            };
+            *ratio = ((a / (a + b)) as f32).clamp(0.05, 0.95);
+        }
         weights
     }
 

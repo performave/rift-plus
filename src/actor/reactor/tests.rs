@@ -12684,6 +12684,7 @@ fn display_refresh_reapplies_frames_when_macos_resized_windows_without_notificat
 mod claims;
 mod ipc_contract;
 mod slots;
+mod walkers;
 
 #[test]
 fn indexed_moves_reject_ambiguous_windows_and_prefer_the_command_space() {
@@ -14447,7 +14448,7 @@ fn modifier_resize_moves_the_edges_the_press_landed_on() {
 #[test]
 fn only_transitions_across_full_screen_are_kept_out_of_the_layout() {
     let (mut reactor, wid, _wsid, space1, _space2, frame) = reactor_with_window_on_space1();
-    let mut arranged_after = |reactor: &mut Reactor, to: CGRect| {
+    let arranged_after = |reactor: &mut Reactor, to: CGRect| {
         reactor.layout_calculations.clear();
         reactor.handle_event(Event::WindowFrameChanged(
             wid,

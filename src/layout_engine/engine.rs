@@ -492,12 +492,29 @@ impl LayoutEngine {
         };
         let system = &self.workspaces[workspace].layout_system;
         let mut windows = system.windows(layout, WindowQuery::Visible);
-        for window in system.windows(layout, WindowQuery::Stack(source)) {
+        for window in self.stack_members_taking_part(space, source) {
             if !windows.contains(&window) {
                 windows.push(window);
             }
         }
         windows
+    }
+
+    /// The members of `window`'s stack on `space` that take part in the
+    /// layout, itself included; empty when it is in no stack. A member set
+    /// aside -- minimised, hidden, in native fullscreen -- is not there to
+    /// drop onto, nor a tab to count in a halo, though it keeps its place in
+    /// the stack for when it comes back.
+    pub fn stack_members_taking_part(&self, space: SpaceId, window: WindowId) -> Vec<WindowId> {
+        let Some((workspace, layout)) = self.workspaces.active_layout_for_space(space) else {
+            return Vec::new();
+        };
+        let system = &self.workspaces[workspace].layout_system;
+        system
+            .windows(layout, WindowQuery::Stack(window))
+            .into_iter()
+            .filter(|&member| system.window_participates(member))
+            .collect()
     }
 
     pub(crate) fn drop_action_override(

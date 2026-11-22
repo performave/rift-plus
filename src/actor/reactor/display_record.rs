@@ -1644,6 +1644,12 @@ impl Reactor {
         // replacement unfindable whenever macOS minted it on the other one,
         // and a destroyed desktop that finds no replacement is a desktop that
         // vanishes with its windows.
+        // A window set aside -- minimised, hidden, in native fullscreen --
+        // keeps its leaf in the recorded tree, and so goes home with it, but
+        // it is no evidence of which desktop is which: a fullscreen window is
+        // on a space of its own, and would vote for its old desktop from
+        // nowhere.
+        let taking_part = |wid: &WindowId| !self.state.windows.is_temporarily_unavailable(*wid);
         let mut was: Vec<desktop_match::Desktop> = Vec::new();
         for d in &record.displays {
             for (index, space) in d.desktops.iter().enumerate() {
@@ -1651,7 +1657,14 @@ impl Reactor {
                     space: *space,
                     display: Some(d.uuid.clone()),
                     index,
-                    windows: record.members.get(space).cloned().unwrap_or_default(),
+                    windows: record
+                        .members
+                        .get(space)
+                        .into_iter()
+                        .flatten()
+                        .copied()
+                        .filter(taking_part)
+                        .collect(),
                 });
             }
         }
@@ -1664,7 +1677,7 @@ impl Reactor {
                     index,
                     windows: where_now
                         .iter()
-                        .filter(|(_, at)| *at == space)
+                        .filter(|(wid, at)| *at == space && taking_part(wid))
                         .map(|(wid, _)| *wid)
                         .collect(),
                 });
