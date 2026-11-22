@@ -28,7 +28,13 @@ default), then drives one lifecycle transition and observes, after every step:
   (`query windows --space-id`), drawn by the window server (`dtool frames`),
   and still known to it at all (`CGWindowListCopyWindowInfo`, through
   `lifeapp wsinfo`, which sees ordered-out windows `dtool` does not);
-- **ghost tiles**: a leaf whose window the window server is not drawing;
+- **ghost tiles**: a leaf whose window the window server is not drawing.
+  From 0.8.6-plus.1 a minimized, hidden or ordered-out window keeps its slot
+  as a leaf the layout allocates nothing to (upstream's slot preservation,
+  adopted in place of untiling it), and `query layout` gives that leaf no
+  frame. Such a leaf is **set aside**, printed as such per phase, and is
+  neither a ghost nor a leaf for the verdicts: it leaves no bare tile, which
+  the coverage check confirms;
 - **limbo**: a window that is drawn but neither tiled nor floating;
 - **coverage**: the share of the tiling area under a drawn tile, which an
   empty slot leaves bare whatever the tree says (frame peek, not JSON);
