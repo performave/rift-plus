@@ -308,7 +308,7 @@ def summarize(raw, labels, procs):
 def _state_text(label, st):
     if not st:
         return "{}: never seen".format(label)
-    flags = [k for k in ("listed", "leaf", "tiled", "floating", "drawn") if st.get(k)]
+    flags = [k for k in ("listed", "leaf", "set_aside", "tiled", "floating", "drawn") if st.get(k)]
     if st.get("exists") is False:
         flags.append("gone from the window server")
     return "{}: {}".format(label, ", ".join(flags) if flags else "not listed, not drawn")
@@ -390,7 +390,13 @@ def judge(g, ph, phases):
     if k == "gone":
         x = st(g[1])
         return (not x.get("listed") and not x.get("leaf"), _state_text(g[1], x))
-    if k in ("leaf", "listed", "tiled", "floating"):
+    if k == "listed":
+        # A window set aside (see `summarize`) is one rift still holds, slot
+        # and all, though from 0.8.6-plus.1 `query windows` leaves out a
+        # window that is minimized, ordered out or in native fullscreen.
+        x = st(g[1])
+        return (bool(x.get("listed") or x.get("set_aside")), _state_text(g[1], x))
+    if k in ("leaf", "tiled", "floating"):
         return (bool(st(g[1]).get(k)), _state_text(g[1], st(g[1])))
     if k == "not_leaf":
         return (not st(g[1]).get("leaf"), _state_text(g[1], st(g[1])))
