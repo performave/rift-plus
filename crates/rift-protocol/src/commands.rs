@@ -79,6 +79,9 @@ pub enum LayoutCommand {
     ToggleOrientation,
     #[command(group = 4, order = 19)]
     Balance,
+    // The fork's layout commands are offered in Settings once the layout
+    // engine carries them out again (sync port 5); until then the reactor
+    // answers them with an error saying so.
     #[command(skip)]
     Rotate(RotateDegrees),
     #[command(skip)]
@@ -139,10 +142,14 @@ pub enum LayoutCommand {
     /// yabai had no such command either; its users wrote the toggle out as a
     /// shell pipeline that queried the space's current type and picked the
     /// other one. Two modes make that a toggle; more make it a cycle.
+    /// Skipped from Settings with `Rotate`, for the same reason.
     #[command(skip)]
     ToggleWorkspaceLayout(Vec<LayoutMode>),
     #[command(skip)]
     CreateWorkspace,
+    // Settings offers the workspace commands as `WmCmd`s, and
+    // `WmCmd::DestroyWorkspace` waits, like this, for the layout engine to
+    // carry it out again (sync port 5).
     #[command(skip)]
     DestroyWorkspace,
     #[command(skip)]
@@ -198,7 +205,8 @@ pub enum ReactorCommand {
     Debug,
     /// Start (`Some(path)`) or stop (`None`) recording a trace of everything
     /// the reactor sees — events and the system's answers — for offline
-    /// replay. See `sys::trace`.
+    /// replay. See `sys::trace`. Skipped from Settings until the trace
+    /// replay is ported (sync port 4).
     #[command(skip)]
     RecordTrace { path: Option<PathBuf> },
     /// Dump the always-on flight recorder — the last minutes of everything
@@ -217,7 +225,8 @@ pub enum ReactorCommand {
     SaveLayout { path: PathBuf },
     /// The layout heartbeat. Writes the same file `SaveLayout` does, without
     /// the log line and the reply: it runs every minute for the life of the
-    /// process, and a save nobody asked for should not be heard from.
+    /// process, and a save nobody asked for should not be heard from. Never
+    /// offered in Settings: nobody binds a key to the heartbeat.
     #[command(skip)]
     AutosaveLayout { path: PathBuf },
     #[command(order = 50)]
@@ -237,6 +246,10 @@ pub enum ReactorCommand {
     #[command(group = 2, order = 39)]
     SwitchSpace(Direction),
     /// Switch to a macOS space by its position on the active display, 1-based.
+    ///
+    /// This one and the four after it are skipped from Settings until their
+    /// callers are ported onto the merged reactor (sync port 9); until then
+    /// the reactor answers them with an error saying so.
     #[command(skip)]
     SwitchToSpace(usize),
     /// Move a window to a macOS space by its position on the active display,

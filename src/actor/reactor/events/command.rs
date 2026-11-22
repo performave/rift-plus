@@ -116,7 +116,7 @@ impl Reactor {
                 .unwrap_or_default()
         } else {
             if visible_spaces.is_empty() {
-                warn!("Layout command ignored: no active spaces");
+                self.fail_command(super::super::ipc_reply::NOT_MANAGING_THIS_SPACE);
                 return false;
             }
             self.layout_manager.layout_engine.handle_command(

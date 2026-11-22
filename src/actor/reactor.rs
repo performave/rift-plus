@@ -19,6 +19,7 @@ mod events;
 mod fullscreen_slots;
 mod gesture;
 pub(crate) use crate::layout_engine::WorkspaceDropRequest as OverviewDrop;
+mod ipc_reply;
 mod main_window;
 mod managers;
 mod native_tabs;
@@ -486,6 +487,10 @@ pub struct Reactor {
     pub animation_tx: Option<AnimationSender>,
     viewport_gesture: Option<gesture::ViewportSession>,
     presentations: HashMap<SpaceId, animation::ViewportHandle>,
+    /// Why the command now being handled over IPC did nothing, if it did:
+    /// `dispatch`'s error for it, or what `fail_command` noted. Taken by
+    /// `handle_ipc_command` for the reply (IC-02, see `ipc_reply`).
+    command_error: Option<String>,
     #[cfg(test)]
     layout_calculations: Vec<SpaceId>,
     #[cfg(test)]
@@ -622,6 +627,7 @@ impl Reactor {
             animation_tx: None,
             viewport_gesture: None,
             presentations: HashMap::default(),
+            command_error: None,
             #[cfg(test)]
             layout_calculations: Vec::new(),
             #[cfg(test)]
@@ -1213,6 +1219,9 @@ impl Reactor {
         // Check before fast paths (mouse, gestures, queries that commit a
         // presentation) and before queued invalidation reaches this thread.
         if self.should_quarantine_unstable_topology(&event) {
+            if matches!(event, Event::Command(_)) {
+                self.fail_command(ipc_reply::QUARANTINED);
+            }
             self.observe_transient_lifecycle(&event);
             trace!(?event, "quarantined while native topology is unstable");
             return;
@@ -1281,10 +1290,6 @@ impl Reactor {
         if !high_frequency {
             self.state.windows.debug_assert_invariants();
         }
-    }
-
-    pub(crate) fn handle_ipc_command(&mut self, command: Command) {
-        self.handle_loop_event(Event::Command(command));
     }
 
     fn note_windowserver_activity(event: &Event) {
@@ -1448,7 +1453,11 @@ impl Reactor {
         let claim_suppressed_ffm =
             self.state.windows.suppresses_focus_follows_mouse(previously_focused_window);
         let mut changes = Changes::default();
+        let is_command = matches!(event, Event::Command(_));
         let error = self.dispatch(event, &mut changes).err();
+        if is_command && let Some(error) = &error {
+            self.note_command_error(error);
+        }
         changes.refresh_notifications |= transient_count != self.transient_focus.windows.len();
         let focused_window = self.main_window();
         changes.refresh_ffm |= claim_suppressed_ffm
@@ -1553,6 +1562,12 @@ impl Reactor {
                 return Ok(());
             }
             _ => {}
+        }
+        // A command this build has nothing to run on says so (IC-02).
+        if let Event::Command(command) = &event
+            && let Some(reason) = ipc_reply::not_ported(command)
+        {
+            anyhow::bail!(reason);
         }
 
         let should_update_notifications = Self::should_update_notifications(&event);
@@ -2763,10 +2778,13 @@ impl Reactor {
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::DumpTrace { path })) => {
-                match crate::sys::trace::dump_ring(&path) {
-                    Ok(lines) => tracing::info!(?path, lines, "Dumped the flight recorder"),
-                    Err(err) => warn!(?path, %err, "Failed to dump the flight recorder"),
-                }
+                let lines = crate::sys::trace::dump_ring(&path).map_err(|error| {
+                    anyhow::anyhow!(
+                        "could not dump the flight recorder to {}: {error}",
+                        path.display()
+                    )
+                })?;
+                tracing::info!(?path, lines, "Dumped the flight recorder");
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::AutosaveLayout { path })) => {
@@ -2783,19 +2801,6 @@ impl Reactor {
                     }
                 }
                 return Ok(());
-            }
-            // The fork's trace recording, desktop and display-record commands
-            // come back with their ports (docs/upstream-sync-plan.md, (g), (h)
-            // and (b)); until then they say why they did nothing.
-            Event::Command(Command::Reactor(
-                command @ (ReactorCommand::RecordTrace { .. }
-                | ReactorCommand::SwitchToSpace(_)
-                | ReactorCommand::MoveWindowToSpace { .. }
-                | ReactorCommand::CreateSpace
-                | ReactorCommand::DestroySpace
-                | ReactorCommand::RestoreDepartureLayout),
-            )) => {
-                anyhow::bail!("{command:?} is not ported onto the merged reactor yet");
             }
             _ => (),
         }

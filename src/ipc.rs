@@ -445,9 +445,6 @@ fn query_space_for_display(
     })
 }
 
-// IC-02 waits on the reactor port: upstream's `handle_ipc_command` does not yet
-// carry `dispatch`'s error back out (docs/upstream-sync-plan.md, (e)).
-#[cfg(feature = "pending-port")]
 fn handle_reactor_command(
     reactor: &mut reactor::Reactor,
     command: crate::model::reactor::Command,
@@ -459,15 +456,6 @@ fn handle_reactor_command(
         // mode that sends you looking everywhere but at the addition.
         Err(message) => encode_error(serde_json::json!({ "message": message })),
     }
-}
-
-#[cfg(not(feature = "pending-port"))]
-fn handle_reactor_command(
-    reactor: &mut reactor::Reactor,
-    command: crate::model::reactor::Command,
-) -> Vec<u8> {
-    reactor.handle_ipc_command(command);
-    encode_success("Command executed successfully")
 }
 
 #[derive(Clone)]
@@ -659,5 +647,34 @@ fn send_encoded_response(original_msg: *mut mach_msg_header_t, response_json: &[
                 }
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rift_protocol::ReactorCommand;
+
+    use super::*;
+    use crate::actor::reactor::testing::test_reactor;
+
+    fn reply(reactor: &mut reactor::Reactor, command: RiftCommand) -> serde_json::Value {
+        let bytes = encode_reactor_response(reactor, RiftRequest::ExecuteCommand { command });
+        let text = std::str::from_utf8(&bytes).unwrap().trim_end_matches('\0');
+        serde_json::from_str(text).unwrap()
+    }
+
+    /// The reply is what the CLI prints and exits by. A command that ran
+    /// answers the literal success string scripts look for; one that did
+    /// nothing answers an error saying why, and the CLI exits 1 (IC-02).
+    #[test]
+    fn a_command_that_did_nothing_is_answered_with_why() {
+        let mut reactor = test_reactor();
+        assert_eq!(
+            reply(&mut reactor, RiftCommand::Reactor(ReactorCommand::Debug)),
+            serde_json::json!({ "data": "Command executed successfully" })
+        );
+        let answer = reply(&mut reactor, RiftCommand::Reactor(ReactorCommand::CreateSpace));
+        let message = answer["error"]["message"].as_str().unwrap_or_else(|| panic!("{answer}"));
+        assert!(message.contains("did nothing"), "{message}");
     }
 }

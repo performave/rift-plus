@@ -25,6 +25,14 @@ Entries describe this fork's changes relative to
   `rift execute load-layout --scope displays`. `rift subscribe` also knows the
   `binding_mode_changed` and `config_changed` events.
 
+### Changed
+
+- **A command that did nothing says so in two more cases.** Rift drops layout
+  and display commands while macOS is still changing the displays, and a
+  `rift execute trace dump` can fail to write its file. Both now make `rift
+  execute` exit 1 and say why, where they used to answer "Command executed
+  successfully".
+
 ### Fixed
 
 - **The mouse and focus switches under `rift execute config` take `true` or
