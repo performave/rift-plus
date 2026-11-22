@@ -385,12 +385,15 @@ pub enum ConfigCommands {
 
     /// Update mouse settings
     SetMouseFollowsFocus {
+        #[arg(action = clap::ArgAction::Set)]
         value: bool,
     },
     SetMouseHidesOnFocus {
+        #[arg(action = clap::ArgAction::Set)]
         value: bool,
     },
     SetFocusFollowsMouse {
+        #[arg(action = clap::ArgAction::Set)]
         value: bool,
     },
 
@@ -1266,7 +1269,62 @@ fn run_mach_subscription(event: String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use clap::{CommandFactory, Parser};
+
     use super::*;
+
+    /// Both binaries flatten this same tree into their own top level.
+    #[derive(Parser)]
+    struct ClientTree {
+        #[command(subcommand)]
+        command: ClientCommand,
+    }
+
+    fn parse(args: &[&str]) -> Result<ClientCommand, clap::Error> {
+        ClientTree::try_parse_from(std::iter::once("rift").chain(args.iter().copied()))
+            .map(|tree| tree.command)
+    }
+
+    fn request(args: &[&str]) -> RiftRequest {
+        let command = parse(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
+        build_request(command).unwrap_or_else(|error| panic!("{args:?}: {error}"))
+    }
+
+    /// clap checks a tree's definitions only when it is built, and only in a
+    /// debug build: a `bool` positional left as a `SetTrue` flag compiles,
+    /// then panics on the first `-h` of its subcommand.
+    #[test]
+    fn the_client_tree_is_well_formed() { ClientTree::command().debug_assert(); }
+
+    /// The three switches used to be `bool` positionals clap read as
+    /// flags: no value was accepted, so they could only ever turn the
+    /// setting off. Each takes its value now, and needs one.
+    #[test]
+    fn boolean_config_setters_take_their_value() {
+        for (name, key) in [
+            ("set-mouse-follows-focus", "set_mouse_follows_focus"),
+            ("set-mouse-hides-on-focus", "set_mouse_hides_on_focus"),
+            ("set-focus-follows-mouse", "set_focus_follows_mouse"),
+        ] {
+            for value in [true, false] {
+                assert_eq!(
+                    serde_json::to_value(request(&["execute", "config", name, &value.to_string()]))
+                        .unwrap(),
+                    serde_json::json!({
+                        "execute_command": { "command": { "config": { key: value } } }
+                    })
+                );
+            }
+            assert!(
+                parse(&["execute", "config", name]).is_err(),
+                "{name} with no value"
+            );
+            assert!(
+                parse(&["execute", "config", name, "maybe"]).is_err(),
+                "{name} maybe"
+            );
+        }
+    }
 
     #[test]
     fn execute_requests_use_typed_protocol_commands() {

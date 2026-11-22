@@ -22,6 +22,10 @@ Entries describe this fork's changes relative to
 
 ### Fixed
 
+- **The mouse and focus switches under `rift execute config` take `true` or
+  `false`.** `set-mouse-follows-focus`, `set-mouse-hides-on-focus` and
+  `set-focus-follows-mouse` accepted no value, so they could only ever turn
+  their setting off. Run without a value, they now ask for one.
 - **An app that restarts itself is no longer left unmanaged.** Rift used to
   get one chance to take an app on, when it launched. Claude installing an
   update and relaunching seconds after a wake lost that race: for hours every
