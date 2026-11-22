@@ -86,4 +86,33 @@ recorded on `main` in the same sitting where the number is a noisy one.
 
 ## Index
 
-Filled in as harnesses land.
+Baselines were recorded in the guest against `rift 0.5.10-plus.9+a51dbac1e50d`
+on 2026-11-22 (the `.dirty` in the directory names comes from harness files in
+the working tree, not code). Host-only harnesses need no guest.
+
+| harness | what it pins | runs |
+| --- | --- | --- |
+| [test-ledger](test-ledger/) | every `#[test]` with its fork or upstream origin; a merge cannot drop or ignore a fork test without a retirement note | host |
+| [build-release](build-release/) | build, binaries, scripting-addition signing, the designated requirement, version agreement, the release workflow's signing matrix | host |
+| [config-compat](config-compat/) | how every config key is read: 1185 fixtures, hotkey spellings, all actions, unknown keys; a live hot-reload and `config set` round trip | host + guest |
+| [trace-golden](trace-golden/) | the replay harness's write trajectory and divergence point per recorded trace, 19 traces | host (+ guest to record) |
+| [cli-contract](cli-contract/) | every command's help, argument validation, reply shape and event kinds | guest |
+| [layout-ops](layout-ops/) | every layout operation in every mode on seeded trees at two screen sizes, as tree and frame goldens | guest |
+| [persistence-restart](persistence-restart/) | what survives SIGTERM, kill -9, kickstart and save-and-exit, young and old files, every schema | guest |
+| [display-churn](display-churn/) | ten record scenarios asserting the display record's acts, plus parity for the chaos battery | guest |
+| [standby-lock](standby-lock/) | the issue-633 cycle through display sleep and the session gate; recordings to make on real hardware | guest |
+| [multi-display-static](multi-display-static/) | moves and directional selection across two stable displays, main-display swap, 2x | guest |
+| [pointer-resize](pointer-resize/) | modifier move and resize, edge resize, refusals, spam and thrash against a laggy app | guest, pointer |
+| [drag-drop](drag-drop/) | dragging tiles onto zones, stacks, floats and across displays; seam drops; the overlay | guest, pointer |
+| [window-lifecycle](window-lifecycle/) | what rift does when windows hide, are destroyed, revive, retitle, tab and relaunch, with a socket-driven test app | guest |
+| [admission-rules](admission-rules/) | what gets managed: roles, subroles, levels, activation policy and every app-rule form | guest |
+| [fullscreen-slots](fullscreen-slots/) | slots across native fullscreen, rift's fullscreen, minimise and Cmd+H, with a desktop switch or churn between | guest |
+| [focus-warps](focus-warps/) | where focus and the pointer end up after activations, commands, desktop moves and lifecycle events | guest |
+| [space-workspace](space-workspace/) | every desktop and virtual-workspace command and setting, with a multi-workspace fixture | guest |
+| [scripting-addition](scripting-addition/) | the addition's status, version gate, desktop order, switch latency, Dock recovery | guest, SIP off |
+| [screen-geometry-docks](screen-geometry-docks/) | the tiling area under Dock, menu bar, gaps and a fake third-party dock; rift's own panels | guest |
+| [hotkeys-input](hotkeys-input/) | every binding pressed and traced, competing taps; needs a path-keyed Accessibility row for its helpers | guest |
+| [performance](performance/) | idle and loaded CPU and footprint, tap latency, arrange and switch timing, with noise bands | guest |
+
+The catalogue the harnesses were designed against is
+[docs/regression-catalogue.md](../docs/regression-catalogue.md).
