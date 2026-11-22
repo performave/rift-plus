@@ -838,17 +838,6 @@ mod tests {
         actor.begin_native(source, scene);
         actor
     }
-    fn modifier(action: MouseAction, tiled: bool) -> DragActor {
-        let mut actor = DragActor::new(DragDropSettings::default());
-        actor.begin_modifier(
-            source(tiled),
-            MouseButton::Left,
-            point(100.0, 50.0),
-            action,
-            scene(rect()),
-        );
-        actor
-    }
 
     #[test]
     fn classifies_target_local_center_and_edges() {

@@ -544,13 +544,25 @@ impl LayoutEngine {
         // A window dragged in from another display's tree is added to a copy
         // of this one first, as the drop will add it (DR-06).
         let before = system.window_slot(layout, source);
-        if (before.is_some() && !system.window_participates(source))
+        if (before.is_none() && !self.is_window_tiled(source))
+            || (before.is_some() && !system.window_participates(source))
             || !system.window_participates(target)
             || !system.contains_window(layout, target)
         {
             return None;
         }
         let gaps = self.layout_settings.gaps.effective_for_display(display_uuid);
+        // Where the window is now, to tell an insert that leaves it there.
+        let before_frame = match before {
+            Some(_) => {
+                let mut original = system.preview_clone()?;
+                self.window_layout_constraints.prepare(&mut original, layout, screen, &gaps);
+                self.project_arrangement(&original, layout, screen, &gaps, stack_line.reserve())
+                    .into_iter()
+                    .find_map(|(window, frame)| (window == source).then_some(frame))
+            }
+            None => None,
+        };
         let mut system = system.preview_clone()?;
         if before.is_none() {
             system.update(WindowChange::Add(layout, source, None));
@@ -564,9 +576,13 @@ impl LayoutEngine {
             .project_arrangement(&system, layout, screen, &gaps, stack_line.reserve())
             .into_iter()
             .find_map(|(window, frame)| (window == source).then_some(frame))?;
+        // The same slot is the same place on screen, not the same position in
+        // the tree: with two windows side by side, putting one above the
+        // other keeps its index under a new split and is no swap (DR-01).
         Some(DropPreview {
             frame,
-            same_slot: before.is_some() && system.window_slot(layout, source) == before,
+            same_slot: before_frame
+                .is_some_and(|before| crate::sys::geometry::SameAs::same_as(&before, frame)),
         })
     }
 

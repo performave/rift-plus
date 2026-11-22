@@ -193,6 +193,7 @@ impl Reactor {
                 changes.space(space).layout_changed = true;
                 changes.drop_haptic = self.drag_manager.haptics_enabled;
             }
+            self.pin_drop(window, space);
         } else if let Some(target) = target
             && target.intent.space == space
         {
@@ -213,6 +214,7 @@ impl Reactor {
                 changes.space(space).layout_changed = true;
                 changes.drop_haptic = self.drag_manager.haptics_enabled;
                 changes.move_between(owner, space, Presentation::Animated);
+                self.pin_drop(window, space);
             }
         }
 

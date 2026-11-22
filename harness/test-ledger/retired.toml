@@ -77,3 +77,8 @@ replacement = "rift_wm::actor::reactor::tests::frame_path::a_tile_is_not_rewritt
 test = "rift_wm::actor::reactor::tests::floating_placement::a_write_left_unanswered_after_a_display_change_is_sent_again"
 reason = "Port 7 (2026-11-22): the fork resent a write left unanswered for a second only in the seconds after a display change. On the merged reactor an unanswered write stops standing for its frame after UNANSWERED_WRITE whenever it happens (TxRecord::unanswered, act layout_resend_unanswered), which covers the display-change case and the one LE-08 was found in; the test for that is back."
 replacement = "rift_wm::actor::reactor::tests::an_unanswered_write_is_sent_again"
+
+[[moved]]
+from = "rift_wm::actor::drag_swap::tests::"
+to = "rift_wm::actor::drag::tests::"
+reason = "Port 8 (2026-11-22): upstream deleted drag_swap.rs (dd4f3d99) and its drop zones became DragActor's classify_zone and resolve_action, which at the default 0.25 fraction are the fork's middle half and edge triangles; the fork's edge_direction is classify_edge. The fork's two zone tests moved with them, retargeted onto those functions. The overlap scorer and its upstream tests went with window_snapping.drag_swap_fraction, replaced by zone classification."

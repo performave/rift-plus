@@ -498,6 +498,7 @@ impl Reactor {
     ) {
         // A claim holds the destination; release replays this reconciliation.
         if self.hold_if_dragged_across_spaces(wid, space)
+            || self.drop_pin_holds(wid, space)
             || self.is_dragging_window(wid)
             || self.state.windows.is_claimed(wid)
             || self

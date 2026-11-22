@@ -14318,51 +14318,38 @@ fn a_size_report_right_after_a_display_change_is_not_a_resize() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// Dropping a dragged window has to lay the space out again even when nothing
 /// was swapped: layout was skipped for the window while it followed the
 /// pointer, so its frame no longer matches the tree and it would otherwise be
-/// left wherever the drag ended.
+/// left wherever the drag ended (DR-04).
 #[test]
 fn dropping_with_no_swap_still_arranges_the_window_back() {
-    let (mut reactor, wid, _wsid, space1, _space2, _frame) = reactor_with_window_on_space1();
-    let (visible_spaces, visible_space_centers) = reactor.visible_spaces_for_layout(true);
+    let (mut reactor, wid, _wsid, space1, _space2, frame) = reactor_with_window_on_space1();
+    reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
+    begin_test_drag(&mut reactor, wid);
+    let carried = CGRect::new(
+        CGPoint::new(frame.origin.x + 80., frame.origin.y + 40.),
+        frame.size,
+    );
+    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = carried;
+    assert_eq!(pending_drop(&reactor), None, "nothing under it to drop onto");
+    reactor.layout_calculations.clear();
 
-    // The state a drag ends in once it has had, and then lost, a swap target:
-    // no session left, but layout was skipped along the way.
-    reactor.drag_manager.drag_state = DragState::Inactive;
-    reactor.drag_manager.skip_layout_for_window = Some(wid);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
-    let outcome = crate::actor::reactor::events::drag::handle_mouse_up(
-        &mut reactor.state,
-        &mut reactor.layout_manager,
-        &mut reactor.drag_manager,
-        crate::actor::reactor::events::drag::MouseUpPayload {
-            pending_swap: None,
-            drop_action: None,
-            swap_space: Some(space1),
-            final_space: Some(space1),
-            visible_spaces,
-            visible_space_centers,
-            screens: vec![],
-            pointer: None,
-        },
-    )
-    .unwrap();
-
+    assert!(!reactor.is_in_drag());
     assert!(
-        outcome.arrange.passes > 0,
-        "a drop that skipped layout must arrange, got {:?}",
-        outcome.arrange
+        reactor.layout_calculations.contains(&space1),
+        "a drop with nothing to swap must still arrange the space"
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A tile drag leaves the window off its slot. The drop's arrange skips a
 /// target that matches the write still pending for the window — and the last
 /// arrange's write for that very slot was still on the books — so the drop
 /// wrote nothing and the window stayed where it was dropped until a later
-/// sweep happened to clear the entry. Taking hold of a window clears it.
+/// sweep happened to clear the entry. Taking hold of a window clears it
+/// (DR-04, `9e4cad2`).
 #[test]
 fn drop_after_a_drag_writes_the_slot_even_when_that_write_was_still_pending() {
     let (mut reactor, wid, wsid, space1, _space2, screen) = reactor_with_window_on_space1();
@@ -14392,16 +14379,13 @@ fn drop_after_a_drag_writes_the_slot_even_when_that_write_was_still_pending() {
         crate::model::reactor::Requested(false),
         Some(crate::sys::event::MouseState::Down),
     ));
-    assert_eq!(reactor.window_in_drag(), Some(wid), "the drag is tracked");
+    assert!(reactor.is_dragging_window(wid), "the drag is tracked");
     crate::sys::event::set_mouse_state_override(Some(crate::sys::event::MouseState::Up));
-    reactor.handle_event(Event::MouseUp);
-    crate::sys::event::set_mouse_state_override(None);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
     let written = std::iter::from_fn(|| app_rx.try_recv().ok())
         .filter_map(|(_, request)| match request {
-            Request::SetWindowFrame(w, frame, _, _) if w == wid => Some(frame),
-            Request::AnimationFrame { wid: w, frame, .. } if w == wid => Some(frame),
-            Request::SetBatchWindowFrame(frames, _, _) => {
+            Request::SetWindowFrames(frames, ..) => {
                 frames.into_iter().find(|(w, _)| *w == wid).map(|(_, frame)| frame)
             }
             _ => None,
@@ -14906,11 +14890,10 @@ fn modifier_drag_echoes_do_not_hold_the_window() {
     assert!(!reactor.is_in_drag(), "the modifier drag ends with the button");
 }
 
-#[cfg(feature = "pending-port")]
 /// The window server hands a dragged window to the display under the pointer
 /// before the app reports the first frame with the button down. Acting on the
 /// space change re-tiled the window on the other display mid-drag: it has to
-/// wait for the drop.
+/// wait for the drop (DR-09).
 #[test]
 fn window_that_changes_space_with_the_button_down_is_held_until_the_drop() {
     let (mut reactor, wid, wsid, space1, space2, _initial_frame, screen2) =
@@ -14928,15 +14911,7 @@ fn window_that_changes_space_with_the_button_down_is_held_until_the_drop() {
     reactor.handle_event(space_state_event_with(
         vec![screen1, screen2],
         vec![Some(space1), Some(space2)],
-        |state| {
-            state.has_seen_display_set = true;
-            state.topology_window_delta = Some(crate::actor::spaces::TopologyWindowDelta {
-                epoch: 12,
-                flags: crate::sys::skylight::DisplayReconfigFlags::MOVED,
-                appeared: vec![(wsid, space2)],
-                disappeared: vec![(wsid, space1)],
-            });
-        },
+        |state| state.membership_complete = true,
     ));
 
     assert_eq!(
@@ -14944,23 +14919,22 @@ fn window_that_changes_space_with_the_button_down_is_held_until_the_drop() {
         Some(space1),
         "a window in the user's hand keeps its tree until the drop"
     );
-    assert_eq!(
-        reactor.window_in_drag(),
-        Some(wid),
+    assert!(
+        reactor.is_dragging_window(wid),
         "the window is held for the drag"
     );
 
     // The button comes up without the app ever having reported the drag:
     // the window is where the window server has it.
     crate::sys::event::set_mouse_state_override(Some(crate::sys::event::MouseState::Up));
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
     crate::sys::event::set_mouse_state_override(None);
     crate::sys::window_server::set_window_spaces_override(wsid, None);
     crate::sys::window_server::set_space_window_list_for_space_override(space1.get(), None);
     crate::sys::window_server::set_space_window_list_for_space_override(space2.get(), None);
 
-    assert_eq!(reactor.window_in_drag(), None);
+    assert!(!reactor.is_in_drag());
     assert_eq!(
         reactor.assigned_space_for_window_id(wid),
         Some(space2),
@@ -15110,7 +15084,52 @@ fn reactor_with_two_tiled_windows(
     (reactor, left, right, space, right_frame)
 }
 
-#[cfg(feature = "pending-port")]
+/// Starts a title-bar drag of `window` from where it is, as the frame report
+/// that tells rift of one does.
+fn begin_test_drag(reactor: &mut Reactor, window: WindowId) {
+    let state = reactor.state.windows.window(window).unwrap();
+    let (frame, server_id) = (state.frame_monotonic, state.info.sys_id);
+    let space = reactor
+        .assigned_space_for_window_id(window)
+        .or_else(|| reactor.best_space_for_window(&frame, server_id));
+    reactor.begin_native_drag(window, frame, frame, space, space);
+}
+
+/// The pointer of the drag in flight moves to `point`.
+fn drag_pointer_to(reactor: &mut Reactor, point: CGPoint) {
+    reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion { point }));
+}
+
+/// The drop pending: the dragged window and the validated target.
+fn pending_drop(reactor: &Reactor) -> Option<(WindowId, WindowId)> {
+    let source = reactor.drag_manager.actor.source()?;
+    let target = reactor.drag_manager.actor.target()?;
+    Some((source.window, target.intent.window))
+}
+
+/// What a drop of `dragged` with the pointer at `point` would do, from a
+/// fresh drag.
+fn drop_action_at(
+    reactor: &mut Reactor,
+    dragged: WindowId,
+    point: CGPoint,
+) -> Option<crate::layout_engine::WindowDropAction> {
+    reactor.handle_event(Event::DragCancel);
+    begin_test_drag(reactor, dragged);
+    drag_pointer_to(reactor, point);
+    reactor.drag_manager.actor.target().map(|target| target.intent.action)
+}
+
+/// Turns the glass drop overlay on, with a sender for it to be aimed through.
+fn with_drop_overlay(
+    reactor: &mut Reactor,
+) -> crate::actor::Receiver<crate::actor::drop_overlay::Event> {
+    let (tx, rx) = crate::actor::channel();
+    reactor.communication_manager.drop_overlay_tx = Some(tx);
+    reactor.config.settings.ui.drop_overlay.enabled = true;
+    rx
+}
+
 #[test]
 fn drag_swap_candidates_are_only_windows_in_the_layout() {
     let (mut reactor, dragged, tiled, space, frame) =
@@ -15123,7 +15142,7 @@ fn drag_swap_candidates_are_only_windows_in_the_layout() {
     let unassigned = WindowId::new(1, 3);
     reactor.add_test_window(unassigned, WindowServerId::new(103), Some(space), frame);
     assert!(
-        reactor.layout_manager.layout_engine.is_window_in_active_workspace(
+        reactor.layout_manager.layout_engine.workspaces().is_window_in_active_workspace(
             &reactor.state.windows,
             space,
             unassigned
@@ -15141,42 +15160,45 @@ fn drag_swap_candidates_are_only_windows_in_the_layout() {
     );
 
     let candidates: Vec<_> = reactor
-        .collect_drag_swap_candidates(dragged, space)
+        .drag_scene(dragged, space)
+        .targets
         .into_iter()
-        .map(|(wid, _)| wid)
+        .map(|target| target.window)
         .collect();
     assert_eq!(candidates, vec![tiled]);
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn drop_action_only_promises_a_split_the_layout_can_make() {
-    use crate::actor::drag_swap::DropAction;
+    use crate::layout_engine::WindowDropAction;
 
-    // A point well inside the target's left edge triangle.
-    let (reactor, dragged, target, _space, frame) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
-    let near_left_edge = CGPoint::new(frame.origin.x + 10., frame.mid().y);
+    // A point well inside the target's top edge triangle splits it.
+    let (mut reactor, dragged, _target, _space, frame) =
+        reactor_with_two_tiled_windows(LayoutMode::Bsp);
+    let near_top_edge = CGPoint::new(frame.mid().x, frame.origin.y + 10.);
     assert_eq!(
-        reactor.drop_action_for(dragged, target, near_left_edge),
-        Some(DropAction::Insert(Direction::Left))
+        drop_action_at(&mut reactor, dragged, near_top_edge),
+        Some(WindowDropAction::Insert(Direction::Up))
     );
     assert_eq!(
-        reactor.drop_action_for(dragged, target, frame.mid()),
-        Some(DropAction::Swap)
+        drop_action_at(&mut reactor, dragged, frame.mid()),
+        Some(WindowDropAction::Swap)
     );
 
-    // The traditional layout cannot split a window, so the drop there swaps
-    // and the preview has to say so rather than draw a half.
-    let (reactor, dragged, target, _space, frame) =
-        reactor_with_two_tiled_windows(LayoutMode::Traditional);
-    let near_left_edge = CGPoint::new(frame.origin.x + 10., frame.mid().y);
-    assert_eq!(
-        reactor.drop_action_for(dragged, target, near_left_edge),
-        Some(DropAction::Swap)
-    );
+    // Where the split would leave the windows as they are -- the left one put
+    // back on the right one's left -- the drop swaps, and the preview has to
+    // say so rather than draw a half (upstream's same-slot rule).
+    for mode in [LayoutMode::Bsp, LayoutMode::Traditional] {
+        let (mut reactor, dragged, _target, _space, frame) = reactor_with_two_tiled_windows(mode);
+        let near_left_edge = CGPoint::new(frame.origin.x + 10., frame.mid().y);
+        assert_eq!(
+            drop_action_at(&mut reactor, dragged, near_left_edge),
+            Some(WindowDropAction::Swap),
+            "{mode:?}"
+        );
+    }
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn drop_action_needs_both_windows_in_the_layout() {
     let (mut reactor, dragged, target, space, frame) =
@@ -15184,19 +15206,25 @@ fn drop_action_needs_both_windows_in_the_layout() {
     let stray = WindowId::new(1, 3);
     reactor.add_test_window(stray, WindowServerId::new(103), Some(space), frame);
 
-    assert_eq!(reactor.drop_action_for(dragged, stray, frame.mid()), None);
-    assert_eq!(reactor.drop_action_for(stray, target, frame.mid()), None);
+    // The stray lies over the target: the pointer finds the target, never it.
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, frame.mid());
+    assert_eq!(pending_drop(&reactor), Some((dragged, target)));
+    reactor.handle_event(Event::DragCancel);
+
+    // Nor does a window outside the layout drop onto a tile.
+    begin_test_drag(&mut reactor, stray);
+    drag_pointer_to(&mut reactor, frame.mid());
+    assert_eq!(pending_drop(&reactor), None);
 }
 
-#[cfg(feature = "pending-port")]
 /// A window dragged onto another display, with a tiled window under the
 /// pointer there: the overlay previews the split on the target display, and
 /// the drop performs it — the dragged window leaves its origin tree and is
-/// inserted beside the target.
+/// inserted beside the target (DR-06).
 #[test]
 fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
-    use crate::actor::drag_swap::DropAction;
-    use crate::sys::window_server::set_window_spaces_override;
+    use crate::layout_engine::WindowDropAction;
     // A tree layout on both displays, so the target's side can split.
     let settings = crate::common::config::LayoutSettings {
         mode: LayoutMode::Bsp,
@@ -15205,7 +15233,6 @@ fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
     let mut reactor = Reactor::new_for_test(LayoutEngine::new(
         &crate::common::config::VirtualWorkspaceSettings::default(),
         &settings,
-        None,
     ));
     let screen1 = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
     let screen2 = CGRect::new(CGPoint::new(1440., 0.), CGSize::new(1440., 900.));
@@ -15217,7 +15244,7 @@ fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
         Some(space2),
     ]));
     reactor.add_test_app(1);
-    reactor.config.settings.ui.drop_overlay.enabled = true;
+    let _overlay = with_drop_overlay(&mut reactor);
 
     let dragged = WindowId::new(1, 1);
     reactor.add_test_window(dragged, WindowServerId::new(121), Some(space1), initial_frame);
@@ -15233,102 +15260,69 @@ fn cross_display_drag_previews_and_splits_the_target_under_the_pointer() {
     assert!(reactor.assign_test_window_to_workspace(space2, target, space2_workspace));
     reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space2, target));
 
-    // The drop resolves the target's space through `window_spaces`, which falls
-    // through to the *live* window server for any id without an override. These
-    // two ids exist on the developer's machine as often as not, so without this
-    // the drop lands in whatever real space the host reports -- a different one
-    // per run, and never `space2`.
-    set_window_spaces_override(WindowServerId::new(121), Some(vec![space1.get()]));
-    set_window_spaces_override(WindowServerId::new(122), Some(vec![space2.get()]));
-
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: dragged,
-            last_frame: initial_frame,
-            origin_space: Some(space1),
-            settled_space: Some(space1),
-            layout_dirty: true,
-        },
-    };
-
-    // Pointer near the target's left edge on display 2, the dragged window
-    // barely over the seam: the overlay promises the split.
+    begin_test_drag(&mut reactor, dragged);
+    // Pointer near the target's left edge on display 2: the overlay
+    // promises the split.
     let cursor = CGPoint::new(target_frame.origin.x + 20., target_frame.mid().y);
-    // Centred on the target display: mid-cross the drag-swap manager's noted
-    // origin frame lies there too, which is exactly the case that used to
-    // lose the origin hint on every other sample.
-    let dragged_frame = CGRect::new(
-        CGPoint::new(target_frame.origin.x + 40., 100.),
-        initial_frame.size,
-    );
-    reactor.evaluate_drop_target(dragged, dragged_frame, Some(cursor));
-    assert_eq!(reactor.get_pending_drag_swap(), Some((dragged, target)));
+    drag_pointer_to(&mut reactor, cursor);
+    assert_eq!(pending_drop(&reactor), Some((dragged, target)));
     assert!(
-        reactor.drag_manager.drop_overlay_shown,
+        reactor.drop_overlay_shown(),
         "an edge drop on another display's window is previewed"
     );
-    // The next samples arrive with the state already PendingSwap; the
-    // preview must hold, not blink off on every other evaluation.
+    // The next samples must not make the preview blink.
     for _ in 0..3 {
-        reactor.evaluate_drop_target(dragged, dragged_frame, Some(cursor));
+        drag_pointer_to(&mut reactor, cursor);
         assert_eq!(
-            reactor.get_pending_drag_swap(),
+            pending_drop(&reactor),
             Some((dragged, target)),
-            "the pending drop survives consecutive evaluations"
+            "the pending drop survives consecutive samples"
         );
-        assert!(
-            reactor.drag_manager.drop_overlay_shown,
-            "the overlay stays up across consecutive evaluations"
-        );
+        assert!(reactor.drop_overlay_shown());
     }
     assert_eq!(
-        reactor.drop_action_for(dragged, target, cursor),
-        Some(DropAction::Insert(Direction::Left))
+        reactor.drag_manager.actor.target().unwrap().intent.action,
+        WindowDropAction::Insert(Direction::Left)
     );
 
     // The middle of the target is not dead across displays: a swap between
     // two trees does not exist, so every point over the target is an edge
     // zone and the overlay never blinks out mid-window.
-    reactor.evaluate_drop_target(dragged, dragged_frame, Some(target_frame.mid()));
+    drag_pointer_to(&mut reactor, target_frame.mid());
     assert!(matches!(
-        reactor.drop_action_for(dragged, target, target_frame.mid()),
-        Some(DropAction::Insert(_))
+        reactor.drag_manager.actor.target().unwrap().intent.action,
+        WindowDropAction::Insert(_)
     ));
     assert!(
-        reactor.drag_manager.drop_overlay_shown,
+        reactor.drop_overlay_shown(),
         "the overlay stays up over the middle of a cross-display target"
     );
 
     // On the left edge the drop performs the promised split.
-    reactor.evaluate_drop_target(dragged, dragged_frame, Some(cursor));
-    assert!(reactor.drag_manager.drop_overlay_shown);
+    drag_pointer_to(&mut reactor, cursor);
+    assert!(reactor.drop_overlay_shown());
     crate::sys::window_server::set_cursor_location_override(Some(cursor));
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
     crate::sys::window_server::set_cursor_location_override(None);
 
     let engine = &reactor.layout_manager.layout_engine;
     assert!(
-        engine.is_window_tiled(space2, dragged),
+        engine.tiled_windows_at(space2).contains(&dragged),
         "the dragged window is tiled beside the target"
     );
-    assert!(engine.is_window_tiled(space2, target));
+    assert!(engine.tiled_windows_at(space2).contains(&target));
     assert!(
-        !engine.is_window_tiled(space1, dragged),
+        !engine.tiled_windows_at(space1).contains(&dragged),
         "the dragged window left its origin tree"
     );
     assert_eq!(reactor.assigned_space_for_window_id(dragged), Some(space2));
-    assert!(!reactor.drag_manager.drop_overlay_shown);
-
-    for wsid in [121, 122] {
-        set_window_spaces_override(WindowServerId::new(wsid), None);
-    }
+    assert!(!reactor.drop_overlay_shown());
 }
 
-#[cfg(feature = "pending-port")]
 /// A drag crossing a display seam makes the window server emit a space
 /// snapshot per flip, and each one used to answer with a full every-app AX
 /// census — ~11 discovery sweeps a second for the whole drag. The sweep is
-/// deferred while a drag is in flight and flushed once, at the drop.
+/// deferred while a drag is in flight and flushed once, at the drop (DR-14).
 #[test]
 fn discovery_sweeps_are_deferred_while_a_drag_is_in_flight() {
     let mut reactor = test_reactor();
@@ -15362,15 +15356,7 @@ fn discovery_sweeps_are_deferred_while_a_drag_is_in_flight() {
     // behind it.
     reactor.forget_window_inventory(pid);
 
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: wid,
-            last_frame: frame,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-    };
+    begin_test_drag(&mut reactor, wid);
     reactor.request_window_inventories();
     reactor.request_window_inventories();
     assert!(
@@ -15379,184 +15365,155 @@ fn discovery_sweeps_are_deferred_while_a_drag_is_in_flight() {
     );
 
     crate::sys::event::set_mouse_state_override(Some(crate::sys::event::MouseState::Up));
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
     crate::sys::event::set_mouse_state_override(None);
+    let mut sweeps = std::iter::from_fn(|| app_rx.try_recv().ok())
+        .filter(|(_, request)| matches!(request, Request::RefreshWindowInventory(_)));
     assert!(
-        matches!(app_rx.try_recv(), Ok((_, Request::RefreshWindowInventory(_)))),
+        sweeps.next().is_some(),
         "the drop flushes the one sweep that is owed"
     );
     assert!(
-        app_rx.try_recv().is_err(),
+        sweeps.next().is_none(),
         "deferred sweeps collapse into a single census"
     );
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn drop_overlay_is_taken_down_when_the_drag_ends_without_a_drop() {
-    let (mut reactor, dragged, target, space, _frame) =
+    let (mut reactor, dragged, target, _space, frame) =
         reactor_with_two_tiled_windows(LayoutMode::Bsp);
-    let frame = reactor.state.windows.window(dragged).unwrap().frame_monotonic;
-    reactor.drag_manager.drag_state = DragState::PendingSwap {
-        session: DragSession {
-            window: dragged,
-            last_frame: frame,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-        target,
-    };
-    reactor.drag_manager.drop_overlay_shown = true;
+    let mut overlay = with_drop_overlay(&mut reactor);
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, CGPoint::new(frame.origin.x + 10., frame.mid().y));
+    assert_eq!(pending_drop(&reactor), Some((dragged, target)));
+    assert!(reactor.drop_overlay_shown());
 
-    // The target going away ends the pending drop inside a workflow that
-    // knows nothing about the overlay; the overlay still has to come down.
+    // The target going away ends the pending drop inside a path that knows
+    // nothing about the overlay; the overlay still has to come down.
     reactor.handle_event(Event::WindowDestroyed(target));
-    assert!(matches!(reactor.drag_manager.drag_state, DragState::Inactive));
-    assert!(!reactor.drag_manager.drop_overlay_shown);
+    assert_eq!(pending_drop(&reactor), None);
+    assert!(!reactor.drop_overlay_shown());
+    let last = std::iter::from_fn(|| overlay.try_recv().ok()).last();
+    assert!(matches!(
+        last,
+        Some((_, crate::actor::drop_overlay::Event::Hide))
+    ));
 }
 
-#[cfg(feature = "pending-port")]
 /// Dragging a window's edge or corner resizes it, and leaves the pointer
 /// sitting over whichever neighbour the edge is being pushed into. To
 /// everything downstream that is indistinguishable from carrying the window
 /// there to split with it, so the overlay came up over the window being
 /// resized and promised a drop nobody asked for. A move keeps the window's
-/// size; a resize does not.
+/// size; a resize does not (UI-02).
 #[test]
 fn a_resize_is_not_a_drop_and_raises_no_overlay() {
     let (mut reactor, dragged, target, space, _frame) =
         reactor_with_two_tiled_windows(LayoutMode::Bsp);
+    let _overlay = with_drop_overlay(&mut reactor);
     let frame = reactor.state.windows.window(dragged).unwrap().frame_monotonic;
-    reactor.config.settings.ui.drop_overlay.enabled = true;
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: dragged,
-            last_frame: frame,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-    };
-    // The drag manager notes where the drag began, at the window's own size.
-    reactor.drag_manager.drag_swap_manager.set_target(dragged, frame, None);
-
     let target_frame = reactor.state.windows.window(target).unwrap().frame_monotonic;
     // Near the target's left edge: inside one tree the middle of a window is a
-    // swap, which previews nothing, so a control case aimed there would pass
+    // swap, which previews the swap, so a control case aimed there would pass
     // for a reactor that never draws an overlay at all.
     let cursor = CGPoint::new(target_frame.origin.x + 12., target_frame.mid().y);
 
-    // First the control: carried to that pointer at its own size, this is an
-    // ordinary move and the overlay comes up. Without this the assertion below
-    // proves nothing.
-    let carried = CGRect::new(
-        CGPoint::new(target_frame.origin.x + 10., target_frame.origin.y + 10.),
-        frame.size,
-    );
-    reactor.evaluate_drop_target(dragged, carried, Some(cursor));
+    // First the control: carried there at its own size, this is an ordinary
+    // move and the overlay comes up. Without it the rest proves nothing.
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, cursor);
     assert!(
-        reactor.drag_manager.drop_overlay_shown,
+        reactor.drop_overlay_shown(),
         "a move onto a target's edge promises a drop"
     );
+    reactor.handle_event(Event::DragCancel);
+    assert!(!reactor.drop_overlay_shown());
 
     // Now the same pointer, reached by widening rather than by moving.
     let widened = CGRect::new(
         frame.origin,
         CGSize::new(frame.size.width + 220., frame.size.height),
     );
-    reactor.evaluate_drop_target(dragged, widened, Some(cursor));
+    reactor.begin_native_drag(dragged, frame, widened, Some(space), Some(space));
+    drag_pointer_to(&mut reactor, cursor);
     assert!(
-        !reactor.drag_manager.drop_overlay_shown,
+        !reactor.drop_overlay_shown(),
         "resizing into a neighbour must not promise a drop onto it"
     );
-    assert_eq!(
-        reactor.get_pending_drag_swap(),
-        None,
-        "and must not leave a swap pending for MouseUp"
-    );
+    assert_eq!(pending_drop(&reactor), None, "and must not leave a drop pending");
+    // Nor a rift-driven resize.
+    reactor.handle_event(Event::DragCancel);
+    reactor.handle_event(Event::EdgeMouseDown {
+        window: reactor.test_window_server_id(dragged),
+        point: CGPoint::new(frame.max().x, frame.mid().y),
+        horizontal: Some(false),
+        vertical: None,
+    });
+    drag_pointer_to(&mut reactor, cursor);
+    assert!(!reactor.drop_overlay_shown());
+    assert_eq!(pending_drop(&reactor), None);
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn drop_overlay_stays_while_the_drop_is_still_pending() {
-    let (mut reactor, dragged, target, space, _frame) =
+    let (mut reactor, dragged, target, _space, frame) =
         reactor_with_two_tiled_windows(LayoutMode::Bsp);
-    let frame = reactor.state.windows.window(dragged).unwrap().frame_monotonic;
-    reactor.drag_manager.drag_state = DragState::PendingSwap {
-        session: DragSession {
-            window: dragged,
-            last_frame: frame,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-        target,
-    };
-    reactor.drag_manager.drop_overlay_shown = true;
+    let _overlay = with_drop_overlay(&mut reactor);
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, CGPoint::new(frame.origin.x + 10., frame.mid().y));
+    assert!(reactor.drop_overlay_shown());
 
     // An unrelated event must not take it down.
     reactor.handle_event(Event::WindowTitleChanged(target, "renamed".into()));
-    assert!(matches!(
-        reactor.drag_manager.drag_state,
-        DragState::PendingSwap { .. }
-    ));
-    assert!(reactor.drag_manager.drop_overlay_shown);
+    assert_eq!(pending_drop(&reactor), Some((dragged, target)));
+    assert!(reactor.drop_overlay_shown());
 }
 
-#[cfg(feature = "pending-port")]
-/// Two tiled windows, one above the other, with a drag session open on the
-/// top one. Returns the reactor, the two windows, the space and the bottom
-/// window's frame.
+/// Two tiled windows, one above the other, with a title-bar drag open on the
+/// top one and the drop overlay on. Returns the reactor, the two windows, the
+/// space and the bottom window's frame.
 fn reactor_dragging_top_of_two_stacked_windows() -> (Reactor, WindowId, WindowId, SpaceId, CGRect) {
     let (mut reactor, top, bottom, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
     let top_frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 450.));
     let bottom_frame = CGRect::new(CGPoint::new(0., 450.), CGSize::new(1440., 450.));
     reactor.state.windows.window_mut(top).unwrap().frame_monotonic = top_frame;
     reactor.state.windows.window_mut(bottom).unwrap().frame_monotonic = bottom_frame;
-    // Off by default; these tests are about when it is shown.
-    reactor.config.settings.ui.drop_overlay.enabled = true;
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: top,
-            last_frame: top_frame,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-    };
+    // Off by default; these tests are about when it is shown. The receiver
+    // is dropped: what is sent is not what these look at.
+    drop(with_drop_overlay(&mut reactor));
+    begin_test_drag(&mut reactor, top);
     (reactor, top, bottom, space, bottom_frame)
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn drop_target_is_the_tiled_window_under_the_pointer_regardless_of_overlap() {
-    use crate::actor::drag_swap::DropAction;
+    use crate::layout_engine::WindowDropAction;
     let (mut reactor, top, bottom, _space, bottom_frame) =
         reactor_dragging_top_of_two_stacked_windows();
 
-    // The pointer is on the bottom window's left edge, with the full-width
+    // The pointer is on the bottom window's lower edge, with the full-width
     // dragged window hanging mostly off the left of the screen: almost no
     // overlap, which used to mean no target and no overlay.
-    let cursor = CGPoint::new(bottom_frame.origin.x + 20., bottom_frame.mid().y);
+    let cursor = CGPoint::new(bottom_frame.mid().x, bottom_frame.max().y - 20.);
     let dragged_frame = CGRect::new(CGPoint::new(-1300., 430.), CGSize::new(1440., 450.));
-    reactor.evaluate_drop_target(top, dragged_frame, Some(cursor));
+    reactor.state.windows.window_mut(top).unwrap().frame_monotonic = dragged_frame;
+    drag_pointer_to(&mut reactor, cursor);
 
-    assert_eq!(reactor.get_pending_drag_swap(), Some((top, bottom)));
-    assert!(reactor.drag_manager.drop_overlay_shown);
+    assert_eq!(pending_drop(&reactor), Some((top, bottom)));
+    assert!(reactor.drop_overlay_shown());
     assert_eq!(
-        reactor.drop_action_for(top, bottom, cursor),
-        Some(DropAction::Insert(Direction::Left))
+        reactor.drag_manager.actor.target().unwrap().intent.action,
+        WindowDropAction::Insert(Direction::Down)
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A stack gives every member the container's whole rect and shows one of
 /// them at a time, so trading two of them leaves the screen exactly as it
 /// was. The pointer, being over all of them at once, always found one to
 /// swap with: the overlay drew a screen-sized promise for the length of the
 /// drag and the drop kept none of it. Under the stack layout that is every
-/// other window on the space, so the drag now finds nothing at all.
+/// other window on the space, so the drag now finds nothing at all (DR-03).
 #[test]
 fn a_stack_member_is_not_a_drop_target() {
     let (mut reactor, dragged, other, space, _) = reactor_with_two_tiled_windows(LayoutMode::Stack);
@@ -15564,43 +15521,41 @@ fn a_stack_member_is_not_a_drop_target() {
     for wid in [dragged, other] {
         reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = whole;
     }
-    reactor.config.settings.ui.drop_overlay.enabled = true;
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: dragged,
-            last_frame: whole,
-            origin_space: Some(space),
-            settled_space: Some(space),
-            layout_dirty: true,
-        },
-    };
+    let _overlay = with_drop_overlay(&mut reactor);
 
     assert!(
         reactor
             .layout_manager
             .layout_engine
-            .windows_share_a_stack(space, dragged, other),
+            .stack_members_taking_part(space, dragged)
+            .contains(&other),
         "the stack layout keeps every window on the space in one stack"
     );
     assert!(
-        reactor.collect_drag_swap_candidates(dragged, space).is_empty(),
+        reactor.drag_scene(dragged, space).targets.is_empty(),
         "a stack sibling is nothing to swap with"
     );
 
-    reactor.evaluate_drop_target(dragged, whole, Some(whole.mid()));
-    assert_eq!(reactor.get_pending_drag_swap(), None);
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, whole.mid());
+    assert_eq!(pending_drop(&reactor), None);
     assert!(
-        !reactor.drag_manager.drop_overlay_shown,
+        !reactor.drop_overlay_shown(),
         "no overlay where the drop would rearrange nothing"
     );
 
     // Windows that merely sit side by side are not in a stack, and dropping
     // one on the other still means something.
     let (tiled, left, right, bsp_space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
-    assert!(!tiled.layout_manager.layout_engine.windows_share_a_stack(bsp_space, left, right));
+    assert!(
+        !tiled
+            .layout_manager
+            .layout_engine
+            .stack_members_taking_part(bsp_space, left)
+            .contains(&right)
+    );
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn no_drop_target_while_the_pointer_is_over_the_dragged_windows_own_slot() {
     let (mut reactor, top, bottom, _space, bottom_frame) =
@@ -15611,97 +15566,103 @@ fn no_drop_target_while_the_pointer_is_over_the_dragged_windows_own_slot() {
     let cursor = CGPoint::new(720., 100.);
     let dragged_frame = CGRect::new(CGPoint::new(0., 300.), CGSize::new(1440., 450.));
     assert!(dragged_frame.intersection(&bottom_frame).size.height > 250.);
-    reactor.evaluate_drop_target(top, dragged_frame, Some(cursor));
+    reactor.state.windows.window_mut(top).unwrap().frame_monotonic = dragged_frame;
+    drag_pointer_to(&mut reactor, cursor);
 
-    assert_eq!(reactor.get_pending_drag_swap(), None);
-    assert!(matches!(
-        reactor.drag_manager.drag_state,
-        DragState::Active { .. }
-    ));
-    assert!(!reactor.drag_manager.drop_overlay_shown);
+    assert_eq!(pending_drop(&reactor), None);
+    assert!(reactor.is_dragging_window(top));
+    assert!(!reactor.drop_overlay_shown());
     let _ = bottom;
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn leaving_the_target_clears_the_pending_drop_and_the_overlay() {
     let (mut reactor, top, bottom, _space, bottom_frame) =
         reactor_dragging_top_of_two_stacked_windows();
-    let dragged_frame = CGRect::new(CGPoint::new(0., 300.), CGSize::new(1440., 450.));
 
-    reactor.evaluate_drop_target(top, dragged_frame, Some(bottom_frame.mid()));
-    assert_eq!(reactor.get_pending_drag_swap(), Some((top, bottom)));
-    assert!(reactor.drag_manager.drop_overlay_shown);
+    drag_pointer_to(&mut reactor, bottom_frame.mid());
+    assert_eq!(pending_drop(&reactor), Some((top, bottom)));
+    assert!(reactor.drop_overlay_shown());
 
-    reactor.evaluate_drop_target(top, dragged_frame, Some(CGPoint::new(720., 100.)));
-    assert_eq!(reactor.get_pending_drag_swap(), None);
-    assert!(matches!(
-        reactor.drag_manager.drag_state,
-        DragState::Active { .. }
-    ));
-    assert!(!reactor.drag_manager.drop_overlay_shown);
+    drag_pointer_to(&mut reactor, CGPoint::new(720., 100.));
+    assert_eq!(pending_drop(&reactor), None);
+    assert!(reactor.is_dragging_window(top));
+    assert!(!reactor.drop_overlay_shown());
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn pointer_samples_during_a_drag_re_evaluate_the_drop_target() {
     let (mut reactor, top, bottom, _space, bottom_frame) =
         reactor_dragging_top_of_two_stacked_windows();
-    let mid = bottom_frame.mid();
-    reactor.handle_event(Event::MouseDragged { x: mid.x, y: mid.y });
-    assert_eq!(reactor.get_pending_drag_swap(), Some((top, bottom)));
-    assert!(reactor.drag_manager.drop_overlay_shown);
+    reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+        point: bottom_frame.mid(),
+    }));
+    assert_eq!(pending_drop(&reactor), Some((top, bottom)));
+    assert!(reactor.drop_overlay_shown());
 
-    reactor.handle_event(Event::MouseDragged { x: 720., y: 100. });
-    assert_eq!(reactor.get_pending_drag_swap(), None);
-    assert!(!reactor.drag_manager.drop_overlay_shown);
+    reactor.handle_event(Event::DragMotion(crate::actor::drag::DragMotion {
+        point: CGPoint::new(720., 100.),
+    }));
+    assert_eq!(pending_drop(&reactor), None);
+    assert!(!reactor.drop_overlay_shown());
 }
 
-#[cfg(feature = "pending-port")]
 /// Pointer samples straddling a zone boundary must not flap the preview:
 /// the shown action follows the pointer into a new zone only after it has
-/// stayed there for a beat (`ZoneCandidate::DWELL`).
+/// stayed there for a beat (DR-06, `ZONE_DWELL`).
 #[test]
 fn zone_boundary_wobble_does_not_flap_the_preview() {
-    use crate::actor::drag_swap::DropAction;
-    let (mut reactor, top, bottom, _space, bottom_frame) =
+    use crate::layout_engine::WindowDropAction;
+    let (mut reactor, top, bottom, space, bottom_frame) =
         reactor_dragging_top_of_two_stacked_windows();
 
-    // Firmly in the bottom window's left edge zone.
-    let left = CGPoint::new(bottom_frame.origin.x + 20., bottom_frame.mid().y);
-    reactor.handle_event(Event::MouseDragged { x: left.x, y: left.y });
-    assert_eq!(reactor.get_pending_drag_swap(), Some((top, bottom)));
-    let shown = reactor.drag_manager.drop_preview_cache.expect("preview shown");
-    assert_eq!(shown.action, DropAction::Insert(Direction::Left));
+    // Firmly in the bottom window's lower edge zone.
+    let edge = CGPoint::new(bottom_frame.mid().x, bottom_frame.max().y - 20.);
+    drag_pointer_to(&mut reactor, edge);
+    assert_eq!(pending_drop(&reactor), Some((top, bottom)));
+    assert_eq!(
+        reactor.drag_manager.actor.target().map(|t| t.intent.action),
+        Some(WindowDropAction::Insert(Direction::Down))
+    );
 
     // A sample on the other side of the boundary (the centre, which swaps)
     // arrives an instant later: the preview must not follow it yet.
     let mid = bottom_frame.mid();
-    reactor.handle_event(Event::MouseDragged { x: mid.x, y: mid.y });
-    let still = reactor.drag_manager.drop_preview_cache.expect("preview kept");
+    drag_pointer_to(&mut reactor, mid);
     assert_eq!(
-        still.action,
-        DropAction::Insert(Direction::Left),
+        reactor.drag_manager.actor.target().map(|t| t.intent.action),
+        Some(WindowDropAction::Insert(Direction::Down)),
         "a single sample across the boundary must not move the preview"
     );
 
     // And the drop performs what the overlay shows, not the raw zone under
     // the wobbling pointer.
     crate::sys::window_server::set_cursor_location_override(Some(mid));
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
     crate::sys::window_server::set_cursor_location_override(None);
-    let engine = &reactor.layout_manager.layout_engine;
-    assert!(engine.is_window_tiled(_space, top));
-    assert!(engine.is_window_tiled(_space, bottom));
+    let tiled = reactor.layout_manager.layout_engine.tiled_windows_at(space);
+    assert!(tiled.contains(&top));
+    assert!(tiled.contains(&bottom));
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn split_preview_is_where_the_window_lands_not_half_of_the_target() {
     let (reactor, left, right, space, _) = reactor_with_two_tiled_windows(LayoutMode::Bsp);
     let screen = reactor.space_state.screen_by_space(space).unwrap().frame;
     let preview = |target: WindowId, direction: Direction| {
-        reactor.preview_insert_frame(target, direction, right)
+        reactor
+            .layout_manager
+            .layout_engine
+            .drop_preview_frame(
+                space,
+                right,
+                target,
+                crate::layout_engine::WindowDropAction::Insert(direction),
+                screen,
+                None,
+                &reactor.config.settings.ui.stack_line,
+            )
+            .map(|preview| preview.frame)
     };
 
     // Dropping the right window on the left one's right edge yields the
@@ -15724,11 +15685,11 @@ fn split_preview_is_where_the_window_lands_not_half_of_the_target() {
     );
 
     // The simulation must not have touched the real tree.
-    assert!(reactor.layout_manager.layout_engine.is_window_tiled(space, left));
-    assert!(reactor.layout_manager.layout_engine.is_window_tiled(space, right));
+    let tiled = reactor.layout_manager.layout_engine.tiled_windows_at(space);
+    assert!(tiled.contains(&left));
+    assert!(tiled.contains(&right));
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over() {
     // Two displays stacked vertically, each with its own space.
@@ -15738,7 +15699,6 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
             mode: LayoutMode::Bsp,
             ..crate::common::config::LayoutSettings::default()
         },
-        None,
     ));
     let top = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
     let bottom = CGRect::new(CGPoint::new(0., 900.), CGSize::new(1440., 900.));
@@ -15761,31 +15721,25 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
         reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1, wid));
     }
 
-    // Dropped low on the top display, the window straddles the seam and the
-    // drag believes it has settled on the lower display.
+    // Carried by its title bar onto `left`, dropped with the frame hanging
+    // low over the seam onto the lower display.
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, left_frame.mid());
+    assert_eq!(pending_drop(&reactor), Some((dragged, left)));
     let hanging = CGRect::new(CGPoint::new(100., 700.), CGSize::new(720., 900.));
     reactor.state.windows.window_mut(dragged).unwrap().frame_monotonic = hanging;
-    reactor.drag_manager.drag_state = DragState::PendingSwap {
-        session: DragSession {
-            window: dragged,
-            last_frame: hanging,
-            origin_space: Some(space1),
-            settled_space: Some(space2),
-            layout_dirty: true,
-        },
-        target: left,
-    };
-    reactor.handle_event(Event::MouseUp);
+    reactor.drag_manager.actor.update_native(dragged, hanging, Some(space1));
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
-    assert!(matches!(reactor.drag_manager.drag_state, DragState::Inactive));
+    assert!(!reactor.is_in_drag());
     let check = |reactor: &Reactor, when: &str| {
         let engine = &reactor.layout_manager.layout_engine;
         assert!(
-            engine.is_window_tiled(space1, dragged),
+            engine.tiled_windows_at(space1).contains(&dragged),
             "{when}: still tiled where it was dropped"
         );
         assert!(
-            !engine.is_window_tiled(space2, dragged),
+            !engine.tiled_windows_at(space2).contains(&dragged),
             "{when}: not moved to the display it hung over"
         );
         assert_eq!(
@@ -15800,7 +15754,7 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
     // release: it handed the window to the lower display's space, and a live
     // query agrees because the arrange has not moved the frame yet. That
     // report used to win, tearing the window out of the tree it was just
-    // dropped into.
+    // dropped into (DR-07).
     let dragged_wsid = WindowServerId::new(102);
     crate::sys::window_server::set_window_spaces_override(dragged_wsid, Some(vec![space2.get()]));
     reactor.handle_event(Event::WindowServerAppeared(
@@ -15809,6 +15763,24 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
         SpaceEventKind::User,
     ));
     check(&reactor, "after the window server's stale report");
+    // And the snapshot that follows lists it there too.
+    crate::sys::window_server::set_space_window_list_for_space_override(
+        space1.get(),
+        Some(vec![101]),
+    );
+    crate::sys::window_server::set_space_window_list_for_space_override(
+        space2.get(),
+        Some(vec![dragged_wsid.as_u32()]),
+    );
+    reactor.handle_event(space_state_event_with(
+        vec![top, bottom],
+        vec![Some(space1), Some(space2)],
+        |state| state.membership_complete = true,
+    ));
+    for space in [space1, space2] {
+        crate::sys::window_server::set_space_window_list_for_space_override(space.get(), None);
+    }
+    check(&reactor, "after the stale snapshot");
 
     // Once the frame has landed the window server agrees, and the pin lets go.
     crate::sys::window_server::set_window_spaces_override(dragged_wsid, Some(vec![space1.get()]));
@@ -15818,27 +15790,25 @@ fn a_drop_on_a_target_lands_in_the_targets_space_however_the_window_hangs_over()
         SpaceEventKind::User,
     ));
     assert!(
-        reactor.drag_manager.drop_pin.is_none(),
+        reactor.drag_manager.pointer_drags.drop_pin.is_none(),
         "pin released once the frame landed"
     );
     check(&reactor, "after the frame landed");
     crate::sys::window_server::set_window_spaces_override(dragged_wsid, None);
 }
 
-#[cfg(feature = "pending-port")]
 #[test]
 fn a_drop_follows_the_tree_that_drew_the_target_not_the_window_servers_listing() {
     // 2026-10-15: a ghost tile in desktop 101's tree was listed by the window
     // server on desktop 5. Zen, dropped onto it, was filed in desktop 5's
     // tree while it stayed on 101: in no layout, so the float and tile keys
-    // stopped reaching it.
+    // stopped reaching it (DR-08).
     let mut reactor = Reactor::new_for_test(LayoutEngine::new(
         &crate::common::config::VirtualWorkspaceSettings::default(),
         &crate::common::config::LayoutSettings {
             mode: LayoutMode::Bsp,
             ..crate::common::config::LayoutSettings::default()
         },
-        None,
     ));
     let top = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
     let bottom = CGRect::new(CGPoint::new(0., 900.), CGSize::new(1440., 900.));
@@ -15865,34 +15835,27 @@ fn a_drop_follows_the_tree_that_drew_the_target_not_the_window_servers_listing()
     // The tree drew the target's slot on the top display, but the window
     // server lists the target on the bottom display's desktop.
     crate::sys::window_server::set_window_spaces_override(target_wsid, Some(vec![listed.get()]));
-    reactor.drag_manager.drag_state = DragState::PendingSwap {
-        session: DragSession {
-            window: dragged,
-            last_frame: right_frame,
-            origin_space: Some(drawn),
-            settled_space: Some(drawn),
-            layout_dirty: true,
-        },
-        target,
-    };
-    reactor.handle_event(Event::MouseUp);
+    begin_test_drag(&mut reactor, dragged);
+    drag_pointer_to(&mut reactor, left_frame.mid());
+    assert_eq!(pending_drop(&reactor), Some((dragged, target)));
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
     crate::sys::window_server::set_window_spaces_override(target_wsid, None);
 
-    assert!(matches!(reactor.drag_manager.drag_state, DragState::Inactive));
+    assert!(!reactor.is_in_drag());
     let engine = &reactor.layout_manager.layout_engine;
     assert!(
-        engine.is_window_tiled(drawn, dragged),
+        engine.tiled_windows_at(drawn).contains(&dragged),
         "the dropped window stays in the tree that drew the target"
     );
     assert!(
-        !engine.is_window_tiled(listed, dragged),
+        !engine.tiled_windows_at(listed).contains(&dragged),
         "and is not filed where the window server lists the target"
     );
     assert_eq!(reactor.assigned_space_for_window_id(dragged), Some(drawn));
-    // The pin is let go at once, the window being where it was dropped; one
-    // naming the listed desktop would hold it there against every arrange.
+    // A pin naming the listed desktop would hold it there against every
+    // arrange.
     assert!(
-        reactor.drag_manager.drop_pin.is_none_or(|pin| pin.space == drawn),
+        reactor.drag_manager.pointer_drags.drop_pin.is_none_or(|pin| pin.space == drawn),
         "no pin holds the window to where the window server lists the target"
     );
 }
@@ -16160,9 +16123,9 @@ fn a_frame_report_for_a_window_on_a_hidden_desktop_does_not_move_it_into_the_vis
     crate::sys::window_server::set_window_spaces_override(wsid, None);
 }
 
-#[cfg(feature = "pending-port")]
 /// Same drag, but with the session's origin space known — the normal case.
-/// The float must arrive on the other display still floating, not tiled.
+/// The float must arrive on the other display still floating, not tiled
+/// (DR-11).
 #[test]
 fn cross_display_drag_of_a_float_keeps_it_floating() {
     let (mut reactor, wid, _wsid, space1, space2, initial_frame, screen2) =
@@ -16170,6 +16133,7 @@ fn cross_display_drag_of_a_float_keeps_it_floating() {
     let source_workspace = reactor
         .layout_manager
         .layout_engine
+        .workspaces()
         .active_workspace(space1)
         .expect("source workspace");
 
@@ -16178,7 +16142,6 @@ fn cross_display_drag_of_a_float_keeps_it_floating() {
     reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
     assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
     reactor.layout_manager.layout_engine.store_floating_position(
-        space1,
         source_workspace,
         wid,
         initial_frame,
@@ -16188,33 +16151,26 @@ fn cross_display_drag_of_a_float_keeps_it_floating() {
         CGPoint::new(screen2.origin.x + 120.0, initial_frame.origin.y),
         initial_frame.size,
     );
-    reactor.drag_manager.drag_state = DragState::Active {
-        session: DragSession {
-            window: wid,
-            last_frame: moved_frame,
-            origin_space: Some(space1),
-            settled_space: Some(space2),
-            layout_dirty: true,
-        },
-    };
+    reactor.begin_native_drag(wid, initial_frame, moved_frame, Some(space1), Some(space2));
+    reactor.state.windows.window_mut(wid).unwrap().frame_monotonic = moved_frame;
 
     // The full path: the reactor resolves the drop space from where the
-    // pointer lets go and applies the resulting layout events.
+    // pointer lets go.
     crate::sys::window_server::set_cursor_location_override(Some(CGPoint::new(
         screen2.origin.x + 200.0,
         screen2.origin.y + 100.0,
     )));
-    reactor.handle_event(Event::MouseUp);
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
     crate::sys::window_server::set_cursor_location_override(None);
-    assert!(matches!(reactor.drag_manager.drag_state, DragState::Inactive));
+    assert!(!reactor.is_in_drag());
 
     assert_eq!(reactor.assigned_space_for_window_id(wid), Some(space2));
     assert!(
         reactor.layout_manager.layout_engine.is_window_floating(wid),
         "a dragged float must still be floating after crossing displays"
     );
-    assert!(!reactor.layout_manager.layout_engine.is_window_tiled(space2, wid));
-    assert!(!reactor.layout_manager.layout_engine.is_window_tiled(space1, wid));
+    assert!(!reactor.layout_manager.layout_engine.tiled_windows_at(space2).contains(&wid));
+    assert!(!reactor.layout_manager.layout_engine.tiled_windows_at(space1).contains(&wid));
 }
 
 /// A CLI that answers "Command executed successfully" to a command that did
@@ -19492,6 +19448,11 @@ mod floating_placement {
         let _ = writes(&mut apps);
         let _ = reactor.arrange_test(false, Some(space));
         assert_eq!(writes(&mut apps), vec![wanted], "the intent is laid out");
+        let _ = reactor.arrange_test(false, Some(space));
+        assert!(
+            writes(&mut apps).is_empty(),
+            "and held while the app has not answered"
+        );
 
         // The app answers with its own idea of where the window goes.
         let answered = CGRect::new(CGPoint::new(380., 200.), wanted.size);

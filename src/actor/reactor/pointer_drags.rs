@@ -50,6 +50,9 @@ pub(super) struct PointerDrags {
     /// A float toggle's halo asked for while a drag held the arrange back,
     /// flashed once the window has been placed.
     pub(super) halo: Option<(WindowId, bool)>,
+    /// The desktop a window dropped on a target is pinned to until the
+    /// window server agrees (DR-07).
+    pub(super) drop_pin: Option<super::drops::DropPin>,
 }
 
 impl PointerDrags {

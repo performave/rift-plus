@@ -25,6 +25,29 @@ pub(super) struct SeamFinish {
     pub(super) attempts: u8,
 }
 
+/// A window dropped on a target hanging over the display seam has, as far as
+/// the window server is concerned, often already moved to the display it
+/// hangs over, and the report of that arrives a beat after the drop, while
+/// the arrange that puts it in its new slot is still on its way. Taken at its
+/// word, the report tore the window out of the tree it was just dropped into
+/// and tiled it on the other display (DR-07). The pin says which desktop the
+/// window is on until a report agrees, or the hold runs out.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct DropPin {
+    pub(super) window: WindowId,
+    pub(super) space: SpaceId,
+    until: std::time::Instant,
+    /// A report has disagreed since the drop: the next that agrees is the
+    /// window landing.
+    disagreed: bool,
+}
+
+impl DropPin {
+    /// How long a drop's arrange is given to land before the window server is
+    /// believed again.
+    const HOLD: std::time::Duration = std::time::Duration::from_millis(1500);
+}
+
 impl SeamFinish {
     /// How long after the drop the placement is checked, and re-asserted.
     const SETTLE: std::time::Duration = std::time::Duration::from_millis(250);
@@ -419,6 +442,7 @@ impl Reactor {
     /// After a drag, the one inventory it owes, and the other per-event
     /// upkeep of the fork's drags.
     pub(super) fn after_drag_event(&mut self) {
+        self.release_drop_pin_if_landed();
         self.sync_drag_notification_silence();
         self.sync_drop_overlay();
         self.assert_seam_finish();
@@ -426,6 +450,48 @@ impl Reactor {
             && std::mem::take(&mut self.drag_manager.pointer_drags.inventories_owed)
         {
             self.request_window_inventories();
+        }
+    }
+
+    /// Pins a window just dropped on a target in `space`'s tree there.
+    pub(super) fn pin_drop(&mut self, window: WindowId, space: SpaceId) {
+        self.drag_manager.pointer_drags.drop_pin = Some(DropPin {
+            window,
+            space,
+            until: crate::sys::trace::now() + DropPin::HOLD,
+            disagreed: false,
+        });
+    }
+
+    /// Whether a report putting `window` on `space` is the stale one a drop
+    /// pin holds off. One that agrees with the pin, or comes after the hold,
+    /// lets it go.
+    pub(super) fn drop_pin_holds(&mut self, window: WindowId, space: SpaceId) -> bool {
+        let Some(pin) = self.drag_manager.pointer_drags.drop_pin else {
+            return false;
+        };
+        if pin.window != window {
+            return false;
+        }
+        if pin.space == space || crate::sys::trace::now() >= pin.until {
+            self.drag_manager.pointer_drags.drop_pin = None;
+            return false;
+        }
+        debug!(?window, pinned = ?pin.space, reported = ?space, "a dropped window's stale desktop report is held off");
+        self.drag_manager.pointer_drags.drop_pin = Some(DropPin { disagreed: true, ..pin });
+        true
+    }
+
+    /// Lets a drop pin go once the window server has the window where it
+    /// was dropped, or the hold has run out.
+    fn release_drop_pin_if_landed(&mut self) {
+        let Some(pin) = self.drag_manager.pointer_drags.drop_pin else {
+            return;
+        };
+        if (pin.disagreed && self.state.windows.native_space(pin.window) == Some(pin.space))
+            || crate::sys::trace::now() >= pin.until
+        {
+            self.drag_manager.pointer_drags.drop_pin = None;
         }
     }
 
