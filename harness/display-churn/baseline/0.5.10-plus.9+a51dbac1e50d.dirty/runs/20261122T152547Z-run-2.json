@@ -1,0 +1,156 @@
+{
+ "cells": [
+  {
+   "acts": {
+    "display_churn_end": 4,
+    "display_reconfig": 20,
+    "fullscreen_slot": 6,
+    "layout_stale_cache": 41,
+    "litter_noted": 2,
+    "pass_done": 1,
+    "pre_churn": 2,
+    "reconcile": 1,
+    "record": 1,
+    "record_arrival": 2,
+    "record_members": 1,
+    "resize_ignored_after_display_change": 4,
+    "resize_ignored_relocation": 2,
+    "settle": 1
+   },
+   "detail": "",
+   "expect_missing": [],
+   "faults": [],
+   "invariant": "",
+   "lat": {
+    "arrival_ms": [
+     685,
+     760
+    ],
+    "back_ms": [
+     714
+    ],
+    "churn_ms": [
+     684,
+     760,
+     1032,
+     546
+    ],
+    "reconcile_ms": [
+     700
+    ],
+    "record_ms": [
+     1034
+    ],
+    "settle_ms": [
+     1034
+    ]
+   },
+   "mid_churn_writes": 12,
+   "mode": "spaces",
+   "new": true,
+   "observe": "PASS",
+   "rift_alive": true,
+   "scenario": "minted-litter",
+   "secs": 39.6,
+   "seq": [
+    "record_arrival",
+    "reconcile",
+    "pass_done:Back",
+    "record_arrival:skipped",
+    "record_members",
+    "record",
+    "settle"
+   ],
+   "verdict": "PASS"
+  },
+  {
+   "acts": {
+    "display_churn_end": 3,
+    "display_reconfig": 12,
+    "layout_stale_cache": 41,
+    "litter_noted": 2,
+    "pass_done": 3,
+    "pre_churn": 1,
+    "reconcile": 2,
+    "record": 1,
+    "record_arrival": 1,
+    "record_members": 1,
+    "resize_ignored_after_display_change": 1,
+    "resize_ignored_relocation": 3,
+    "settle": 1
+   },
+   "detail": "",
+   "expect_missing": [],
+   "faults": [],
+   "invariant": "",
+   "lat": {
+    "arrival_ms": [
+     891
+    ],
+    "away_ms": [
+     700
+    ],
+    "back_ms": [
+     896,
+     368
+    ],
+    "churn_ms": [
+     890,
+     693,
+     354
+    ],
+    "reconcile_ms": [
+     893,
+     357
+    ],
+    "record_ms": [
+     694
+    ],
+    "settle_ms": [
+     696
+    ]
+   },
+   "mid_churn_writes": 10,
+   "mode": "spaces",
+   "new": true,
+   "observe": "PASS",
+   "rift_alive": true,
+   "scenario": "relocation-before-plug",
+   "secs": 29.7,
+   "seq": [
+    "record_arrival",
+    "reconcile",
+    "pass_done:Back",
+    "record_members",
+    "record",
+    "settle",
+    "pass_done:Away",
+    "reconcile",
+    "pass_done:Back"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "meta": {
+  "cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "command": "run",
+  "displaced_windows": "spaces",
+  "displays": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "68 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "harness": "display-churn",
+  "load": "{ 4.05 4.95 3.71 }",
+  "rift_answering": true,
+  "rift_running": true,
+  "sa": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "scenarios": [
+   "treeless-desktop",
+   "minted-litter",
+   "relocation-before-plug"
+  ],
+  "started": "2026-11-22T15:25:47Z",
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "source": "/private/tmp/claude-501/-Users-eric--claude-spares-spare-Osdk5L/9f5a0d25-dc1c-4331-8e06-4aa4255458e2/scratchpad/runs/keep-w4.log"
+}

@@ -193,9 +193,24 @@ def destroy_desktop(sid) -> bool:
     return bool(poll(lambda: sid not in chaos.all_space_ids(displays()), 6))
 
 
+def desktop_of(ident):
+    """The desktop rift lists the window on."""
+    for sid in chaos.all_space_ids(displays()):
+        if any(str(w.get("window_server_id")) == str(ident)
+               for w in rift("windows", "--space-id", str(sid)) or []):
+            return sid
+    return None
+
+
 def move_window_to(ident, sid) -> bool:
     """`space move-window` without `--follow`: the window goes, the display
-    stays where it is."""
+    stays where it is. It moves the focused window, and focusing a window on
+    a desktop nobody is showing does not bring that desktop forward (seen
+    live: the move went nowhere), so the window's own desktop is shown
+    first."""
+    src = desktop_of(ident)
+    if src is not None and not any(d.get("space") == src for d in displays()):
+        show(src)
     w = window(ident)
     if w is None or not chaos.focus(w):
         return False
@@ -270,7 +285,11 @@ def menu_bars() -> dict:
     """On-screen menu bars per display uuid, from the window server
     (`mbtool`, a guest helper). Moving a display's shown desktop to another
     display leaves two on the receiver (memory
-    revived-return-sends-lg-desktops-to-laptop)."""
+    revived-return-sends-lg-desktops-to-laptop). Only a bar covering the
+    display's own top edge exactly counts: the window server keeps a menu-bar
+    window per desktop, sized for the display it was made on, and with a
+    wider monitor at the origin a dozen of those sat inside its top strip and
+    read as twelve menu bars (seen live)."""
     bars = []
     for line in sh(f"{chaos.BIN}/mbtool").splitlines():
         if not line.startswith("Window Server") or " on=1 " not in line:
@@ -284,11 +303,12 @@ def menu_bars() -> dict:
         bars.append((x, y, w))
     counts = {}
     for d in displays():
-        f = d.get("frame") or {}
-        ox, oy = f.get("origin", {}).get("x", 0), f.get("origin", {}).get("y", 0)
-        fw = f.get("size", {}).get("width", 0)
+        bounds = cg_bounds_of(d)
+        if bounds is None:
+            continue
+        bx, by, bw, _bh = bounds
         counts[d["uuid"]] = sum(1 for x, y, w in bars
-                                if ox - 200 <= x <= ox + fw and oy - 60 <= y <= oy)
+                                if abs(x - bx) <= 2 and abs(y - by) <= 2 and abs(w - bw) <= 2)
     return counts
 
 
@@ -629,7 +649,11 @@ def standin_cycle(name, destroy_at, expect_forget, ids):
          f"{t_destroy - t_unplug:.1f}s; {'past' if took >= REAP_AFTER_CHURN else 'inside'} "
          "REAP_AFTER_CHURN)")
     settle(3)
-    gone = snapshot("stand-in destroyed")
+    # Where the destroy put the stand-in's windows is the reference for what
+    # follows, so wait until macOS has put them somewhere at all.
+    gone = poll(lambda: (lambda snap: snap if all(i in snap["windows"] for i in safari) else None)(
+        snapshot("stand-in destroyed")), 8, every=1.0) or snapshot("stand-in destroyed")
+    note(f"after the destroy the stand-in's windows are on {where(gone, safari)}")
     t_replug = observe.mark()
     probe = plug_probe(settle_s=8)
     back = snapshot("probe back")
@@ -758,6 +782,13 @@ def check_float_home(snap, ident, phase) -> None:
     if rec is None:
         raise Violation(f"{phase}: the floated window {ident} is on no desktop at all")
     d = owner(snap["displays"], rec[0])
+    if d is not None and d.get("space") != rec[0]:
+        # The absence's desktop switching can leave its desktop hidden, and a
+        # hidden desktop is not written to; showing it is what puts rift to
+        # the test (seen live: skipped, desktop 48 hidden).
+        show(rec[0])
+        snap = snapshot(f"{phase}, the float's desktop shown")
+        d = owner(snap["displays"], rec[0])
     if d is None or d.get("space") != rec[0]:
         note(f"(the floated window is on desktop {rec[0]}, which nothing shows; not judged)")
         return
@@ -817,7 +848,7 @@ def s_revived_return(base):
             raise Violation(f"revived-return: could not put the Safari windows on the monitor "
                             f"{where(at_home, safari)} (setup)")
         lap_uuid = laptop(at_home["displays"])["uuid"]
-        bars_before = menu_bars().get(lap_uuid, 1)
+        bars_at_home = menu_bars().get(lap_uuid, 1)
         t_detach = observe.mark()
         chaos.detach("mon-home")
         settle(6)
@@ -843,6 +874,11 @@ def s_revived_return(base):
                             f"{GIVE_UP_ON_DISPLAY + 30:.0f}s in use, so this tested nothing "
                             f"(DC-17); saw {compact(seen)}")
         listed_before = set(chaos.all_space_ids(displays()))
+        # Counted here, after the absence and its desktop switching and just
+        # before the return: the return is answerable only for a bar that
+        # appears across it (seen live: two on the laptop after a revival
+        # that moved no desktop at all, `desktop_moves=0`).
+        bars_before = menu_bars().get(lap_uuid, 1)
         t_attach = observe.mark()
         mon = chaos.attach("mon-home", **chaos.HOME_MONITOR)
         settle(8)
@@ -883,12 +919,38 @@ def s_revived_return(base):
         if away:
             raise Violation(f"revived-return: back home, {where(back, away)} did not return to "
                             "the monitor (DC-18)")
+        # DC-19 by the catalogue's own signature: the return never moves a
+        # desktop the returning monitor is showing, and never anchors a
+        # desktop on one it has just sent to another display ("Sent a
+        # desktop back ... after=X" with X itself just sent away). The menu
+        # bars are reported, not judged: with a monitor arriving as main this
+        # guest shows extra bars on the laptop with no desktop moved at all
+        # (seen live: three before any revival, and two after one that moved
+        # none, `desktop_moves=0`).
         bars = menu_bars()
-        doubled = {u: n for u, n in bars.items()
-                   if n > (max(1, bars_before) if u == lap_uuid else 1)}
-        if doubled:
-            raise Violation(f"revived-return: more than one menu bar on a display after the "
-                            f"return {doubled} -- a display's shown desktop was moved (DC-19)")
+        note(f"menu bars on the laptop: {bars_at_home} with the monitor home, {bars_before} "
+             f"before the return, {bars.get(lap_uuid)} after it; on the monitor "
+             f"{bars.get(mon_uuid)} after it")
+        if mode == "spaces":
+            moves = []
+            for line in log_since(t_attach, "Sent a desktop back to the display it belongs to"):
+                m = re.search(r"display=(\S+?),? desktop=(\d+), after=(\d+)", line)
+                if m:
+                    moves.append((m.group(1), int(m.group(2)), int(m.group(3))))
+            shown_by_mon = {shown.get(mon_uuid) for _, _, shown in d.since_reports(t_attach)} - {None}
+            took_shown = [mv for mv in moves if mv[1] in shown_by_mon]
+            sent_away = {}
+            for disp, desk, _ in moves:
+                sent_away.setdefault(desk, disp)
+            bad_anchor = [mv for mv in moves if mv[2] in sent_away and sent_away[mv[2]] != mv[0]]
+            note(f"desktops sent back during the return {[(mv[1], mv[2]) for mv in moves]}; "
+                 f"the monitor showed {sorted(shown_by_mon)}")
+            if took_shown:
+                raise Violation(f"revived-return: the return moved a desktop the returning monitor "
+                                f"was showing: {took_shown} (DC-19)")
+            if bad_anchor:
+                raise Violation(f"revived-return: the return anchored a desktop on one it had just "
+                                f"sent to another display: {bad_anchor} (DC-19)")
         check_float_home(back, floated, "revived-return home again")
         chaos.check_windows(at_home["windows"], back["windows"], "revived-return home again")
         settled_state(back, "revived-return home again")
@@ -990,13 +1052,11 @@ def s_arrival_as_main(base):
             raise Violation("arrival-as-main: `dtool setmain` did not make the probe main (setup)")
         chaos.unplug()
         settle(6)
-        # What a restart while undocked leaves: no record, and the windows
-        # floating until tiled again (the config floats by default).
-        chaos.restart_rift()
-        chaos.gather_test_windows()
-        rift_exec("layout balance")
-        settle(1.5)
-        chaos.tile_all()
+        # What a restart while undocked leaves: no record. The reset keeps
+        # the arrangement macOS remembers for the probe (it only puts the
+        # menu bar back while a second display is attached), so the probe
+        # still comes back as main.
+        restart_and_retile()
         pre2 = snapshot("fresh rift, no record open")
         arrival_phase("arrival-as-main", mode, pre2, lap_uuid, as_main=True)
     finally:
@@ -1111,13 +1171,12 @@ def s_minted_litter(base):
 
 
 def restart_and_retile() -> None:
-    """What the reset does after its restart: rift forgets every tree, so the
-    windows float again until tiled (the config floats by default)."""
-    chaos.restart_rift()
-    chaos.gather_test_windows()
-    rift_exec("layout balance")
-    settle(1.5)
-    chaos.tile_all()
+    """A fresh rift with the test windows tiled again: chaos.py's own reset.
+    A bare restart and one `tile_all` is not enough on this guest -- the
+    first `tile_all` after a restart tiles two windows of six, which is why
+    the reset relaunches the apps every time -- so the reset is the only
+    restart a scenario can build on."""
+    note(f"(restart: {chaos.reset_between_scenarios()})")
 
 
 @scenario("treeless-desktop",
@@ -1137,13 +1196,22 @@ def s_treeless_desktop(base):
     ahead of the reconfiguration, so Safari goes onto the probe first, as in
     every other record scenario. The `no-pre-churn` fault leaves it off:
     with nothing leaving a tree there is no snapshot, the record is read from
-    the trees alone, and the window must come up missing."""
+    the trees alone, and the window must come up missing.
+
+    In `spaces` the plug happens under `float`, and the mode goes back to
+    `spaces` before the window is moved and the probe leaves. The arrival
+    record a `spaces` plug takes restores a tree on every desktop of the
+    laptop, so a desktop that was never shown has one by the departure and
+    the window is in it -- seen live: recorded from the trees, `from_homes:
+    0`, nothing exercised. `float` keeps no arrival record."""
     fault_note("treeless-desktop")
     mode = mode_now()
     lap = laptop()
     home = lap.get("space")
     made = None
     x = None
+    if mode == "spaces":
+        chaos.set_displaced_windows("float")
     try:
         spare = [s for s in desktops(lap)
                  if s != home and not rift("windows", "--space-id", str(s))]
@@ -1162,13 +1230,6 @@ def s_treeless_desktop(base):
             raise Violation(f"treeless-desktop: no tiled TextEdit on the laptop's desktop {home} "
                             "(setup)")
         x = te[-1]
-        if not move_window_to(x, target):
-            raise Violation(f"treeless-desktop: could not move {x} onto desktop {target} "
-                            "(harness)")
-        settle(2)
-        xw = window(x) or {}
-        note(f"{x} on desktop {target}, never shown: is_floating={xw.get('is_floating')} "
-             f"is_tiled={xw.get('is_tiled')}")
         probe = plug_probe()
         att = snapshot("attached")
         safari = []
@@ -1176,6 +1237,18 @@ def s_treeless_desktop(base):
             att, safari = send_app("Safari", probe, att, "attached, Safari on the probe")
             if not safari:
                 raise Violation("treeless-desktop: no Safari window reached the probe (setup)")
+        if mode == "spaces":
+            chaos.set_displaced_windows("spaces")
+        if laptop().get("space") != home:
+            show(home)
+        if not move_window_to(x, target):
+            raise Violation(f"treeless-desktop: could not move {x} onto desktop {target} "
+                            "(harness)")
+        settle(2)
+        xw = window(x) or {}
+        note(f"{x} on desktop {target}, never shown: is_floating={xw.get('is_floating')} "
+             f"is_tiled={xw.get('is_tiled')}")
+        att = snapshot("attached, a window on a desktop never shown")
         t_unplug = observe.mark()
         chaos.unplug()
         settle(6)
@@ -1220,6 +1293,11 @@ def s_treeless_desktop(base):
                     and not rift("windows", "--space-id", str(made)):
                 destroy_desktop(made)
                 show(home)
+
+        def mode_back():
+            if chaos.current_displaced_mode().split()[0] != mode:
+                chaos.set_displaced_windows(mode)
+        tidy("put displaced_windows back", mode_back)
         tidy("bring the moved window home", home_again)
         tidy("destroy the desktop made for it", unmake)
 
@@ -1373,6 +1451,15 @@ def hopper():
     return None
 
 
+def snapshots_after(home) -> None:
+    """Make rift take a fresh space snapshot, as any desktop switch does: away
+    to another laptop desktop and back."""
+    other = next((s for s in desktops(laptop()) if s != home), None)
+    if other is not None:
+        show(other)
+        show(home)
+
+
 def watch(ident, sid, seconds) -> dict:
     """The window's live frame against the screen showing desktop `sid`,
     every quarter second: the overhang at the end and the longest spell off
@@ -1396,30 +1483,33 @@ def watch(ident, sid, seconds) -> dict:
 
 
 @scenario("off-edge-floats",
-          doc="floats a display change or a desktop move leaves off screen are brought back; one "
+          doc="floats a desktop move or a display change leaves off screen are brought back; one "
               "parked later stays",
-          covers=("DC-48", "DC-49"),
+          covers=("DC-49", "DC-48"),
           faults=("hop-after-settle",))
 def s_off_edge_floats(base):
-    """DC-48 and DC-49 (memory off-edge-windows-are-floats). The developer's
+    """DC-49 and DC-48 (memory off-edge-windows-are-floats). The developer's
     config floats by default, so most windows are ones rift does not lay
-    out, and macOS places them itself after a display change or a desktop
-    move -- off the far edge, at times. A float a display change leaves
-    almost entirely off screen is brought back for ten seconds after it;
-    every float on a desktop that changed display is nudged wholly on screen
-    for three seconds after the desktop is shown; a float parked off screen
-    at any other time stays put. The battery never asserted any of it, and
-    `scripts/float-desktop-move-test.py` runs only by hand.
+    out, and macOS places them itself after a desktop move or a display
+    change -- off the far edge, at times. Every float on a desktop that
+    changed display is nudged wholly on screen for three seconds after the
+    desktop is shown (DC-49); a float a display change leaves almost
+    entirely off screen is brought back for ten seconds after it (DC-48); a
+    float parked off screen at any other time stays put. The battery never
+    asserted any of it, and `scripts/float-desktop-move-test.py` runs only
+    by hand.
 
     The SA's desktop move keeps floats on screen, so `hopapp` plays macOS's
-    part, a beat after each change. `hop-after-settle` makes the first hop
-    after the ten seconds, where rift must leave the window alone, so the
-    rescue assertion has to fail."""
+    part. Every check is made and the failures reported together, so one
+    rule failing does not hide the other. `hop-after-settle` places the
+    float on the moved desktop after its three seconds are up, where rift
+    must leave it alone, so the DC-49 rescue assertion has to fail."""
     fault_note("off-edge-floats")
     sh("pkill -x hopapp 2>/dev/null")
     sh(f"nohup {HOPAPP} >/dev/null 2>&1 &")
     made = None
     home = laptop().get("space")
+    failed = []
     try:
         found = poll(hopper, 12)
         if not found:
@@ -1433,43 +1523,16 @@ def s_off_edge_floats(base):
         sx, sy, sw, sh_ = rect(lap["frame"])
         hop(sx + sw / 2 - 320, sy + sh_ / 3)
         time.sleep(1.5)
-        # DC-48: a display change, and the float thrown nearly off screen in
-        # its wake: 540 of its 640 px past the laptop's far edge.
-        t_plug = observe.mark()
-        probe = plug_probe(settle_s=1)
-        if "hop-after-settle" in FAULTS:
-            wait_until(t_plug + 14)
-        t_hop = observe.mark()
-        hop(sx + sw - 100, sy + 200)
-        res = watch(ident, home, 6.0)
-        acts = observe.Dump().require().since(t_hop)
-        rescued = [x for x in observe.details(acts, "float_rescued")
-                   if isinstance(x, dict) and x.get("window") == idx]
-        note(f"after the plug: {res}; float_rescued {rescued[:2]}")
-        if res["overhang"] is None or res["overhang"] > 2:
-            raise Violation(f"off-edge-floats: a float the display change left almost off "
-                            f"screen was not brought back: {res} (DC-48)")
-        if not rescued:
-            raise Violation("observe: no `float_rescued` for the float brought back after the "
-                            "display change (DC-48)")
-        # Parked off screen once the change is long over: the user's doing.
-        wait_until(t_plug + 15)
-        hop(sx + sw - 100, sy + 200)
-        res = watch(ident, home, 4.0)
-        if res["overhang"] is not None and res["overhang"] <= 2:
-            raise Violation(f"off-edge-floats: a float parked off screen after the change had "
-                            f"settled was moved back: {res} (DC-48)")
-        hop(sx + sw / 2 - 320, sy + sh_ / 3)
-        time.sleep(1.5)
-        # DC-49: its desktop moves to the probe, and macOS places the float
-        # 300 px past the probe's far edge.
+        probe = plug_probe(settle_s=2)
+        # DC-49: the desktop moves to the probe and macOS places the float
+        # 300 px past the probe's far edge, a beat after the move.
         if len(desktops(laptop())) < 2:
             made = make_desktop(laptop())
             show(home)
         pd = by_uuid(displays(), probe["uuid"])
         t_move = observe.mark()
         chaos.sa_move_space_after(home, pd["space"])
-        time.sleep(0.8)
+        time.sleep(4.5 if "hop-after-settle" in FAULTS else 0.8)
         if home not in desktops(by_uuid(displays(), probe["uuid"])):
             raise Violation(f"off-edge-floats: desktop {home} did not move to the probe (setup)")
         px, py, _, _ = rect(by_uuid(displays(), probe["uuid"])["frame"])
@@ -1478,13 +1541,13 @@ def s_off_edge_floats(base):
         acts = observe.Dump().require().since(t_move)
         moved = [x for x in observe.details(acts, "float_rescued")
                  if isinstance(x, dict) and x.get("window") == idx and x.get("desktop_moved")]
-        note(f"after the desktop moved: {res}; float_rescued {moved[:2]}")
+        note(f"after the desktop moved to the probe: {res}; float_rescued {moved[:2]}")
         if res["overhang"] is None or res["overhang"] > 2:
-            raise Violation(f"off-edge-floats: a float on a desktop moved to another display was "
-                            f"left hanging off it: {res} (DC-49)")
-        if not moved:
-            raise Violation("observe: no `float_rescued` with `desktop_moved` for the float on "
-                            "the moved desktop (DC-49)")
+            failed.append(f"a float on a desktop moved to another display was left hanging off "
+                          f"it: {res} (DC-49)")
+        elif not moved:
+            failed.append("observe: no `float_rescued` with `desktop_moved` for the float on the "
+                          "moved desktop (DC-49)")
         # And back to the laptop, the float placed off its far edge.
         chaos.sa_move_space_after(home, laptop()["space"])
         time.sleep(0.8)
@@ -1493,8 +1556,52 @@ def s_off_edge_floats(base):
         res = watch(ident, home, 7.0)
         note(f"after the desktop came back: {res}")
         if res["overhang"] is None or res["overhang"] > 2:
-            raise Violation(f"off-edge-floats: a float on a desktop moved back to the laptop "
-                            f"was left hanging off it: {res} (DC-49)")
+            failed.append(f"a float on a desktop moved back to the laptop was left hanging off "
+                          f"it: {res} (DC-49)")
+        if laptop().get("space") != home:
+            show(home)
+        hop(sx + sw / 2 - 320, sy + sh_ / 3)
+        time.sleep(1.5)
+        chaos.unplug()
+        settle(3)
+        # DC-48: the float thrown nearly off screen -- 540 of its 640 px past
+        # the laptop's far edge -- while a display is arriving. Seen live on
+        # 0.5.10-plus.9: the change's only snapshot came 1.08 s after the
+        # reconfiguration, macOS moved the float itself at 1.14 s and this
+        # throw landed at 1.20 s, and nothing looked again: the rescue runs
+        # at space snapshots, and rechecks on a frame change only on a desktop
+        # that changed display.
+        before = displays()
+        t_plug = observe.mark()
+        chaos.write_vdisp_plist(1920, 1080, 1)
+        sh(f"launchctl bootstrap gui/{chaos.UID} {chaos.VDISP_PLIST} 2>/dev/null; true")
+        time.sleep(0.3)
+        hop(sx + sw - 100, sy + 200)
+        if not chaos.wait_for_displays(2 + len(chaos.EXTRA_MONITORS)):
+            raise Violation("off-edge-floats: the probe never attached (setup)")
+        settle(1)
+        probe = chaos.probe_display(displays(), before) or probe
+        res = watch(ident, home, 6.0)
+        acts = observe.Dump().require().since(t_plug)
+        rescued = [x for x in observe.details(acts, "float_rescued")
+                   if isinstance(x, dict) and x.get("window") == idx]
+        note(f"after the plug: {res}; float_rescued {rescued[:2]}")
+        if res["overhang"] is None or res["overhang"] > 2:
+            failed.append(f"a float the display change left almost off screen was not brought "
+                          f"back: {res} (DC-48)")
+        # Parked off screen once the change is long over: the user's doing.
+        # Snapshots are forced after the park, so the rule is asked and has
+        # to say no.
+        wait_until(t_plug + 15)
+        hop(sx + sw - 100, sy + 200)
+        time.sleep(1.0)
+        snapshots_after(home)
+        res = watch(ident, home, 3.0)
+        if res["overhang"] is not None and res["overhang"] <= 2:
+            failed.append(f"a float parked off screen after the change had settled was moved "
+                          f"back: {res} (DC-48)")
+        if failed:
+            raise Violation("off-edge-floats: " + "; ".join(failed))
         settled_state(snapshot("floats checked"), "off-edge-floats")
     finally:
         tidy("quit hopapp", lambda: sh("pkill -x hopapp 2>/dev/null"))

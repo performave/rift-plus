@@ -142,6 +142,10 @@ class Dump:
         lo = self.ms_of(wall)
         return [o for o in self.outs if o[0] >= lo]
 
+    def since_reports(self, wall: float) -> list:
+        lo = self.ms_of(wall)
+        return [r for r in self.reports if r[0] >= lo]
+
     def first_listing(self, wall: float, uuid: str):
         """The desktops the first report after `wall` that names display
         `uuid` gave it, and the one it showed: what macOS handed a display

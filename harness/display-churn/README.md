@@ -44,13 +44,13 @@ the scenario fails without, in `spaces`.
 | `edit-while-away` | DC-53, DC-25, DC-20, DC-01, DC-02, DC-03 | Safari on the probe, unplug; after `PLACEMENT_AFTER_CHURN` make a desktop on the laptop, move a TextEdit onto it, swap two TextEdits with `layout swap-windows`; replug. Every edit must stand; `space restore-departure` must then put the departure's order back without pulling the moved window. | `record`, `record_members`, `record_edit` (the moved window), `reconcile`, `pass_done:Back` |
 | `standin-destroyed` | DC-11, DC-15, DC-10, DC-36 | Unplug so the settle makes the laptop a stand-in for the probe's destroyed desktop; past `REAP_AFTER_CHURN` destroy it as a user does (`space destroy`); replug. The record forgets it; the windows stay where the destroy left them; no stand-in is made again; the return reorders no desktop. | `record`, `settle`, `record_forget` (that desktop), `pass_done:Back` |
 | `reaped-standin` | DC-14, DC-15, DC-01 | The same, but the stand-in goes five seconds after the unplug, as macOS 27's reaper takes them. The record must not forget; the return must put the probe's windows back. | `record`, `settle`, no `record_forget`, `reconcile`, `pass_done:Back` |
-| `revived-return` | DC-17, DC-18, DC-19, DC-50 | `busy-absence`, asserted: the home monitor away 150 s while the laptop's desktops are switched, so the record gives up; it returns as main with the laptop's origin moved. The revival must send the monitor's own desktops back, never send the blank desktop macOS minted for the monitor to the laptop, leave one menu bar per display, and put the floated window on the screen showing its desktop. | `record_give_up`, `record_revived` (that display), `reconcile`, `pass_done:Back` |
+| `revived-return` | DC-17, DC-18, DC-19, DC-50 | `busy-absence`, asserted: the home monitor away 150 s while the laptop's desktops are switched, so the record gives up; it returns as main with the laptop's origin moved. The revival must send the monitor's own desktops back, never send the blank desktop macOS minted for the monitor to the laptop, never move a desktop the monitor is showing or anchor one on a desktop just sent elsewhere (the record's "Sent a desktop back" lines; menu bars are printed, see False failures), and put the floated window on the screen showing its desktop. | `record_give_up`, `record_revived` (that display), `reconcile`, `pass_done:Back` |
 | `arrival-as-main` | DC-32, DC-33, DC-34 | Plug the probe with no record open, then make it main, unplug, restart rift (forgetting the departure, as a restart while undocked does) and plug it again, so it arrives as main and is handed the laptop's desktop. Both times the laptop keeps its windows, desktop and tree, and the arriving display shows one of its own desktops. | `record_arrival` (taken, holding the laptop's windows), `pass_done:Back` |
 | `minted-litter` | DC-22, DC-23, DC-36, DC-05 | A desktop the user made, then the probe and a second monitor (`mon-pair-b`) one after the other, then both gone. Every desktop first listed at a display change is noted; none is left empty behind; the user's desktop is never noted or destroyed. | `litter_noted` for every desktop first listed during the dock; none for the user's |
-| `treeless-desktop` | DC-31, DC-35 | A TextEdit moved onto a laptop desktop this rift has never shown (so in no tree, reported as tiled), Safari on the probe; unplug, replug. The departure record must account for it from the pre-churn snapshot, and it must stay on its desktop. | `record_members` with the window not `missing` and `from_homes` > 0 |
+| `treeless-desktop` | DC-31, DC-35 | The probe plugged under `float` (a `spaces` arrival record gives every laptop desktop a tree), Safari on it, back to `spaces`, a TextEdit moved onto a laptop desktop this rift has never shown (in no tree, reported as tiled); unplug, replug. The departure record must account for it from the pre-churn snapshot, and it must stay on its desktop. | `record_members` with the window not `missing` and `from_homes` > 0 |
 | `mode-while-away` | DC-08, DC-13 | Unplug; set the laptop's desktop to `traditional`; replug. The mode survives the return. | `record`, `reconcile` |
 | `relocation-before-plug` | DC-44, DC-45, DC-56, DC-42 | Safari on the probe, unplug and replug under the `Sampler`: macOS moves the windows it remembers on the probe before rift hears of the plug. The laptop's tiles end where they started (spaces, float), nothing overlaps past a second outside a change; frames written to relocated windows mid-change are counted. | `resize_ignored_relocation` |
-| `off-edge-floats` | DC-48, DC-49 | `hopapp` plays macOS placing a float: almost off screen just after a plug (brought back), parked off screen once the change has settled (left), and hanging off the far edge after its desktop moves to the probe and back (brought back each time). Ports `scripts/float-desktop-move-test.py` into the battery. | `float_rescued`, and with `desktop_moved` after the desktop move |
+| `off-edge-floats` | DC-49, DC-48 | `hopapp` plays macOS placing a float: hanging off the far edge after its desktop moves to the probe and back (brought back each time), almost off screen while a display arrives (brought back), and parked off screen once that change has settled, with snapshots forced after (left). Every check is made and reported together. Ports `scripts/float-desktop-move-test.py` into the battery. | `float_rescued`, and with `desktop_moved` after the desktop move |
 
 In `float` and `tile`, which keep no record, each scenario still runs its
 churn, checks what those modes promise -- the departed windows float on the
@@ -155,39 +155,52 @@ minutes (150 s of it is the absence the give-up needs), `edit-while-away` and
 
 ## Validation status
 
-On `0.5.10-plus.9+a51dbac1e50d.dirty`, 2147x1168, 2026-11-22:
+On `0.5.10-plus.9+a51dbac1e50d.dirty`, 2147x1168, 2026-11-22, in the
+display-churn slot of the guest's schedule. Every plain cell below passed and
+is in `baseline/0.5.10-plus.9+a51dbac1e50d.dirty/` (spaces only); every fault
+failed, as it must.
 
-| Scenario | Verdict | Notes |
+| Scenario | Verdict | What the run showed |
 | --- | --- | --- |
-| `reaped-standin` | PASS | stand-in 52 for destroyed desktop 49, destroyed 5.1 s after the unplug; no `record_forget`; the return put Safari back on the probe (`record_aftercare` once). Recorded as the baseline's first cell. |
-| `explore` (calibration) | ran | the flow under "What the guest does at a churn" |
-| the other nine, and every fault | queued, not run | the guest's schedule (one FIFO, then per-harness reservations) did not reach them |
+| `standin-destroyed` | PASS | stand-in 490 for destroyed 487, destroyed 34 s after the unplug: `record_forget`; Safari stayed on desktop 4 through the return (`record_edit` x2 first); nothing made again |
+| `reaped-standin` | PASS | stand-in destroyed 5.1 s after the unplug: no `record_forget`; the return put Safari back on the probe |
+| `edit-while-away` | PASS | window moved 39 s after the unplug: `record_edit`; the user's order and the desktop made while away both stood; `space restore-departure` put the departure's order back |
+| `arrival-as-main` | PASS | arriving as main, the probe was handed laptop desktop 4 (id only) and macOS minted 505; the laptop kept its six windows, desktop and tree |
+| `revived-return` | PASS | `record_give_up` at 120 s, `record_revived` at the return, `desktop_moves=0`, the monitor kept desktop 4 with Safari; the DC-50 float check was skipped (its desktop was hidden; now shown first, not yet run) |
+| `minted-litter` | PASS | the second arrival skipped its record ("more than one display was already here") and both desktops minted during the dock (535, 538) were still noted |
+| `treeless-desktop` | PASS | window in limbo on never-shown desktop 625; `record_members` `from_homes: 1`, `missing: []` |
+| `mode-while-away` | PASS | `traditional` survived the return |
+| `relocation-before-plug` | PASS | one relocation recognised; one frame written to it mid-change (a parity number); a 0.41 s overlap flash |
+| `off-edge-floats` | PASS, DC-48 racy | DC-49 rescued the float on the moved desktop both ways (`float_rescued`, `desktop_moved: true`). DC-48 passed in this run and failed in two earlier ones: the change's only space snapshot came at +1.08 s, macOS moved the float at +1.14 s, the throw landed at +1.20 s, and nothing looked again (the rescue runs at snapshots; a frame change is rechecked only on a moved desktop) |
+| `plain-replug`, `short-unplug` | PASS, observe PASS | the `EXPECT` acts present; `short-unplug`'s one-second blink records the departure but runs no return pass |
+| faults | all FAIL | `edit-while-away!edit-too-soon` (no `record_edit`), `treeless-desktop!no-pre-churn` (window `missing`), `mode-while-away!record-off` (no record act at all: DC-04), `off-edge-floats!hop-after-settle` (DC-49 left it hanging) |
 
-The runs that finish validation, eight locked runs of under ten minutes
-each (about an hour back to back), in priority order; every `!fault` cell
-must FAIL and every plain cell must PASS:
+Not run in the slot: the float and tile columns (`run --mode float|tile`),
+`minted-litter!user-desktop-mid-churn`, and a second `reaped-standin` on the
+fixed lock. `standin-destroyed` and `reaped-standin` are each other's fault
+injection (the same destroy, inside or past `REAP_AFTER_CHURN`), so their
+timing faults are proven by the two passes.
+
+What the first live runs fixed in the harness: `space move-window` needs the
+window's own desktop shown first; `treeless-desktop` plugs under `float`,
+because a `spaces` arrival record gives every laptop desktop a tree;
+`off-edge-floats` throws the float inside the change and runs DC-49 first; the
+DC-19 check reads the record's log signature, because the menu-bar count is a
+false failure here (below); `arrival-as-main` restarts through chaos.py's
+reset; and a zsh launch loop that never split its arguments.
+
+To finish the matrix:
 
 ```bash
 # One locked run per line; the `!` names are single-quoted for zsh and bash.
 run() { env HX_LOCK_WAIT=21600 HX_TIMEOUT=1500 scripts/vm-exec --push harness/display-churn \
-          harness/display-churn/run.py run "$@" | tee -a /tmp/dc-validate.log; }
-run standin-destroyed edit-while-away arrival-as-main
-run revived-return mode-while-away
-run 'edit-while-away!edit-too-soon' 'treeless-desktop!no-pre-churn' \
-    'off-edge-floats!hop-after-settle' 'mode-while-away!record-off'
-run treeless-desktop minted-litter relocation-before-plug
-run plain-replug short-unplug off-edge-floats
-run 'minted-litter!user-desktop-mid-churn'
+          harness/display-churn/run.py run "$@" < /dev/null | tee -a /tmp/dc-validate.log; }
 run --mode float reaped-standin edit-while-away mode-while-away
 run --mode tile reaped-standin edit-while-away mode-while-away
+run revived-return 'minted-litter!user-desktop-mid-churn'
 python3 harness/display-churn/parity.py --show /tmp/dc-validate.log
-grep -A6 'injected faults' /tmp/dc-validate.log     # ok / BROKEN per fault
 python3 harness/display-churn/parity.py --baseline /tmp/dc-validate.log
 ```
-
-`standin-destroyed` and `reaped-standin` are each other's fault injection
-(the same destroy, inside or past `REAP_AFTER_CHURN`): `reaped-standin`
-passing is `standin-destroyed!destroy-too-soon` failing, as it must.
 
 ## Failing on purpose
 
@@ -347,6 +360,22 @@ the ones a record scenario trips on.
 - **`missing` in `record_members` is not empty in the guest**: it lists every
   tracked window the record does not hold, system windows included. Only the
   test window's own id counts.
+- **Extra menu bars with a monitor arriving as main.** The laptop showed two
+  or three on-screen menu bars at its own rectangle whenever `mon-home` was
+  attached as main, before any revival and after one that moved no desktop
+  (`desktop_moves=0`). A double menu bar is DC-19's symptom on real
+  hardware, but not evidence of it here; the scenario judges the record's
+  "Sent a desktop back ... after=" lines instead and prints the counts.
+- **DC-48 is timing-dependent live** (one pass in three): a float placed after
+  a change's last space snapshot is never looked at again. A failure there is
+  a real finding, but a flaky one; record repeats before trusting a cell.
+- **Leaked desktops.** The guest's laptop carried 13 to 19 desktops during
+  validation, leaked by other harnesses; nothing here depends on the count,
+  but `space switch-to` indices and reset times grow with it.
+- **Launching runs from zsh.** An unquoted `$args` does not split in zsh, so
+  run.py received one argument and printed its usage; and a backgrounded run
+  inside a `while read` loop swallows the loop's stdin through ssh. Quote
+  each name, and give each run `< /dev/null`.
 
 ## Files
 

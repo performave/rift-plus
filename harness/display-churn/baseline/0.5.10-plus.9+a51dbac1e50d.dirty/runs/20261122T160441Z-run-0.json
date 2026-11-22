@@ -1,0 +1,111 @@
+{
+ "cells": [
+  {
+   "acts": {
+    "display_churn_end": 4,
+    "display_reconfig": 16,
+    "fullscreen_slot": 4,
+    "layout_stale_cache": 18,
+    "litter_destroyed": 2,
+    "litter_noted": 2,
+    "pass_done": 4,
+    "pre_churn": 4,
+    "pre_churn_pinned": 1,
+    "reconcile": 3,
+    "record": 2,
+    "record_arrival": 2,
+    "record_give_up": 1,
+    "record_members": 2,
+    "record_revived": 1,
+    "resize_ignored_relocation": 9,
+    "settle": 2
+   },
+   "detail": "",
+   "expect_missing": [],
+   "faults": [],
+   "invariant": "",
+   "lat": {
+    "arrival_ms": [
+     467,
+     393
+    ],
+    "away_ms": [
+     696
+    ],
+    "back_ms": [
+     513,
+     124081,
+     434
+    ],
+    "churn_ms": [
+     465,
+     512,
+     393,
+     507
+    ],
+    "reconcile_ms": [
+     503,
+     124055,
+     418
+    ],
+    "record_ms": [
+     514,
+     507
+    ],
+    "settle_ms": [
+     515,
+     550
+    ]
+   },
+   "mid_churn_writes": 0,
+   "mode": "spaces",
+   "new": true,
+   "observe": "PASS",
+   "rift_alive": true,
+   "scenario": "revived-return",
+   "secs": 207.4,
+   "seq": [
+    "record_arrival",
+    "litter_destroyed",
+    "reconcile",
+    "pass_done:Back",
+    "record_members",
+    "record",
+    "settle",
+    "record_give_up",
+    "reconcile",
+    "pass_done:Back",
+    "record_revived",
+    "record_arrival",
+    "litter_destroyed",
+    "reconcile",
+    "pass_done:Back",
+    "record_members",
+    "record",
+    "settle",
+    "pass_done:Away"
+   ],
+   "verdict": "PASS"
+  }
+ ],
+ "meta": {
+  "cli": "rift-cli 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "command": "run",
+  "displaced_windows": "spaces",
+  "displays": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "111 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "harness": "display-churn",
+  "load": "{ 2.52 2.90 3.60 }",
+  "rift_answering": true,
+  "rift_running": true,
+  "sa": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "scenarios": [
+   "revived-return"
+  ],
+  "started": "2026-11-22T16:04:41Z",
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty"
+ },
+ "source": "/private/tmp/claude-501/-Users-eric--claude-spares-spare-Osdk5L/9f5a0d25-dc1c-4331-8e06-4aa4255458e2/scratchpad/runs/keep-w17.log"
+}

@@ -70,33 +70,44 @@ VDISP_LABEL = "vdisp"
 # own verdict: the battery's verdicts stay comparable with every run before
 # this harness existed.
 EXPECT = {
-    "plain-replug": (("record_members", "record", "settle", "reconcile", "pass_done:Back"),
-                     "DC-01 DC-06 DC-31"),
-    "short-unplug": (("record", "reconcile", "pass_done:Back"), "DC-54 DC-35"),
-    "fast-churn": (("display_churn_end",), "DC-35"),
-    "different-monitor": (("record",), "DC-05 DC-39"),
+    # Every scenario's first plug follows the reset's restart, so it is an
+    # arrival with no record open, and in `spaces` it is recorded (DC-32;
+    # seen in every dump the battery has left, `{"arrived": 1, ...}`).
+    "plain-replug": (("record_arrival", "record_members", "record", "settle", "reconcile",
+                      "pass_done:Back"), "DC-01 DC-06 DC-31 DC-32"),
+    # A one-second blink can fold the departure and the return into one
+    # change, which rightly records nothing (DC-54); only the arrival is sure.
+    "short-unplug": (("record_arrival",), "DC-32 DC-54"),
+    "fast-churn": (("record_arrival", "display_churn_end"), "DC-32 DC-35"),
+    "different-monitor": (("record_arrival", "record"), "DC-05 DC-39"),
     "become-main": (("record_arrival", "record"), "DC-32 DC-33 DC-52"),
     "clamshell": (("record_arrival", "record", "settle", "reconcile", "pass_done:Back"),
                   "DC-15 DC-16 DC-52"),
-    "churn-during-space-switch": (("record",), "DC-55"),
-    "fullscreen-across-churn": (("record", "reconcile"), "DC-01"),
+    "churn-during-space-switch": (("record_arrival", "record"), "DC-55"),
+    "fullscreen-across-churn": (("record_arrival", "record", "reconcile"), "DC-01"),
+    "resolution-churn": (("record_arrival",), "DC-55"),
     "stack-across-churn": (("record_arrival", "record"), "DC-26 DC-13"),
     "stack-swallow": (("record_arrival", "record"), "DC-26"),
     "orientation-portrait": (("record_arrival", "record"), "DC-01"),
-    "transient-glitch": (("record", "reconcile", "pass_done:Back"), "DC-56 DC-44"),
-    "commute": (("record", "record_refresh_survivor", "reconcile"), "DC-38 DC-40 DC-41 DC-43"),
-    "hot-swap": (("record",), "DC-39 DC-42"),
-    "monitor-moved": (("record", "reconcile"), "DC-48 DC-55"),
-    "scale-change": (("record",), "DC-55"),
-    "dock-two-monitors": (("record", "settle", "pass_done:Away", "reconcile", "pass_done:Back"),
-                          "DC-37 DC-16 DC-42"),
-    "one-of-two-drops": (("record", "reconcile"), "DC-05 DC-55"),
+    "transient-glitch": (("record_arrival", "record", "reconcile", "pass_done:Back"),
+                         "DC-56 DC-44"),
+    "commute": (("record_arrival", "record", "record_refresh_survivor", "reconcile"),
+                "DC-38 DC-40 DC-41 DC-43"),
+    "hot-swap": (("record_arrival", "record"), "DC-39 DC-42"),
+    "monitor-moved": (("record_arrival", "record", "reconcile"), "DC-48 DC-55"),
+    "rearranged-while-attached": (("record_arrival",), "DC-48 DC-55"),
+    "scale-change": (("record_arrival", "record"), "DC-55"),
+    "dock-two-monitors": (("record_arrival", "record", "settle", "pass_done:Away", "reconcile",
+                           "pass_done:Back"), "DC-37 DC-16 DC-42"),
+    "one-of-two-drops": (("record_arrival", "record", "reconcile"), "DC-05 DC-55"),
     "desktop-to-home-monitor": (("record_arrival",), "DC-32 DC-34 DC-41"),
     "desktop-to-office-monitor": (("record_arrival",), "DC-32 DC-34"),
-    "native-fullscreen-across-churn": (("record", "fullscreen_slot"), "DC-01"),
-    "straggler-after-return": (("record", "reconcile", "pass_done:Back"), "DC-29"),
-    "long-absence": (("record", "reconcile", "pass_done:Back"), "DC-17 DC-20"),
-    "busy-absence": (("record_give_up", "record_revived", "reconcile"), "DC-17 DC-18 DC-50"),
+    "native-fullscreen-across-churn": (("record_arrival", "record", "fullscreen_slot"), "DC-01"),
+    "straggler-after-return": (("record_arrival", "record", "reconcile", "pass_done:Back"),
+                               "DC-29"),
+    "long-absence": (("record_arrival", "record", "reconcile", "pass_done:Back"), "DC-17 DC-20"),
+    "busy-absence": (("record_arrival", "record_give_up", "record_revived", "reconcile"),
+                     "DC-17 DC-18 DC-50"),
 }
 # Acts that must NOT appear in `spaces` mode: an idle absence must not give up
 # (DC-17), and a scenario with no display change takes no record.
