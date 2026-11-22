@@ -48,7 +48,9 @@ From upstream:
   wherever the layout put new windows.
 - **Shared workspaces**, numbered across all displays, as `[virtual_workspaces]
   mode = "global"`. Workspaces stay per display unless you ask for this; see
-  Declined from upstream.
+  Declined from upstream. With shared workspaces the display record is off:
+  upstream places the workspaces of a display that leaves, and
+  `restore_display_layouts` is ignored, with a warning in the log.
 - **Window claims in `rift-client`.** Another program can take a window off
   rift's hands, for scratchpads, always-on-top windows and the like.
 - **Focus follows the mouse holds back while a sheet, dialog or popup is
@@ -106,7 +108,8 @@ From this fork:
   line by line. What has not landed yet is under Not ported yet.
 - **What stays this fork's own**, each for the reason given under Declined
   from upstream: the scripting addition, so windows and desktops move
-  between spaces without yabai; the display record (see Not ported yet);
+  between spaces without yabai; the display record, which gives a display
+  that comes back its desktops, windows and trees;
   per-display workspaces by default; the `com.performave.rift-plus` signing
   identity, so the Accessibility grant survives this upgrade; rift's input
   tap at the head of the chain; the `[settings.mouse]` modifier drags;
@@ -240,6 +243,12 @@ From this fork:
   `~/.rift/layout.ron` included; two of the traces every `cargo test` replays
   hold one. Saves, dumps, restores and `save_and_exit` are now counted and
   left out.
+- **A display that was away when rift restarted gets its layout back when it
+  returns.** The display record lived only in memory, so restarting rift
+  while a monitor was unplugged lost it: the monitor came back to a fresh
+  desktop, its windows in a new, balanced bsp tree, and its old desktop stayed
+  on the laptop, empty. The record is saved in `layout.ron` now, and a
+  restart picks it up, as long as the windows' apps are still running.
 - **Upstream's fixes from 0.6.0 to 0.8.6 come with the merge**, among them
   crashes on a keyboard layout change and on promoting a window to master,
   bsp trees that held a window twice, focus lost after closing a window or
@@ -251,10 +260,6 @@ From this fork:
 Parts of this fork that are not back on upstream's code yet. Each line goes
 when its part lands.
 
-- **Display restoration.** A display that returns from an unplug or sleep
-  does not get its desktops and windows back yet.
-- **`space restore-departure`**, putting back a departed display's layout,
-  which needs the display record. It answers that it is not ported yet.
 - **Saving from the Settings window** (see Added).
 
 ### Declined from upstream
@@ -278,8 +283,9 @@ Taken in by merging upstream v0.8.6, and left out inside the resolution:
   action1 = "move"`). It is off unless asked for: this fork's modifier drags
   are `[settings.mouse]`.
 - `4309b11b`'s eviction-ordinal and native-layout recovery, for as long as the
-  display record runs, since both would move the same windows. It is declined
-  together with the display record's return.
+  display record runs, since both would move the same windows back, each from
+  its own idea of where they were. With `restore_display_layouts = false`, or
+  shared workspaces, the record is off and upstream's recovery runs.
 - The workflows `tag.yml` (it auto-tags every push that changes `Cargo.toml`),
   `docs.yml` (`b391d560`; it dispatches to upstream's docs repository) and
   `rust.yml` (`89c907f2`, `d9fce409`, `e2d6f316`; this fork's CI is

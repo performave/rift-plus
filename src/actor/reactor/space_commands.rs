@@ -5,8 +5,8 @@
 //! `sys::space_switch` and `sys::scripting_addition`, and reported through the
 //! IPC reply when they did nothing (IC-02).
 //!
-//! `space restore-departure` is not here: it is the display record's, which
-//! is not ported yet (sync port 9).
+//! `space restore-departure` is not here: it is the display record's
+//! (`display_record::restore_departure_layout`, DC-53).
 
 use std::time::{Duration, Instant};
 

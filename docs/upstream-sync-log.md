@@ -2603,3 +2603,266 @@ resize exception.
   overlay up exactly while a drop is pending, on the target's display, and
   upstream's preview never alongside it; `config set` rebuilding the panels
   mid-drag.
+
+## 2026-11-22: Port 9: display record and the addition's callers
+
+In `.claude/worktrees/port-9` (branch `sync/port-9`, cut from
+`sync/upstream-0.8.6` at `0899fac8`, rebased onto port 8's `8d128458` when
+that landed), with `cargo +1.100.0`. Plan section (b); decisions 1 and 18.
+Nothing here ran rift: display-churn, persistence-restart, standby-lock,
+space-workspace and the scripting-addition harness are still to run against
+a deployed build in the VM. Every commit was made with `--no-gpg-sign` from
+the start and needs re-signing, which rewrites the hashes below.
+
+| commit | what |
+| --- | --- |
+| `18c33733` `feat(reactor)` | step 1: the record on upstream's spaces actor, its hooks, decision 18, `display_change.rs` |
+| `229906f0` `feat(reactor)` | step 2 with step 5's tests: every DC behaviour, and seven fixes the tests found |
+| `f27ef349` `fix(persistence)` | step 3: the archive survives a restart of rift |
+| `53dc4038` `fix(reactor)` | step 4: a reload re-sends `space_switch_animation`; the other callers checked |
+| `7bef5494` `fix(reactor)` | step 6's finding: a window carried off its screen before a display change is not written back |
+| `a8ea5c5b` `fix(reactor)` | after the rebase: the pass asks port 8's drag holds; DC-44 shares `relocated_not_resized` |
+| `42a74765` `fix(reactor)` | DC-43's echo ahead of DC-44, and a fullscreen exit ahead of both, as the fork ordered them |
+| `e4e1986b` `fix(reactor)` | the record's remaps carry a desktop's deactivation (plan step 4) |
+| this entry | `docs` |
+
+### How the record sits on upstream's spaces actor
+
+The fork's record-and-return (`display_record.rs`, `display_archive.rs`,
+`desktop_match.rs`) is ungated, and what a display change leaves outside it
+is `display_change.rs`. Both are off with `restore_display_layouts = false`
+and under `[virtual_workspaces] mode = "global"`, which warns once.
+
+- **Revision gating.** The record reads nothing upstream has not accepted.
+  The spaces actor forwards a snapshot only after two identical samples and
+  the quiet; the reactor holds a snapshot that drops desktops until its
+  membership is complete; and every hook runs inside
+  `handle_authoritative_space_snapshot`, in its order:
+  - `record_display_set_change` on `display_set_changed`, before anything
+    reads the new displays: the arrival record (DC-32 to DC-34), the
+    departure record and the settle (DC-05 to DC-38), the float and tile
+    modes' archives (DC-02, DC-03);
+  - `note_display_set` before the command-space short cut: the wake recheck
+    (DC-09), given-up ageing (DC-17), litter (DC-22), DC-39;
+  - `note_desktops_moved` before `display_space_ids` is replaced (DC-49);
+  - `begin_display_homing` after the `update_space_display` loop: the
+    return, the modes' homing, retiring (DC-01, DC-16, DC-22 to DC-25, DC-53,
+    DC-54);
+  - `after_display_snapshot` after `finalize_space_change`: the tile mode's
+    cluster, and the appearances upstream dropped (below);
+  - `rescue_floats_left_off_screen` after every accepted snapshot,
+    command-space-only ones included (DC-48, DC-49).
+
+  Elsewhere: `advance_display_homing` and `note_user_input` after every
+  event, the wake flag on `SystemWoke`, the pre-churn capture at the first
+  `WindowRemovedPreserveFloating` (DC-26, DC-35), `note_window_appeared_for_record`
+  on a user `WindowServerAppeared`, `note_layout_command_for_record` before a
+  layout command (DC-25, DC-53), `prepare_layout_save` before the three
+  saves, and `take_up_saved_display_archive` at the end of `Reactor::new`.
+- **The dropped appearances.** Upstream drops `WindowServerAppeared` while
+  topology is not authoritative, which is from any display change or desktop
+  switch until its snapshot is accepted, and aftercare (DC-29), DC-39 and
+  the placements while a display is away (DC-20, DC-53) were fed by them.
+  The snapshot that ends such a stretch is diffed against the last one's
+  `active_window_spaces`, and each window newly listed on a desktop that was
+  on screen before is replayed to those rules. A window that only came into
+  view with its desktop has not moved and is left out.
+- **Balancing.** Upstream's balancing and workspace placement run only under
+  `mode = "global"`, where the record is off, so the two never run together
+  and the plan's extra early returns in them are implied rather than added.
+  Upstream's remap loop skips a remap the record owns
+  (`remap_belongs_to_record`: a desktop a standing record holds, pairs by its
+  windows (DC-16), one it made, one it is retiring), beside SP-06's own
+  destroy. `4309b11b`'s eviction ordinal and native-layout recovery run only
+  with the record off (decision 18): two owners moving the same windows back,
+  each from its own idea of where they were. DC-04 keeps them.
+- **The spaces actor** forwards `display_space_order` (Mission Control order,
+  which the record walks; `serde(default)`) and
+  `releases_lifecycle_refresh_quarantine` (the unlock's edge, DC-51), and
+  takes `Event::SpaceMadeByRift`, sent after every create through the
+  addition, so a stand-in or a `space create` is that display's own desktop
+  and never an ambiguous replacement (DC-52; derived, not seen live). It
+  feeds `display_churn` from a reconfiguration that changes a display and
+  from a snapshot whose physical topology differs, not from identity-loss
+  churn, and re-emits `display_reconfig`, `screen_refresh` and
+  `display_churn_end [rev, rev, true]` (TR-04).
+- **Remaps.** The record's three (the stand-in a departure makes, the
+  return, the modes' homing) go through `remap_desktop`, which moves what
+  upstream's loop moves: the tree, the desktop's deactivation (SP-11) and
+  the screen it was last laid out for. Upstream's loop keeps its own lines.
+
+### Ported, by entry
+
+| entry | how, on the merged model |
+| --- | --- |
+| DC-01, DC-16, DC-25, DC-53, DC-54 | `reconcile_record` with `desktop_match`; trees back from the one pre-churn snapshot through `restore_layout_from_snapshot`; the user's edits kept (`record_edit`, a drop or modifier drag adopts, a layout command marks the desktop) |
+| DC-02, DC-03 | the archives in `display_archive.rs`; the tile cluster through `cluster_windows_after_selection`, after `finalize_space_change` |
+| DC-04 | the whole record off; upstream's recovery runs |
+| DC-05 to DC-15, DC-17 to DC-21, DC-36 to DC-38 | the fork's record, unchanged in substance, fed from the merged snapshot; DC-14 and DC-20 read `since_windows_last_moved` |
+| DC-22, DC-23 | litter is a desktop no report ever listed (`ever_listed`, new); a made or retiring desktop is never litter and is destroyed once |
+| DC-24 | `forget_space` over `take_workspaces_of`; slotmap entries kept |
+| DC-26, DC-31, DC-35 | the pre-churn snapshot at the first window to leave a tree; homes from the assigned desktop first |
+| DC-27, DC-28 | a handed-over desktop arranged once for its screen; a window on an unshown desktop still laid out |
+| DC-29, DC-30 | aftercare's five seconds; `resolve_native_space` takes a window aftercare sent as arrived; aftercare skips a window FS-09 already sent |
+| DC-32 to DC-34, DC-39, DC-40 | the fork's arrival and kept-off rules |
+| DC-41 | `arranges_held_for_display_change` in `LayoutManager::commit`; a held arrange retried after 300 ms, run anyway after 2 s |
+| DC-42 | port 7's; a tile out of place with its write pending is looked at again once the write has had its second |
+| DC-43 | upstream's by construction (no resize without a drag); the fork's order and act are back (see deviations) |
+| DC-44 | the display-change half in `handle_window_frame_changed`: a relocation is not written back, an arrange follows in 600 ms; also a same-size move off the window's screen (new, see deviations) |
+| DC-45 to DC-47, DC-50, DC-58 | ports 5 and 7, and upstream's |
+| DC-48, DC-49 | `rescue_floats_left_off_screen`, after every accepted snapshot and every held-arrange retry |
+| DC-51 | upstream's lifecycle quarantine; the release edge is forwarded |
+| DC-52 | the takeover's parking and return; `SpaceMadeByRift` |
+| DC-55 to DC-57 | the VM's |
+| FS-07, FS-09 | a window aftercare or FS-09 is sending home keeps its leaf; one the pass sends follows the window server (`sent_home`); FS-09 sends back after port 8's holds, inside `reassign_window_to_authoritative_space` |
+| SP-03 to SP-05 | upstream's identity rules; the seven tests on upstream's `Rig` |
+| SA-05 to SA-09, SP-12, SP-13 | see below |
+
+### The archive across a restart
+
+Schema 6's reserved `display_archive` field gets its real type,
+`model::display_archive::SavedDisplayArchive`: the standing record (less a
+pass in flight, the windows just sent and its clocks), the displays it gave
+up on, the last departure for `restore-departure`, and the float and tile
+modes' archives. The reactor writes it into the engine before every save
+(`save_and_exit`, the heartbeat, `save-layout`); `snapshot_string` writes it;
+`parse` reads it leniently (an archive this build cannot read costs only
+itself, with a warning); a stale file drops it with its windows; and a new
+reactor takes it up when it starts. Windows are kept by `WindowId`, the
+app's pid and the window-server id, which outlast a restart of rift while
+the app runs. The record's own in-memory snapshots carry none, or each would
+nest every earlier archive.
+
+### The addition's callers
+
+- `space restore-departure` (DC-53) runs again: `ipc_reply::not_ported`
+  is gone, with the sync-era test of it
+  (`a_command_not_ported_yet_says_which_port_brings_it_back`), replaced by
+  `restore_departure_with_nothing_recorded_says_so`.
+- `update_service_config` had lost the fork's `apply_space_switch_animation`,
+  so neither `execute config reload` nor `sa load`'s reload (SA-07, SA-09)
+  reached the addition. The supervisor's own replay was unaffected.
+- Checked and unchanged: `space_switch_method`'s fallback on the verdict
+  byte (SA-05, SP-12, SP-13), Dock's visibility after a teleport (SA-06, the
+  payload's), the supervisor rerunning `run_on_start`'s `sa load` once the
+  reactor is ready (SA-08), the space-switch follow skipped for the record's
+  recovering snapshots.
+- The record's own sends (stand-ins, desktop moves, window moves, focus) are
+  each followed by `note_window_sent_to_space`, as port 8's seam finish and
+  dragged-float sync are; a drop adopts its window for the record.
+
+### Judgement calls and deviations
+
+- **DC-44 takes a same-size move off the window's screen** (`7bef5494`). As
+  the main display leaves, macOS gives the other display the main one's
+  place and moves its windows to match, before rift hears of either; by
+  rift's screens a window that never left its display lies on the departing
+  one. The fork followed it there when the window server agreed (DC-45's
+  other half); upstream asks for a snapshot and meanwhile wrote it back to
+  its tile, at coordinates about to belong to no display
+  (`display_churn_abuse`, 3856 ms). It is held for the snapshot, or the
+  arrange 600 ms later. A move within the screen goes straight back, as
+  upstream does.
+- **The fork's order in the frame path** (`42a74765`): a self-fullscreen
+  entry, then an exit, then DC-43 (a size report within ten seconds of a
+  change is an echo and goes straight back,
+  `resize_ignored_after_display_change`), then DC-44. The first cut asked
+  DC-44 alone and held a window leaving its own fullscreen.
+- **Decision 18** as the plan has it; five upstream tests run with the
+  record off (`with_the_record_off`), four of which fail with it on.
+- **The plan's "accept an ambiguous sample after the retry burst" is not
+  added.** `SpaceMadeByRift` removes the cause the plan derived (rift's own
+  stand-ins); macOS minting two desktops on one display at once would still
+  hold the forwarder, unverified live.
+- **DC-41 is invisible to a replay**: `display_moved_under` and the managed
+  display listing are not traced, so no replayed arrange is ever held.
+- **The record's own assignment** of a window it had lost track of asks
+  port 8's `hold_if_dragged_across_spaces` and `drop_pin_holds` first, and
+  waits for a window either holds.
+
+### Not done, and whose
+
+- **The VM pass** (below), the lead's.
+- **DC-07, DC-09, DC-21**: hardware only, as before.
+- **The traces' `visible_spaces`**: the ghost rule asks a question the fork's
+  traces never answered as a `Sys` line (24 to 58 per churn trace); the
+  empty answer holds no ghost, so it is a NOTE, not a divergence.
+
+### Tests
+
+- **Back at their ids: 95**, every failing finding the ledger had at
+  `8d128458` (97) but the two retired: `display_archive` 62 (moved to
+  `reactor/tests/display_archive.rs`, their snapshots stated with
+  `membership_complete` and `active_window_spaces`), `spaces` 7 on upstream's
+  `Rig`, `virtual_workspace` 1, `floating_placement` 12, `fullscreen_slots` 9,
+  and DC-26's stack, DC-27, DC-28 and DC-30 at the top level.
+- **Retired: 2**, `fullscreen_slots`' slot-snapshot pair (FS-06, FS-07),
+  with replacements in `retired.toml`: participation keeps the leaf they
+  pinned a copy of.
+- **Retargeted upstream tests: 4**, onto the record off (above).
+- **New: 18**: decision 18, the remap guard, the dropped-appearance replay,
+  Mission Control order, `SpaceMadeByRift`, the lifecycle release, three
+  archive round trips, `restore-departure` with nothing recorded, the
+  reload's animation, deactivation across the return, and six frame-path
+  ones (DC-44's two halves, DC-43's order, the fullscreen exit, a move
+  within the screen, a one-edge report).
+- **Removed: 1**, the not-ported test (above).
+- **Mutation checks**, each failing its tests: FS-09's send-back, DC-41's
+  hold, DC-42's look-again, decision 18, the replay, the remap guard,
+  `SpaceMadeByRift`, `ever_listed`, the made-desktop litter rule,
+  `sent_home`, DC-44's relocation and its cross-screen rule both ways, DC-43's
+  order, the fullscreen exit, the lifecycle release, Mission Control order,
+  the float rescue after a snapshot, the saved archive's write and its read,
+  the reload, and `remap_desktop` at both kinds of site.
+- **The ledger's eight to review**: seven `asserts-dropped`, tests rewritten
+  onto upstream's `Rig` and participation, whose dropped assertions were
+  about the fork's topology delta and slot snapshots; and `SpaceEventHandler`,
+  the gated test support module, gone because the tests drive `handle_event`.
+
+### Gates
+
+- `RUST_TEST_THREADS=1 cargo +1.100.0 test --locked --workspace`: **1187
+  lib** (1075 at `8d128458`), 11 client, 11 protocol, 1 config_compat; 0
+  failed.
+- `ledger.py --check --static`: **0 failing** (97), **8 to review** (above).
+- `config-compat --check` offline: **0 regressions**, 679 to review, 1187
+  dumps, as at `8d128458`.
+- `trace-golden --check`: 34 FAIL, 7 REVIEW, 81 NOTE (36, 5, 81 at
+  `8d128458`, rebuilt in a scratch copy). Against it only the churn traces
+  moved; every other finding is unchanged.
+
+| trace | baseline diverges | `8d128458` | port 9 | now |
+| --- | --- | --- | --- | --- |
+| `display-attach-detach` | 701 ms, line 225 | 682 ms, line 77 | **4700 ms**, line 275 | the relocation at 305 ms is no longer written back; live wrote 717 a second time at 695 ms, the merged arrange once |
+| `display_churn_abuse` | 4356 ms, line 136 | 3856 ms, line 95 | **4356 ms**, line 136 | ChatGPT is not written back at 3856 ms; the main display's departure snapshot re-tiles the laptop as the merged reactor has it |
+| `display_churn_clamshell` | 18160 ms, line 103 | 18777 ms | 18777 ms, line 155 | unchanged: live re-tiled 1324 after the churn, the replay did not |
+
+### What the VM pass should see change
+
+Against `8d128458`, where the record was gated and none of its acts could
+appear:
+
+- **display-churn**: every scenario's record acts are back (`record`,
+  `record_members`, `settle`, `reconcile`, `pass_done`, `record_aftercare`,
+  `record_arrival`, `record_edit`, `record_forget`, `record_give_up`,
+  `record_revived`, `litter_noted`, `float_rescued` with `desktop_moved`,
+  `pre_churn`), so the ten new scenarios and the battery's observe checks
+  should read as on `main`. Against `main`: `relocation-before-plug` should
+  count fewer frames written to relocated windows mid-change (same-size moves
+  off a screen are held too), and the `record-off` fault now runs upstream's
+  own recovery, so its windows may come back without any record act.
+- **persistence-restart `archive`**, the restart-while-away half: the
+  monitor's traditional tree, skew and windows should come back on the
+  replug, with no empty desktop left on the main display. `main` measured
+  the loss.
+- **standby-lock**: `dimlock-633`, `gate-633`, the `*-give-up` and
+  `*-desktop-replaced` cells as on `main`; the `-norestore` controls run
+  upstream's recovery now and may no longer fail every cycle.
+- **space-workspace**, Commands inventory: `space restore-departure` with
+  nothing recorded answers `main`'s "no layout from a display's departure
+  for desktop N" again, not "not ported yet".
+- **scripting-addition `recovery`**: unchanged in what it asserts; a config
+  reload re-sends the animation as well as the supervisor.
+- **multi-display-static** (DC-41, DC-44, DC-48, DC-50) and
+  **fullscreen-slots** `*.churn`: the held arranges, the float rescue and
+  the record's return run again; expect `main`'s readings.
