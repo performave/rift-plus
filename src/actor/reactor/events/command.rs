@@ -36,9 +36,12 @@ impl Reactor {
                 | LayoutCommand::ResizeWindowBy { .. }
                 | LayoutCommand::SwitchPresetColumnWidth { .. }
         );
-        let post_arrange_mouse_warp = (is_move_node && self.config.settings.mouse_follows_focus)
+        // A window the user just moved is followed whatever the pointer's
+        // position, though never onto an app that opted out (FO-12).
+        let post_arrange_mouse_warp = is_move_node
             .then(|| self.main_window())
-            .flatten();
+            .flatten()
+            .filter(|&window| self.mouse_follows_focus_permitted_for_app(window));
         let edit_space = match cmd {
             LayoutCommand::MoveStackTab { window, .. } => {
                 self.assigned_space_for_window_id(WindowId::new(window.pid, window.idx))

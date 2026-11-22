@@ -124,6 +124,10 @@ impl MainWindowTracker {
 
     pub fn is_globally_frontmost(&self, pid: pid_t) -> bool { self.global_frontmost == Some(pid) }
 
+    /// The app macOS last reported in front, whether or not rift has an
+    /// actor for it (WL-11).
+    pub fn global_frontmost(&self) -> Option<pid_t> { self.global_frontmost }
+
     pub fn app_main_window(&self, pid: pid_t) -> Option<WindowId> {
         self.apps.get(&pid)?.main_window
     }

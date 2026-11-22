@@ -7,6 +7,9 @@
 mod animation;
 mod changes;
 mod claims;
+// The fork's admission rules on upstream's centralised admission (WL-02,
+// WL-03, WL-13).
+mod admission;
 mod desktop_match;
 // The fork's display record (docs/upstream-sync-plan.md, (b)) waits on its
 // port.
@@ -15,6 +18,8 @@ mod display_archive;
 #[cfg(feature = "pending-port")]
 mod display_record;
 mod events;
+// The fork's focus and pointer rules (FO-01 to FO-12, FO-14).
+mod focus_warps;
 mod gesture;
 mod ghosts;
 pub(crate) use crate::layout_engine::WorkspaceDropRequest as OverviewDrop;
@@ -486,6 +491,11 @@ pub struct Reactor {
     command_error: Option<String>,
     /// The ghost rule's memory (WL-10, `ghosts`).
     ghosts: ghosts::Ghosts,
+    /// What the fork's focus rules remember between events (`focus_warps`).
+    focus_warps: focus_warps::FocusWarps,
+    /// Every point the pointer was sent to, for the tests to read.
+    #[cfg(test)]
+    pub(crate) test_mouse_warps: Vec<CGPoint>,
     #[cfg(test)]
     layout_calculations: Vec<SpaceId>,
     #[cfg(test)]
@@ -624,6 +634,9 @@ impl Reactor {
             presentations: HashMap::default(),
             command_error: None,
             ghosts: Default::default(),
+            focus_warps: Default::default(),
+            #[cfg(test)]
+            test_mouse_warps: Vec::new(),
             #[cfg(test)]
             layout_calculations: Vec::new(),
             #[cfg(test)]
@@ -1446,6 +1459,9 @@ impl Reactor {
         self.observe_transient_lifecycle(&event);
         let may_make_ready = matches!(&event, Event::SpaceStateChanged(_));
         let previously_focused_window = self.main_window();
+        let previously_focused_was_known = previously_focused_window
+            .is_some_and(|window| self.state.windows.contains_window(window));
+        let was_mouse_up = matches!(event, Event::MouseUp(_));
         let claim_suppressed_ffm =
             self.state.windows.suppresses_focus_follows_mouse(previously_focused_window);
         let mut changes = Changes::default();
@@ -1454,6 +1470,12 @@ impl Reactor {
         if is_command && let Some(error) = &error {
             self.note_command_error(error);
         }
+        self.follow_focus_change(
+            &mut changes,
+            previously_focused_window,
+            previously_focused_was_known,
+            was_mouse_up,
+        );
         changes.refresh_notifications |= transient_count != self.transient_focus.windows.len();
         let focused_window = self.main_window();
         changes.refresh_ffm |= claim_suppressed_ffm
@@ -1566,6 +1588,25 @@ impl Reactor {
             anyhow::bail!(reason);
         }
 
+        // Focus reported on a window that is not admitted -- an app's child
+        // window, such as Lightroom's filmstrip, which the window server and
+        // AX both happily report as focused -- is focus on the top-level
+        // window around it, as far as anything downstream is concerned:
+        // layout focus, the main-window tracker, commands, the pointer
+        // (FO-14).
+        let event = match event {
+            Event::WindowServerFocusChanged(window, space) => {
+                Event::WindowServerFocusChanged(self.admitted_root_for(window), space)
+            }
+            Event::ApplicationMainWindowChanged(pid, Some(window), quiet) => {
+                Event::ApplicationMainWindowChanged(
+                    pid,
+                    Some(self.admitted_root_for(window)),
+                    quiet,
+                )
+            }
+            other => other,
+        };
         let should_update_notifications = Self::should_update_notifications(&event);
         let duplicate_global_activation = matches!(
             &event,
@@ -1671,6 +1712,7 @@ impl Reactor {
                         self.request_window_inventory(pid);
                     }
                 }
+                self.retake_focus_for_sent_window(pid);
                 // The app thread will resolve the current AX main window and
                 // emit ApplicationActivated. Do not replay cached focus here.
                 changes.refresh_notifications |= should_update_notifications;
@@ -2288,6 +2330,7 @@ impl Reactor {
                 return Ok(());
             }
             Event::MouseUp(button) => {
+                self.focus_warps.last_mouse_up = Some(crate::sys::trace::now());
                 self.reconcile_mouse_up(changes, button);
                 return Ok(());
             }
@@ -2862,10 +2905,15 @@ impl Reactor {
                 .pending
                 .extend(self.window_inventory_manager.in_flight.keys().copied());
         }
+        let shown_before = self.spaces_by_display();
         self.handle_authoritative_space_snapshot(changes, snapshot);
         if recovering {
             changes.flush_inventory = true;
             changes.inventory_all = false;
+        } else {
+            // A snapshot that ends a churn or a wake replays the topology; it
+            // is not a switch anybody made (FO-01 to FO-04).
+            self.follow_space_switch(changes, &shown_before);
         }
     }
 
@@ -3037,6 +3085,11 @@ impl Reactor {
             && let Some(center) = self.window_center_on_known_screen(window)
         {
             self.warp_mouse(center);
+        }
+        // Whether or not the arrange moved anything: a window already on the
+        // frame it is handed is still the one focus went to (FO-08, FO-09).
+        if let Some(window) = changes.post_arrange_focus_warp.take() {
+            self.pay_post_arrange_focus_warp(window);
         }
         if let Some(focus) = changes.focus.take() {
             self.submit_raise(focus);
@@ -4843,6 +4896,8 @@ impl Reactor {
     }
 
     pub fn warp_mouse(&mut self, point: CGPoint) {
+        #[cfg(test)]
+        self.test_mouse_warps.push(point);
         let Some(input_tx) = self.communication_manager.input_tx.clone() else {
             return;
         };
@@ -5631,9 +5686,12 @@ impl Reactor {
         quiet: Quiet,
     ) {
         changes.focus_warp = None;
+        // The setting, the per-app opt-out (FO-12) and a pointer already
+        // where the user put it (FO-10) decide every warp onto a window.
+        let follows = self.mouse_follows_focus_allowed_for(window);
         let warp = {
             if changes.display_warp.is_some()
-                || (self.config.settings.mouse_follows_focus
+                || (follows
                     && (self.workspace_switch_manager.pending_workspace_switch_origin.is_some()
                         || self.assigned_space_for_window_id(window).is_some_and(|space| {
                             self.layout_manager.layout_engine.active_layout_mode_at(space)
@@ -5642,7 +5700,7 @@ impl Reactor {
             {
                 changes.focus_warp = Some(window);
                 None
-            } else if self.config.settings.mouse_follows_focus {
+            } else if follows {
                 self.window_center_on_known_screen(window)
             } else {
                 None
@@ -5778,26 +5836,32 @@ impl Reactor {
     }
 
     fn last_focused_window_in_space(&self, space: SpaceId) -> Option<WindowId> {
-        let active_workspace =
-            self.layout_manager.layout_engine.workspaces().active_workspace(space)?;
-        let wid = self
-            .layout_manager
-            .layout_engine
-            .workspaces()
-            .last_focused_window(space, active_workspace)?;
-        let window = self.state.windows.window(wid)?;
-
-        if self.best_space_for_window_id(wid)? != space {
+        // Turned off, arriving on a workspace focuses its own selection
+        // (FO-07).
+        if !self.config.virtual_workspaces.preserve_focus_per_workspace {
             return None;
         }
-        if window
-            .info
-            .sys_id
-            .is_some_and(|wsid| !self.state.windows.is_window_visible(wsid))
-        {
-            return None;
-        }
-        Some(wid)
+        let workspaces = self.layout_manager.layout_engine.workspaces();
+        let active_workspace = workspaces.active_workspace(space)?;
+        // Past the last-focused window to the ones before it: when the window
+        // in use leaves (moved to another display or workspace), going back
+        // should land on the one used before it, not on the tree's first
+        // (FO-05).
+        workspaces
+            .last_focused_window(space, active_workspace)
+            .into_iter()
+            .chain(workspaces.focus_history(space, active_workspace).iter().copied())
+            .find(|&wid| {
+                let Some(window) = self.state.windows.window(wid) else {
+                    return false;
+                };
+                self.best_space_for_window_id(wid) == Some(space)
+                    && self.state.windows.workspace_for_window(wid) == Some(active_workspace)
+                    && window
+                        .info
+                        .sys_id
+                        .is_none_or(|wsid| self.state.windows.is_window_visible(wsid))
+            })
     }
 
     fn visible_focus_candidate_in_active_workspace(

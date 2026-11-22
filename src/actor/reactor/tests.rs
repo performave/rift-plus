@@ -12682,6 +12682,7 @@ fn display_refresh_reapplies_frames_when_macos_resized_windows_without_notificat
 }
 
 mod claims;
+mod focus_rules;
 mod ipc_contract;
 mod slots;
 mod walkers;
@@ -17392,7 +17393,6 @@ mod native_tabs {
     }
 }
 
-#[cfg(feature = "pending-port")]
 mod mouse_follows_focus {
     use test_log::test;
 
@@ -17424,7 +17424,7 @@ mod mouse_follows_focus {
     fn focus_change_right_after_a_click_does_not_warp() {
         crate::sys::event::set_key_pressed_since_mouse_up_override(Some(false));
         let (_apps, mut reactor, _a, b) = two_apps_focused_on_first();
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         reactor.handle_event(Event::ApplicationDeactivated(1));
         reactor.handle_event(Event::ApplicationGloballyActivated(2));
         reactor.handle_event(Event::ApplicationActivated(2, Quiet::No));
@@ -17443,7 +17443,7 @@ mod mouse_follows_focus {
     #[test]
     fn focus_change_from_the_keyboard_right_after_a_click_warps() {
         let (_apps, mut reactor, _a, b) = two_apps_focused_on_first();
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         crate::sys::event::set_key_pressed_since_mouse_up_override(Some(true));
         reactor.handle_event(Event::ApplicationDeactivated(1));
         reactor.handle_event(Event::ApplicationGloballyActivated(2));
@@ -17466,7 +17466,7 @@ mod mouse_follows_focus {
     fn focus_change_from_a_dock_click_warps() {
         let (_apps, mut reactor, _a, b) = two_apps_focused_on_first();
         crate::sys::window_server::set_pointer_over_dock_override(true);
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         reactor.handle_event(Event::ApplicationDeactivated(1));
         reactor.handle_event(Event::ApplicationGloballyActivated(2));
         reactor.handle_event(Event::ApplicationActivated(2, Quiet::No));
@@ -17492,7 +17492,7 @@ mod mouse_follows_focus {
         crate::sys::axuielement::set_dock_application_tile_override(Some("One"));
         crate::sys::event::set_last_mouse_up_was_left_override(Some(true));
 
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
 
         let a_center = reactor.live_frame_for(a).unwrap().mid();
         assert_eq!(
@@ -17517,7 +17517,7 @@ mod mouse_follows_focus {
 
         // The Downloads stack: not an application tile, so no title at all.
         crate::sys::axuielement::set_dock_application_tile_override(None);
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         assert!(
             reactor.test_mouse_warps.is_empty(),
             "a stack opens a fan where the pointer is"
@@ -17526,7 +17526,7 @@ mod mouse_follows_focus {
         // The front app's own tile, right-clicked: a menu, not a request.
         crate::sys::axuielement::set_dock_application_tile_override(Some("One"));
         crate::sys::event::set_last_mouse_up_was_left_override(Some(false));
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         assert!(
             reactor.test_mouse_warps.is_empty(),
             "the right button opens a menu the pointer has to stay in"
@@ -17598,7 +17598,7 @@ mod mouse_follows_focus {
         let (mut apps, mut reactor, _a, _b) = two_apps_focused_on_first();
         reactor.handle_events(apps.make_app_with_opts(3, Vec::new(), None, false, true));
         apps.simulate_until_quiet(&mut reactor);
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         reactor.handle_event(Event::ApplicationDeactivated(1));
         reactor.handle_event(Event::ApplicationGloballyActivated(3));
         reactor.handle_event(Event::ApplicationActivated(3, Quiet::No));
@@ -17643,7 +17643,7 @@ mod mouse_follows_focus {
         assert_eq!(reactor.main_window(), Some(pdf));
         reactor.test_mouse_warps.clear();
 
-        reactor.handle_event(Event::MouseUp);
+        reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
         reactor.handle_event(Event::WindowDestroyed(pdf));
 
         assert_eq!(reactor.layout_manager.layout_engine.focused_window(), Some(a));
@@ -17703,8 +17703,12 @@ mod mouse_follows_focus {
         reactor.handle_events(apps.make_app_with_opts(2, make_windows(1), Some(b), false, true));
         apps.simulate_until_quiet(&mut reactor);
         // Both float: the pointer must follow regardless of window state.
-        reactor.layout_manager.layout_engine.mark_window_floating(a);
-        reactor.layout_manager.layout_engine.mark_window_floating(b);
+        for window in [a, b] {
+            reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, window));
+            reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+            assert!(reactor.layout_manager.layout_engine.is_window_floating(window));
+        }
+        apps.simulate_until_quiet(&mut reactor);
         assert_eq!(reactor.main_window(), Some(a));
         reactor.test_mouse_warps.clear();
 
@@ -17755,7 +17759,7 @@ mod mouse_follows_focus {
         reactor.handle_event(space_state_event_with(
             vec![left, right],
             vec![Some(SpaceId::new(1)), Some(SpaceId::new(2))],
-            |state| state.has_seen_display_set = true,
+            |_| {},
         ));
         crate::sys::window_server::set_cursor_location_override(Some(left.mid()));
 
@@ -17770,8 +17774,14 @@ mod mouse_follows_focus {
             true,
         ));
         apps.simulate_until_quiet(&mut reactor);
-        reactor.send_layout_event(LayoutEvent::WindowFocused(SpaceId::new(2), WindowId::new(1, 2)));
-        reactor.send_layout_event(LayoutEvent::WindowFocused(SpaceId::new(1), WindowId::new(1, 1)));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(
+            SpaceId::new(2),
+            WindowId::new(1, 2),
+        ));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(
+            SpaceId::new(1),
+            WindowId::new(1, 1),
+        ));
         assert_eq!(reactor.main_window(), Some(WindowId::new(1, 1)));
         while raise_manager_rx.try_recv().is_ok() {}
         reactor.test_mouse_warps.clear();
@@ -17787,7 +17797,6 @@ mod mouse_follows_focus {
             vec![left, right],
             vec![Some(SpaceId::new(1)), Some(space)],
             |state| {
-                state.has_seen_display_set = true;
                 state.command_space = Some(SpaceId::new(1));
                 state.menu_bar_space = Some(SpaceId::new(1));
             },
@@ -17832,13 +17841,13 @@ mod mouse_follows_focus {
         let right = CGRect::new(CGPoint::new(1000., 0.), CGSize::new(1000., 1000.));
         switch_right_display_to(&mut reactor, SpaceId::new(3));
         while raise_manager_rx.try_recv().is_ok() {}
-        reactor.sent_to_space.insert(SpaceId::new(2), b);
+        reactor.focus_warps.sent_to_space.insert(SpaceId::new(2), b);
 
         let show_left = |reactor: &mut Reactor, space: SpaceId| {
             reactor.handle_event(space_state_event_with(
                 vec![left, right],
                 vec![Some(space), Some(SpaceId::new(3))],
-                |state| state.has_seen_display_set = true,
+                |_| {},
             ));
         };
         show_left(&mut reactor, SpaceId::new(2));
@@ -17869,8 +17878,9 @@ mod mouse_follows_focus {
         reactor.handle_events(apps.make_app_with_opts(2, make_windows(1), None, false, true));
         apps.simulate_until_quiet(&mut reactor);
         while raise_manager_rx.try_recv().is_ok() {}
-        reactor.sent_to_space.insert(SpaceId::new(2), b);
-        reactor.arriving_with_sent_window = Some((SpaceId::new(2), b, crate::sys::trace::now()));
+        reactor.focus_warps.sent_to_space.insert(SpaceId::new(2), b);
+        reactor.focus_warps.arriving_with_sent_window =
+            Some((SpaceId::new(2), b, crate::sys::trace::now()));
 
         reactor.handle_event(Event::ApplicationGloballyActivated(2));
 
@@ -17892,16 +17902,16 @@ mod mouse_follows_focus {
         let right = CGRect::new(CGPoint::new(1000., 0.), CGSize::new(1000., 1000.));
         switch_right_display_to(&mut reactor, SpaceId::new(2));
         while raise_manager_rx.try_recv().is_ok() {}
-        reactor.sent_to_space.insert(SpaceId::new(3), b);
+        reactor.focus_warps.sent_to_space.insert(SpaceId::new(3), b);
 
         reactor.handle_event(space_state_event_with(
             vec![left, right],
             vec![Some(SpaceId::new(3)), Some(SpaceId::new(2))],
-            |state| state.has_seen_display_set = true,
+            |_| {},
         ));
 
         assert!(raise_manager_rx.try_recv().is_err());
-        assert!(reactor.sent_to_space.is_empty());
+        assert!(reactor.focus_warps.sent_to_space.is_empty());
         crate::sys::window_server::set_cursor_location_override(None);
     }
 
@@ -17951,7 +17961,7 @@ mod mouse_follows_focus {
         reactor.handle_event(space_state_event_with(
             vec![left, right],
             vec![Some(SpaceId::new(3)), Some(SpaceId::new(2))],
-            |state| state.has_seen_display_set = true,
+            |_| {},
         ));
 
         assert!(reactor.test_mouse_warps.is_empty());
@@ -18027,8 +18037,9 @@ mod mouse_follows_focus {
         let (_apps, mut reactor, mut raise_manager_rx) = two_displays_focused_on_left();
         let b = WindowId::new(1, 2);
 
-        let outcome = reactor.arrive_on_already_shown_space(SpaceId::new(2), None);
-        reactor.apply_event_outcome(outcome);
+        reactor.commit_test(|reactor, changes| {
+            reactor.arrive_on_already_shown_space(changes, SpaceId::new(2), None)
+        });
 
         let msg = raise_manager_rx.try_recv().expect("the command focuses the space's window").1;
         let raise_manager::Event::RaiseRequest(RaiseRequest { focus_window, .. }) = msg else {
@@ -18049,8 +18060,9 @@ mod mouse_follows_focus {
     fn switching_to_the_space_already_under_the_user_arrives_nowhere() {
         let (_apps, mut reactor, mut raise_manager_rx) = two_displays_focused_on_left();
 
-        let outcome = reactor.arrive_on_already_shown_space(SpaceId::new(1), None);
-        reactor.apply_event_outcome(outcome);
+        reactor.commit_test(|reactor, changes| {
+            reactor.arrive_on_already_shown_space(changes, SpaceId::new(1), None)
+        });
 
         assert!(reactor.test_mouse_warps.is_empty());
         assert!(raise_manager_rx.try_recv().is_err());
@@ -18066,8 +18078,9 @@ mod mouse_follows_focus {
         switch_right_display_to(&mut reactor, SpaceId::new(3));
         reactor.test_mouse_warps.clear();
 
-        let outcome = reactor.arrive_on_already_shown_space(SpaceId::new(3), None);
-        reactor.apply_event_outcome(outcome);
+        reactor.commit_test(|reactor, changes| {
+            reactor.arrive_on_already_shown_space(changes, SpaceId::new(3), None)
+        });
 
         assert_eq!(reactor.test_mouse_warps, vec![right.mid()]);
         crate::sys::window_server::set_cursor_location_override(None);
@@ -18083,14 +18096,16 @@ mod mouse_follows_focus {
         reactor.test_mouse_warps.clear();
         reactor.config.settings.mouse_follows_focus = false;
 
-        let outcome = reactor.arrive_on_already_shown_space(SpaceId::new(3), None);
-        reactor.apply_event_outcome(outcome);
+        reactor.commit_test(|reactor, changes| {
+            reactor.arrive_on_already_shown_space(changes, SpaceId::new(3), None)
+        });
         assert!(reactor.test_mouse_warps.is_empty(), "the setting is off");
 
         reactor.config.settings.mouse_follows_focus = true;
         crate::sys::window_server::set_cursor_location_override(Some(right.mid()));
-        let outcome = reactor.arrive_on_already_shown_space(SpaceId::new(3), None);
-        reactor.apply_event_outcome(outcome);
+        reactor.commit_test(|reactor, changes| {
+            reactor.arrive_on_already_shown_space(changes, SpaceId::new(3), None)
+        });
         assert!(
             reactor.test_mouse_warps.is_empty(),
             "the pointer is on that display already"
@@ -24536,7 +24551,6 @@ mod closed_but_left_behind {
     }
 }
 
-#[cfg(feature = "pending-port")]
 mod child_window_focus {
     use test_log::test;
 
@@ -24566,10 +24580,29 @@ mod child_window_focus {
         );
         let workspace = reactor.test_workspace(space, 0);
         assert!(reactor.assign_test_window_to_workspace(space, main, workspace));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, main));
         // Floating, like everything under a float-by-default catch-all.
-        reactor.layout_manager.layout_engine.mark_window_floating(main);
-        reactor.send_layout_event(LayoutEvent::WindowAdded(space, main));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, main));
+        let _ = reactor.layout_manager.layout_engine.handle_command(
+            &mut reactor.state.windows,
+            Some(space),
+            &[space],
+            &crate::common::collections::HashMap::default(),
+            LayoutCommand::ToggleWindowFloating,
+        );
         assert!(!has_window_in_layout(&mut reactor, space, screen, main));
+        // The layout's focus is on another of the app's windows, as after
+        // working in it: only the child's report can move it to `main`.
+        let other = WindowId::new(1, 3);
+        let other_frame = CGRect::new(CGPoint::new(1300., 100.), CGSize::new(100., 100.));
+        reactor.add_test_window(other, WindowServerId::new(103), Some(space), other_frame);
+        assert!(reactor.assign_test_window_to_workspace(space, other, workspace));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, other));
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, other));
+        assert_eq!(
+            reactor.layout_manager.layout_engine.focused_window(),
+            Some(other)
+        );
 
         // Focus from the Dock: the window server reports the child.
         reactor.handle_event(Event::WindowServerFocusChanged(child, space));
@@ -24607,7 +24640,7 @@ mod child_window_focus {
         for &(wid, wsid) in &siblings {
             reactor.add_test_window(wid, wsid, Some(space), frame);
             assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-            reactor.send_layout_event(LayoutEvent::WindowAdded(space, wid));
+            reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
         }
         let find = WindowId::new(1, 9);
         let find_wsid = WindowServerId::new(109);

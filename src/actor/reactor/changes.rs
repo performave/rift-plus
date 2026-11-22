@@ -40,6 +40,10 @@ pub(super) struct Changes {
         Option<(crate::model::VirtualWorkspaceId, Option<WindowId>, Instant)>,
     pub(super) selection_changed: Option<SpaceId>,
     pub(super) post_arrange_mouse_warp: Option<WindowId>,
+    /// The fork's warp onto a window focus went to: aimed at its target
+    /// frame once arrange is done, whether or not arrange moved anything,
+    /// and skipped while the pointer is inside it (FO-08, FO-09).
+    pub(super) post_arrange_focus_warp: Option<WindowId>,
     pub(super) drop_haptic: bool,
     pub(super) inventory_all: bool,
     pub(super) flush_inventory: bool,
