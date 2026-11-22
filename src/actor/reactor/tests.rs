@@ -18099,6 +18099,38 @@ mod mouse_follows_focus {
         crate::sys::window_server::set_cursor_location_override(None);
     }
 
+    /// A window that arrives on the other display with its frame still on
+    /// the display it left -- sent there through the scripting addition, the
+    /// window server not yet reporting the move -- is aimed at where the
+    /// arrange puts it, not where it was: the pointer went to the middle of
+    /// the display the window had left (focus-warps FO-02, FO-04).
+    #[test]
+    fn a_window_arriving_from_the_other_display_is_aimed_where_it_lands() {
+        let (_apps, mut reactor, mut raise_manager_rx) = two_displays_focused_on_left();
+        let b = WindowId::new(1, 2);
+        switch_right_display_to(&mut reactor, SpaceId::new(3));
+        while raise_manager_rx.try_recv().is_ok() {}
+        reactor.test_mouse_warps.clear();
+        // Still on the left display as far as rift has heard.
+        let left_behind = CGRect::new(CGPoint::new(100., 100.), CGSize::new(300., 300.));
+        reactor.state.windows.window_mut(b).unwrap().frame_monotonic = left_behind;
+
+        switch_right_display_to(&mut reactor, SpaceId::new(2));
+        let msg = raise_manager_rx.try_recv().expect("the switch focuses the space's window").1;
+        let raise_manager::Event::RaiseRequest(RaiseRequest { focus_window, .. }) = msg else {
+            panic!("unexpected raise manager event: {msg:?}");
+        };
+        assert_eq!(focus_window, Some((b, None)), "not aimed at where it was");
+        let right = CGRect::new(CGPoint::new(1000., 0.), CGSize::new(1000., 1000.));
+        assert!(
+            !reactor.test_mouse_warps.is_empty()
+                && reactor.test_mouse_warps.iter().all(|point| right.contains(*point)),
+            "aimed onto the right display, where it lands: {:?}",
+            reactor.test_mouse_warps
+        );
+        crate::sys::window_server::set_cursor_location_override(None);
+    }
+
     /// The same switch as macOS reports it: the active-space notification
     /// invalidates the topology before the snapshot that shows the switch
     /// arrives, so that snapshot comes while refreshes are blocked. It is

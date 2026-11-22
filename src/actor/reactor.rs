@@ -5955,10 +5955,24 @@ impl Reactor {
         // The setting, the per-app opt-out (FO-12) and a pointer already
         // where the user put it (FO-10) decide every warp onto a window.
         let follows = self.mouse_follows_focus_allowed_for(window);
+        // A window that has just arrived on another display -- sent to a
+        // desktop there through the scripting addition -- is still where it
+        // was until the arrange this focus comes with places it, so it is
+        // aimed at once that is done (FO-02, FO-04). Aimed now, the pointer
+        // went to the middle of the display the window had left.
+        let placed_elsewhere = self.assigned_space_for_window_id(window).is_some_and(|space| {
+            self.space_state.screen_by_space(space).is_some_and(|screen| {
+                self.state
+                    .windows
+                    .window(window)
+                    .is_some_and(|state| !screen.frame.contains(state.frame_monotonic.mid()))
+            })
+        });
         let warp = {
             if changes.display_warp.is_some()
                 || (follows
                     && (self.workspace_switch_manager.pending_workspace_switch_origin.is_some()
+                        || placed_elsewhere
                         || self.assigned_space_for_window_id(window).is_some_and(|space| {
                             self.layout_manager.layout_engine.active_layout_mode_at(space)
                                 == crate::common::config::LayoutMode::Scrolling
