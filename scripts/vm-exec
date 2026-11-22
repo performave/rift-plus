@@ -55,18 +55,72 @@ mkdir -p "$QUEUE"
 TICKET="$QUEUE/$(python3 -c 'import time; print(int(time.time() * 1000))')-$$"
 printf '%s %s\n' "$$" "$SCRIPT" > "$TICKET"
 trap 'rm -f "$TICKET"' EXIT
-# The lead can reserve the guest for one harness: /tmp/rift-vm-exec.reserve
-# holds "<substring of the script path> <epoch when it lapses>". While it is
-# in force only tickets whose script matches may take the lock, in arrival
-# order; everyone else keeps their place. A baseline that needs several runs
-# back to back cannot otherwise finish behind twenty other waiters.
+# The lead schedules the guest: /tmp/rift-vm-exec.reserve holds one line per
+# harness, "<substring of the script path> <until-epoch | +seconds>", in the
+# order they get their turn. The first line is in force: only tickets whose
+# script matches it may take the lock, in arrival order; everyone else keeps
+# their place. A "+seconds" entry is stamped with its expiry when it reaches
+# the head. The head is dropped when it lapses, or when nothing of its has
+# waited or held the lock for two minutes, so a harness that finishes early
+# hands the guest on. A baseline that needs several runs back to back could
+# not otherwise finish behind thirty other waiters.
 RESERVE=/tmp/rift-vm-exec.reserve
 reserved_for() {
-    local tag until
     [[ -f "$RESERVE" ]] || return 1
-    read -r tag until < "$RESERVE"
-    if [[ -n "$until" ]] && (( $(date +%s) > until )); then rm -f "$RESERVE"; return 1; fi
-    printf '%s' "$tag"
+    python3 - "$RESERVE" "$QUEUE" "$LOCK" <<'PYEOF'
+import os, sys, time
+reserve, queue, lock = sys.argv[1:4]
+now = int(time.time())
+try:
+    lines = [l.split() for l in open(reserve).read().splitlines() if l.strip()]
+except OSError:
+    sys.exit(1)
+def busy(tag):
+    try:
+        who = open(os.path.join(lock, "who")).read()
+    except OSError:
+        who = ""
+    if tag in who:
+        return True
+    for t in os.listdir(queue):
+        try:
+            pid = int(t.rsplit("-", 1)[1])
+            os.kill(pid, 0)
+            if tag in open(os.path.join(queue, t)).read():
+                return True
+        except (OSError, ValueError, IndexError):
+            continue
+    return False
+seen_path = reserve + ".lastseen"
+changed = False
+while lines:
+    tag, when = lines[0][0], (lines[0][1] if len(lines[0]) > 1 else "+1800")
+    if when.startswith("+"):
+        when = str(now + int(when[1:])); lines[0] = [tag, when]; changed = True
+        open(seen_path, "w").write(str(now))
+    if now > int(when):
+        lines.pop(0); changed = True; continue
+    if busy(tag):
+        open(seen_path, "w").write(str(now))
+        break
+    try:
+        last = int(open(seen_path).read().strip())
+    except (OSError, ValueError):
+        last = now; open(seen_path, "w").write(str(now))
+    if now - last > 120:
+        lines.pop(0); changed = True; continue
+    break
+if changed:
+    tmp = reserve + ".tmp"
+    open(tmp, "w").write("".join(" ".join(l) + "\n" for l in lines))
+    os.replace(tmp, reserve)
+if lines:
+    print(lines[0][0])
+else:
+    try: os.remove(reserve)
+    except OSError: pass
+    sys.exit(1)
+PYEOF
 }
 my_turn() {
     local t pid tag script
