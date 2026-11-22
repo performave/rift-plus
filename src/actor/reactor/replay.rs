@@ -408,19 +408,16 @@ pub(super) enum Recorded {
 ///
 /// - the unit `MouseUp` is `MouseUp(Left)`;
 /// - `MouseDragged`, a pointer sample of a plain drag, is `DragMotion`;
-/// - a modifier move (`MouseModifierDragBegin` with `move`) is
-///   `ModifierMouseDown`, and its `MouseModifierDrag`s, measured from where
-///   it began, are `DragMotion`s at the pointer;
+/// - a modifier move or resize (`MouseModifierDragBegin`) is
+///   `ModifierMouseDown`, a plain drag that grabbed a tile's edge
+///   (`MouseEdgeDragBegin`) is `EdgeMouseDown`, and the
+///   `MouseModifierDrag`s that follow either, measured from where it began,
+///   are `DragMotion`s at the pointer. All are the left button's: the fork's
+///   `MouseUp` named none, and reads as the left one;
 /// - `WindowServerVisibilityChanged` is `WindowServerHidden` or `Unhidden`;
 /// - a fork `SpaceStateChanged` becomes upstream's snapshot, numbered the
 ///   way upstream's spaces actor numbers its revisions;
 /// - a `WindowsDiscovered` from before tokens gets the placeholder token.
-///
-/// A modifier resize (`MouseModifierDragBegin` with `resize`, its
-/// `MouseModifierDrag`s) and a plain drag that grabbed a tile's edge
-/// (`MouseEdgeDragBegin`) have no equivalent until the fork's resize drags
-/// are ported onto upstream's drag model (sync port 8): they are skipped,
-/// counted, and named in the report.
 ///
 /// And it corrects the fork's synthetic launches, whose windows carry the
 /// frame the window had when rift first saw it (`WindowInfo::frame`) rather
@@ -499,13 +496,14 @@ impl LegacyReader {
                 });
                 let moves = fields.get("action").and_then(Value::as_str) == Some("move");
                 self.modifier_drag = Some((at, moves));
-                if !moves {
-                    return Ok(Recorded::Skipped("MouseModifierDragBegin (a modifier resize)"));
-                }
                 Ok(Recorded::Event(Event::ModifierMouseDown {
                     button: crate::actor::drag::MouseButton::Left,
                     point: at,
-                    action: crate::common::config::MouseDragAction::Move,
+                    action: if moves {
+                        crate::common::config::MouseDragAction::Move
+                    } else {
+                        crate::common::config::MouseDragAction::Resize
+                    },
                     window: fields
                         .get("window")
                         .and_then(Value::as_u64)
@@ -513,14 +511,31 @@ impl LegacyReader {
                 }))
             }
             "MouseModifierDrag" => match self.modifier_drag {
-                Some((at, true)) => Ok(Recorded::Event(Event::DragMotion(
+                Some((at, _)) => Ok(Recorded::Event(Event::DragMotion(
                     crate::actor::drag::DragMotion {
                         point: CGPoint::new(at.x + number("dx"), at.y + number("dy")),
                     },
                 ))),
-                _ => Ok(Recorded::Skipped("MouseModifierDrag (a modifier resize)")),
+                None => Ok(Recorded::Skipped("MouseModifierDrag (no drag began)")),
             },
-            "MouseEdgeDragBegin" => Ok(Recorded::Skipped("MouseEdgeDragBegin (a tile-edge drag)")),
+            "MouseEdgeDragBegin" => {
+                let at = fields.get("at").map_or(CGPoint::ZERO, |at| {
+                    CGPoint::new(
+                        at.get("x").and_then(Value::as_f64).unwrap_or(0.0),
+                        at.get("y").and_then(Value::as_f64).unwrap_or(0.0),
+                    )
+                });
+                let Some(window) = fields.get("window").and_then(Value::as_u64) else {
+                    return Err(format!("an edge drag without a window: {}", head(json)));
+                };
+                self.modifier_drag = Some((at, false));
+                Ok(Recorded::Event(Event::EdgeMouseDown {
+                    window: WindowServerId::new(window as u32),
+                    point: at,
+                    horizontal: fields.get("horizontal").and_then(Value::as_bool),
+                    vertical: fields.get("vertical").and_then(Value::as_bool),
+                }))
+            }
             "WindowServerVisibilityChanged" => {
                 let (Some(wsid), Some(visible)) = (
                     fields.get(0).and_then(Value::as_u64),
