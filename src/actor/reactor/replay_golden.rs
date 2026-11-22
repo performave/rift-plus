@@ -50,6 +50,8 @@ const FORMAT: u32 = 1;
 const FRAME_SLACK: f64 = 0.5;
 const TRACE_DIRS: [&str; 2] = ["tests/traces", "harness/trace-golden/traces"];
 const BASELINE_DIR: &str = "harness/trace-golden/baseline";
+/// The differences from the baseline that are meant (`Accepted`).
+const ACCEPTED_FILE: &str = "harness/trace-golden/accepted.toml";
 
 /// One trace's replay, as the check compares it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -67,6 +69,10 @@ struct Golden {
     /// Whether this module's reading of each line's time agreed with every
     /// write's. When it does not, positions are compared by time alone.
     lines_agree: bool,
+    /// The lines of the replay's synthetic prelude (`ReplayReport::prelude`),
+    /// whose writes are compared apart (`set_aside`). A baseline recorded
+    /// before reports kept them has none, and is read with this run's.
+    prelude: Vec<usize>,
     events: usize,
     live_writes: usize,
     request_kinds: BTreeMap<String, usize>,
@@ -200,6 +206,67 @@ fn finding(severity: Severity, kind: &'static str, text: String) -> Finding {
     Finding { severity, kind, text }
 }
 
+/// A difference from the baseline that is meant: a decision of the upstream
+/// sync, or upstream behaviour it took, read from `ACCEPTED_FILE`. The writes
+/// or steps it names are set aside before the comparison, on the side it
+/// names, so whatever else differs still fails; an accepted divergence point
+/// makes the trace trusted only up to where it now parts. Each one used is
+/// reported for review with its reason; one that matched nothing is noted,
+/// since a baseline recorded afresh makes it stale.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Accepted {
+    /// The trace's name, without `.trace`.
+    trace: String,
+    /// `writes`, `trajectory` or `divergence`.
+    what: String,
+    /// For `writes` and `trajectory`, whose entries to set aside: `now` (what
+    /// this build does that the baseline did not) or `baseline`.
+    side: String,
+    /// A regex, on a write as `pid:idx <- (x,y wxh)`, on a step's text, or on
+    /// the divergence's text.
+    matches: String,
+    /// Only entries at these lines; any line when empty.
+    lines: Vec<usize>,
+    reason: String,
+    /// The decision, port or commit the difference comes from.
+    by: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct AcceptedFile {
+    /// The baseline the differences are from (its `rev`). Checked against
+    /// any other, as a baseline recorded afresh is, the file does nothing.
+    baseline: String,
+    accepted: Vec<Accepted>,
+}
+
+/// The accepted differences, or why the file does not read.
+fn accepted_differences(root: &Path) -> Result<AcceptedFile, String> {
+    let path = root.join(ACCEPTED_FILE);
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Ok(AcceptedFile::default());
+    };
+    let file: AcceptedFile = toml::from_str(&text).map_err(|error| error.to_string())?;
+    for entry in &file.accepted {
+        let sides = ["now", "baseline"];
+        let known = match entry.what.as_str() {
+            "writes" | "trajectory" => sides.contains(&entry.side.as_str()),
+            "divergence" => entry.side.is_empty() || entry.side == "now",
+            _ => false,
+        };
+        if !known || entry.trace.is_empty() || entry.reason.is_empty() {
+            return Err(format!(
+                "{}: {entry:?} names no trace, kind, side or reason",
+                ACCEPTED_FILE
+            ));
+        }
+        Regex::new(&entry.matches).map_err(|error| format!("{}: {error}", entry.trace))?;
+    }
+    Ok(file)
+}
+
 /// Rewrites the reactor's `Debug` text into the identities the report uses:
 /// `pid:idx` for a window, a bare number for a space, `(x,y wxh)` for a
 /// frame. A later build is free to print its types differently; these do
@@ -329,6 +396,7 @@ fn golden_from(golden: &mut Golden, text: &str, report: &ReplayReport, norm: &No
     writes.sort_by_key(|write| (write.event_index, write.window));
     golden.lines = times.len();
     golden.lines_agree = writes.iter().all(|write| at(write.event_index) == write.ms);
+    golden.prelude = report.prelude.clone();
     golden.events = report.events;
     golden.live_writes = report.live_writes.len();
     golden.request_kinds = report.request_kinds.clone();
@@ -690,6 +758,7 @@ fn to_json(golden: &Golden) -> String {
         ("load", pretty(&golden.load)),
         ("lines", one(&golden.lines)),
         ("lines_agree", one(&golden.lines_agree)),
+        ("prelude", one(&golden.prelude)),
         ("events", one(&golden.events)),
         ("live_writes", one(&golden.live_writes)),
         ("request_kinds", one(&golden.request_kinds)),
@@ -734,7 +803,10 @@ fn summary(golden: &Golden) -> String {
 
 /// Everything about `now` that differs from `baseline`, weighted by where it
 /// happened relative to the baseline's divergence point.
-fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> {
+fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> { compare_with(baseline, now, &[]) }
+
+/// `compare`, with the differences `accepted` names set aside first.
+fn compare_with(baseline: &Golden, now: &Golden, accepted: &[&Accepted]) -> Vec<Finding> {
     let mut out = Vec::new();
     if now.load.status == "failed" {
         let what = match now.load.stage.as_str() {
@@ -770,10 +842,27 @@ fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> {
         );
         out.push(finding(Severity::Note, "line-numbering", text));
     }
-    compare_writes(baseline, now, &mut out);
-    compare_divergence(baseline, now, &mut out);
+    let view = set_aside(baseline, now, accepted, &mut out);
+    let (baseline, now) = (&view.baseline, &view.now);
+    compare_writes(baseline, now, view.horizon, &mut out);
+    let mut divergence = Vec::new();
+    compare_divergence(baseline, now, &mut divergence);
+    if let Some(entry) = view.divergence_accepted {
+        let (reason, by) = (&entry.reason, &entry.by);
+        let mut used = false;
+        for f in divergence.iter_mut().filter(|f| f.severity == Severity::Fail) {
+            let text = format!("{}: {}; {reason} [{by}]", f.kind, f.text);
+            *f = finding(Severity::Review, "accepted", text);
+            used = true;
+        }
+        if !used {
+            let text = format!("divergence changed nothing to accept: {reason} [{by}]");
+            out.push(finding(Severity::Note, "accepted-unused", text));
+        }
+    }
+    out.extend(divergence);
     compare_verdicts(baseline, now, &mut out);
-    compare_trajectory(baseline, now, by_line, &mut out);
+    compare_trajectory(baseline, now, by_line, view.trusted_to, &mut out);
     if baseline.final_windows != now.final_windows {
         let text = format!(
             "final state: baseline {:?}, now {:?}",
@@ -781,7 +870,7 @@ fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> {
         );
         // A replay that never parted from the recording vouches for its end
         // state too.
-        if baseline.divergence.is_none() {
+        if view.trusted_to.is_none() {
             out.push(finding(Severity::Fail, "final-state-changed", text));
         } else {
             out.push(finding(Severity::Note, "final-state-after-divergence", text));
@@ -804,6 +893,151 @@ fn compare(baseline: &Golden, now: &Golden) -> Vec<Finding> {
     out
 }
 
+/// The two runs as the comparison sees them (`set_aside`).
+struct View<'a> {
+    baseline: Golden,
+    now: Golden,
+    /// How many of `baseline.writes` come before the point the comparison
+    /// trusts the writes up to.
+    horizon: usize,
+    /// The (ms, line) the steps are trusted up to; `None` for all of them.
+    trusted_to: Option<(u64, usize)>,
+    /// The accepted difference that moved the divergence point, if one did.
+    divergence_accepted: Option<&'a Accepted>,
+}
+
+/// A write as an accepted difference matches it: `pid:idx <- (x,y wxh)`.
+fn write_text(write: &GoldenWrite) -> String {
+    format!("{} <- {}", write.window, frame_text(&write.frame))
+}
+
+/// Keeps the writes `keep` says to, and the divergence point's index of the
+/// first write past it pointing where it did. Returns how many went.
+fn keep_writes(golden: &mut Golden, keep: impl Fn(&GoldenWrite) -> bool) -> usize {
+    if let Some(d) = golden.divergence.as_mut() {
+        d.write = golden.writes.iter().take(d.write).filter(|write| keep(write)).count();
+    }
+    let before = golden.writes.len();
+    golden.writes.retain(|write| keep(write));
+    before - golden.writes.len()
+}
+
+/// An accepted difference that set `count` writes or steps aside.
+fn accepted_finding(entry: &Accepted, count: usize) -> Finding {
+    let what = if entry.what == "writes" {
+        "write(s)"
+    } else {
+        "step(s)"
+    };
+    let (side, reason, by) = (&entry.side, &entry.reason, &entry.by);
+    let text = format!("{count} {what} of the {side} run set aside: {reason} [{by}]");
+    finding(Severity::Review, "accepted", text)
+}
+
+/// The two runs with what is not to be compared set aside: the writes the
+/// replay's prelude made, on both sides, then whatever `accepted` names.
+///
+/// The prelude rebuilds the state live was in when the recording began
+/// (`ReplayReport::prelude`), and live made none of its writes. The replay
+/// judges each against the header's store as it is made, and one that moves a
+/// window parts the runs there, inside the prelude, which is a divergence
+/// finding. Short of that, every write the prelude made put a window where it
+/// already was: the replay rebuilding, not the trace's behaviour. Which
+/// windows a build's prelude happens to write is not stable either
+/// (0.5.10-plus.9's wrote them in five of nineteen traces), and it moved
+/// every later write's position. They are compared apart, and only noted.
+fn set_aside<'a>(
+    baseline: &Golden,
+    now: &Golden,
+    accepted: &[&'a Accepted],
+    out: &mut Vec<Finding>,
+) -> View<'a> {
+    let mut base = baseline.clone();
+    let mut is = now.clone();
+    let prelude = if now.prelude.is_empty() {
+        &baseline.prelude
+    } else {
+        &now.prelude
+    };
+    let parted_in_prelude =
+        |golden: &Golden| golden.divergence.as_ref().is_some_and(|d| prelude.contains(&d.line));
+    if !prelude.is_empty() && !parted_in_prelude(baseline) && !parted_in_prelude(now) {
+        let in_prelude = |write: &&GoldenWrite| prelude.contains(&write.line);
+        let was: Vec<&GoldenWrite> = baseline.writes.iter().filter(in_prelude).collect();
+        let are: Vec<&GoldenWrite> = now.writes.iter().filter(in_prelude).collect();
+        let same = was.len() == are.len() && was.iter().zip(&are).all(|(a, b)| same_place(a, b));
+        if !same {
+            let text = format!(
+                "the prelude wrote {} window(s), the baseline's {}: each where the header's \
+                 store has it (the runs did not part there), and live wrote none of them; \
+                 compared apart",
+                are.len(),
+                was.len()
+            );
+            out.push(finding(Severity::Note, "prelude-writes", text));
+        }
+        keep_writes(&mut base, |write| !prelude.contains(&write.line));
+        keep_writes(&mut is, |write| !prelude.contains(&write.line));
+    }
+    let mut divergence_accepted = None;
+    for entry in accepted {
+        let Ok(pattern) = Regex::new(&entry.matches) else {
+            continue;
+        };
+        let at = |line: usize| entry.lines.is_empty() || entry.lines.contains(&line);
+        let golden = if entry.side == "baseline" {
+            &mut base
+        } else {
+            &mut is
+        };
+        let count = match entry.what.as_str() {
+            "writes" => keep_writes(golden, |w| !(at(w.line) && pattern.is_match(&write_text(w)))),
+            "trajectory" => {
+                let before = golden.trajectory.len();
+                golden
+                    .trajectory
+                    .retain(|step| !(at(step.line) && pattern.is_match(&step.text)));
+                before - golden.trajectory.len()
+            }
+            _ => {
+                let matched = now
+                    .divergence
+                    .as_ref()
+                    .is_some_and(|d| at(d.line) && pattern.is_match(&d.text));
+                if matched {
+                    divergence_accepted = Some(*entry);
+                }
+                usize::from(matched)
+            }
+        };
+        if count == 0 {
+            let text = format!("{} matched nothing: {} [{}]", entry.what, entry.reason, entry.by);
+            out.push(finding(Severity::Note, "accepted-unused", text));
+        } else if entry.what != "divergence" {
+            out.push(accepted_finding(entry, count));
+        }
+    }
+    let mut horizon = base.divergence.as_ref().map_or(usize::MAX, |d| d.write);
+    let mut trusted_to = base.divergence.as_ref().map(|d| (d.ms, d.line));
+    // An accepted earlier divergence point is where the trace stops being
+    // trusted: past it the recording answers a run this build no longer
+    // makes, the very difference accepted.
+    if divergence_accepted.is_some()
+        && let Some(d) = &is.divergence
+        && trusted_to.is_none_or(|point| (d.ms, d.line) < point)
+    {
+        trusted_to = Some((d.ms, d.line));
+        horizon = horizon.min(base.writes.iter().take_while(|w| w.line < d.line).count());
+    }
+    View {
+        baseline: base,
+        now: is,
+        horizon,
+        trusted_to,
+        divergence_accepted,
+    }
+}
+
 fn describe(write: Option<&GoldenWrite>) -> String {
     let Some(w) = write else {
         return "nothing".to_string();
@@ -812,7 +1046,9 @@ fn describe(write: Option<&GoldenWrite>) -> String {
     format!("@{}ms line {}: {} <- {frame}", w.ms, w.line, w.window)
 }
 
-fn compare_writes(baseline: &Golden, now: &Golden, out: &mut Vec<Finding>) {
+/// `horizon`: how many of the baseline's writes come before its divergence
+/// point, the ones a difference in fails.
+fn compare_writes(baseline: &Golden, now: &Golden, horizon: usize, out: &mut Vec<Finding>) {
     let (a, b) = (&baseline.writes, &now.writes);
     let differs = a.iter().zip(b.iter()).position(|(x, y)| !same_write(x, y));
     let shorter = (a.len() != b.len()).then(|| a.len().min(b.len()));
@@ -830,7 +1066,6 @@ fn compare_writes(baseline: &Golden, now: &Golden, out: &mut Vec<Finding>) {
     };
     let (was, is) = (describe(a.get(index)), describe(b.get(index)));
     let text = format!("write #{index}: baseline {was}, now {is}{shared}");
-    let horizon = baseline.divergence.as_ref().map_or(usize::MAX, |d| d.write);
     if index < horizon {
         out.push(finding(Severity::Fail, "write-changed", text));
     } else {
@@ -929,7 +1164,15 @@ fn compare_verdicts(baseline: &Golden, now: &Golden, out: &mut Vec<Finding>) {
     }
 }
 
-fn compare_trajectory(baseline: &Golden, now: &Golden, by_line: bool, out: &mut Vec<Finding>) {
+/// `trusted_to`: the (ms, line) the comparison trusts the steps up to, the
+/// baseline's divergence point or an accepted earlier one; `None` for all.
+fn compare_trajectory(
+    baseline: &Golden,
+    now: &Golden,
+    by_line: bool,
+    trusted_to: Option<(u64, usize)>,
+    out: &mut Vec<Finding>,
+) {
     let (a, b) = (&baseline.trajectory, &now.trajectory);
     let differs = a.iter().zip(b.iter()).position(|(x, y)| x.ms != y.ms || x.text != y.text);
     let shorter = (a.len() != b.len()).then(|| a.len().min(b.len()));
@@ -939,10 +1182,10 @@ fn compare_trajectory(baseline: &Golden, now: &Golden, by_line: bool, out: &mut 
     let (was, is) = (a.get(index), b.get(index));
     // Where the first difference is, on whichever side has an entry there.
     let first = [was, is].into_iter().flatten().min_by_key(|step| (step.ms, step.line));
-    let trusted = first.is_some_and(|step| match &baseline.divergence {
+    let trusted = first.is_some_and(|step| match trusted_to {
         None => true,
-        Some(d) if by_line => (step.ms, step.line) < (d.ms, d.line),
-        Some(d) => step.ms < d.ms,
+        Some((ms, line)) if by_line => (step.ms, step.line) < (ms, line),
+        Some((ms, _)) => step.ms < ms,
     });
     let show = |step: Option<&Step>| match step {
         Some(s) => format!("@{}ms line {}: {}", s.ms, s.line, s.text),
@@ -1102,6 +1345,7 @@ fn check_dir(
     rev: &str,
     norm: &Normalizer,
     whole_corpus: bool,
+    accepted: &[Accepted],
 ) -> Vec<(String, Finding)> {
     let mut out = Vec::new();
     let manifest = read_manifest(dir).unwrap_or_default();
@@ -1119,8 +1363,10 @@ fn check_dir(
         let path = dir.join(format!("{}.json", file.stem()));
         let baseline = read_report(&path);
         let now = run_one(file, rev, norm);
+        let meant: Vec<&Accepted> =
+            accepted.iter().filter(|entry| entry.trace == file.stem()).collect();
         let findings = match baseline {
-            Ok(baseline) => compare(&baseline, &now),
+            Ok(baseline) => compare_with(&baseline, &now, &meant),
             Err(error) => {
                 let text = format!("no usable baseline report ({error}); now {}", summary(&now));
                 vec![finding(Severity::Fail, "no-baseline", text)]
@@ -1185,6 +1431,15 @@ fn replay_rewritten(text: String, base: &Golden, rev: &str, norm: &Normalizer) -
 
 fn file_size(path: &Path) -> u64 { std::fs::metadata(path).map_or(u64::MAX, |m| m.len()) }
 
+/// The last write before the divergence point that is the trace's own, not
+/// the prelude's: one whose change the check must fail.
+fn last_trusted_write(golden: &Golden) -> Option<usize> {
+    let horizon = golden.divergence.as_ref().map_or(golden.writes.len(), |d| d.write);
+    golden.writes[..horizon]
+        .iter()
+        .rposition(|write| !golden.prelude.contains(&write.line))
+}
+
 fn has(findings: &[Finding], severity: Severity, kind: &str) -> bool {
     findings.iter().any(|f| f.severity == severity && f.kind == kind)
 }
@@ -1225,17 +1480,18 @@ fn selftest(files: &[TraceFile], rev: &str, norm: &Normalizer) -> Vec<String> {
         let horizon = golden.divergence.as_ref().map_or(golden.writes.len(), |d| d.write);
         // Lenient is as good as strict here: since the merge every recorded
         // trace's config is mended.
-        if golden.load.status == "failed" || horizon == 0 {
+        let Some(trusted) = last_trusted_write(&golden).filter(|_| golden.load.status != "failed")
+        else {
             continue;
-        }
+        };
         if diverging.is_none() && horizon < golden.writes.len() {
             diverging = Some((file.name.clone(), golden.clone(), horizon));
         }
         if chosen.is_none() {
-            chosen = Some((file, golden, horizon));
+            chosen = Some((file, golden, trusted));
         }
     }
-    let Some((file, base, horizon)) = chosen else {
+    let Some((file, base, trusted)) = chosen else {
         let why = "no trace has a write before its divergence point to change";
         return vec![why.to_string()];
     };
@@ -1247,10 +1503,69 @@ fn selftest(files: &[TraceFile], rev: &str, norm: &Normalizer) -> Vec<String> {
     expect(ok, "a second replay matches the first", &findings);
 
     let mut mutated = base.clone();
-    mutated.writes[horizon - 1].frame[2] += 37.0;
+    mutated.writes[trusted].frame[2] += 37.0;
     let findings = compare(&mutated, &base);
     let ok = has(&findings, Severity::Fail, "write-changed");
     expect(ok, "a trusted write, changed, fails", &findings);
+
+    // The prelude's writes are compared apart, and only those.
+    let prelude_write = base.writes.iter().position(|w| base.prelude.contains(&w.line));
+    match prelude_write {
+        Some(index) => {
+            let mut moved = base.clone();
+            moved.writes[index].frame[0] += 37.0;
+            let findings = compare(&moved, &base);
+            let ok = has(&findings, Severity::Note, "prelude-writes") && !fails(&findings);
+            expect(ok, "a write the prelude made, changed, is only noted", &findings);
+            let mut parted = base.clone();
+            parted.divergence = Some(Divergence {
+                line: base.writes[index].line,
+                write: index + 1,
+                kind: "replay-write-unmatched".to_string(),
+                ..Divergence::default()
+            });
+            moved.divergence = parted.divergence.clone();
+            let findings = compare(&moved, &parted);
+            let ok = has(&findings, Severity::Fail, "write-changed");
+            expect(ok, "it fails once a run parts inside the prelude", &findings);
+        }
+        None => expect(false, "a trace whose prelude writes a window", &[]),
+    }
+
+    // An accepted difference is for review, and sets aside only what it
+    // names: the changed write accepted passes, another write accepted does
+    // not hide it.
+    let changed = write_text(&base.writes[trusted]);
+    let accept = |matches: String| Accepted {
+        trace: base.trace.clone(),
+        what: "writes".to_string(),
+        side: "baseline".to_string(),
+        matches,
+        reason: "selftest".to_string(),
+        ..Accepted::default()
+    };
+    let named = accept(format!(
+        "^{}$",
+        regex::escape(&write_text(&mutated.writes[trusted]))
+    ));
+    let mut also = accept(format!("^{}$", regex::escape(&changed)));
+    also.side = "now".to_string();
+    let findings = compare_with(&mutated, &base, &[&named, &also]);
+    let ok = has(&findings, Severity::Review, "accepted") && !fails(&findings);
+    expect(
+        ok,
+        "a changed write accepted on both sides is for review",
+        &findings,
+    );
+    let other = accept("^no-such-window <- ".to_string());
+    let findings = compare_with(&mutated, &base, &[&other]);
+    let ok = has(&findings, Severity::Fail, "write-changed")
+        && has(&findings, Severity::Note, "accepted-unused");
+    expect(
+        ok,
+        "an accepted difference that matches nothing hides nothing",
+        &findings,
+    );
 
     match &diverging {
         Some((name, diverged, horizon)) => {
@@ -1411,15 +1726,15 @@ fn selftest(files: &[TraceFile], rev: &str, norm: &Normalizer) -> Vec<String> {
         name: file.name.clone(),
     }];
     std::fs::write(&report, to_json(&base)).expect("write the report");
-    let clean: Vec<Finding> = check_dir(&single, dir.path(), rev, norm, true)
+    let clean: Vec<Finding> = check_dir(&single, dir.path(), rev, norm, true, &[])
         .into_iter()
         .map(|(_, f)| f)
         .collect();
     expect(!fails(&clean), "check against its own baseline passes", &clean);
     let mut mutated = base.clone();
-    mutated.writes[horizon - 1].window = "1:1".to_string();
+    mutated.writes[trusted].window = "1:1".to_string();
     std::fs::write(&report, to_json(&mutated)).expect("write the report");
-    let dirty: Vec<Finding> = check_dir(&single, dir.path(), rev, norm, true)
+    let dirty: Vec<Finding> = check_dir(&single, dir.path(), rev, norm, true, &[])
         .into_iter()
         .map(|(_, f)| f)
         .collect();
@@ -1454,7 +1769,28 @@ fn golden_trajectories() {
             };
             let whole = std::env::var("RIFT_TRACE_GOLDEN_ONLY").unwrap_or_default().is_empty();
             eprintln!("trace-golden check against {}", dir.display());
-            let findings = check_dir(&files, &dir, &rev, &norm, whole);
+            let against = read_manifest(&dir).unwrap_or_default().rev;
+            let (accepted, note) = match accepted_differences(root) {
+                Ok(file) if file.baseline == against => (file.accepted, None),
+                Ok(file) if file.accepted.is_empty() => (Vec::new(), None),
+                Ok(file) => {
+                    let (count, theirs) = (file.accepted.len(), file.baseline);
+                    let text = format!(
+                        "{ACCEPTED_FILE}'s {count} difference(s) are from baseline {theirs}, \
+                         not {against}: not applied"
+                    );
+                    (
+                        Vec::new(),
+                        Some(finding(Severity::Note, "accepted-other-baseline", text)),
+                    )
+                }
+                Err(error) => (
+                    Vec::new(),
+                    Some(finding(Severity::Fail, "accepted-unreadable", error)),
+                ),
+            };
+            let mut findings = check_dir(&files, &dir, &rev, &norm, whole, &accepted);
+            findings.extend(note.map(|f| ("*".to_string(), f)));
             print_findings(&findings);
             let fails = findings.iter().filter(|(_, f)| f.severity == Severity::Fail).count();
             assert!(fails == 0, "{fails} finding(s) to look at, above");

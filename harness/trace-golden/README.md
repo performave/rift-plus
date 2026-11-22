@@ -83,6 +83,47 @@ So a trace proves its prefix up to the baseline's divergence point and
 nothing after it. A trace recorded *before* a fix cannot prove the fix: record
 it again on the fixed build, where it should not diverge at all.
 
+### The prelude's writes are compared apart
+
+The replay opens with a synthetic prelude (the space snapshot, a launch per
+app, the front app and the focus) that rebuilds the state live was in when
+the recording began. Live made none of the writes the reactor makes while it
+is rebuilt: a recording begins on a reactor already in that state. The
+merged reactor arranges every desktop once at the prelude's snapshot, its
+first display set, and writes every tile in place (a display-set change
+forces frames); 0.5.10-plus.9's replay did that in five traces of nineteen.
+The replay judges each of those writes against the header's window store as
+it is made, and one that moves a window parts the runs there, which is a
+`divergence-new` or `divergence-earlier` FAIL. Short of that, every prelude
+write puts a window where it already was, so the check sets them aside on
+both sides before comparing writes (the report keeps the prelude's lines as
+`prelude`) and only notes a difference in them (NOTE `prelude-writes`). The
+write counts in `write-changed` ("in order, X of the baseline's Y writes")
+are counted after the prelude.
+
+### Accepted differences
+
+`accepted.toml` lists the differences from the baseline that are meant: a
+decision of the upstream sync (`docs/upstream-sync-plan.md`, "Decisions
+taken"), upstream behaviour the plan took, or a port's recorded judgement.
+Each entry names a trace and what to set aside before the comparison, on one
+side:
+
+| `what` | sets aside | on |
+|---|---|---|
+| `writes` | the writes whose `pid:idx <- (x,y wxh)` matches `matches`, at `lines` | `side = "now"` or `"baseline"` |
+| `trajectory` | the steps whose text matches, at `lines` | `side` |
+| `divergence` | nothing; a divergence point whose text matches is trusted up to where it now parts, and its `divergence-earlier` or `divergence-new` is reviewed instead of failed | this run |
+
+Every entry used is a REVIEW `accepted` with its `reason` and `by` (the
+decision or port), so the difference stays in front of whoever reads the
+check; whatever else differs still FAILs, since only the named writes and
+steps go. An entry that matches nothing is NOTE `accepted-unused`. The file
+names the baseline it was written against (`baseline = "<rev>"`); checked
+against any other, as a scratch or a freshly recorded baseline is, it does
+nothing and says so (NOTE `accepted-other-baseline`). Never edit a baseline
+to hide a difference: record a new one, and empty this file then.
+
 ## Running it
 
 ```bash
@@ -124,7 +165,10 @@ rift --version>` to record the merged build's own.
 
 - two replays of one trace compare clean;
 - a write before the divergence point, changed, FAILs; one after it is only
-  noted;
+  noted; one the prelude made is only noted, unless a run parts inside the
+  prelude, when it FAILs again;
+- a changed write accepted on both sides is for review, and an accepted
+  difference that matches nothing hides nothing;
 - a divergence point moved earlier FAILs, one moved later is for review, a
   divergence where the baseline had none FAILs;
 - a new violation FAILs; a trace changed under its baseline FAILs;
@@ -310,6 +354,29 @@ lists each. The report says so: `load` is `lenient` with the config's notes,
 and `skipped` counts what was left out. The loader below is what runs when
 that reader still refuses a line.
 
+**Since the trace triage** the reader also gives the fork's transaction ids
+and the questions the fork never asked their merged meaning, and the
+conversion of the fork's window store cannot be broken silently again:
+
+- The fork's store is converted onto the merged store's own defaults, so a
+  field a port adds to the merged store does not make the conversion fail.
+  One did (port 6's ghost hold and reassert set): every fork header was then
+  dropped as unreadable, the store was rebuilt from the launches with each
+  window's first-seen frame, and nine traces parted at their prelude,
+  writing windows where they already were. Pinned by
+  `every_fixtures_fork_window_store_header_converts`; a `skipped` entry "the
+  fork's window-store header" in a report is that failure.
+- The fork counted transaction ids per window and the merged reactor draws
+  one sequence, so a fork trace's echoes never answered the replay's writes:
+  every write stayed pending, and LE-08 sent it again a second later to a
+  window already there. An echo landing the frame the replay has pending is
+  given its id (`fill_legacy_echo_txid`).
+- Upstream tells a closed window from a hidden one by
+  `app_window_suitability`, which the fork did not ask then. Once a fork
+  recording has `get_window` answering `null`, that window is unsuitable too
+  (`answer_suitability_once_gone`); before, every closed document stayed in
+  the store as hidden.
+
 **What the lenient loader does**, only when the strict load fails, so a trace
 this build reads is never rewritten:
 
@@ -344,6 +411,8 @@ early is what the finding is for.
 - `lines`, `lines_agree`: how many lines the loader numbered, and whether this
   module's reading of every line's time agreed with every write's. When it
   does not, the loader's numbering moved and positions are compared by time;
+- `prelude`: the lines of the synthetic prelude, whose writes are compared
+  apart (absent from the `main` baseline, which is read with this run's);
 - `divergence`: `{ms, line, write, kind, text}` or `null`, `kind` one of
   `replay-write-unmatched`, `ack-unmatched`, `live-write-unreproduced`;
 - `writes`: `{ms, line, window: "pid:idx", frame: [x, y, w, h]}`. Writes caused
@@ -469,6 +538,7 @@ Observed while recording, in the guest; none is a harness problem:
 
 ```
 README.md        this
+accepted.toml    the differences from the baseline that are meant
 run.py           host entry point: --baseline, --check, --selftest
 record.py        guest recorder (via vm-exec) and the host's `fetch`
 traces/          the VM corpus: <scenario>.trace + <scenario>.meta.json

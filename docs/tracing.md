@@ -111,9 +111,15 @@ reader (`LegacyReader` in `replay.rs`) translates them, so they all load:
   `WindowServerVisibilityChanged` is `WindowServerHidden`/`Unhidden`;
 - a fork space snapshot becomes upstream's, numbered by the rule upstream's
   spaces actor uses for its revisions;
-- the fork's window store is converted to the merged one, and its frames
-  correct the synthetic launches, which carried each window's first-seen
-  frame;
+- the fork's window store is converted to the merged one, every field it
+  never had at the merged default, and its frames correct the synthetic
+  launches, which carried each window's first-seen frame;
+- the fork counted transaction ids per window: an app's echo landing the
+  frame the replay has pending is given the replay's id, or the write would
+  stay pending and be sent again;
+- `app_window_suitability`, which upstream asks where the fork asked
+  `get_window`, answers false once the recording has the window server not
+  knowing the window;
 - the layout snapshot's floating positions are refreshed to where the floats
   were, since the merged layout enforces them and the fork's went stale;
 - the fork's config is read leniently, every change a load note.

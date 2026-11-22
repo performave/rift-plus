@@ -1,0 +1,190 @@
+# Differences from the baseline that are meant: a decision of the v0.8.6 sync,
+# or upstream behaviour the sync plan took. Read by `run.py --check`; see the
+# README, "Accepted differences". Each entry sets aside, before the
+# comparison, the writes or steps it names on one side (or, for a divergence,
+# makes the trace trusted only up to where it now parts), and the check
+# reports it as REVIEW with its reason. Anything else that differs still
+# fails.
+#
+#   trace    the trace's name, without .trace
+#   what     "writes", "trajectory" or "divergence"
+#   side     for writes and trajectory: "now" (this build's) or "baseline"
+#   matches  a regex: on a write as `pid:idx <- (x,y wxh)`, on a step's text,
+#            or on the divergence's text
+#   lines    only entries at these trace lines (any line when left out)
+#   reason   why it is meant
+#   by       the decision, port or commit it comes from
+#
+# Written against the baseline recorded on main, named here: checked against
+# any other baseline (a scratch one, or the merged build's own once it is
+# recorded) the file does nothing, and says so. Empty it when the merged
+# baseline replaces main's.
+
+baseline = "0.5.10-plus.9+a51dbac1e50d.dirty"
+
+# --- bsp-open-close: a closed document leaves the layout when its AX element
+# goes stale, not when the window server destroys it.
+
+[[accepted]]
+trace = "bsp-open-close"
+what = "writes"
+side = "baseline"
+lines = [638, 776]
+matches = '^19189:(701|706) <- '
+reason = "the fork laid the neighbour out when the window server destroyed the closed document (14560, 16980 ms), as live did; the merged reactor does it ~0.3 s earlier, when the AX element goes stale, with the same frames"
+by = "upstream's AX-invalidation model, kept by port 7 (WL-07, WL-08)"
+
+[[accepted]]
+trace = "bsp-open-close"
+what = "writes"
+side = "now"
+lines = [523, 678]
+matches = '^19189:(701|706) <- '
+reason = "the same neighbour writes, made at the stale AX element (14273, 16707 ms) instead of the window server's destroy"
+by = "upstream's AX-invalidation model, kept by port 7 (WL-07, WL-08)"
+
+[[accepted]]
+trace = "bsp-open-close"
+what = "trajectory"
+side = "now"
+lines = [523, 678, 806]
+matches = '^19189:(701|704|706) floating=false tiled_on=\[\]$'
+reason = "a document whose AX element went stale keeps its record, its slot set aside, until the window server retires it; the fork dropped it from the store at once"
+by = "upstream's AX-invalidation model, kept by port 7 (WL-07, WL-08)"
+
+# --- display-attach-detach: a display-set change rewrites every tile.
+
+[[accepted]]
+trace = "display-attach-detach"
+what = "writes"
+side = "now"
+lines = [77]
+matches = '^19189:(713|715) <- '
+reason = "upstream's forced arrange at a display-set change writes every tile in place; live wrote the same two frames at 698 and 701 ms, which the fork's replay never reached (it parted at 701 ms)"
+by = "upstream (reactor.rs force_frames on a display-set change), taken in phase 1"
+
+# --- display_churn_abuse: a relocation macOS makes before the change is held.
+
+[[accepted]]
+trace = "display_churn_abuse"
+what = "writes"
+side = "baseline"
+lines = [95]
+matches = '^(1493:1142|7977:498) <- '
+reason = "the fork followed ChatGPT's pre-change relocation into the laptop's tree at once and re-laid both trees out; the merged reactor holds a window carried off its screen before a display change for the snapshot (4356 ms), as DC-44 says"
+by = "port 9 judgement, 7bef5494 (DC-44)"
+
+[[accepted]]
+trace = "display_churn_abuse"
+what = "trajectory"
+side = "baseline"
+lines = [95]
+matches = '^11530:1324 '
+reason = "ChatGPT joins the laptop's tree at the departure snapshot (4356 ms) instead of at macOS's relocation report"
+by = "port 9 judgement, 7bef5494 (DC-44)"
+
+# --- layout-join-after-swap: bsp's move-node is upstream's.
+
+[[accepted]]
+trace = "layout-join-after-swap"
+what = "divergence"
+lines = [53]
+matches = '^replay wrote \(5,602 2137x561\) to 19189:717; live wrote nothing$'
+reason = "bsp `move_node right` is upstream's: it moves the left column into the top row, where the fork's bsp swapped it with its neighbour"
+by = "sync plan, layout engine: start from upstream's bsp.rs (port 5)"
+
+# --- layout-modes: a first switch to master_stack is upstream's.
+
+[[accepted]]
+trace = "layout-modes"
+what = "divergence"
+lines = [508]
+matches = '^replay wrote \(5,36 1279x1127\) to 12377:515; '
+reason = "a mode switch adds the windows in tree order, each as a new window, so with new_window_placement = master the last one (515) becomes master; the fork put the shown window (517) first. LE-04 pins the round trip, which holds"
+by = "sync plan, layout engine: start from upstream's engine.rs (port 5)"
+
+# --- native-fullscreen: the slot is kept, so the neighbour never stretches.
+
+[[accepted]]
+trace = "native-fullscreen"
+what = "divergence"
+lines = [399]
+matches = '^19189:717 acknowledged a write of \(1076,36 1066x1127\); the replay last wrote \(1076,602 1066x561\)$'
+reason = "a tile going native fullscreen keeps its leaf and is set aside when the fullscreen space appears (1722 ms), not at its first full-screen frame report; its desktop is no longer shown by then, so the neighbour 717 is never stretched into the slot, where the fork filled the column at 1369 ms. On the way back each window is written its own slot, as live"
+by = "port 6, participation as the slot (plan section (c), decision 14)"
+
+[[accepted]]
+trace = "native-fullscreen"
+what = "writes"
+side = "baseline"
+lines = [96]
+matches = '^19189:717 <- '
+reason = "the fork's stretch of the neighbour into the fullscreen window's column; with the slot kept there is no such write"
+by = "port 6, participation as the slot (plan section (c), decision 14)"
+
+[[accepted]]
+trace = "native-fullscreen"
+what = "trajectory"
+side = "baseline"
+lines = [96]
+matches = '^19189:715 '
+reason = "the fork took the window out of the tree at its first full-screen frame report; the merged reactor sets it aside at the fullscreen space's appearance (1722 ms)"
+by = "port 6, participation as the slot (plan section (c), decision 14)"
+
+# --- seam_drops_tiled_premiere, user_float: the drag session's desktop is the
+# pointer's display.
+
+[[accepted]]
+trace = "seam_drops_tiled_premiere"
+what = "trajectory"
+side = "baseline"
+lines = [717]
+matches = '^drop: in drag Some\(47859:13776\), session '
+reason = "the drag session's current desktop is the display under the pointer (440), where the fork's followed the window server's hand-off (451); the drop writes the same frame either way and both runs part at 10085 ms"
+by = "port 8 (DR-06)"
+
+[[accepted]]
+trace = "seam_drops_tiled_premiere"
+what = "trajectory"
+side = "now"
+lines = [717]
+matches = '^drop: in drag Some\(47859:13776\), session '
+reason = "the same session, as the merged drag model has it"
+by = "port 8 (DR-06)"
+
+[[accepted]]
+trace = "user_float"
+what = "trajectory"
+side = "baseline"
+lines = [349]
+matches = '^drop: in drag Some\(43484:11450\), session '
+reason = "at the release the drag session's desktop is the pointer's display (440), as the window server has the float; the fork's session followed the display holding most of the frame (494)"
+by = "port 8 (DR-06)"
+
+[[accepted]]
+trace = "user_float"
+what = "trajectory"
+side = "now"
+lines = [349]
+matches = '^drop: in drag Some\(43484:11450\), session '
+reason = "the same session, as the merged drag model has it"
+by = "port 8 (DR-06)"
+
+[[accepted]]
+trace = "user_float"
+what = "divergence"
+lines = [466]
+matches = '^replay wrote \(1044,1126 2001x1311\) to 43484:11450; live wrote \(1043,1123 2001x1311\) @4092ms$'
+reason = "a dropped float is laid out at the window server's frame (1044,1126), 3 px from the app's last report, which the recording build wrote; 0.5.10-plus.9 wrote nothing at the drop and parted at 4170 ms, when live's write was acknowledged"
+by = "DR-10 as ports 7 and 8 have it (a float's drop is the window server's frame)"
+
+# --- user_altdrag2: the store tracks windows it does not admit.
+
+[[accepted]]
+trace = "user_altdrag2"
+what = "trajectory"
+side = "now"
+lines = [2504]
+matches = '^21466:16459 floating=false tiled_on=\[\]$'
+reason = "the merged store tracks every window an inventory lists, admitted or not; 16459 is Preview's 16x16 AXUnknown helper, never admitted, gone at 7978 ms. The fork's store held manageable windows only"
+by = "upstream's window store (is_manageable kept apart from admission), port 7 (WL-03, WL-04)"

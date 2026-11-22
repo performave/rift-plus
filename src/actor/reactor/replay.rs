@@ -40,9 +40,9 @@ use crate::common::collections::{HashMap, HashSet};
 use crate::common::config::Config;
 use crate::layout_engine::LayoutEngine;
 use crate::layout_engine::systems::LayoutSystem;
-use crate::model::reactor::Command;
+use crate::model::reactor::{Command, Requested};
 use crate::model::tx_store::{TxSnapshot, TxSnapshotEntry, WindowTxStore};
-use crate::model::window_store::WindowStore;
+use crate::model::window_store::{WindowRecord, WindowStore};
 use crate::sys::event::MouseState;
 use crate::sys::geometry::{CGRectExt, SameAs};
 use crate::sys::screen::{ScreenInfo, SpaceId};
@@ -839,6 +839,13 @@ pub(super) fn read_windows_header(json: &str) -> Result<WindowsHeader, String> {
 /// the workspace alone, and the fork's per-window placement and pending
 /// operation have no counterpart (the engine owns placement, and a pending
 /// transfer is the merged reactor's to start).
+///
+/// Every field the merged store has and the fork's never did starts at the
+/// merged default. Named one by one, the conversion broke silently the day a
+/// port added one (port 6's ghost hold and reassert set): every fork header
+/// was then dropped, the store rebuilt from launches that carry each
+/// window's first-seen frame, and the prelude's arrange, which only puts
+/// windows where they already were, read as moving them.
 fn fork_window_store(
     fork: &serde_json::Map<String, Value>,
 ) -> Option<(WindowStore, HashMap<WindowId, CGRect>)> {
@@ -850,6 +857,7 @@ fn fork_window_store(
             .unwrap_or(Value::Null)
     };
     let pairs = |key: &str| fork.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
+    let record_defaults = serde_json::to_value(WindowRecord::default()).ok()?;
     let mut frames = HashMap::default();
     let mut windows = Vec::new();
     for pair in pairs("windows") {
@@ -862,7 +870,7 @@ fn fork_window_store(
             let frame = crate::sys::geometry::CGRectDef::deserialize(frame).ok()?;
             frames.insert(wid, frame);
         }
-        windows.push(json!([wid, {
+        windows.push(json!([wid, over_defaults(&record_defaults, json!({
             "state": state,
             "window_server_id": record.get("window_server_id").cloned().unwrap_or(Value::Null),
             "workspace": workspace(record.get("workspace")),
@@ -873,7 +881,7 @@ fn fork_window_store(
             "user_floating": record.get("user_floating").cloned().unwrap_or(Value::Null),
             "floating_display_geometry": null,
             "claim": null,
-        }]));
+        }))]));
     }
     let mut workspace_windows: Vec<(Value, Vec<Value>)> = Vec::new();
     for pair in pairs("workspace_windows") {
@@ -899,24 +907,41 @@ fn fork_window_store(
             Some(json!([wid, record]))
         })
         .collect::<Option<_>>()?;
-    let merged = json!({
-        "topology_revision": 0,
-        "operation_generation": 0,
-        "windows": windows,
-        "app_windows": pairs("app_windows"),
-        "window_servers": pairs("window_servers"),
-        "workspace_windows": workspace_windows
-            .into_iter()
-            .map(|(id, members)| json!([id, members]))
-            .collect::<Vec<_>>(),
-        "native_fullscreen_records_by_original_window": fullscreen,
-        "native_fullscreen_original_window_by_current_window":
-            pairs("native_fullscreen_original_window_by_current_window"),
-        "native_fullscreen_original_window_by_window_server":
-            pairs("native_fullscreen_original_window_by_window_server"),
-        "claims": [],
-    });
+    let store_defaults = serde_json::to_value(WindowStore::default()).ok()?;
+    let merged = over_defaults(
+        &store_defaults,
+        json!({
+            "topology_revision": 0,
+            "operation_generation": 0,
+            "windows": windows,
+            "app_windows": pairs("app_windows"),
+            "window_servers": pairs("window_servers"),
+            "workspace_windows": workspace_windows
+                .into_iter()
+                .map(|(id, members)| json!([id, members]))
+                .collect::<Vec<_>>(),
+            "native_fullscreen_records_by_original_window": fullscreen,
+            "native_fullscreen_original_window_by_current_window":
+                pairs("native_fullscreen_original_window_by_current_window"),
+            "native_fullscreen_original_window_by_window_server":
+                pairs("native_fullscreen_original_window_by_window_server"),
+            "claims": [],
+        }),
+    );
     Some((serde_json::from_value(merged).ok()?, frames))
+}
+
+/// `fields` over `defaults`, key by key: an object with every key of both,
+/// `fields` winning.
+fn over_defaults(defaults: &Value, fields: Value) -> Value {
+    match (defaults, fields) {
+        (Value::Object(defaults), Value::Object(fields)) => {
+            let mut merged = defaults.clone();
+            merged.extend(fields);
+            Value::Object(merged)
+        }
+        (_, fields) => fields,
+    }
 }
 
 /// A fork snapshot's floating positions, made the frames the floats were at.
@@ -1159,6 +1184,12 @@ pub struct ReplayReport {
     /// What the reader changed to load the trace: its config, read leniently
     /// (`read_config`). Empty for a trace this build reads as it is.
     pub load_notes: Vec<String>,
+    /// The lines of the synthetic prelude (`prelude_lines`): the state live
+    /// was in when the recording began, rebuilt. Live made none of the
+    /// writes the reactor makes while it is rebuilt. Only the golden check
+    /// reads it, and that is built for tests alone.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub prelude: Vec<usize>,
 }
 
 impl ReplayReport {
@@ -1218,6 +1249,59 @@ fn fill_legacy_inventory_token(reactor: &Reactor, event: &mut Event) {
         && let Some(in_flight) = reactor.window_inventory_manager.in_flight.get(pid)
     {
         *token = *in_flight;
+    }
+}
+
+/// A window the window server no longer has is no suitable app window:
+/// `app_window_suitability` answers false for an id it does not know.
+/// Upstream asks it as a window leaves a desktop ordered out, to tell a close
+/// from a hide, where the fork asked `get_window`. A fork trace has only the
+/// fork's last suitability answer, from while the window was still there, so
+/// the merged reactor took every closed window for a hidden one and kept it
+/// for the rest of the replay. From the moment the recording has the window
+/// server not knowing the window, the suitability answer says so too.
+fn answer_suitability_once_gone(answers: &mut Vec<SysLine>) {
+    let asked: HashSet<(String, u64)> = answers
+        .iter()
+        .filter(|line| line.kind == "app_window_suitability")
+        .map(|line| (line.key.clone(), line.ms))
+        .collect();
+    let gone: Vec<SysLine> = answers
+        .iter()
+        .filter(|line| line.kind == "get_window" && line.answer == "null")
+        .filter(|line| !asked.contains(&(line.key.clone(), line.ms)))
+        .map(|line| SysLine {
+            kind: "app_window_suitability".to_string(),
+            answer: "false".to_string(),
+            ..line.clone()
+        })
+        .collect();
+    answers.extend(gone);
+}
+
+/// The fork counted transaction ids per window, and the merged reactor
+/// draws one sequence for every write, so a fork trace's echo of live's
+/// write names an id the replay never sent. The reactor takes it for the
+/// echo of an older write and keeps the replay's own pending, and a second
+/// later LE-08 sends that write again to a window already there: every
+/// arrange after it rewrote the windows in place. An echo landing the frame
+/// the replay has pending answers it, as it answered live's, and is given
+/// the replay's id; anything else is left to read as stale.
+///
+/// Only a trace whose transactions are the fork's gets this (their header
+/// has no sequence). One this build recorded carries the sequence, and its
+/// ids agree for as long as the runs do.
+fn fill_legacy_echo_txid(reactor: &Reactor, event: &mut Event) {
+    if let Event::WindowFrameChanged(wid, frame, Some(seen), Requested(true), _) = event
+        && let Some(record) = reactor
+            .state
+            .windows
+            .window(*wid)
+            .and_then(|window| window.info.sys_id)
+            .and_then(|wsid| reactor.transaction_manager.store.get(&wsid))
+        && record.target().is_some_and(|target| echoes(target, *frame))
+    {
+        *seen = record.txid;
     }
 }
 
@@ -1457,6 +1541,10 @@ fn replay_trace_with(
             .collect();
         answers.extend(derived);
     }
+    // Recorded by the fork, which asked other questions at other moments.
+    if inventory.is_none() {
+        answer_suitability_once_gone(&mut answers);
+    }
     // The button state is in the event stream — the tap reports drags only
     // while it is down — but the recording has answers only for the moments
     // live happened to ask. A question asked between two of those (a space
@@ -1548,6 +1636,7 @@ fn replay_trace_with(
         TxSnapshot { sequence: None, entries }
     });
     reactor.transaction_manager.store.restore(&transactions);
+    let legacy_txids = transactions.sequence.is_none();
     if let Some(inventory) = &inventory {
         inventory.apply(&mut reactor.window_inventory_manager);
     }
@@ -1557,6 +1646,7 @@ fn replay_trace_with(
         live_writes,
         skipped,
         load_notes: notes,
+        prelude: prelude.clone(),
         ..ReplayReport::default()
     };
     let mut checker = Checker::default();
@@ -1629,6 +1719,9 @@ fn replay_trace_with(
         }
         let mut event = event;
         fill_legacy_inventory_token(&reactor, &mut event);
+        if legacy_txids {
+            fill_legacy_echo_txid(&reactor, &mut event);
+        }
         let event_name = watched.map(|_| format!("{event:?}").chars().take(90).collect::<String>());
         // As live hands it every event: through the topology quarantine and
         // the fast paths, and with the window store's invariants asserted.
@@ -2122,6 +2215,115 @@ mod trace_tests {
             }
         }
         assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+    }
+
+    /// Every fixture's window-store header is the fork's, and converts. A
+    /// header that does not is dropped quietly and the replay rebuilds the
+    /// store from the launches, so a field added to the merged store and
+    /// missed by the conversion parted nine traces at their prelude before
+    /// anything said why.
+    #[test]
+    fn every_fixtures_fork_window_store_header_converts() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/traces");
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            return;
+        };
+        let mut read = 0;
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("trace") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a fixture reads");
+            let Some(header) = text.lines().find_map(|line| line.strip_prefix("Windows ")) else {
+                continue;
+            };
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            match read_windows_header(header) {
+                Ok(WindowsHeader::Fork { store, frames }) => {
+                    assert!(store.iter_windows().next().is_some(), "{name}: no windows");
+                    assert!(!frames.is_empty(), "{name}: no frames for the launches");
+                }
+                Ok(WindowsHeader::Merged(_)) => panic!("{name}: a fork header read as merged"),
+                Ok(WindowsHeader::Unread) => panic!("{name}: the fork's store did not convert"),
+                Err(error) => panic!("{name}: {error}"),
+            }
+            read += 1;
+        }
+        assert!(read > 0, "no fixture has a window-store header");
+    }
+
+    /// A fork trace's echo of live's write names the fork's per-window id,
+    /// never the replay's. One landing the frame the replay has pending, or
+    /// smaller where an app would not grow, answers that write and takes its
+    /// id; one landing anywhere else is left to read as stale, and a report
+    /// that is no echo is not touched.
+    #[test]
+    fn a_fork_echo_of_the_pending_write_is_given_its_id() {
+        use crate::actor::reactor::testing::{make_windows, test_context};
+        use crate::actor::reactor::transaction_manager::TransactionId;
+
+        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1200., 1000.));
+        let (mut apps, mut reactor) = test_context();
+        apps.make_app_and_settle_on_screen(
+            &mut reactor,
+            screen,
+            SpaceId::new(1),
+            1,
+            make_windows(1),
+        );
+        let wid = WindowId::new(1, 1);
+        let target = CGRect::new(CGPoint::new(10., 20.), CGSize::new(300., 400.));
+        let wsid = reactor.state.windows.window(wid).and_then(|w| w.info.sys_id);
+        let pending = reactor.transaction_manager.begin(wsid.expect("a server id"), target);
+        let fork = TransactionId::new(pending.get() + 40);
+        let seen = |frame: CGRect, requested: bool| {
+            let mut event =
+                Event::WindowFrameChanged(wid, frame, Some(fork), Requested(requested), None);
+            fill_legacy_echo_txid(&reactor, &mut event);
+            match event {
+                Event::WindowFrameChanged(_, _, seen, ..) => seen,
+                _ => unreachable!(),
+            }
+        };
+        assert_eq!(seen(target, true), Some(pending));
+        let narrower = CGRect::new(target.origin, CGSize::new(250., 400.));
+        assert_eq!(seen(narrower, true), Some(pending), "an app that would not grow");
+        let elsewhere = CGRect::new(CGPoint::new(500., 20.), target.size);
+        assert_eq!(seen(elsewhere, true), Some(fork));
+        assert_eq!(seen(target, false), Some(fork), "an AX notification is no echo");
+    }
+
+    /// The fork asked `get_window` where upstream asks
+    /// `app_window_suitability`; once a fork recording has the window server
+    /// not knowing a window, it is no suitable app window either, unless the
+    /// recording itself said otherwise at that moment.
+    #[test]
+    fn a_window_the_recording_saw_go_is_no_suitable_app_window() {
+        let line = |ms, kind: &str, key: &str, answer: &str| SysLine {
+            ms,
+            kind: kind.to_string(),
+            key: key.to_string(),
+            answer: answer.to_string(),
+        };
+        let mut answers = vec![
+            line(10, "app_window_suitability", "704", "true"),
+            line(20, "get_window", "704", "null"),
+            line(30, "get_window", "706", "null"),
+            line(30, "app_window_suitability", "706", "true"),
+            line(40, "get_window", "701", "{}"),
+        ];
+        answer_suitability_once_gone(&mut answers);
+        let suitability: Vec<(u64, &str, &str)> = answers
+            .iter()
+            .filter(|line| line.kind == "app_window_suitability")
+            .map(|line| (line.ms, line.key.as_str(), line.answer.as_str()))
+            .collect();
+        assert_eq!(suitability, [
+            (10, "704", "true"),
+            (30, "706", "true"),
+            (20, "704", "false")
+        ]);
     }
 
     /// A trace started mid-session replays from the reactor's own state. Its

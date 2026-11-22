@@ -75,11 +75,16 @@ def cargo(mode: str, only: str = "", against: str = "", out: str = "", rev: str 
 
 
 def trusted_write(report: dict):
-    """Index of a write before the report's divergence point, or None."""
-    horizon = len(report.get("writes") or [])
+    """Index of a write before the report's divergence point that is the
+    trace's own, not the synthetic prelude's (the check compares those
+    apart), or None."""
+    writes = report.get("writes") or []
+    horizon = len(writes)
     if report.get("divergence"):
         horizon = report["divergence"].get("write", 0)
-    return horizon - 1 if horizon > 0 else None
+    prelude = set(report.get("prelude") or [])
+    own = [k for k in range(min(horizon, len(writes))) if writes[k].get("line") not in prelude]
+    return own[-1] if own else None
 
 
 def end_to_end(only: str) -> list:

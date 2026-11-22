@@ -2866,3 +2866,61 @@ appear:
 - **multi-display-static** (DC-41, DC-44, DC-48, DC-50) and
   **fullscreen-slots** `*.churn`: the held arranges, the float rescue and
   the record's return run again; expect `main`'s readings.
+
+## 2026-11-22: Trace triage after the ports
+
+With every port in, `harness/trace-golden` replayed the 19 recorded traces on
+the merged reactor and reported 34 FAIL against main's baseline. Most of it was
+the replay, not the build:
+
+- **The fork's window-store header stopped converting.** Port 6 added fields to
+  `WindowRecord` and `WindowStore`; the conversion named fields one by one, so
+  every fork header failed to deserialize and was dropped. The store was then
+  rebuilt from the synthetic launches, which carry each window's first-seen
+  frame, and the prelude's arrange (which only puts windows where they already
+  were) read as moving them: nine `divergence-new @0ms` findings, and the
+  floating-state differences at time 0 on xdrag3 and display_churn_clamshell,
+  came from that one break. The conversion now lays the fork's fields over the
+  merged defaults, pinned by `every_fixtures_fork_window_store_header_converts`.
+- **Transaction ids.** The fork counted them per window; the merged reactor
+  draws one sequence, so a fork echo never answered a replay write and LE-08
+  resent every write a second later. An echo landing the pending frame takes
+  the replay's id (`fill_legacy_echo_txid`).
+- **A question the fork never asked.** Upstream tells a closed window from a
+  hidden one by `app_window_suitability`; a fork trace has only the answer from
+  while the window was there. It answers false once the recording has
+  `get_window` null (`answer_suitability_once_gone`).
+- **The prelude's writes are compared apart.** The merged reactor arranges once
+  at the prelude's first display set and writes every tile in place; live made
+  none of those writes. They are set aside on both sides unless a run parts
+  inside the prelude, which still fails.
+
+What is left is reviewed, not failed: `harness/trace-golden/accepted.toml`
+names each intended difference with its reason and the decision or port it
+comes from. The check now reads **0 FAIL, 21 REVIEW, 110 NOTE**.
+
+| trace | baseline parts at | now | verdict |
+| --- | --- | --- | --- |
+| bsp-open-close | never | never | intended: a closed document leaves the layout when its AX element goes stale, ~0.3 s before the window server's destroy (upstream's AX invalidation, port 7) |
+| display-attach-detach | 701 ms | 4700 ms (later) | intended: upstream's forced arrange at a display-set change writes every tile in place |
+| display_churn_abuse | 4356 ms | 4356 ms, later write | intended: a window macOS carries off its screen before a display change is held for the snapshot (DC-44, port 9) |
+| display_churn_clamshell | 18160 ms | 18777 ms (later) | review: open-loop after the baseline's point |
+| focus-moves | never | never | artefact fixed (header conversion) |
+| layout-join-after-swap | never | 17 ms | intended: bsp `move_node right` is upstream's (moves the column into the row, the fork swapped) |
+| layout-join-unjoin | never | never | artefact fixed |
+| layout-modes | 10244 ms | 8684 ms | intended: a mode switch re-adds windows in tree order, so in master_stack the last window becomes master where the fork kept the shown one; LE-04's round trip holds |
+| layout-shape-ops | never | never | artefact fixed |
+| layout-tree-ops | never | never | artefact fixed |
+| minimize | never | never | artefact fixed |
+| native-fullscreen | 7753 ms | 1400 ms | intended: the tile keeps its leaf and is set aside when the fullscreen space appears, so the neighbour is never stretched into its column (port 6, decision 14) |
+| restart-restore | 119 ms | never | improved |
+| seam_drops_after_fix | 9909 ms | 9909 ms | artefact fixed |
+| seam_drops_tiled_premiere | 10085 ms | 10085 ms | intended: the drag session's desktop is the display under the pointer (DR-06, port 8) |
+| tile-untile | never | never | artefact fixed |
+| user_altdrag2 | 9628 ms | 9628 ms | intended: the merged store tracks every window an inventory lists, admitted or not (Preview's 16x16 helper) |
+| user_float | 4170 ms | 4085 ms | intended: DR-06's session desktop, and a dropped float laid out at the window server's frame (DR-10) |
+| xdrag3 | 1166 ms | 1166 ms | artefact fixed |
+
+One of the intended changes is user-visible and worth a line in the release
+notes: switching a desktop to master_stack now makes the last window in tree
+order the master, where 0.5.10-plus.9 kept the window that was shown.
