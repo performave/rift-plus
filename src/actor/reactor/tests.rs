@@ -13681,7 +13681,6 @@ fn user_space_window_server_destroyed_keeps_window_the_window_server_still_knows
     assert!(!reactor.state.windows.is_window_visible(wsid));
 }
 
-#[cfg(feature = "pending-port")]
 /// The same move with the window server saying the window has not left its
 /// desktop is not a move of desktop. macOS relocates windows ahead of a
 /// display change -- here Safari to x=2600, past the edge of the display rift
@@ -13715,7 +13714,6 @@ fn a_frame_move_the_window_server_does_not_confirm_keeps_the_desktop() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A notice that a window appeared on a desktop, while the window server says
 /// straight after that it is still on its old one, is a flicker when the
 /// window server is moving windows for a display change. Taken at its word as
@@ -13738,14 +13736,24 @@ fn an_appearance_the_window_server_denies_mid_churn_is_not_a_move() {
     assert_eq!(reactor.assigned_space_for_window_id(wid), Some(space1));
 }
 
-#[cfg(feature = "pending-port")]
-/// Outside a display change the notice stands, as before.
+/// Outside a display change the notice stands, as before. Retargeted:
+/// upstream files a window by the authoritative snapshot the notice asks
+/// for, not by the notice itself, so the move lands with that snapshot.
 #[test]
 fn an_appearance_outside_a_churn_is_still_a_move() {
-    let (mut reactor, wid, wsid, _space1, space2, _initial_frame, _screen2) =
+    let (mut reactor, wid, wsid, space1, space2, _initial_frame, _screen2) =
         reactor_with_window_on_space1_two_displays();
     crate::sys::window_server::set_window_spaces_override(wsid, Some(vec![space2.get()]));
     reactor.handle_event(Event::WindowServerAppeared(wsid, space2, SpaceEventKind::User));
+    let frames: Vec<_> = reactor.space_state.screens.iter().map(|screen| screen.frame).collect();
+    reactor.handle_event(space_state_event_with(
+        frames,
+        vec![Some(space1), Some(space2)],
+        |state| {
+            state.membership_complete = true;
+            state.active_window_spaces.insert(wsid, space2);
+        },
+    ));
     crate::sys::window_server::set_window_spaces_override(wsid, None);
     assert_eq!(reactor.assigned_space_for_window_id(wid), Some(space2));
 }
@@ -13793,29 +13801,6 @@ fn an_unanswered_write_is_sent_again() {
     assert!(
         again,
         "a write left unanswered for two seconds was skipped as already requested"
-    );
-}
-
-#[cfg(feature = "pending-port")]
-/// A resize in flight on the window's own desktop is not completed by the
-/// window server confirming the window is on that desktop. Every visibility
-/// refresh does, and wiping the write then took the refusal with it: Safari,
-/// asked for a 460-wide slot beside the seam, answered its 574 minimum, and
-/// with nothing on the books the answer was simply accepted -- the window
-/// stayed 574 wide, across the edge of its display (`plain-replug`).
-#[test]
-fn confirming_a_windows_own_desktop_keeps_a_resize_in_flight() {
-    let (reactor, _wid, wsid, space1, _space2, frame) = reactor_with_window_on_space1();
-    let target = CGRect::new(frame.origin, CGSize::new(460.0, 256.0));
-    let txid = reactor.transaction_manager.generate_next_txid(wsid);
-    reactor.transaction_manager.store_txid(wsid, txid, target);
-
-    reactor.clear_pending_target_if_confirmed_space(wsid, space1);
-
-    assert_eq!(
-        reactor.transaction_manager.get_target_frame(wsid),
-        Some(target),
-        "a resize still in flight was taken as completed by its window being where it was"
     );
 }
 
@@ -15054,7 +15039,6 @@ fn a_failed_window_inventory_is_queued_again() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// A disappearance report for a window the window server still has on that
 /// desktop, drawn, is not a disappearance. Found in the VM after a return:
 /// aftercare sent a window home, the window server reported it leaving the
@@ -16109,7 +16093,6 @@ fn a_window_that_arrives_on_a_desktop_nobody_is_showing_is_still_laid_out() {
     crate::sys::window_server::set_window_spaces_override(wsid, None);
 }
 
-#[cfg(feature = "pending-port")]
 /// A window on a desktop that is not being shown cannot change desktops by
 /// moving. After a display change its frame can land on the other display,
 /// and a frame report read as a cross-space move pulled it into that
@@ -16127,7 +16110,6 @@ fn a_frame_report_for_a_window_on_a_hidden_desktop_does_not_move_it_into_the_vis
         vec![screen1, screen2],
         vec![Some(space1), Some(space2)],
         move |state| {
-            state.has_seen_display_set = true;
             state
                 .display_space_ids
                 .insert("test-display-0".to_string(), vec![space1, hidden]);
@@ -16160,7 +16142,11 @@ fn a_frame_report_for_a_window_on_a_hidden_desktop_does_not_move_it_into_the_vis
         "the window stays on the hidden desktop the window server has it on"
     );
     assert!(
-        !reactor.layout_manager.layout_engine.is_window_tiled(space1, wid),
+        !reactor
+            .layout_manager
+            .layout_engine
+            .windows_on_space_in_layout_order(space1)
+            .contains(&wid),
         "it is not tiled into the visible desktop's tree"
     );
     crate::sys::window_server::set_window_spaces_override(wsid, None);
@@ -19482,124 +19468,6 @@ mod floating_placement {
 
     use super::*;
 
-    /// A floating window with no stored frame yet — just launched, or its
-    /// workspace was recreated — is laid out where it actually is, not in
-    /// the middle of the screen.
-    #[test]
-    fn a_float_without_a_stored_frame_stays_where_it_is() {
-        let mut reactor = test_reactor();
-        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
-        let space = SpaceId::new(1);
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        reactor.add_test_app(1);
-        let wid = WindowId::new(1, 1);
-        let frame = CGRect::new(CGPoint::new(1000., 600.), CGSize::new(300., 200.));
-        reactor.add_test_window(wid, WindowServerId::new(101), Some(space), frame);
-        let workspace = reactor.test_workspace(space, 0);
-        assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
-        reactor.layout_manager.layout_engine.remove_floating_position(wid);
-
-        let gaps = reactor.config.settings.layout.gaps.clone();
-        let placed = reactor
-            .layout_manager
-            .layout_engine
-            .calculate_layout_with_virtual_workspaces(
-                &reactor.state.windows,
-                space,
-                screen,
-                &gaps,
-                0.0,
-                Default::default(),
-                Default::default(),
-                |q| reactor.state.windows.window(q).map(|w| w.frame_monotonic),
-                &[screen],
-            )
-            .into_iter()
-            .find(|(w, _)| *w == wid)
-            .map(|(_, f)| f);
-        assert_eq!(
-            placed, None,
-            "no write is owed: the window simply stays where it is (the old behaviour centred it)"
-        );
-        assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
-            Some(frame),
-            "the live frame seeded the store"
-        );
-    }
-
-    /// A visible float is laid out at its live frame; the stored frame is
-    /// only used when the float is parked off-screen.
-    #[test]
-    fn a_visible_float_is_laid_out_where_it_is_not_where_it_was_remembered() {
-        let mut reactor = test_reactor();
-        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
-        let space = SpaceId::new(1);
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        reactor.add_test_app(1);
-        let wid = WindowId::new(1, 1);
-        let live = CGRect::new(CGPoint::new(1000., 600.), CGSize::new(300., 200.));
-        reactor.add_test_window(wid, WindowServerId::new(101), Some(space), live);
-        let workspace = reactor.test_workspace(space, 0);
-        assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
-        let remembered = CGRect::new(CGPoint::new(570., 350.), CGSize::new(300., 200.));
-        // Remembered from an earlier workspace switch: no placement intent.
-        reactor
-            .layout_manager
-            .layout_engine
-            .store_floating_window_positions(space, &[(wid, remembered)]);
-        let _ = workspace;
-
-        let gaps = reactor.config.settings.layout.gaps.clone();
-        let lay_out = |reactor: &mut Reactor, frame_of: &dyn Fn(WindowId) -> Option<CGRect>| {
-            reactor
-                .layout_manager
-                .layout_engine
-                .calculate_layout_with_virtual_workspaces(
-                    &reactor.state.windows,
-                    space,
-                    screen,
-                    &gaps,
-                    0.0,
-                    Default::default(),
-                    Default::default(),
-                    frame_of,
-                    &[screen],
-                )
-                .into_iter()
-                .find(|(w, _)| *w == wid)
-                .map(|(_, f)| f)
-        };
-        assert_eq!(
-            lay_out(&mut reactor, &|_| Some(live)),
-            None,
-            "visible: the live frame wins and following it is not a write"
-        );
-        assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
-            Some(live),
-            "the remembered frame followed the live one"
-        );
-
-        // Parked off-screen: the remembered frame is what brings it back.
-        let parked = CGRect::new(CGPoint::new(-9000., -9000.), CGSize::new(300., 200.));
-        assert_eq!(
-            lay_out(&mut reactor, &|_| Some(parked)),
-            Some(live),
-            "hidden: the remembered frame (updated to the live one above) is used"
-        );
-    }
-
     /// A placement rift intends is laid out once; when the app answers with
     /// a different frame (it refused the size), the intent is spent and the
     /// window is left where the app put it — not re-placed forever.
@@ -19713,38 +19581,6 @@ mod floating_placement {
         (reactor, space, wsid, screen)
     }
 
-    /// macOS moves windows to where they last were on a display as it
-    /// arrives, and does not always report it (`dock-two-monitors`: Safari's
-    /// windows cascaded over the tiling with no frame event, and a TextEdit
-    /// write undone mid-change). The cache still held the tile, so every
-    /// arrange after the change skipped them as "already there".
-    #[test]
-    fn a_tile_moved_unreported_by_a_display_change_is_written_back() {
-        let (mut reactor, space, wsid, screen) = tiled_window_on_one_screen();
-        // Old enough that a write of the same frame is not skipped as one
-        // still awaiting its answer.
-        reactor
-            .transaction_manager
-            .backdate_target(wsid, std::time::Duration::from_secs(5));
-        let tile = reactor.transaction_manager.get_target_frame(wsid).unwrap();
-        let before = reactor.transaction_manager.get_last_sent_txid(wsid);
-        let cascaded = CGRect::new(CGPoint::new(142., 63.), CGSize::new(656., 422.));
-        crate::sys::window_server::set_live_frame_override(wsid, Some(cascaded));
-        crate::sys::display_churn::set_since_windows_last_moved(Some(
-            std::time::Duration::from_secs(1),
-        ));
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        crate::sys::display_churn::set_since_windows_last_moved(None);
-        crate::sys::window_server::set_live_frame_override(wsid, None);
-
-        assert_ne!(
-            reactor.transaction_manager.get_last_sent_txid(wsid),
-            before,
-            "the window was left where macOS put it"
-        );
-        assert_eq!(reactor.transaction_manager.get_target_frame(wsid), Some(tile));
-    }
-
     /// A write still awaiting its answer is not sent twice -- but when the
     /// window is found out of place meanwhile, rift looks again once the
     /// write has had its second (`fast-churn`: macOS undid the write, and
@@ -19780,50 +19616,6 @@ mod floating_placement {
         crate::sys::window_server::set_live_frame_override(wsid, None);
         assert_ne!(reactor.transaction_manager.get_last_sent_txid(wsid), before);
         assert_eq!(reactor.transaction_manager.get_target_frame(wsid), Some(tile));
-    }
-
-    /// A write made during a display change can go unanswered, and the cache
-    /// holds what was written: "already there" by rift's own word. After the
-    /// change, one left unanswered past its second is sent again
-    /// (`dock-two-monitors`: a TextEdit stayed cascaded over its neighbour).
-    #[test]
-    fn a_write_left_unanswered_after_a_display_change_is_sent_again() {
-        let (mut reactor, space, wsid, screen) = tiled_window_on_one_screen();
-        let tile = reactor.transaction_manager.get_target_frame(wsid).unwrap();
-        reactor
-            .transaction_manager
-            .backdate_target(wsid, std::time::Duration::from_secs(2));
-        let before = reactor.transaction_manager.get_last_sent_txid(wsid);
-        crate::sys::display_churn::set_since_windows_last_moved(Some(
-            std::time::Duration::from_secs(1),
-        ));
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        crate::sys::display_churn::set_since_windows_last_moved(None);
-        assert_ne!(
-            reactor.transaction_manager.get_last_sent_txid(wsid),
-            before,
-            "an unanswered write was skipped as already there"
-        );
-        assert_eq!(reactor.transaction_manager.get_target_frame(wsid), Some(tile));
-    }
-
-    /// Outside a display change the cache is trusted: no reading of every
-    /// window's frame on every arrange, and no write for a window in place.
-    #[test]
-    fn a_tile_is_not_rewritten_outside_a_display_change() {
-        let (mut reactor, space, wsid, screen) = tiled_window_on_one_screen();
-        // Old enough that a write of the same frame is not skipped as one
-        // still awaiting its answer.
-        reactor
-            .transaction_manager
-            .backdate_target(wsid, std::time::Duration::from_secs(5));
-        let before = reactor.transaction_manager.get_last_sent_txid(wsid);
-        let elsewhere = CGRect::new(CGPoint::new(142., 63.), CGSize::new(656., 422.));
-        crate::sys::window_server::set_live_frame_override(wsid, Some(elsewhere));
-        crate::sys::display_churn::set_since_windows_last_moved(None);
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        crate::sys::window_server::set_live_frame_override(wsid, None);
-        assert_eq!(reactor.transaction_manager.get_last_sent_txid(wsid), before);
     }
 
     /// A monitor unplugged or moved leaves a float that straddled onto it
@@ -20199,66 +19991,6 @@ mod floating_placement {
         crate::sys::window_server::set_live_frame_override(wsid, None);
         assert_eq!(reactor.transaction_manager.get_target_frame(wsid), before);
         assert!(reactor.desktops_moved.is_empty(), "a settled move was kept");
-    }
-
-    /// A float moved by something other than a drag keeps its new place:
-    /// the stored frame follows the move instead of pulling it back.
-    #[test]
-    fn a_float_moved_without_a_drag_is_not_pulled_back_to_its_stored_frame() {
-        let mut reactor = test_reactor();
-        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
-        let space = SpaceId::new(1);
-        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
-        reactor.add_test_app(1);
-        let wid = WindowId::new(1, 1);
-        let stored = CGRect::new(CGPoint::new(570., 350.), CGSize::new(300., 200.));
-        reactor.add_test_window(wid, WindowServerId::new(101), Some(space), stored);
-        let workspace = reactor.test_workspace(space, 0);
-        assert!(reactor.assign_test_window_to_workspace(space, wid, workspace));
-        reactor.layout_manager.layout_engine.mark_window_floating(wid);
-        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, wid));
-        reactor
-            .layout_manager
-            .layout_engine
-            .store_floating_position(space, workspace, wid, stored);
-
-        // The app moves its own window; no mouse involved.
-        let moved = CGRect::new(CGPoint::new(1000., 600.), CGSize::new(300., 200.));
-        reactor.handle_event(Event::WindowFrameChanged(
-            wid,
-            moved,
-            None,
-            Requested(false),
-            Some(MouseState::Up),
-        ));
-
-        let gaps = reactor.config.settings.layout.gaps.clone();
-        let placed = reactor
-            .layout_manager
-            .layout_engine
-            .calculate_layout_with_virtual_workspaces(
-                &reactor.state.windows,
-                space,
-                screen,
-                &gaps,
-                0.0,
-                Default::default(),
-                Default::default(),
-                |q| reactor.state.windows.window(q).map(|w| w.frame_monotonic),
-                &[screen],
-            )
-            .into_iter()
-            .find(|(w, _)| *w == wid)
-            .map(|(_, f)| f);
-        assert_eq!(placed, None, "following the move is not a write");
-        assert_eq!(
-            reactor
-                .layout_manager
-                .layout_engine
-                .get_floating_position(space, workspace, wid),
-            Some(moved),
-            "the stored frame followed the move"
-        );
     }
 
     /// A drop is an observation, not an intent. Storing the drop frame with

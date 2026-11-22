@@ -42,3 +42,38 @@ replacement = "rift_wm::layout_engine::engine::tests::going_back_to_a_screen_siz
 test = "rift_wm::layout_engine::systems::bsp::tests::a_copied_layout_leaves_each_window_one_leaf_in_the_copy"
 reason = "Decision 16 (2026-11-22) retires the per-size copies (LE-02): nothing copies a tree for a new screen size any more. Upstream's clone_layout is a deep copy, both sides keeping their windows, which its own clone_preserves_arrangement_and_selection and cloned_stacks_replace_and_remove_all_members assert, so a copy that moved the windows out of its source would now be the bug. The split surviving a size change is pinned by the engine's a_new_screen_size_copies_the_split_as_it_is, and one leaf per window within a tree by the four LE-01 bsp tests."
 replacement = "rift_wm::layout_engine::engine::tests::a_new_screen_size_copies_the_split_as_it_is"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::confirming_a_windows_own_desktop_keeps_a_resize_in_flight"
+reason = "Port 7 (2026-11-22): the fork cleared a pending write when the window server confirmed the window's desktop (clear_pending_target_if_confirmed_space), and this pinned that its own desktop did not count. Upstream's reactor has no such clearing at all: a write's target is settled only by the app's answer to it (frame_change_needs_layout acknowledging the transaction) or by rift dropping it itself, so a resize in flight can no longer be wiped by a visibility refresh. What the test protected, the refusal reaching the refusal logic, is pinned end to end by the retargeted upstream settle test and the refusal tests."
+replacement = "rift_wm::actor::reactor::tests::accepted_frame_settles_the_write_without_retrying_an_adjusted_size"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_float_without_a_stored_frame_stays_where_it_is"
+reason = "Port 7 (2026-11-22): written against the fork's engine, which left a visible float out of the layout altogether (asserting no frame at all). Upstream's engine lays every float out at the frame it stores (port 5 kept that model), so the same guarantee -- a float with nothing stored is not centred but stays where its app put it (DR-10) -- is now that the frame it is laid out at is its own. The engine change is in calculate_layout_with_groups' floating_frame."
+replacement = "rift_wm::actor::reactor::tests::frame_path::a_float_with_nothing_stored_stays_where_its_app_put_it"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_visible_float_is_laid_out_where_it_is_not_where_it_was_remembered"
+reason = "Port 7 (2026-11-22): asserted the fork's engine semantics (a visible float omitted from the layout, its live frame seeding the store). Under upstream's stored-position model the guarantee is that the stored position follows the window server: refresh_floating_frames_from_window_server stores a shown float's live frame before every arrange, so a float the app moved without a report is laid out where it is (DR-10)."
+replacement = "rift_wm::actor::reactor::tests::frame_path::a_float_its_app_moved_without_a_report_is_not_pulled_back"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_float_moved_without_a_drag_is_not_pulled_back_to_its_stored_frame"
+reason = "Port 7 (2026-11-22): the same DR-10 guarantee as a_visible_float_is_laid_out_where_it_is_not_where_it_was_remembered, against the fork's engine API (calculate_layout_with_virtual_workspaces, a three-argument get_floating_position). Upstream already stores an external move reported over AX (events/window.rs), and the reactor now stores the window server's frame for a move AX never reported; one test pins both on the merged engine."
+replacement = "rift_wm::actor::reactor::tests::frame_path::a_float_its_app_moved_without_a_report_is_not_pulled_back"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_tile_moved_unreported_by_a_display_change_is_written_back"
+reason = "Port 7 (2026-11-22): DC-42 is re-ported into upstream's animation skip sites (distrust_cache_after_reconfigure, act layout_stale_cache); the fork's test drove LayoutManager::update_layout and the fork's display-churn epoch, neither of which exists on the merged reactor. The replacement drives the merged arrange with the window server's clock for the display change."
+replacement = "rift_wm::actor::reactor::tests::frame_path::a_tile_moved_unreported_by_a_display_change_is_written_back"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_tile_is_not_rewritten_outside_a_display_change"
+reason = "Port 7 (2026-11-22): the other half of DC-42, as for a_tile_moved_unreported_by_a_display_change_is_written_back: rift's own record stands outside the ten seconds after a display change. Re-pinned on the merged arrange."
+replacement = "rift_wm::actor::reactor::tests::frame_path::a_tile_is_not_rewritten_outside_a_display_change"
+
+[[retired]]
+test = "rift_wm::actor::reactor::tests::floating_placement::a_write_left_unanswered_after_a_display_change_is_sent_again"
+reason = "Port 7 (2026-11-22): the fork resent a write left unanswered for a second only in the seconds after a display change. On the merged reactor an unanswered write stops standing for its frame after UNANSWERED_WRITE whenever it happens (TxRecord::unanswered, act layout_resend_unanswered), which covers the display-change case and the one LE-08 was found in; the test for that is back."
+replacement = "rift_wm::actor::reactor::tests::an_unanswered_write_is_sent_again"
