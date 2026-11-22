@@ -1002,6 +1002,45 @@ fn membership_changes_preserve_queued_geometry_authority() {
     assert!(producer.can_write_frames());
 }
 
+/// A desktop switch rift makes through the scripting addition is visible at
+/// once, so a refresh forwards it before Dock posts the notification for it.
+/// The notification then supersedes that forward -- the reactor drops a
+/// snapshot older than the invalidation -- and the one that replaces it must
+/// not wait for a change already sent. It used to come only when the retries
+/// ran out, and for a second and a half the reactor kept the desktop it had
+/// left: focus-warps' `--follow` and arrival cases (FO-02, FO-04).
+#[test]
+fn a_switch_forwarded_before_its_notification_is_forwarded_again_at_once() {
+    let mut rig = Rig::new();
+    let mut native = sample(vec![screen(1, "display", 1)]);
+    native.inventory.get_mut("display").unwrap().push(SpaceId::new(2));
+    let before = rig.tick(0, Some(native.clone())).unwrap();
+    // The addition switches, and a refresh sees it before Dock says so.
+    native.screens[0].space = Some(SpaceId::new(2));
+    let switched = rig.tick(0, Some(native.clone())).unwrap();
+    assert!(switched.revision > before.revision);
+    let _ = rig.notifications();
+
+    rig.event(Event::ActiveSpaceChanged);
+    let invalidated = rig
+        .notifications()
+        .into_iter()
+        .find_map(|event| match event {
+            reactor::Event::TopologyInvalidated(revision) => Some(revision),
+            _ => None,
+        })
+        .expect("the notification still revokes queued geometry");
+    assert!(
+        invalidated > switched.revision,
+        "and supersedes the forward the reactor may not have read"
+    );
+    let again = rig
+        .tick(0, Some(native))
+        .expect("forwarded again at the first refresh, not after the retries");
+    assert!(again.revision >= invalidated, "under the new revision");
+    assert_eq!(again.screens[0].space, Some(SpaceId::new(2)));
+}
+
 #[test]
 fn a_space_switch_revokes_queued_geometry_before_the_reactor_receives_it() {
     use crate::actor::app::{AppThreadHandle, Request, WindowId};

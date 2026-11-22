@@ -42,6 +42,12 @@ const REFRESH_SPACE_SWITCH_DELAY_NS: i64 = 50_000_000;
 const REFRESH_RETRY_DELAY_NS: i64 = 100_000_000;
 pub(crate) const REFRESH_MAX_RETRIES: u8 = 10;
 const REFRESH_RECOVERY_DELAY_NS: i64 = 1_000_000_000;
+/// How soon after a forward that switched a display's desktop an active-Space
+/// notification is that switch's own, arriving late. A switch the scripting
+/// addition makes is visible at once and was forwarded about 60 ms before
+/// Dock's notification in the guest; a second switch inside this window is
+/// left to the refresh its own window-server change brings.
+const SWITCH_ECHO: std::time::Duration = std::time::Duration::from_millis(300);
 
 // Recovery needs two matching physical/Space samples and a quiet WindowServer.
 const DISPLAY_STABLE_REQUIRED_HITS: u8 = 2;
@@ -222,6 +228,8 @@ pub struct AuthorityState {
     last_known_display_space_ids: HashMap<String, Vec<SpaceId>>,
     active_display_uuid: Option<String>,
     awaiting_space_switch_confirmation: bool,
+    /// When the last forward changed what a display shows (see `SWITCH_ECHO`).
+    switch_forwarded_at: Option<Instant>,
     recovering_membership: bool,
     visible_window_spaces: HashMap<WindowServerId, SpaceId>,
     destroyed_spaces: HashSet<SpaceId>,
@@ -258,6 +266,7 @@ impl Default for AuthorityState {
             last_known_display_space_ids: HashMap::default(),
             active_display_uuid: None,
             awaiting_space_switch_confirmation: false,
+            switch_forwarded_at: None,
             recovering_membership: false,
             visible_window_spaces: HashMap::default(),
             destroyed_spaces: HashSet::default(),
@@ -536,7 +545,28 @@ impl SpacesActor {
         // This is presentation invalidation, not physical display churn.
         self.state.awaiting_space_switch_confirmation = true;
         if self.topology_is_authoritative() {
+            // A switch rift makes through the scripting addition is visible at
+            // once, so a refresh can forward it before Dock posts this
+            // notification. The invalidation below then supersedes that
+            // forward, which the reactor drops unread, and waiting for the
+            // switch to show would wait for a change already sent: the
+            // snapshot came only when the retries ran out, and for a second
+            // and a half the reactor kept the desktop it had left -- no focus
+            // or warp on arrival, `query displays` naming the old desktop, a
+            // `--follow` that seemed to land a command late (FO-02, FO-04).
+            // Such a notification is the forward's echo: the next refresh
+            // forwards again, under the new revision, whatever it sees.
+            let echo = self
+                .state
+                .switch_forwarded_at
+                .take()
+                .is_some_and(|at| at.elapsed() < SWITCH_ECHO);
             self.invalidate_topology();
+            if echo {
+                crate::sys::trace::act("space_switch_echo", &self.state.revision);
+                self.state.awaiting_space_switch_confirmation = false;
+                self.state.last_sent_spaces = None;
+            }
             self.schedule_screen_refresh_after(REFRESH_SPACE_SWITCH_DELAY_NS, 0);
             return;
         }
@@ -1279,8 +1309,11 @@ impl SpacesActor {
         }
         crate::sys::trace::act("screen_refresh", &("forwarding", attempt, screens.len()));
         let forwarded = self.build_forwarded_state(screens, inventory, order);
-        self.state.last_sent_spaces =
-            Some(forwarded.screens.iter().map(|screen| screen.space).collect());
+        let shown: Vec<_> = forwarded.screens.iter().map(|screen| screen.space).collect();
+        if self.state.last_sent_spaces.as_ref().is_some_and(|previous| *previous != shown) {
+            self.state.switch_forwarded_at = Some(Instant::now());
+        }
+        self.state.last_sent_spaces = Some(shown);
         self.state.awaiting_space_switch_confirmation = false;
         let membership_complete = forwarded.membership_complete;
         self.wm_tx.send(wm_controller::WmEvent::SpaceStateUpdated(forwarded, converter));
