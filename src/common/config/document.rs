@@ -4,7 +4,7 @@ use std::path::Path;
 use serde::Serialize;
 use toml_edit::{DocumentMut, Item, Table, TableLike};
 
-use super::parse::parse_config_file;
+use super::parse::{parse_config_file, parse_config_file_dropping};
 use super::{Config, ConfigSource};
 
 /// Editable source. Runtime normalization never changes this document.
@@ -107,7 +107,15 @@ impl ConfigDocument {
     }
 
     /// Adapter for the existing CLI's dotted setting keys. UI callers use `update`.
+    ///
+    /// A key this build does not know is refused, not written: the file's own
+    /// unknown keys are forgiven at load (IC-05), so a set that landed on one
+    /// would validate, change nothing, and report success. And a JSON null
+    /// inside an object is an absent field, as `config get` prints an unset
+    /// option, so a value read back from `config get` sets again; TOML has no
+    /// null to write.
     pub(crate) fn set(&mut self, key: &str, value: &serde_json::Value) -> anyhow::Result<Config> {
+        let value = &without_null_members(value);
         let mut candidate = self.clone();
         let mut parts = key.split('.').peekable();
         let mut table: &mut dyn TableLike = candidate.document.as_table_mut();
@@ -133,6 +141,15 @@ impl ConfigDocument {
                 .and_then(Item::as_table_like_mut)
                 .ok_or_else(|| anyhow::anyhow!("Invalid config path: {key}"))?;
         }
+        if !value.is_null() {
+            let unknown = |text: &str| {
+                parse_config_file_dropping(text).map(|(_, dropped)| dropped.len()).unwrap_or(0)
+            };
+            anyhow::ensure!(
+                unknown(&candidate.to_string()) <= unknown(&self.to_string()),
+                "Unknown config key '{key}': this version of rift has no such setting"
+            );
+        }
         let runtime = candidate.validated()?;
         *self = candidate;
         Ok(runtime)
@@ -153,6 +170,22 @@ impl ConfigDocument {
         file.as_file().sync_all()?;
         file.persist(target)?;
         Ok(())
+    }
+}
+
+/// `value` with every object member that is null left out, at any depth.
+fn without_null_members(value: &serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(map) => serde_json::Value::Object(
+            map.iter()
+                .filter(|(_, member)| !member.is_null())
+                .map(|(name, member)| (name.clone(), without_null_members(member)))
+                .collect(),
+        ),
+        serde_json::Value::Array(items) => {
+            serde_json::Value::Array(items.iter().map(without_null_members).collect())
+        }
+        other => other.clone(),
     }
 }
 

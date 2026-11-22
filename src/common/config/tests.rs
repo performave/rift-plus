@@ -1358,3 +1358,48 @@ fn mouse_modifier_drag_settings_parse_and_default_to_off() {
     // binding of the modifier alone.
     assert!(toml::from_str::<MouseSettings>("modifier = \"Alt + T\"").is_err());
 }
+
+#[test]
+fn config_set_refuses_a_key_this_build_does_not_know() {
+    // The file's own unknown keys are forgiven at load (IC-05); a set that
+    // landed on one would change nothing and report success, which is what
+    // the live config-compat check caught on the merged build.
+    let mut document = ConfigDocument::default();
+    let before = document.to_string();
+    let error = document.set("settings.zz_not_a_setting", &serde_json::json!(true)).unwrap_err();
+    assert!(error.to_string().contains("Unknown config key"), "{error}");
+    assert_eq!(document.to_string(), before);
+    let error = document.set("settings.zz_not_a_table.key", &serde_json::json!(1)).unwrap_err();
+    assert!(error.to_string().contains("Unknown config key"), "{error}");
+    assert_eq!(document.to_string(), before);
+}
+
+#[test]
+fn config_set_forgives_unknown_keys_already_in_the_file() {
+    // A file a newer rift wrote: its unknown key is dropped at load, and
+    // setting a known key beside it still goes through.
+    let mut document =
+        ConfigDocument::parse("[keys]\n[settings]\nzz_from_a_newer_rift = 1\nanimate = false\n")
+            .unwrap();
+    let config = document.set("settings.animate", &serde_json::json!(true)).unwrap();
+    assert!(config.settings.animate);
+}
+
+#[test]
+fn config_set_takes_back_the_app_rules_config_get_printed() {
+    // `config get` prints an unset option as null and TOML has no null, so
+    // setting a value read back from it failed with "unsupported unit type".
+    let mut document = ConfigDocument::parse(
+        "[keys]\n[settings]\n[virtual_workspaces]\napp_rules = [{ app_name = \"Finder\", floating = true }]\n",
+    )
+    .unwrap();
+    let printed =
+        serde_json::to_value(&document.runtime().unwrap().virtual_workspaces.app_rules).unwrap();
+    assert!(
+        printed.to_string().contains("null"),
+        "expected unset options as null: {printed}"
+    );
+    let config = document.set("virtual_workspaces.app_rules", &printed).unwrap();
+    assert_eq!(config.virtual_workspaces.app_rules.len(), 1);
+    assert!(config.virtual_workspaces.app_rules[0].floating);
+}

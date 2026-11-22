@@ -206,6 +206,9 @@ From this fork:
 
 ### Fixed
 
+- **`rift execute config set` refuses a key it does not know**, as
+  0.5.10-plus.9 did, instead of reporting success and changing nothing. A
+  value printed by `config get`, unset options and all, can be set back.
 - **A config without a `[settings.layout]` table gets the documented default for
   `move_across_displays`.** It was `true` when the table existed without the
   key and `false` when the table was missing altogether. Both read `true`

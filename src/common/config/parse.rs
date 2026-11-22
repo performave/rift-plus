@@ -453,8 +453,8 @@ fn tables_in(value: &mut toml::Value) -> Vec<&mut toml::map::Map<String, toml::V
 /// error (IC-05).
 fn deserialize_dropping_unknown_keys(
     mut document: toml::Value,
+    dropped: &mut Vec<String>,
 ) -> Result<ConfigSource, toml::de::Error> {
-    let mut dropped: Vec<String> = Vec::new();
     loop {
         match ConfigSource::deserialize(document.clone()) {
             Ok(source) => {
@@ -481,6 +481,15 @@ fn deserialize_dropping_unknown_keys(
 }
 
 pub(super) fn parse_config_file(buf: &str) -> Result<ConfigSource, toml::de::Error> {
+    Ok(parse_config_file_dropping(buf)?.0)
+}
+
+/// `parse_config_file`, and the names of the keys it dropped as unknown.
+/// Loading a file forgives a key it does not know; `config set` must not,
+/// since a set that lands on such a key changes nothing and has to say so.
+pub(super) fn parse_config_file_dropping(
+    buf: &str,
+) -> Result<(ConfigSource, Vec<String>), toml::de::Error> {
     let mut document = toml::from_str::<toml::Value>(buf)?;
     migrate_legacy_resize_bindings(&mut document);
     migrate_legacy_window_snapping(&mut document);
@@ -489,7 +498,8 @@ pub(super) fn parse_config_file(buf: &str) -> Result<ConfigSource, toml::de::Err
         .get("virtual_workspaces")
         .and_then(|workspaces| workspaces.get("workspace_names"))
         .is_some();
-    let mut source: ConfigSource = deserialize_dropping_unknown_keys(document)?;
+    let mut dropped = Vec::new();
+    let mut source: ConfigSource = deserialize_dropping_unknown_keys(document, &mut dropped)?;
     // Built-in names follow the configured count. Explicit lists must still be
     // validated as written, including lists identical to the built-in defaults.
     if !explicit_workspace_names {
@@ -498,5 +508,5 @@ pub(super) fn parse_config_file(buf: &str) -> Result<ConfigSource, toml::de::Err
             .workspace_names
             .truncate(source.virtual_workspaces.default_workspace_count);
     }
-    Ok(source)
+    Ok((source, dropped))
 }
