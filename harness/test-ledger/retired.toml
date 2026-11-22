@@ -1,0 +1,34 @@
+# Fork tests that left the tree on purpose, and why.
+#
+# `ledger.py --check` fails on every fork test the baseline has that is now
+# missing, #[ignore]d, no longer compiled, or no longer a #[test] -- unless it
+# is retired here. The check prints the commit that added the test and that
+# commit's subject: read it, and say what changed so that the behaviour the
+# test pinned no longer needs pinning, or what pins it now.
+#
+# One [[retired]] table per test:
+#
+#   [[retired]]
+#   test = "rift_wm::actor::reactor::tests::display_archive::some_test"
+#   reason = "upstream v0.8.6 replaced the display record with X; the case it pinned is now Y"
+#   replacement = "rift_wm::actor::reactor::tests::display::y_keeps_windows_home"
+#
+# `test` is the id exactly as --check prints it (crate::module::name), or
+# `trace:<file>.trace` for a recorded trace. `replacement` is the test that
+# covers the behaviour now (it must exist, compile and pass), a harness as
+# `harness:<name>` or `harness:<name>/<scenario>` (the directory must exist),
+# or "none" -- which the check accepts but lists for review, every time.
+# Placeholder reasons ("temporarily", "flaky", "todo", anything under 25
+# characters) are refused: an #[ignore] "for the merge" is exactly the loss
+# this file exists to stop.
+#
+# When upstream restructures a module and the fork's tests move with it,
+# one [[moved]] table follows a whole module instead of one entry per test:
+#
+#   [[moved]]
+#   from = "rift_wm::actor::reactor::tests::display_archive::"
+#   to = "rift_wm::actor::reactor::display::tests::"
+#   reason = "v0.8.6 split the reactor tests by subsystem; bodies were ported to the new API"
+#
+# Every baseline test under `from` is then looked for by the same name under
+# `to`, however much its body changed. A test not found there is still a loss.
