@@ -964,10 +964,16 @@ class Ctx:
 
     def send_to(self, name, role, follow=False):
         self.focus(name)
+        focused = self.rift_focus()
         args = ["space", "move-window", self.global_index(role)] + (["--follow"] if follow else [])
-        execute(*args)
+        reply = execute(*args)
         if not self.wait_for(lambda: self.where(name) == role, 6):
-            raise SetupFailed(f"{name} did not reach {role}")
+            # Which window the command moved, and what rift said: a move
+            # that reports success and leaves the window where it was is
+            # the merged build's, after a Safari relaunch (2026-11-22).
+            raise SetupFailed(f"{name} did not reach {role}: rift had {focused} focused, "
+                              f"move-window said {reply.strip()[:120]!r}, {name} is on "
+                              f"{self.where(name)}")
         time.sleep(0.4)
 
     def tile(self, name):
