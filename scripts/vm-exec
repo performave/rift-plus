@@ -111,9 +111,17 @@ while lines:
         lines.pop(0); changed = True; continue
     break
 if changed:
-    tmp = reserve + ".tmp"
-    open(tmp, "w").write("".join(" ".join(l) + "\n" for l in lines))
-    os.replace(tmp, reserve)
+    # Every waiter polls and may rewrite the file; a shared temp name let two
+    # of them race and one replace fail, which read as "no reservation" for
+    # that poll. Each writer uses its own temp name, and a lost race is not
+    # an error: the other writer wrote the same conclusion.
+    tmp = "%s.tmp.%d" % (reserve, os.getpid())
+    try:
+        open(tmp, "w").write("".join(" ".join(l) + "\n" for l in lines))
+        os.replace(tmp, reserve)
+    except OSError:
+        try: os.remove(tmp)
+        except OSError: pass
 if lines:
     print(lines[0][0])
 else:
