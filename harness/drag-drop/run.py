@@ -968,7 +968,8 @@ def flight(gestures):
             windows.append((base, base - 300, base + (g.t_release + g.tail) * 1000.0 + 600))
         lo = min(w[1] for w in windows)
         hi = max(w[2] for w in windows)
-        found = [{"acts": [], "outs": [], "evs": {}, "mouse_ups": [], "base": w[0]} for w in windows]
+        found = [{"acts": [], "outs": [], "evs": {}, "mouse_ups": [], "modifier_moves": [], "base": w[0]}
+                 for w in windows]
         for line in fh:
             if line.startswith("Act "):
                 kind, m = "act", ACT_RE.match(line)
@@ -995,6 +996,17 @@ def flight(gestures):
                         bucket["evs"][name] = bucket["evs"].get(name, 0) + 1
                         if name == "MouseUp":
                             bucket["mouse_ups"].append(ms)
+                        elif name == "ModifierMouseDown":
+                            # From 0.8.6-plus.1 a claimed press is this event,
+                            # and a move it starts runs as a drag session with
+                            # no `modifier_drag` act; the window it names is
+                            # the one the tap took over.
+                            try:
+                                down = json.loads(line.split(" ", 2)[2])["ModifierMouseDown"]
+                            except (ValueError, KeyError, IndexError, TypeError):
+                                down = {}
+                            if str(down.get("action")).lower() == "move":
+                                bucket["modifier_moves"].append(down.get("window"))
     try:
         os.remove(FLIGHT)
     except OSError:
@@ -1056,8 +1068,13 @@ def act_summary(bucket, g, ws, ds):
                            and (a.get("detail") or [None])[0] == g.dragged.wsid),
         "silenced": any(a.get("kind") == "drag_silence" and (a.get("detail") or [None, None])[1] is True
                         and (a.get("detail") or [None])[0] == me for a in acts),
+        # 0.5.10-plus.9 recorded every step of a taken-over drag as a
+        # `modifier_drag` act; the merged build records the claimed press
+        # instead (see the bucketing above). Either says the tap drove it.
         "modifier_drags": sum(1 for a in acts if a.get("kind") == "modifier_drag"
-                              and (a.get("detail") or {}).get("wid") == me),
+                              and (a.get("detail") or {}).get("wid") == me)
+                          + sum(1 for wsid in bucket.get("modifier_moves", [])
+                                if wsid is not None and wsid == g.dragged.wsid),
         "modifier_drag_actions": sorted({(a.get("detail") or {}).get("action") for a in acts
                                          if a.get("kind") == "modifier_drag"} - {None}),
         "tap_consumed": taps,
