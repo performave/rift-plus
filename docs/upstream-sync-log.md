@@ -1797,3 +1797,313 @@ and nothing on it was completed here.
   fullscreen window never shows as `is_tiled: false`. The catalogue's FS
   introduction, FS-14 and WL-10 (and its Observe line) describe the fork's
   mechanism and want updating.
+
+
+## 2026-11-22: Port 4: trace replay
+
+In `.claude/worktrees/port-4` (branch `sync/port-4`, cut from
+`sync/upstream-0.8.6` at `33e6d15c`), with `cargo +1.100.0`. Plan section
+(g). Nothing here ran rift; every trace was replayed in the test process.
+Three commits, all made with `--no-gpg-sign` from the start (1Password's
+prompt goes unanswered here), so they need re-signing, which rewrites their
+hashes:
+
+| commit | what |
+| --- | --- |
+| `bc6806da` `feat(trace)` | the recorder and the replay on the merged reactor, the headers, trace start/stop, the CHANGELOG and tracing docs |
+| `6b9642eb` `feat(trace)` | the flight recorder's acts where upstream's code makes the decision |
+| this entry | `docs` |
+
+### What was done
+
+- **`replay()` runs again**, on upstream's reactor (`Reactor::new`), every
+  `pending-port` gate in `replay.rs` gone:
+  - each event goes through `handle_loop_event`, as live hands it one: the
+    topology quarantine, the fast paths, and the window store's invariants
+    asserted after every event;
+  - system questions are answered from the recording by (kind, key)
+    (`sys::trace::observe`, unchanged), and the clock is the recording's;
+  - frames are captured, not sent, at the one place every write leaves the
+    reactor: the app-handle channel (below);
+  - the five invariants are the fork's, checked in merged terms (below).
+- **The capture hook.** `EventOutcome` is gone; upstream commits frames in
+  `LayoutManager::commit` → `AnimationManager::apply_layout` (instant and
+  animated layouts), `write_window_frame` (a drag's interactive frames) and
+  `send_transfer_frame`. All of them end in an `AppThreadHandle`, so the
+  replay drains the requests the test handle receives: `SetWindowFrames`
+  (`FrameMode::Position` is a position-only write, negative size as before)
+  and `InteractiveFramesPending`, drained with `drain_with` as the app actor
+  drains it. Interactive frames are marked (`ReplayWrite::interactive`): a
+  modifier move's own frames are the drag, not a write against it
+  (invariant 1). With no animation actor, an animated layout ends in
+  `skip_to_end`, which sends each window's final frame.
+- **`Out` lines are back.** `note_write` sat in the fork's app actor, which
+  TAKE THEIRS replaced, so the merged build recorded no live writes at all:
+  every replay of a new recording would have parted at its first write. They
+  are written again where upstream's actor writes (`SetWindowFrames`,
+  `apply_interactive_frame`), and by the test harness's simulated apps
+  (`testing.rs`).
+- **Recorded events (TR-03).** `#[serde(skip)]` is off `SpaceStateChanged`,
+  `WindowServerFocusChanged`, `WindowServerDestroyed`/`Appeared`,
+  `WindowServerHidden`/`Unhidden` (TR-03's set), the drag events
+  (`DragMotion`, `ModifierMouseDown`, `DragCancel`), `TopologyInvalidated`
+  (until the next snapshot the reactor writes nothing, and a replay that
+  never heard of it would), and these, which a replay needs and the fork
+  never recorded: `WindowClosed`, `ActiveDisplayChanged`,
+  `WindowInventoryRefreshRequested`, `RaiseTargetsMissing`,
+  `SessionDidBecomeActive`, `MissionControlNativeEntered`/`Exited`. Serde
+  was added to `ForwardedSpaceState` (with the fork's `resized_spaces`
+  encoding), `SpaceEventKind`, `DragMotion`, `WindowState`, and upstream's
+  whole `WindowStore` (maps as pairs, as the fork's was).
+  `window_server_space_events_survive_the_recorder` is back.
+- **Headers.** `Windows` (the merged store), `Transactions` (a new
+  `TxSnapshot`: each record's id and write state, `Pending`/`Settled`/
+  `Failed`, and the sequence the next id is drawn from) and a new `Inventory`
+  line (below). `rift --record` writes them too, empty.
+- **The header bug (Port 3's).** `Record::start_with_state` serializes the
+  layout against the reactor's own store, so a mid-session `trace start` no
+  longer reads back with every tiled window dropped from its tree. A second
+  bug of the same kind, the fork's: the synthetic launches carried each
+  window's `WindowInfo::frame`, the frame rift first saw it at, and the merged
+  reactor takes a launch's frame as the window's; they carry
+  `frame_monotonic` now. Both are pinned by
+  `a_trace_started_mid_session_replays_from_the_reactors_own_state` (records
+  mid-session on a test reactor, replays with no divergence), and each was
+  checked to fail it when reverted.
+- **`trace start`/`stop` work.** The arm is `Reactor::record_trace` in
+  `replay.rs`, one line in `dispatch`; the file is created first, so a bad
+  path is an IC-02 error (`a_trace_that_cannot_be_written_says_so`), not a
+  reactor panic. `ipc_reply::not_ported`'s port-4 arm and its test row are
+  gone. `RecordTrace` is offered in Settings ("Record a trace to file", order
+  57, an empty-path sample like `SaveLayout`'s).
+- **Un-gated**: `trace_tests`, `golden` (`replay_golden.rs`),
+  `recorded_traces_replay_cleanly`. New: a `RIFT_REPLAY_TRACE=<path>` knob
+  (`replay_one_trace`) that replays one trace from anywhere and prints its
+  report, for reading a divergence.
+
+### Mapping the fork's events (`LegacyReader`)
+
+| fork, as recorded | merged |
+| --- | --- |
+| `"MouseUp"` | `MouseUp(Left)` |
+| `MouseDragged {x, y}` | `DragMotion {point}`, fed only while the reactor owns a drag (`handle_thread_event` drops it otherwise) |
+| `MouseModifierDragBegin {action: move}` / its `MouseModifierDrag {dx, dy}` | `ModifierMouseDown {Left, at, Move}` / `DragMotion {at + (dx, dy)}` |
+| `MouseModifierDragBegin {action: resize}` and its drags, `MouseEdgeDragBegin` | **skipped, counted**: no resize drag until sync port 8 (18 + 62 lines, all in `user_altdrag2`) |
+| `WindowServerVisibilityChanged(wsid, bool)` | `WindowServerUnhidden`/`Hidden(wsid)` |
+| `SpaceStateChanged {fork fields}` | upstream's snapshot: `authoritative` = `has_seen_display_set`, `membership_complete` true, `destroyed_spaces` empty (the fork's destroy events were skipped), and a revision numbered by the spaces actor's own rule (bumped when the presentation or a window's desktop changes) |
+| `WindowsDiscovered` without a token | the placeholder token, then the replay's in-flight one (the fork's rule) |
+| `Command(autosave_layout / save_layout / save_and_exit / dump_trace / record_trace / restore_layout)` | **not carried out, counted**: they act on files or the process |
+| every other variant in the README's contract | unchanged shape; reads as is |
+
+A skipped line keeps its place (`TraceLine::Skipped`), so every later line
+has the number the baseline gave it. Every one of the 19 traces loads; none
+has a `load-failed` or an unreadable line.
+
+Headers: the fork's `Windows` header is converted into the merged store
+(`fork_window_store`: the workspace pair becomes the workspace id; the fork's
+`placement` and `pending_operation` have no counterpart), its `Transactions`
+list restores with the sequence resumed past every id, and its config is read
+leniently (`read_config`, the golden module's mending moved into the reader
+so `recorded_traces_replay_cleanly` loads the seven fixtures too; the golden
+report now says `lenient` with the notes).
+
+### Judgement calls
+
+- **The prelude.** The header's layout is read back as a restore: every
+  window waits as a saved one until its app's launch adopts it. Given the
+  snapshot first, the reactor laid each desktop out at every launch with the
+  windows adopted so far and wrote frames live never did (the churn fixtures
+  parted at 0 ms). The replay moves the synthetic prelude's space snapshot
+  after its launches, in the same line slots, so the reactor adopts every
+  window before it first arranges; the prelude is found by its structure
+  (snapshot, launches in pid order, front app, focus) within 5 ms, so a
+  recording begun at startup (`restart-restore`) keeps its real launches.
+  Its steps and verdicts are not the trace's: the state it built is recorded
+  once, at its first line, and the transaction store is put back to the
+  header's when it ends (its writes put every window where it already was,
+  and nothing will ever answer them).
+- **Float positions in the fork's snapshots.** The merged layout puts a float
+  at its stored position on every arrange; the fork kept floats where the
+  app said and let the stored positions go stale. The reader refreshes a fork
+  snapshot's float positions to the store's frames (a parked float keeps
+  its own), by rewriting the RON text: the engine has no API for it, and
+  `src/layout_engine/` is port 5's.
+- **User choices after the restore.** Adoption gives every restored window
+  the standing of a manual floating choice; the header store's
+  `user_floating` values are put back after the prelude.
+- **Commands with side effects are not replayed.** The fork's replay carried
+  out `autosave_layout`, and `display_churn_abuse` and
+  `display_churn_clamshell`, which every `cargo test` replays, end in one
+  with `/Users/eric/.rift/layout.ron`: on `main` the suite may have written a
+  replayed layout over the developer's live file (not verified: running it
+  would do it again). The CHANGELOG says so under Fixed.
+- **The inventory-token fix: the header line, bounded, is done**
+  (`InventoryHeader`: `next_request_id`, `in_flight`, `pending`, applied
+  before the first event). The other half of the README's proposal, answering
+  every recorded inventory with the replay's in-flight token, was implemented
+  and measured on the whole corpus: it moved no divergence point, only the
+  violation counts after divergence in the two churn fixtures. It was taken
+  out; only the fork's tokenless traces get the fill, as before. Translating
+  the fork's per-window transaction ids into upstream's single sequence was
+  measured the same way (no divergence moved) and taken out too.
+- **`get_window_with_transient`** is a question upstream asks where the fork
+  asked `get_window`; a fork trace answers it from its `get_window` answers,
+  not a transient. No trace has an unanswered question now (the baseline had
+  up to 177, in the fixtures: upstream's reactor asks fewer).
+- **Invariant 3 in merged terms**: "tiled on" is a participating leaf of the
+  active workspace's tree on a shown desktop, so a suspended slot (a
+  minimized or fullscreen window keeping its place) is tiled nowhere, as the
+  fork's removal made it. Invariant 5 keeps the fork's frame reports only;
+  launch frames feed only the no-op check.
+
+### `run.py --check` against the `main` baseline, per trace
+
+All 19 load (`lenient`: every fork config is mended). No violation before any
+divergence point. 32 FAIL, 4 REVIEW, 85 NOTE. The FAILs: 11 divergence
+findings (7 earlier, 4 new) and 7 trajectory or final-state changes, all from
+the causes in the table; and 14 `write-changed`. Three of those are the
+causes in the table (layout-modes, layout-shape-ops, tile-untile). The other
+eleven are the prelude's writes: when the held snapshot arrives the merged
+reactor writes every window to where it already is, which the fork's replay
+did for some traces and not others, so the write lists start differently.
+They are never a divergence (each is a no-op against the store's frames), and
+they make `layout-join-unjoin` and `minimize`, which never diverge, fail on
+that alone.
+
+| trace | baseline diverges | now | cause | port |
+| --- | --- | --- | --- | --- |
+| `bsp-open-close` | never | 564 ms, line 29 | a new window opens floating and upstream's arrange centres it (no stored position) | 7 (DR-10) |
+| `display-attach-detach` | 701 ms | 682 ms | macOS moves the remembered windows before the plug is heard; upstream writes them back at once (three writes where live made two) | 7 (DC-43/DC-44 frame-change path), 9 |
+| `display_churn_abuse` | 4356 ms | 3856 ms | a churn relocation of 1324 to the main display is written back over | 9 |
+| `display_churn_clamshell` | 18160 ms | **18777 ms** (later) | live re-tiled 1324 after the churn, the replay did not | 9 |
+| `focus-moves` | never | never | — | — |
+| `layout-join-after-swap` | never | 17 ms, line 53 | bsp `move_node right` restructures the tree (a row of three) where the fork swapped | 5 |
+| `layout-join-unjoin` | never | never | — | — |
+| `layout-modes` | 10244 ms | 5444 ms | traditional → bsp brings back the old bsp tree, where the fork rebuilt it from the columns | 5 (LE-04) |
+| `layout-shape-ops` | never | 2580 ms | `rotate 90` is not ported | 5 (LE-12) |
+| `layout-tree-ops` | never | never | — | — |
+| `minimize` | never | never | — | — |
+| `native-fullscreen` | 7753 ms | 1369 ms | the first frame report of the fullscreen transition is written back into the tile | 6 (slots), 7 |
+| `restart-restore` | 119 ms | **never** | — | — |
+| `seam_drops_after_fix` | 9909 ms | 5885 ms | Premiere's `AXLayoutArea`/`AXDialog` window is not admitted despite `manage = true` (upstream lifts the veto only for `AXWindow`) | 7 (WL-03) |
+| `seam_drops_tiled_premiere` | 10085 ms | 5868 ms | the same | 7 (WL-03) |
+| `tile-untile` | never | 726 ms | a plain float toggle: upstream centres the window (no stored position), the fork left it | 7 (DR-10) |
+| `user_altdrag2` | 9628 ms | 2381 ms | Premiere, as above; its 18 modifier resizes are skipped | 7 (WL-03), 8 |
+| `user_float` | 4170 ms | 4170 ms, later write | — | — |
+| `xdrag3` | 1166 ms | 1166 ms, later write | — | — |
+
+`--selftest` passes (all 19 expectations, and the end-to-end check). No merged
+baseline is recorded: ports 5 to 9 each move these, and recording one now
+would make it the newest and hide `main`'s from them. Record it once the
+reactor ports land (`run.py --baseline --rev <rift --version>`).
+
+### The flight recorder's vocabulary (TR-02, TR-04)
+
+`sys/trace.rs` is unchanged; `trace::mark_reactor_thread` is still called at
+the top of `handle_event_inner`. Emitted again, in the fork's names and
+shapes, where the code behind them exists:
+
+- `tap` `[CGEventType Debug, consumed, µs]` in upstream's `input_callback`;
+  `warp` `[x, y]` for `Warp` and `WarpRelative`;
+- `display_reconfig` `[display id, flag bits]`, and `display_churn_end`
+  `[revision, revision, true]` where upstream's spaces actor ends a change
+  ("Display reconciliation finished"): it ends one in one place, so the epochs
+  always agree, which is all display-churn's span reader asks;
+- `native_tab` `[old idx, new idx, "swapped in", floating]` in
+  `replace_native_tab`, `[old idx, native idx, "held for discovery"]` in
+  `retain_native_tab_slot_on_departure`;
+- `raise` `[windows]`, `ax_notif` `[idx, notification, "ax", µs]` (button
+  down only; upstream reads every frame from AX, so never "server");
+- `modifier_drag_end` `{wid, action: "Move", edges: [null, null], from,
+  aimed, left_at}` at a modifier move's release in `finish_drag`.
+
+Not emitted, because the code behind them is not in the tree. **The next
+ports must emit these names with these shapes; the harnesses grep them**
+(display-churn, standby-lock, persistence-restart, fullscreen-slots,
+pointer-resize, drag-drop, space-workspace, performance):
+
+- **port 9, display record** (already named and shaped in the gated
+  `display_record.rs`/`display_archive.rs`): `record`, `record_members`,
+  `settle`, `reconcile`, `pass_done` (`["Back"|…, restores]`),
+  `record_arrival` (incl. `{"skipped": why}`), `record_forget`,
+  `record_give_up`, `record_revived`, `record_aftercare`, `record_edit`,
+  `record_kept_off_unknown`, `record_refresh_survivor`, `archive_adopt`,
+  `pre_churn`, `pre_churn_pinned`, `litter_noted`, `litter_destroyed`,
+  `remap_skipped_destroyed`; and `screen_refresh`
+  (`["buffered", sleeping, session_inactive, churn]` and the fork's other
+  branches) with the snapshot's `releases_lifecycle_refresh_quarantine`,
+  which standby-lock's gate judge reads and upstream's snapshot does not
+  carry;
+- **port 6, slots**: `fullscreen_slot` (gated `fullscreen_slots.rs`);
+- **port 7, reactor core**: `hidden_tile_untiled` `[idx, space]` (or its
+  successor under decision 14, suspended rather than untiled: tell the
+  harnesses), `ax_destroyed_retired`, `float_rescued`, `focus_sent_window`,
+  `retake_focus_for_sent_window`, `refusal`/`refusal_pending`/
+  `refusal_stale`/`refusal_untracked`, `resize_ignored_relocation`,
+  `resize_ignored_after_display_change`, `layout_skip`, `layout_stale_cache`,
+  `layout_reassert`, `layout_resend_unanswered`, `write_superseded`, and
+  `native_tab`'s fork strings "hold released", "placed beside the old
+  neighbour", "nothing to hand off" with decision 15's fallback;
+- **port 8, input and drag**: `modifier_drag` and `modifier_drag_end` for
+  resizes (with edges), `drop`, `frame_change`, `drag_silence`,
+  `drag_space_sync`;
+- port 5: `bsp_resize`, `ghost_leaf`; `layout_size_switch` retires with
+  decision 16.
+
+### Where the plan was wrong, or could not know
+
+- **A snapshot read back is a restore.** Upstream's reader turns every
+  fingerprinted window into a pending saved window and drops tree leaves
+  without one; nothing reconstitutes a running engine. The plan's "build the
+  replay reactor with `Reactor::new`" holds, but the header needed the
+  reactor's store, the prelude needed holding, and fork snapshots needed
+  their float positions refreshed.
+- **The fork's launches lied about frames**, masked by its store header.
+- **`Out` lines** were lost with app.rs, which the plan did not list among
+  the trace wrappers.
+- **"Map `MouseModifierDrag` to `DragMotion`"** holds only for moves; every
+  modifier drag in the corpus is a resize.
+- **The plan's step 5** (re-adding `rotate`, `mirror`, `record_trace`,
+  `autosave_layout` to the command enum) was done by port 2; only
+  `record_trace` was mine to make work.
+
+### What later ports need to know
+
+- **Frames are captured at the app handle**: anything a port adds that
+  writes frames another way (a new actor, a direct AX write) is invisible
+  to replay and to the `Out` lines. Route it through `AppThreadHandle`, or
+  call `trace::note_write` and add it to `frames_in_request`.
+- **A new reactor event**: give it serde unless it carries a channel or a
+  handle, or the recorder cannot write it and a replay never sees it.
+- **A new system question on the reactor thread** goes through
+  `trace::observe`; one only upstream asks (`get_window_with_transient`,
+  `window_tags`, `space_is_fullscreen`, `key_focused_window_across`) has no
+  answer in a fork trace and is computed inertly.
+- **Ports 5 to 9: run `run.py --check` and expect your rows above to move**;
+  `RIFT_REPLAY_TRACE=<trace> cargo test --lib replay_one_trace --
+  --nocapture` prints one trace's writes, steps and divergence.
+- **Port 7**: two of its fixes show directly here: DR-10 (bsp-open-close,
+  tile-untile) and WL-03 (the three Premiere traces).
+
+### Checks
+
+- `RUST_TEST_THREADS=1 cargo +1.100.0 test --locked --lib replay`: 9
+  passed, among them `recorded_traces_replay_cleanly` over the seven
+  fixtures and the mid-session round trip.
+- `--lib golden_trajectories`: passes (unset it returns at once; set, it is
+  run.py's check).
+- `cargo +1.100.0 test --locked --workspace`: 821 lib tests (815 before:
+  three back from the gate, three new), 11 client, 11 protocol,
+  1 config_compat; all pass.
+- `cargo +1.100.0 check --lib`: 17 warnings, down from 19: the storage and
+  `AppThreadHandle::new_for_test` dead-code warnings went with the replay's
+  return. The 17 are desktop_match's 15, `forget_space` and upstream's
+  unnecessary `unsafe`.
+- `RUSTUP_TOOLCHAIN=1.100.0 python3 harness/trace-golden/run.py --check`:
+  19 traces, 0 `load-failed`, table above; `--selftest` passes.
+- `ledger.py --check --static`: 282 failing findings (284 before): 280 cfg'd
+  out and the 2 `drag_swap` tests; 0 to review.
+  `recorded_traces_replay_cleanly` and
+  `window_server_space_events_survive_the_recorder` are back.
+- rustfmt (nightly, `--skip-children`): every changed file is clean; none
+  had drift before.
