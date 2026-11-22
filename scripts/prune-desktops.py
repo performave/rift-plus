@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Destroy every empty desktop on the guest's own display except the shown one.
+"""Destroy every empty desktop on the guest's primary display except the shown one.
 
 macOS keeps desktops across reboots, and every churn scenario leaves some
 behind, so the guest had accumulated about three hundred by the end of one
@@ -25,10 +25,16 @@ def main():
     desktop under the pointer. Slow the first time; each later run only has
     whatever the previous battery left behind.
     """
-    ds = sorted(rift("displays") or [], key=lambda x: x["frame"]["origin"]["x"])
+    ds = rift("displays") or []
     if not ds:
         print("prune: no displays"); return 1
-    d = ds[0]
+    # The primary display, at the global origin: the harnesses open their
+    # windows and create their desktops there, so that is where what they
+    # leave behind piles up. This used to take the leftmost display, which
+    # stopped being the primary once the probe display was placed to its
+    # left; the prune then looked only at the probe's single desktop, and the
+    # primary had collected seventeen before anyone noticed.
+    d = next((x for x in ds if x["frame"]["origin"]["x"] == 0), ds[0])
     keep = d.get("space")
     before = len(d.get("space_ids") or [])
     f = d["frame"]
@@ -50,6 +56,9 @@ def main():
         if not empty:
             break
         target = max(empty, key=ids.index)
+        # `switch-to` counts every display's desktops in Mission Control
+        # order, which numbers the primary's first. A wrong count only costs a
+        # pass: nothing is destroyed until the display is seen on the target.
         sh(f"{CLI} execute space switch-to {ids.index(target) + 1}")
         time.sleep(0.6)
         if (next((x for x in rift("displays") or [] if x["uuid"] == d["uuid"]), {}) or {}).get("space") != target:
