@@ -1,0 +1,57 @@
+{
+  "about": "Where B goes relative to A for the selection matrix. A stays the main display at the origin; x and y are B's top-left in the window server's global space (y grows downward), written as arithmetic on Aw, Ah, Bw, Bh, each display's size in points. One group per locked run, four arrangements each: side by side (top-aligned and offset) and stacked (centred, shifted, corner).",
+  "groups": {
+    "select-h": [
+      {
+        "name": "left-top",
+        "x": "-Bw",
+        "y": 0,
+        "why": "as found: B left of A, top edges aligned, B 88 points shorter"
+      },
+      {
+        "name": "right-top",
+        "x": "Aw",
+        "y": 0,
+        "why": "B right of A, top edges aligned; the Dock moves to A"
+      },
+      {
+        "name": "left-low",
+        "x": "-Bw",
+        "y": "Ah/2",
+        "why": "B left of A and dropped by half A's height: overlapping, centre below A's"
+      },
+      {
+        "name": "left-high",
+        "x": "-Bw",
+        "y": "-Bh/2",
+        "why": "B left of A and raised by half its own height: overlapping, centre above A's"
+      }
+    ],
+    "select-v": [
+      {
+        "name": "above",
+        "x": "(Aw-Bw)/2",
+        "y": "-Bh",
+        "why": "B centred above A, the vertical case upstream reworked"
+      },
+      {
+        "name": "below",
+        "x": "(Aw-Bw)/2",
+        "y": "Ah",
+        "why": "B centred below A"
+      },
+      {
+        "name": "above-left",
+        "x": "-Bw*3/4",
+        "y": "-Bh",
+        "why": "B above A but shifted left, overlapping a quarter of its width: up and left both lead there"
+      },
+      {
+        "name": "diagonal",
+        "x": "-Bw",
+        "y": "-Bh",
+        "why": "B touching A only at a corner, if macOS allows it; where it puts B instead is recorded"
+      }
+    ]
+  }
+}
