@@ -205,12 +205,26 @@ def summarize(raw, labels, procs):
 
     tree_raw = lay.get("container_tree") if isinstance(lay.get("container_tree"), dict) else None
     leaves = []
+    # From 0.8.6-plus.1 a window that is minimized, hidden or ordered out
+    # keeps its slot as a leaf that takes no part in the layout (upstream's
+    # slot preservation, adopted in place of the fork's untiling). The layout
+    # query gives such a leaf no frame: the layout allocated it nothing, so it
+    # leaves no bare tile, and it is set aside rather than a leaf. A build
+    # that reports no frames reports every leaf as taking part.
+    set_aside = []
+
+    def allocated(node):
+        f = node.get("frame")
+        if not isinstance(f, dict):
+            return True
+        size = f.get("size") if isinstance(f.get("size"), dict) else f
+        return (size.get("width") or 0) > 0 and (size.get("height") or 0) > 0
 
     def walk(node):
         if not isinstance(node, dict):
             return
         if node.get("window_id"):
-            leaves.append(ws_of(node["window_id"]))
+            (leaves if allocated(node) else set_aside).append(ws_of(node["window_id"]))
         for child in node.get("children") or []:
             walk(child)
 
@@ -248,6 +262,7 @@ def summarize(raw, labels, procs):
             "tiled": bool(w and tiled(ws, w)),
             "floating": bool(w and w.get("is_floating")),
             "leaf": ws in leaves,
+            "set_aside": ws in set_aside,
             "drawn": ws in frames,
             "exists": info.get("exists"),
             "title": (w or {}).get("title"),
@@ -272,6 +287,7 @@ def summarize(raw, labels, procs):
         "mode": lay.get("mode"),
         "tree": norm(tree_raw) if tree_raw else None,
         "leaves": leaf_names,
+        "set_aside": [name(ws) for ws in set_aside],
         "mine_leaves": [l for l in leaf_names if is_mine(l)],
         "foreign": sorted({l for l in leaf_names if not is_mine(l)}),
         "windows": windows,
@@ -1494,8 +1510,10 @@ class Env:
         self.mark = ph["t"]
         self.phases.append(ph)
         s = ph["summary"]
-        print("      {:<20} leaves {}{}{}".format(
+        mine_aside = [l for l in s.get("set_aside") or [] if is_mine(l)]
+        print("      {:<20} leaves {}{}{}{}".format(
             name, s["mine_leaves"],
+            "  set aside {}".format(mine_aside) if mine_aside else "",
             "  ghosts {}".format(s["ghosts"]) if s["ghosts"] else "",
             "  limbo {}".format(s["limbo"]) if s["limbo"] else ""), flush=True)
         return ph
