@@ -1156,3 +1156,202 @@ Verified rather than assumed, by running test.yml's commands for a push of
 - **Cutting it**: "Not ported yet" empty or accepted; date the heading and
   move the `[Unreleased]` link in `chore(release): 0.8.6-plus.1`; `just tag`;
   push. Then `rift --version` on the machine.
+
+## 2026-11-22: Port 3: persistence
+
+In `.claude/worktrees/port-3` (branch `sync/port-3`, cut from `aa2fbb1f`), with
+`cargo +1.100.0`. Plan section (i); decisions 10 and 16.
+
+### What was done
+
+- **Schema 6** (`snapshot.rs`): upstream's schema 5 with one field reserved
+  (below). The merged build writes it byte for byte as upstream v0.8.6 writes
+  5, apart from the number. A fork build (at most 3) and an upstream build (at
+  most 5) both refuse it as too new.
+- **The readers**, all in `PersistedLayout::parse`, no migration step:
+  - `workspace_layouts` is held raw and read by the shape of its keys.
+    Native-Space-and-workspace pairs are upstream's below 3 and the fork's 2
+    (the merge base's), read as before. Bare workspace ids are the fork's 3,
+    accepted only under the number 3; under any other number the file is
+    refused as damage.
+  - The fork's per-size trees fold into one (decision 16,
+    `PerSizeLayouts::fold` in `workspaces.rs`). The tree kept is the one for
+    the size the workspace was last shown at (`active_size`, the tree the fork
+    was laying out); failing that the largest size's, by area; with no sizes,
+    `last_saved`. The rest become upstream's `obsolete`, retired at the
+    workspace's next `ensure_active`, so a window whose only leaf was in one
+    is still matched back to its workspace.
+  - Everything else in a fork 3 file was already readable by upstream's own
+    below-4 paths, three-element `floating_positions` keys included: the
+    fork's 2-to-3 migration rewrote only the `workspace_layouts` keys.
+- **What loads** (unit-tested, one fixture each under
+  `src/layout_engine/engine/persistence/fixtures/`):
+  - the fork's 2 (`fork-schema-2.ron`), its 3 from the VM (`fork-schema-3.ron`)
+    and the developer-like 3 (`fork-schema-3-developer.ron`, the clamshell
+    trace's header, window titles replaced);
+  - upstream's 3 (`upstream-schema-3.ron`, written by an upstream v0.7.0
+    build), 4 (the 5 renumbered, see below) and 5 (`upstream-schema-5.ron`,
+    written by v0.8.6);
+  - this build's 6 (`schema-6.ron`).
+  - All 19 recorded trace headers (7 in `tests/traces`, 12 in trace-golden)
+    load through `deserialize_snapshot_from_str`. So do 97 of the 102
+    `layout.ron` files in persistence-restart's baseline (main checkout,
+    read-only); the five refused are its deliberately damaged fixtures.
+- **The display archive's place** (`PersistedLayout::display_archive`, an
+  `Option<Box<RawValue>>`; `PersistedLayoutRef` writes it only when `Some`).
+  Nothing writes it yet. A file carrying one, whatever its contents, loads,
+  and this build's next save leaves it out.
+- **The saves are live**: SIGTERM (`SaveAndExit`) and the `autosave_secs`
+  heartbeat in `rift.rs`, both `cfg` gates gone. `save-layout`/`load-layout`
+  (both `CliRestoreScope`s, `--master`) and `rift --validate` ("Master file
+  is valid") were never gated and needed nothing beyond the reader.
+- **Restore at start**: `load_for_startup_restore(path, max_age)`, with
+  `max_age` from `max_age_secs` unless `--restore` (PE-05). A file past it
+  keeps its desktops, workspaces and modes and lets every saved window go
+  (`discard_startup_candidates`). A file the startup refuses is copied to
+  `layout.ron.unread` before the heartbeat saves over it.
+- **PE-04**: `snapshot_string` leaves out workspaces the catalog no longer
+  reaches (`WorkspaceStore::unindexed_workspaces`, and
+  `drop_unindexed_workspaces` on a serialized copy), with their windows'
+  fingerprints and frames; the live engine keeps them.
+- **PE-06**: upstream's `restore_layout` re-projected unmatched live windows in
+  `workspace_windows` order, which sorts by `WindowId`. It now walks them in
+  the order the target's tree had before it was replaced.
+- **WL-05 at restore (PE-01)**: `WindowStore` has the `user_floating` family
+  again (`set_`, `restore_`, carried across identity transfers);
+  `adopt_saved_window` sets it from the saved verdict;
+  `apply_app_rule_decision` lets it outrank the rule's `floating`; the
+  floating toggle sets it.
+- **Tests**: the seven gated persistence tests are back, ids unchanged, and
+  six new ones pin the readers, the fold, schema 6, the archive field and the
+  trace headers. Each new pin was checked against a revert of its fix (seven
+  mutations, all caught). Upstream's three persistence tests now name
+  `CURRENT_SCHEMA_VERSION` instead of a literal 5.
+
+### Judgement calls
+
+- **The WL-05 consumer and the toggle's setters came along.** The plan gave
+  this port only `user_floating` and the restore's call. A standing nothing
+  reads delivers nothing: under the developer's catch-all floating rule every
+  restored tile would float again at the first space switch (PE-01's
+  symptom). A consumer without the toggle's setters would let a restored
+  verdict outrank the user's next manual toggle. WL-05's own reactor test
+  (`float_frames_are_never_invented::a_users_tile_choice_survives_removal_from_a_workspace`)
+  stays gated with its module. WL-05's other two parts in `0f3dfbe3` (a
+  rule-floated window leaving the tree, bsp re-adds) are not here.
+- **Never-shown desktops are saved, not pruned** (PE-02), as upstream does
+  since `fd9ec80e`. `save_prunes_desktops_never_shown_and_the_file_loads`
+  keeps its id and now asserts the desktop is kept, without a tree.
+- **The PE-04 prune is in `snapshot_string`**, so it applies to every
+  serialization: saves, `serialize_to_string` (trace headers, `Serialize`).
+  A detached workspace is reachable from nothing a restore reads, and a header
+  holding one would fail the loader too. Should the copy ever fail to round-
+  trip, the store is written as it is and the save's validation says why.
+- **PE-04's test detaches a desktop by removing its activation**, as the
+  display record's forget (port 9) will leave it. It should switch to the real
+  call when that lands.
+- **`deserialize_snapshot_from_str` is `deserialize_from_str`.** The fork's
+  healing gave never-laid-out desktops placeholder state, which the merged
+  format does not need. The name stays for port 4.
+- **Upstream's `obsolete` trees are kept, not retired at load**, so a window
+  whose only leaf is in a dropped size's tree is still a restore candidate in
+  its workspace (appended to the kept tree when matched).
+- **The PE-05 test splits the age decision from the live checks.** Through
+  `load_for_startup_restore` the window goes either way, because the test's
+  app is not running; `discard_startup_candidates` with "everything exists"
+  closures is what shows that a young file keeps the window and a stale one
+  does not.
+- **`layout.ron.unread`**: not in the plan. It costs a file copy on a failed
+  start and makes a reader bug cost a restart instead of the layout.
+
+### Where the plan was wrong, or could not know
+
+- **Upstream never released a schema 4.** v0.6.3 to v0.7.0 wrote 3, v0.7.1 on
+  writes 5; `e963b612` went from 3 to 5 in one commit. The loader treats 4 as
+  5, so the 4 case is the 5 fixture renumbered in the test, not a fixture of
+  its own.
+- **PE-06 lives in upstream's `restore.rs`**, not `matcher.rs`: the order came
+  from `workspace_windows`'s sort.
+- **PE-08's float-position hazard is gone, not ported.** It came from the
+  fork's text rewrite of the keys, and upstream reads pair keys as they are.
+  The test now loads the VM's composite in schema 2's shape and checks the
+  floats come through.
+- **"Convert the fork's three-element `floating_positions` keys"** needed
+  nothing: upstream's below-4 path already does it.
+- **PE-07 has no compiled test.** Its upstream test
+  (`completed_app_discovery_discards_unmatched_startup_ghosts`) was dropped
+  upstream, and the fork's
+  (`reactor::tests::a_saved_window_its_app_no_longer_reports_leaves_the_restored_stack`)
+  is a gated reactor test needing `windows_on_space_in_layout_order`. The fix
+  is on the reactor side (a windowless app's discovery completing).
+- **trace-golden cannot run before port 4.** `run.py --check` runs
+  `golden_trajectories`, which is gated, so it runs 0 tests and exits 0: it
+  cannot report `load-failed` either way. `every_recorded_traces_layout_header_loads`
+  covers the header stage meanwhile, through the same call
+  `replay_golden.rs` makes.
+- **None of the seven persistence tests asserts per-size trees**, so none is
+  retired. The per-size assertions are LE-02/LE-03's, in gated engine and bsp
+  tests (`going_back_to_a_screen_size_keeps_what_was_done_at_the_other_one`,
+  `a_new_screen_size_copies_the_split_as_it_is`,
+  `a_screen_size_keeps_its_own_ratios_when_the_arrangement_is_the_same`,
+  `bsp::a_copied_layout_leaves_each_window_one_leaf_in_the_copy`), left to
+  port 5's ledger entries.
+  `the_developers_fork_file_keeps_each_desktops_tree_for_the_size_last_shown`
+  pins what a per-size file becomes and can serve as their replacement.
+  `harness:display-churn` cannot be named yet: it is not in this tree.
+- **Not verified**: participation (minimised or fullscreen windows) being
+  suspended again at discovery after a restart, and everything
+  persistence-restart measures. Both need the VM.
+
+### What later ports need to know
+
+- **Port 4, the trace header.**
+  - Headers read through `LayoutEngine::deserialize_snapshot_from_str`, and
+    every recorded trace's header loads.
+  - The recorder (`replay.rs`, `Record::on_start`) writes the header with
+    `serialize_to_string(&Default::default())`. With an empty window store no
+    live window has a fingerprint, so every tiled window is dropped from its
+    tree when the header is read back (checked: the composite's trees come
+    back empty). It is harmless at startup, when the store is empty anyway,
+    but a mid-session `trace start` needs the reactor's own store.
+  - A header written by this build is schema 6 and never holds a detached
+    workspace.
+- **Port 9, the display archive.**
+  - Its saved form goes in `display_archive`, which stays an `Option` (absent
+    means none; RON writes `Some(...)`). Give it a real type in
+    `PersistedLayout` and `PersistedLayoutRef`, fill it in `snapshot_string`,
+    and read it in `parse`/`into_engine`. No schema 7 is needed: this build
+    reads past it, and drops it at its next save.
+  - The forget (`take_workspaces_of`) should keep slotmap entries; the save
+    prunes detached workspaces itself.
+  - `user_floating`, `set_user_floating` and `restore_user_floating` are back
+    in `WindowStore`.
+  - `snapshot_current_layout[_lightly]` and `restore_layout_from_snapshot` are
+    not ported. Build them over `snapshot_string` (which prunes) and
+    `PersistedLayout::parse`.
+- **Port 5**: the LE-02/LE-03 retirements above.
+- **Port 7**: WL-05's consumer is in, so `float_frames_are_never_invented`
+  should pass its `user_floating` assertions once the module compiles. PE-07
+  stays open with its reactor test.
+- **Whoever finishes persistence-restart**: the merged build's schema is 6, a
+  refused master file is copied to `layout.ron.unread`, never-shown desktops
+  stay in the file (PE-02's cell changes), and `schema-4-future.ron` is still
+  refused, now because a fork-shaped map is only valid under 3.
+
+### Checks
+
+- `cargo +1.100.0 test --locked --lib persistence`: 18 passed (16 in
+  `persistence::tests`: upstream's 3, the fork's 7, 6 new; plus 2 tests
+  elsewhere whose names match).
+- `cargo +1.100.0 test --locked --workspace`: 801 lib tests (788 before),
+  11 client, 11 protocol, 1 config_compat; all pass.
+- `cargo +1.100.0 check --all-targets`: 19 lib warnings, as before. The
+  storage one now names `deserialize_from_str` and
+  `deserialize_snapshot_from_str`, both dead until port 4.
+- `RUSTUP_TOOLCHAIN=1.100.0 python3 harness/trace-golden/run.py --check`:
+  exit 0, 0 tests run (gated), no `load-failed`.
+- `ledger.py --check --static`: 284 failing findings (291 before), 0 to
+  review, none in `persistence::`. The 284 are 282 cfg'd out and the 2
+  `drag_swap` tests.
+- rustfmt (nightly, `--skip-children`): every changed file is clean, and none
+  had drift before.
