@@ -330,6 +330,11 @@ impl Reactor {
         }
         self.drag_manager.update_config(self.config.settings.drag_drop);
         self.update_service_config();
+        // The input tap is told whether pointer moves are wanted, and
+        // otherwise only when a menu or a claim changes: turning
+        // `focus_follows_mouse` on with `config set` or a hot reload left the
+        // tap deaf to the pointer until one of those happened.
+        changes.refresh_ffm = true;
         changes.arrange(None, Presentation::Animated);
         Ok(())
     }

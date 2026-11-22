@@ -885,6 +885,40 @@ fn displays_query_lists_desktops_in_mission_control_order() {
     assert_eq!(displays[0].inactive_space_ids, vec![681, 4]);
 }
 
+/// Turning focus follows mouse on at runtime -- `config set`, or a hot reload
+/// -- reaches the input tap at once. The reactor tells the tap whether
+/// pointer moves are wanted, and used to ask again only when a menu or a
+/// window claim changed, so a config change alone left the tap deaf to the
+/// pointer (focus-warps' `focus-follows-mouse`, FO-10).
+#[test]
+fn turning_focus_follows_mouse_on_at_runtime_reaches_the_input_tap() {
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::ZERO, CGSize::new(1000., 1000.));
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(SpaceId::new(1))]));
+    let (input_tx, mut input_rx) = actor::channel();
+    reactor.communication_manager.input_tx = Some(input_tx);
+    let mut config = reactor.config.clone();
+    config.settings.focus_follows_mouse = false;
+    reactor.handle_event(Event::ConfigUpdated(config.clone()));
+    let wanted = |rx: &mut actor::Receiver<input::Request>| {
+        std::iter::from_fn(|| rx.try_recv().ok().map(|(_, request)| request))
+            .filter_map(|request| match request {
+                input::Request::SetFocusFollowsMouseEnabled(enabled) => Some(enabled),
+                _ => None,
+            })
+            .last()
+    };
+    assert_eq!(wanted(&mut input_rx), Some(false));
+
+    config.settings.focus_follows_mouse = true;
+    reactor.handle_event(Event::ConfigUpdated(config));
+    assert_eq!(
+        wanted(&mut input_rx),
+        Some(true),
+        "the tap is told to follow the pointer"
+    );
+}
+
 #[test]
 fn gesture_routes_exclude_disabled_displays_and_clear_when_all_are_disabled() {
     let mut reactor = test_reactor();
