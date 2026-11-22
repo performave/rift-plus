@@ -119,11 +119,23 @@ launchctl bootstrap gui/\$U ~/Library/LaunchAgents/$LABEL.plist
 rm -f ~/Library/LaunchAgents/$LABEL.plist" || exit 3
 
 DEADLINE=$(( SECONDS + ${HX_TIMEOUT:-1800} ))
-SEEN=0; STATUS=124
+SEEN=0; STATUS=124; GONE=0
 while (( SECONDS < DEADLINE )); do
     OUT="$("$SC/vm-ssh" "cat $LOG 2>/dev/null; echo '---MARK---'; launchctl print gui/\$(id -u)/$LABEL 2>/dev/null | grep -E '^\s*(state|last exit code) = '")"
     BODY="${OUT%%---MARK---*}"
     STATE="${OUT##*---MARK---}"
+    # A job that launchd no longer knows did not finish: the guest rebooted
+    # under it (one harness did that to itself). Polling on would hold the
+    # lock until the timeout with nothing to wait for.
+    if [[ -z "${STATE//[[:space:]]/}" ]]; then
+        GONE=$(( GONE + 1 ))
+        if (( GONE >= 3 )); then
+            echo "vm-exec: the job vanished from launchd (the guest rebooted?); treating the run as failed" >&2
+            STATUS=125; break
+        fi
+    else
+        GONE=0
+    fi
     NEW="$(printf '%s' "$BODY" | tail -n +$((SEEN + 1)))"
     if [[ -n "$NEW" ]]; then
         printf '%s\n' "$NEW"
