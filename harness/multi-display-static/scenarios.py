@@ -653,7 +653,13 @@ def probe_move(rec, sid, title, label, phase, args, target=None, floating=False,
             st.check("size-kept-there-and-back", f0 and f2 and abs(f0[2] - f2[2]) <= TOL
                      and abs(f0[3] - f2[3]) <= TOL, "%s -> %s" % (f0, f2))
         else:
+            failing = sum(1 for c in st.checks if not c.get("ok"))
             judge_tiles(st, back, [source], tag="-after-return")
+            # A tile left off its slot on the way home is decided by what rift
+            # wrote and what the window server did with it, which only the
+            # flight recorder holds (the merged build left one 83 px short).
+            if sum(1 for c in st.checks if not c.get("ok")) > failing:
+                dump_trace(st)
     return st, after
 
 
