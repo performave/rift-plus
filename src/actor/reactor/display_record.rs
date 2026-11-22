@@ -58,6 +58,9 @@ use crate::actor::app::WindowId;
 use crate::common::collections::{HashMap, HashSet};
 use crate::common::config::LayoutMode;
 use crate::layout_engine::{RestoreRequest, RestoreScope, RestoreSource};
+use crate::model::display_archive::{
+    SavedDepartureSnapshot, SavedDisplayRecord, SavedRecordedDisplay,
+};
 use crate::sys::screen::{ScreenInfo, SpaceId};
 use crate::sys::scripting_addition;
 use crate::sys::window_server::WindowServerId;
@@ -2875,5 +2878,113 @@ impl Reactor {
         changes.membership_for(None);
         changes.inventory_all = true;
         changes.arrange(None, Presentation::Force);
+    }
+}
+
+/// What `layout.ron` keeps of the record (`model::display_archive`), so a
+/// restart of rift while a display is away does not cost its return.
+impl DisplayRecord {
+    pub(super) fn saved(&self) -> SavedDisplayRecord {
+        fn sorted<K: Ord + Copy, V: Clone>(map: &HashMap<K, V>) -> Vec<(K, V)> {
+            let mut pairs: Vec<(K, V)> = map.iter().map(|(k, v)| (*k, v.clone())).collect();
+            pairs.sort_by_key(|(k, _)| *k);
+            pairs
+        }
+        fn set(spaces: &HashSet<SpaceId>) -> Vec<SpaceId> {
+            let mut spaces: Vec<SpaceId> = spaces.iter().copied().collect();
+            spaces.sort();
+            spaces
+        }
+        let mut placed: Vec<(WindowId, SpaceId)> =
+            self.placed.iter().map(|(wid, (space, _))| (*wid, *space)).collect();
+        placed.sort();
+        SavedDisplayRecord {
+            layout: self.layout.clone(),
+            carried_layouts: sorted(&self.carried_layouts),
+            members: sorted(&self.members),
+            modes: sorted(&self.modes),
+            windows: sorted(&self.windows),
+            placed,
+            displays: self.displays.iter().map(RecordedDisplay::saved).collect(),
+            survivor: self.survivor.clone(),
+            seen: set(&self.seen),
+            met: set(&self.met),
+            minted: set(&self.minted),
+            settled: self.settled,
+            stopgaps: self.stopgaps.clone(),
+            user_commanded: set(&self.user_commanded),
+            arrival: self.arrival,
+        }
+    }
+
+    /// The record as a restart found it. Its clocks start over: a placement
+    /// the user made before the restart is old enough to stand, the window
+    /// server's reshuffling is long over, and a display it is waiting for is
+    /// given its full two minutes again.
+    pub(super) fn from_saved(saved: SavedDisplayRecord) -> Self {
+        let now = crate::sys::trace::now();
+        let settled_since = now.checked_sub(CHURN_SETTLE).unwrap_or(now);
+        DisplayRecord {
+            layout: saved.layout,
+            carried_layouts: saved.carried_layouts.into_iter().collect(),
+            members: saved.members.into_iter().collect(),
+            modes: saved.modes.into_iter().collect(),
+            windows: saved.windows.into_iter().collect(),
+            placed: saved
+                .placed
+                .into_iter()
+                .map(|(wid, space)| (wid, (space, settled_since)))
+                .collect(),
+            displays: saved.displays.into_iter().map(RecordedDisplay::from_saved).collect(),
+            survivor: saved.survivor,
+            seen: saved.seen.into_iter().collect(),
+            met: saved.met.into_iter().collect(),
+            minted: saved.minted.into_iter().collect(),
+            absent: HashMap::default(),
+            churn_seen: settled_since,
+            settled: saved.settled,
+            stopgaps: saved.stopgaps,
+            own_moves: HashSet::default(),
+            user_commanded: saved.user_commanded.into_iter().collect(),
+            arrival: saved.arrival,
+            pass: None,
+        }
+    }
+}
+
+impl RecordedDisplay {
+    pub(super) fn saved(&self) -> SavedRecordedDisplay {
+        SavedRecordedDisplay {
+            uuid: self.uuid.clone(),
+            desktops: self.desktops.clone(),
+            shown: self.shown,
+        }
+    }
+
+    pub(super) fn from_saved(saved: SavedRecordedDisplay) -> Self {
+        RecordedDisplay {
+            uuid: saved.uuid,
+            desktops: saved.desktops,
+            shown: saved.shown,
+        }
+    }
+}
+
+impl DepartureSnapshot {
+    pub(super) fn saved(&self) -> SavedDepartureSnapshot {
+        let mut then: Vec<(SpaceId, SpaceId)> =
+            self.then.iter().map(|(now, then)| (*now, *then)).collect();
+        then.sort();
+        SavedDepartureSnapshot {
+            layout: self.layout.clone(),
+            then,
+        }
+    }
+
+    pub(super) fn from_saved(saved: SavedDepartureSnapshot) -> Self {
+        DepartureSnapshot {
+            layout: saved.layout,
+            then: saved.then.into_iter().collect(),
+        }
     }
 }

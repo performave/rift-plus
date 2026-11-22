@@ -769,7 +769,7 @@ fn schema_6_is_what_this_build_writes_and_reads() {
     assert!(file.starts_with(&format!("{{\"schema_version\":{CURRENT_SCHEMA_VERSION},")));
     assert!(
         !file.contains("\"display_archive\":"),
-        "nothing writes the archive yet"
+        "an engine the reactor gave no archive writes none"
     );
     assert_the_composite(&LayoutEngine::deserialize_from_str(&file).unwrap());
     // A fork build reads at most 3 and refuses this file as too new rather than misreading it,
@@ -784,9 +784,10 @@ fn schema_6_is_what_this_build_writes_and_reads() {
     );
 }
 
-/// Schema 6 has a place for the display archive, so saving it needs no schema 7. A file a later
-/// build wrote with an archive in it loads here, whatever the archive holds, and this build's
-/// next save leaves it out rather than vouching for a record it does not keep.
+/// Schema 6 has a place for the display archive, so saving it needed no schema 7. A file whose
+/// archive this build cannot read -- here one in a shape it never wrote -- loads, the rest of it
+/// intact, and the next save leaves the archive out rather than vouching for a record it could
+/// not take up.
 #[test]
 fn a_file_carrying_a_display_archive_loads_and_the_next_save_leaves_it_out() {
     let archive = r#""display_archive":Some([(display:"UUID-B",desktops:[(902)],given_up:true,trees:{(idx:5,version:1):"stack"})]),"#;
@@ -799,6 +800,43 @@ fn a_file_carrying_a_display_archive_loads_and_the_next_save_leaves_it_out() {
     let engine = LayoutEngine::deserialize_from_str(&file).unwrap();
     assert_the_composite(&engine);
     assert!(!engine.serialize_to_string(&WindowStore::default()).contains("display_archive"));
+}
+
+/// The display record's saved form goes into the file and comes back out of it unchanged, which
+/// is what lets a restart of rift while a display is away keep that display's return (DC-01,
+/// DC-18); the reactor's half is `display_archive::a_restart_while_a_display_is_away_keeps_its_return`.
+#[test]
+fn a_saved_display_archive_comes_back_from_the_file() {
+    use crate::model::display_archive::{
+        SavedDepartureSnapshot, SavedDisplayArchive, SavedDisplayRecord, SavedRecordedDisplay,
+    };
+    let (mut engine, store) = composite();
+    let archive = SavedDisplayArchive {
+        record: Some(SavedDisplayRecord {
+            layout: "a layout".into(),
+            windows: vec![(WindowId::new(1, 101), SpaceId::new(902))],
+            members: vec![(SpaceId::new(902), vec![WindowId::new(1, 101)])],
+            displays: vec![SavedRecordedDisplay {
+                uuid: "UUID-B".into(),
+                desktops: vec![SpaceId::new(902)],
+                shown: Some(SpaceId::new(902)),
+            }],
+            survivor: "UUID-A".into(),
+            stopgaps: vec![(SpaceId::new(950), SpaceId::new(902))],
+            ..SavedDisplayRecord::default()
+        }),
+        last_departure: Some(SavedDepartureSnapshot {
+            layout: "the last departure".into(),
+            then: vec![(SpaceId::new(903), SpaceId::new(902))],
+        }),
+        ..SavedDisplayArchive::default()
+    };
+    engine.set_display_archive(Some(archive.clone()));
+    let file = saved(&engine, &store, Some(SpaceId::new(901)));
+    assert!(file.contains("\"display_archive\":Some("));
+    let mut read = LayoutEngine::deserialize_from_str(&file).unwrap();
+    assert_the_composite(&read);
+    assert_eq!(read.take_display_archive(), Some(archive));
 }
 
 /// Every recorded trace starts with a layout snapshot of the engine that recorded it, in whatever

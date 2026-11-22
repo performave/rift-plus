@@ -4082,3 +4082,127 @@ fn upstreams_remap_leaves_the_records_desktops_to_the_record() {
     );
     spaces_cleanup(&f, &[]);
 }
+
+/// A restart of rift while a display is away keeps its return. The record is
+/// saved with the layout, as schema 6's `display_archive`, and taken up again
+/// by the rift that reads the file, so the display coming back on a fresh
+/// desktop gets its windows and its tree back in one pass (DC-01).
+/// persistence-restart's `archive` cell measured the loss on the fork: the
+/// monitor's windows came back tiled into a fresh, balanced bsp tree.
+#[test]
+fn a_restart_while_a_display_is_away_keeps_its_return() {
+    let mut f = spaces_fixture();
+    unplug(&mut f);
+    assert!(f.reactor.display_archive.record().is_some());
+
+    // rift saves on its way down, and a new one starts from the file.
+    f.reactor.prepare_layout_save();
+    let saved = f
+        .reactor
+        .layout_manager
+        .layout_engine
+        .serialize_to_string(&f.reactor.state.windows);
+    assert!(saved.contains("display_archive"), "the record is in the file");
+    let engine = LayoutEngine::deserialize_from_str(&saved).expect("the file loads");
+    let mut reactor = Reactor::new_for_test(engine);
+    assert!(
+        reactor.display_archive.record().is_some(),
+        "the new rift takes the record up from the file"
+    );
+
+    // Its apps are found again, every window where macOS left it: on the
+    // survivor's desktop.
+    reactor.config.settings.displaced_windows = crate::common::config::DisplacedWindows::Spaces;
+    let window_spaces: Vec<_> = std::iter::once(f.reactor.test_window_server_id(f.survivor))
+        .chain(f.exiled_wsids.iter().copied())
+        .map(|wsid| (wsid, space1()))
+        .collect();
+    reactor.handle_event(topology_event(
+        vec![screen1()],
+        vec![Some(space1())],
+        Vec::new(),
+        window_spaces,
+    ));
+    reactor.add_test_app(1);
+    for idx in 1..=4 {
+        let wid = WindowId::new(1, idx);
+        let wsid = WindowServerId::new(100 + idx);
+        reactor.add_test_window(
+            wid,
+            wsid,
+            Some(space1()),
+            CGRect::new(CGPoint::new(10., 10.), CGSize::new(800., 600.)),
+        );
+        reactor.state.windows.window_mut(wid).unwrap().info.bundle_id =
+            Some("com.test.app".to_string());
+        let workspace = reactor.test_workspace(space1(), 0);
+        assert!(reactor.assign_test_window_to_workspace(space1(), wid, workspace));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space1(), wid));
+    }
+    f.reactor = reactor;
+
+    // The display comes back with a fresh desktop.
+    managed(vec![
+        ("test-display-0", vec![space1()]),
+        (DISPLAY2, vec![space2_returned()]),
+    ]);
+    replug(&mut f);
+    let expected: Vec<(u32, u64)> = f
+        .exiled_wsids
+        .iter()
+        .map(|wsid| (wsid.as_u32(), space2_returned().get()))
+        .collect();
+    assert_eq!(
+        sorted_moves(),
+        expected,
+        "every window the departed display took is sent to its fresh desktop"
+    );
+    windows_land(&mut f);
+    assert!(f.reactor.display_archive.is_empty(), "the return ran to the end");
+    assert_eq!(
+        test_layout(&mut f.reactor, space2_returned(), screen2()),
+        f.layout_before,
+        "the departed display's tree is back, as it was before rift restarted"
+    );
+    spaces_cleanup(&f, &[]);
+}
+
+/// The archive in the file is only what a restart needs: a save with the
+/// record off, or nothing away, writes none, and a file whose archive this
+/// build cannot read still loads.
+#[test]
+fn the_saved_archive_is_left_out_when_there_is_nothing_to_keep() {
+    let mut f = spaces_fixture();
+    f.reactor.prepare_layout_save();
+    let saved = f
+        .reactor
+        .layout_manager
+        .layout_engine
+        .serialize_to_string(&f.reactor.state.windows);
+    assert!(!saved.contains("display_archive"), "nothing is away: {saved}");
+
+    unplug(&mut f);
+    f.reactor.config.settings.restore_display_layouts = false;
+    f.reactor.prepare_layout_save();
+    let saved = f
+        .reactor
+        .layout_manager
+        .layout_engine
+        .serialize_to_string(&f.reactor.state.windows);
+    assert!(!saved.contains("display_archive"), "the record is off");
+
+    // The file is written as a map, its keys quoted (the identities are
+    // flattened into it).
+    let damaged = saved.replacen(
+        "\"schema_version\":6,",
+        "\"schema_version\":6,\"display_archive\":Some((record:Some((layout:3)))),",
+        1,
+    );
+    assert!(damaged.contains("display_archive"));
+    let mut engine = LayoutEngine::deserialize_from_str(&damaged).expect("the file still loads");
+    assert!(
+        engine.take_display_archive().is_none(),
+        "and the archive is left out"
+    );
+    spaces_cleanup(&f, &[]);
+}

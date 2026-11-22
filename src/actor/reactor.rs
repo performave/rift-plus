@@ -565,7 +565,7 @@ impl Reactor {
             Some((tx, store)) => (Some(tx), store),
             None => (None, WindowTxStore::new()),
         };
-        let reactor = Reactor {
+        let mut reactor = Reactor {
             config: config.clone(),
             one_space,
             binding_mode: "default".into(),
@@ -658,6 +658,8 @@ impl Reactor {
             #[cfg(test)]
             native_tab_successor: None,
         };
+        // A display away when rift stopped is still the record's (DC-01).
+        reactor.take_up_saved_display_archive();
         reactor
     }
 
@@ -2646,6 +2648,7 @@ impl Reactor {
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::SaveAndExit)) => {
+                self.prepare_layout_save();
                 if let Err(error) = self.layout_manager.layout_engine.save_current_layout(
                     crate::common::config::restore_file(),
                     &self.state.windows,
@@ -2662,6 +2665,7 @@ impl Reactor {
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::SaveLayout { path })) => {
+                self.prepare_layout_save();
                 self.layout_manager.layout_engine.save_current_layout(
                     path.clone(),
                     &self.state.windows,
@@ -2989,6 +2993,7 @@ impl Reactor {
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::AutosaveLayout { path })) => {
+                self.prepare_layout_save();
                 // The heartbeat save. A failure is logged and forgotten: the
                 // next beat is a minute away, and nobody waits on an answer.
                 match self.layout_manager.layout_engine.save_current_layout(

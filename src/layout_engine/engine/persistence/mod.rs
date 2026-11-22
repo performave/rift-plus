@@ -134,9 +134,29 @@ pub(super) struct PersistenceState {
     /// Saved native Spaces not proven to exist. They are destinations for nothing, which keeps
     /// their workspaces intact for a display that may return.
     unresolved_spaces: BTreeSet<SpaceId>,
+    /// The display record's saved form: put here by the reactor before a save, read from the
+    /// file at a restore, and taken by the reactor when it starts (DC-01, DC-18).
+    display_archive: Option<crate::model::display_archive::SavedDisplayArchive>,
 }
 
 impl LayoutEngine {
+    /// What the next save writes as the file's `display_archive`. An empty archive writes
+    /// nothing.
+    pub fn set_display_archive(
+        &mut self,
+        archive: Option<crate::model::display_archive::SavedDisplayArchive>,
+    ) {
+        self.persistence.display_archive = archive.filter(|archive| !archive.is_empty());
+    }
+
+    /// The display archive the file this engine was restored from carried, for the reactor to
+    /// take up when it starts.
+    pub fn take_display_archive(
+        &mut self,
+    ) -> Option<crate::model::display_archive::SavedDisplayArchive> {
+        self.persistence.display_archive.take()
+    }
+
     pub(super) fn is_restoring(&self) -> bool {
         !self.persistence.pending.is_empty() && !self.persistence.awaiting_topology
     }

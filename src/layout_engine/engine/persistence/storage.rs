@@ -79,6 +79,11 @@ impl LayoutEngine {
                 "Saved layout is older than the restore window; keeping the desktops' layouts and dropping the saved windows"
             );
         }
+        // A record of a departure from that long ago would move desktops and windows the user
+        // has long since arranged otherwise; like the saved windows, it is let go.
+        if stale && engine.take_display_archive().is_some() {
+            tracing::info!("Dropped the saved display archive with the stale windows");
+        }
         let unavailable_windows = engine.discard_startup_candidates(
             stale,
             |window, id| {
@@ -177,7 +182,7 @@ impl LayoutEngine {
     /// touching it, so the fork's "light" variant, which existed to avoid a save's rewrites, is
     /// the same call now.
     pub fn snapshot_current_layout(&self, window_store: &WindowStore) -> String {
-        self.snapshot_string(window_store, None)
+        self.snapshot_string_with(window_store, None, None)
     }
 
     pub fn finish_loading(

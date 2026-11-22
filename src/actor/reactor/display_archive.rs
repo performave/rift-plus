@@ -39,6 +39,9 @@ use crate::actor::app::WindowId;
 use crate::common::collections::{HashMap, HashSet};
 use crate::common::config::{DisplacedWindows, LayoutMode};
 use crate::layout_engine::{RestoreRequest, RestoreScope, RestoreSource};
+use crate::model::display_archive::{
+    SavedArchivedDisplay, SavedDisplayArchive, SavedExiledWindow, SavedRecordedDisplay,
+};
 use crate::sys::dispatch::DispatchExt;
 use crate::sys::screen::{ScreenInfo, SpaceId};
 use crate::sys::scripting_addition;
@@ -1746,5 +1749,129 @@ impl Reactor {
         self.correct_straggler_after_return(wid, space);
         self.keep_record_window_off_an_unknown_display(wid, space);
         self.note_window_appeared_while_away(wid, space);
+    }
+}
+
+/// What `layout.ron` keeps of the archive (`model::display_archive`).
+impl DisplayArchive {
+    pub(super) fn saved(&self) -> SavedDisplayArchive {
+        let mut given_up: Vec<SavedRecordedDisplay> = self
+            .given_up
+            .values()
+            .map(super::display_record::RecordedDisplay::saved)
+            .collect();
+        given_up.sort_by(|a, b| a.uuid.cmp(&b.uuid));
+        let mut entries: Vec<(String, SavedArchivedDisplay)> =
+            self.entries.iter().map(|(uuid, entry)| (uuid.clone(), entry.saved())).collect();
+        entries.sort_by(|a, b| a.0.cmp(&b.0));
+        SavedDisplayArchive {
+            record: self.record.as_ref().map(super::display_record::DisplayRecord::saved),
+            given_up,
+            last_departure: self
+                .last_departure
+                .as_ref()
+                .map(super::display_record::DepartureSnapshot::saved),
+            entries,
+        }
+    }
+
+    /// Takes up the archive a restart found in the file.
+    pub(super) fn restore_saved(&mut self, saved: SavedDisplayArchive) {
+        self.record = saved.record.map(super::display_record::DisplayRecord::from_saved);
+        self.given_up = saved
+            .given_up
+            .into_iter()
+            .map(|d| {
+                (
+                    d.uuid.clone(),
+                    super::display_record::RecordedDisplay::from_saved(d),
+                )
+            })
+            .collect();
+        self.last_departure =
+            saved.last_departure.map(super::display_record::DepartureSnapshot::from_saved);
+        self.entries = saved
+            .entries
+            .into_iter()
+            .filter_map(|(uuid, entry)| Some((uuid, ArchivedDisplay::from_saved(entry)?)))
+            .collect();
+    }
+}
+
+impl ArchivedDisplay {
+    fn saved(&self) -> SavedArchivedDisplay {
+        SavedArchivedDisplay {
+            space: Some(self.space),
+            snapshot: self.snapshot.clone(),
+            windows: self
+                .windows
+                .iter()
+                .map(|window| SavedExiledWindow {
+                    wid: window.wid,
+                    wsid: window.wsid,
+                    user_floating: window.user_floating,
+                    was_tiled: window.was_tiled,
+                })
+                .collect(),
+            settled: self.settled,
+            parked_on: self.parked_on,
+            waiting_for: self.waiting_for.clone(),
+            desktops: self.desktops.clone(),
+        }
+    }
+
+    /// A return trip in flight is not kept: the display's return starts it
+    /// again.
+    fn from_saved(saved: SavedArchivedDisplay) -> Option<Self> {
+        Some(ArchivedDisplay {
+            space: saved.space?,
+            snapshot: saved.snapshot,
+            windows: saved
+                .windows
+                .into_iter()
+                .map(|window| ExiledWindow {
+                    wid: window.wid,
+                    wsid: window.wsid,
+                    user_floating: window.user_floating,
+                    was_tiled: window.was_tiled,
+                })
+                .collect(),
+            settled: saved.settled,
+            parked_on: saved.parked_on,
+            waiting_for: saved.waiting_for,
+            desktops: saved.desktops,
+            homing: None,
+        })
+    }
+}
+
+impl Reactor {
+    /// Before a save: what the file is to keep of the archive. Off with the
+    /// record, it keeps nothing.
+    pub(super) fn prepare_layout_save(&mut self) {
+        let archive = self.display_archive_enabled().then(|| self.display_archive.saved());
+        self.layout_manager.layout_engine.set_display_archive(archive);
+    }
+
+    /// At start: the archive the restored file carried, if it carried one,
+    /// taken up as the record and archives it was when rift stopped. A
+    /// display that went while rift was down -- or came back -- is then the
+    /// record's to handle like any other.
+    pub(super) fn take_up_saved_display_archive(&mut self) {
+        let Some(saved) = self.layout_manager.layout_engine.take_display_archive() else {
+            return;
+        };
+        if !self.display_archive_enabled() {
+            return;
+        }
+        let record = saved.record.as_ref().map(|record| record.displays.len());
+        info!(
+            record_displays = ?record,
+            given_up = saved.given_up.len(),
+            archived = saved.entries.len(),
+            "Took up the display archive saved before rift restarted"
+        );
+        crate::sys::trace::act("archive_restored", &(record, saved.given_up.len()));
+        self.display_archive.restore_saved(saved);
     }
 }

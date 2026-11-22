@@ -99,13 +99,12 @@ pub(super) struct PersistedLayout {
     space_display_map: HashMap<SpaceId, Option<String>>,
     #[serde(default)]
     pub(super) display_last_space: HashMap<String, SpaceId>,
-    /// Reserved in schema 6 for the display record's archive: what a departed display's desktops
-    /// held, which today lives in memory only, so a restart while the display is away loses it
-    /// (DC-18). Nothing writes it yet. A build that does not use it reads past whatever is there
-    /// without interpreting it, so the archive can be saved without a schema 7 and a file that
-    /// carries one still loads here.
-    #[serde(default)]
-    display_archive: Option<Box<ron::value::RawValue>>,
+    /// Schema 6's place for the display record's archive: what a display that is away took with
+    /// it, so a restart of rift while it is away does not cost its return (DC-01, DC-18). Read
+    /// leniently: an archive this build cannot read is dropped with a warning rather than costing
+    /// the rest of the file, as a build before it dropped one it did not know.
+    #[serde(default, deserialize_with = "lenient_display_archive")]
+    display_archive: Option<crate::model::display_archive::SavedDisplayArchive>,
     #[serde(flatten)]
     identities: PersistedIdentities,
     /// Every saved window, each at exactly one location. Filled by `parse`.
@@ -125,7 +124,7 @@ struct PersistedLayoutRef<'a> {
     display_last_space: &'a HashMap<String, SpaceId>,
     /// See `PersistedLayout::display_archive`.
     #[serde(skip_serializing_if = "Option::is_none")]
-    display_archive: Option<&'a ron::value::RawValue>,
+    display_archive: Option<&'a crate::model::display_archive::SavedDisplayArchive>,
     #[serde(flatten)]
     identities: &'a PersistedIdentities,
 }
@@ -167,11 +166,6 @@ impl PersistedLayout {
         // has since become intentional user state.
         persisted.workspaces.normalize_loaded_names();
         persisted.migrate_workspace_layouts()?;
-        if persisted.display_archive.take().is_some() {
-            tracing::debug!(
-                "The layout file carries a display archive, which this build does not read"
-            );
-        }
         if let Some((window, _)) = persisted.identities.windows.iter().find(|(_, saved)| {
             !saved.width.is_finite()
                 || !saved.height.is_finite()
@@ -349,10 +343,26 @@ impl PersistedLayout {
             display_last_space: self.display_last_space,
             persistence: PersistenceState {
                 pending: self.pending,
+                display_archive: self.display_archive,
                 ..PersistenceState::default()
             },
         }
     }
+}
+
+/// `PersistedLayout::display_archive`, which a damaged or newer archive must not turn into a
+/// file that does not load.
+fn lenient_display_archive<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<crate::model::display_archive::SavedDisplayArchive>, D::Error> {
+    let raw = Option::<Box<ron::value::RawValue>>::deserialize(deserializer)?;
+    Ok(raw.and_then(|raw| match raw.into_rust() {
+        Ok(archive) => Some(archive),
+        Err(error) => {
+            tracing::warn!(%error, "Could not read the layout file's display archive; leaving it out");
+            None
+        }
+    }))
 }
 
 impl LayoutEngine {
@@ -362,6 +372,22 @@ impl LayoutEngine {
         &self,
         window_store: &WindowStore,
         active_space: Option<SpaceId>,
+    ) -> String {
+        self.snapshot_string_with(
+            window_store,
+            active_space,
+            self.persistence.display_archive.as_ref(),
+        )
+    }
+
+    /// `snapshot_string`, with the display archive to write, if any. The record's own snapshots
+    /// of the desktops it holds carry none: an archive inside each would nest a copy of every
+    /// earlier one.
+    pub(super) fn snapshot_string_with(
+        &self,
+        window_store: &WindowStore,
+        active_space: Option<SpaceId>,
+        display_archive: Option<&crate::model::display_archive::SavedDisplayArchive>,
     ) -> String {
         // A workspace the catalog no longer reaches is reachable from nothing a restore reads, and
         // a file holding one fails the loader's topology check, which the save runs first. Left
@@ -430,7 +456,7 @@ impl LayoutEngine {
             workspaces,
             space_display_map: &self.space_display_map,
             display_last_space: &self.display_last_space,
-            display_archive: None,
+            display_archive,
             identities: &identities,
         })
         .expect("persisted layout serialization must support all engine layout state")

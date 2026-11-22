@@ -1,4 +1,6 @@
 pub mod app_rules;
+// The display record's saved form, schema 6's `display_archive`.
+pub mod display_archive;
 pub mod floating_position_store;
 pub mod hidden_window_placement;
 pub mod selection;
