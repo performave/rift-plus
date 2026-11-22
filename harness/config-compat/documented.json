@@ -325,6 +325,14 @@
       "old": true,
       "new": null,
       "why": "consequence of the default above: setting true no longer differs from the default"
+    },
+    {
+      "path": "live.set_round_trips.settings.window_snapping.drag_swap_fraction",
+      "fixtures": [
+        "live"
+      ],
+      "new": null,
+      "why": "[settings.window_snapping] is gone in the merged build: a drag picks its target by drop zone ([settings.drag_drop] drop_zone_fraction); a config that still has the table loads with a warning"
     }
   ]
 }
