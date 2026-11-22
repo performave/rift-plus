@@ -3184,11 +3184,45 @@ def rust_items(paths):
     return items
 
 
+def _lead_attrs(chunk):
+    """A field's or variant's leading attributes, and what follows them.
+
+    An attribute ends at its own closing bracket, with nested brackets and
+    string literals skipped: upstream's `#[command(sample = "vec![..]")]`
+    holds a `]` of its own, and a pattern that stopped at the first one lost
+    the variant after it, which then read as removed from the protocol."""
+    i, n, attrs = 0, len(chunk), []
+    while True:
+        while i < n and chunk[i].isspace():
+            i += 1
+        if not chunk.startswith("#[", i):
+            break
+        j, depth, in_str = i + 1, 0, False
+        while j < n:
+            c = chunk[j]
+            if in_str:
+                if c == "\\":
+                    j += 2
+                    continue
+                in_str = c != '"'
+            elif c == '"':
+                in_str = True
+            elif c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        attrs.append(chunk[i:j + 1])
+        i = j + 1
+    return "".join(attrs), chunk[i:].strip()
+
+
 def _fields(body):
     out = []
     for chunk in _split_top(body):
-        attrs = "".join(re.findall(r"#\[[^\]]*\]", chunk))
-        rest = re.sub(r"#\[[^\]]*\]", "", chunk).strip()
+        attrs, rest = _lead_attrs(chunk)
         rest = re.sub(r"^pub(\([^)]*\))?\s+", "", rest)
         if ":" not in rest:
             continue
@@ -3200,8 +3234,7 @@ def _fields(body):
 def _variants(body):
     out = []
     for chunk in _split_top(body):
-        lead = re.match(r"^((?:\s*#\[[^\]]*\]\s*)*)(.*)$", chunk, re.S)
-        attrs, rest = lead.group(1), lead.group(2).strip()
+        attrs, rest = _lead_attrs(chunk)
         m = re.match(r"(\w+)\s*(.*)$", rest, re.S)
         if not m:
             continue
