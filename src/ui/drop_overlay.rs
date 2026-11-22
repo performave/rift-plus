@@ -77,7 +77,11 @@ pub struct DropOverlayWindow {
 /// cannot, upstream's drag preview stands in for it (decision 9). The class
 /// is resolved by name, so the SDK rift links against does not matter. Tests
 /// say yes, so what they assert does not hang on the runner's macOS.
-pub fn glass_available() -> bool { cfg!(test) || AnyClass::get(c"NSGlassEffectView").is_some() }
+pub fn glass_available() -> bool {
+    // Asked after every reactor event, and the answer cannot change.
+    static AVAILABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    cfg!(test) || *AVAILABLE.get_or_init(|| AnyClass::get(c"NSGlassEffectView").is_some())
+}
 
 impl DropOverlayWindow {
     pub fn new(screen: CGRect, config: DropOverlayConfig, mtm: MainThreadMarker) -> Option<Self> {
