@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/switch_to_last_workspace
+# group: action
+# key: keys.<switch_to_last_workspace>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "switch_to_last_workspace"
+[settings]
+
+[keys]
+"Alt + A" = "switch_to_last_workspace"

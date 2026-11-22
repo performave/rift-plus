@@ -1,0 +1,26 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "dump_trace": {
+          "path": "/tmp/rift-dump.trace"
+        }
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ReactorCommand(Reactor(DumpTrace { path: \"/tmp/rift-dump.trace\" }))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".dump_trace.path"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

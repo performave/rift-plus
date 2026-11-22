@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/deprecated-toggle_tile_orientation
+# group: action
+# key: keys.<deprecated-toggle_tile_orientation>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action "toggle_tile_orientation"
+[settings]
+
+[keys]
+"Alt + A" = "toggle_tile_orientation"

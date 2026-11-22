@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/swap_windows-documented
+# group: action
+# key: keys.<swap_windows-documented>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# finding: rift.default.toml documents this form, and it does not parse
+# note: the form rift.default.toml documents
+[settings]
+
+[keys]
+"Alt + A" = { swap_windows = [123, 456] }

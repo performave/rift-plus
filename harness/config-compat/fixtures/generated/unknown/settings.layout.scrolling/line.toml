@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout.scrolling/line
+# group: unknown
+# key: settings.layout.scrolling.zz_unknown_key
+# case: unknown-line
+# expect: rejected
+# base: generated/_base/settings.layout.scrolling
+# finding: an unknown key in a table that flattens BaseLayoutSettings makes the repair cut the table's header, not the key
+# note: an unknown key on a line of its own
+[settings]
+
+[keys]
+
+[settings.layout.scrolling]
+zz_unknown_key = 1

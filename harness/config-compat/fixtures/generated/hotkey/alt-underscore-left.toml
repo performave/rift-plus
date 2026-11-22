@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/alt-underscore-left
+# group: hotkey
+# key: keys.Alt_Left + T
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: normalize_hotkey_string rewrites the word Left to ArrowLeft even inside a token,
+# note: so Alt_Left reaches the parser as Alt_ArrowLeft
+[settings]
+
+[keys]
+"Alt_Left + T" = "toggle_stack"

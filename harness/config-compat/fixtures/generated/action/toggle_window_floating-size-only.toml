@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_window_floating-size-only
+# group: action
+# key: keys.<toggle_window_floating-size-only>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { toggle_window_floating = { size = "smart" } }
+[settings]
+
+[keys]
+"Alt + A" = { toggle_window_floating = { size = "smart" } }

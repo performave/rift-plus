@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.run_on_start/valid-bin_echo_one____rift_subscribe_cli_--eve
+# group: key
+# key: settings.run_on_start
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.run_on_start = ["/bin/echo one", "rift subscribe cli --event workspace_changed --command true"]
+[settings]
+run_on_start = ["/bin/echo one", "rift subscribe cli --event workspace_changed --command true"]
+
+[keys]

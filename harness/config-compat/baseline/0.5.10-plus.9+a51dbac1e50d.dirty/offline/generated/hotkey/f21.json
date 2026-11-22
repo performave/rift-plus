@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "Could not parse hotkey: Alt + F21",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Alt + F21\""
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 17\n   |\n10 | animation_fps = \"smooth\"\n   |                 ^^^^^^^^\ninvalid type: string \"smooth\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.animation_fps"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

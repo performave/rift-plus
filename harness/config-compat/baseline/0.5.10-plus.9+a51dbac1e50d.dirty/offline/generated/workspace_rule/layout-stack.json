@@ -1,0 +1,23 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.workspace_rules": [
+      {
+        "layout": "stack",
+        "workspace": 0
+      }
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.workspace_rules[0].layout",
+    "virtual_workspaces.workspace_rules[0].workspace"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

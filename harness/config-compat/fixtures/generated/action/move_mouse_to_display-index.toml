@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/move_mouse_to_display-index
+# group: action
+# key: keys.<move_mouse_to_display-index>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { move_mouse_to_display = 0 }
+[settings]
+
+[keys]
+"Alt + A" = { move_mouse_to_display = 0 }

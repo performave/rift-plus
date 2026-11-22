@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.gaps",
+  "error": "TOML parse error at line 15, column 7\n   |\n15 | top = \"20\"\n   |       ^^^^\ninvalid type: string \"20\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.top"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,19 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/drag_drop-header
+# group: upstream
+# key: settings.drag_drop
+# case: upstream-only
+# expect: rejected
+# base: generated/_base/minimal
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[settings.drag_drop]
+enabled = true
+modifier = "fn"
+action1 = "move"
+drop_action = "swap"
+drop_zone_fraction = 0.25
+preview = true

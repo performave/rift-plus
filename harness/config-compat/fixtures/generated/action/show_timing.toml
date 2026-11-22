@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/show_timing
+# group: action
+# key: keys.<show_timing>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "show_timing"
+[settings]
+
+[keys]
+"Alt + A" = "show_timing"

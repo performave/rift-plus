@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.scrolling.gestures.invert_horizontal/bad_type-yes
+# group: key
+# key: settings.layout.scrolling.gestures.invert_horizontal
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.layout.scrolling.gestures
+# note: settings.layout.scrolling.gestures.invert_horizontal = "yes"
+[settings]
+
+[keys]
+
+[settings.layout.scrolling.gestures]
+invert_horizontal = "yes"

@@ -1,0 +1,7 @@
+{
+  "error": "TOML parse error at line 7, column 10\n  |\n7 | animate =\n  |          ^\nstring values must be quoted, expected literal string\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

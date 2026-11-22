@@ -1,0 +1,11 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 55\n   |\n14 | app_rules = [{ app_id = \"com.example.Panel\", size = { width = 640 } }]\n   |                                                       ^^^^^\nunknown field `width`, expected `w` or `h`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].app_id",
+    "virtual_workspaces.app_rules[0].size.width"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

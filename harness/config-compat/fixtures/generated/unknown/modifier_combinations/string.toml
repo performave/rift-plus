@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/modifier_combinations/string
+# group: unknown
+# key: modifier_combinations.zz_unknown_key
+# case: unknown-line
+# expect: accepted
+# base: generated/_base/modifier_combinations
+# note: any name is a combination
+[settings]
+
+[keys]
+
+[modifier_combinations]
+zz_unknown_key = "Alt"

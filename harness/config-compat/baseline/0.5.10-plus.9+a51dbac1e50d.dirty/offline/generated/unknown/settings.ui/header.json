@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui",
+  "error": "TOML parse error at line 15, column 14\n   |\n15 | [settings.ui.zz_unknown_table]\n   |              ^^^^^^^^^^^^^^^^\nunknown field `zz_unknown_table`, expected one of `menu_bar`, `stack_line`, `mission_control`, `drop_overlay`, `tile_halo`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

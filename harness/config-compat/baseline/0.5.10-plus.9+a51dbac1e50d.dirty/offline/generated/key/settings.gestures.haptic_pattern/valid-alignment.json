@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.gestures.haptic_pattern": "alignment"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.gestures.haptic_pattern"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

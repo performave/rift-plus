@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/outlook-and-catch-all
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [
+  { app_id = "com.microsoft.Outlook", floating = false, only_first_window = true },
+  { ax_role = "AXWindow", floating = true },
+]

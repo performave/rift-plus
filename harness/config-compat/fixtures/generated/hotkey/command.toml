@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/command
+# group: hotkey
+# key: keys.Command + T
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Command + T'
+[settings]
+
+[keys]
+"Command + T" = "toggle_stack"

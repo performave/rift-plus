@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/mirror-z
+# group: action
+# key: keys.<mirror-z>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { mirror = "z" }
+[settings]
+
+[keys]
+"Alt + A" = { mirror = "z" }

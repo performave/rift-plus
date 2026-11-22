@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.stack_line",
+  "error": "TOML parse error at line 15, column 25\n   |\n15 | [settings.ui.stack_line.zz_unknown_table]\n   |                         ^^^^^^^^^^^^^^^^\nunknown field `zz_unknown_table`, expected one of `enabled`, `hover`, `thickness`, `horiz_placement`, `vert_placement`, `spacing`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.stack_line.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

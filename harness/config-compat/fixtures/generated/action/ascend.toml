@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/ascend
+# group: action
+# key: keys.<ascend>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "ascend"
+[settings]
+
+[keys]
+"Alt + A" = "ascend"

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_focus_floating
+# group: action
+# key: keys.<toggle_focus_floating>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "toggle_focus_floating"
+[settings]
+
+[keys]
+"Alt + A" = "toggle_focus_floating"

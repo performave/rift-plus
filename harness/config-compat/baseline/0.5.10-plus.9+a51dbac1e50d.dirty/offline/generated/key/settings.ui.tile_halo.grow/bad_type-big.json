@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.tile_halo",
+  "error": "TOML parse error at line 14, column 8\n   |\n14 | grow = \"big\"\n   |        ^^^^^\ninvalid type: string \"big\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.tile_halo.grow"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

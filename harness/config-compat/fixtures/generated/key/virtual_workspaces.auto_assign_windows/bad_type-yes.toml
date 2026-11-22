@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/virtual_workspaces.auto_assign_windows/bad_type-yes
+# group: key
+# key: virtual_workspaces.auto_assign_windows
+# case: bad_type
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: virtual_workspaces.auto_assign_windows = "yes"
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+auto_assign_windows = "yes"

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/duplicate-toml-key
+# group: hotkey
+# key: keys
+# case: syntax
+# expect: rejected
+# note: the same string twice is a TOML error
+[settings]
+
+[keys]
+"Alt + T" = "toggle_stack"
+"Alt + T" = "balance"

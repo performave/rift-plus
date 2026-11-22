@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/ax_role
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+# note: the developer's catch-all
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ ax_role = "AXWindow", floating = true }]

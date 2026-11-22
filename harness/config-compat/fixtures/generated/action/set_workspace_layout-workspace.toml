@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/set_workspace_layout-workspace
+# group: action
+# key: keys.<set_workspace_layout-workspace>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { set_workspace_layout = { workspace = 1, mode = "scrolling" } }
+[settings]
+
+[keys]
+"Alt + A" = { set_workspace_layout = { workspace = 1, mode = "scrolling" } }

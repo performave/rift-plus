@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_animation.easing/valid-0__0__1__1
+# group: key
+# key: settings.space_switch_animation.easing
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.space_switch_animation
+# note: settings.space_switch_animation.easing = [0, 0, 1, 1]
+[settings]
+
+[keys]
+
+[settings.space_switch_animation]
+easing = [0, 0, 1, 1]

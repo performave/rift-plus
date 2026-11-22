@@ -1,0 +1,15 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.auto_assign_windows"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

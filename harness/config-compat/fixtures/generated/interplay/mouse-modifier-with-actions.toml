@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/mouse-modifier-with-actions
+# group: interplay
+# key: settings.mouse.modifier
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: the developer's modifier-drag block
+[settings]
+
+[keys]
+
+[settings.mouse]
+modifier = "Cmd + Alt"
+action1 = "move"
+action2 = "resize"

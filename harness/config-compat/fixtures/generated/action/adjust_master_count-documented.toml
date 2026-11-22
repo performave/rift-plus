@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/adjust_master_count-documented
+# group: action
+# key: keys.<adjust_master_count-documented>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# finding: rift.default.toml documents this form, and it does not parse
+# note: the form rift.default.toml documents
+[settings]
+
+[keys]
+"Alt + A" = { adjust_master_count = 1 }

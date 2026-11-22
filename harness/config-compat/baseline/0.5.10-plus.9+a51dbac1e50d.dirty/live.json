@@ -1,0 +1,1574 @@
+{
+  "config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b",
+  "dedicated_setters": {
+    "set-animate": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-animate maybe": {
+      "error": "Error: Invalid boolean value: maybe. Use true/false",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-animation-duration": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-animation-duration 6": {
+      "error": "{ \"message\": \"Invalid animation_duration value: 6. Must be between 0 and 5\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-animation-easing": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-animation-easing bouncy": {
+      "error": "Error: Invalid animation easing: bouncy",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-animation-fps": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-animation-fps 300": {
+      "error": "{ \"message\": \"Invalid animation_fps value: 300. Must be between 0 and 240\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-focus-follows-mouse (bare)": {
+      "args": [],
+      "error": "",
+      "exit": 0,
+      "result": false,
+      "was": false
+    },
+    "set-focus-follows-mouse (positional)": {
+      "args": [
+        "true"
+      ],
+      "error": "error: 0 values required for '[VALUE]' but 1 was provided Usage: rift-cli execute config set-focus-follows-mouse [VALUE] For more information, try '--help'.",
+      "exit": 2,
+      "result": false,
+      "was": false
+    },
+    "set-inner-gaps": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-inner-gaps -- -1 0": {
+      "error": "{ \"message\": \"Invalid inner gap values. All values must be >= 0.0\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-mouse-follows-focus (bare)": {
+      "args": [],
+      "error": "",
+      "exit": 0,
+      "result": false,
+      "was": true
+    },
+    "set-mouse-follows-focus (positional)": {
+      "args": [
+        "false"
+      ],
+      "error": "error: 0 values required for '[VALUE]' but 1 was provided Usage: rift-cli execute config set-mouse-follows-focus [VALUE] For more information, try '--help'.",
+      "exit": 2,
+      "result": true,
+      "was": true
+    },
+    "set-mouse-hides-on-focus (bare)": {
+      "args": [],
+      "error": "",
+      "exit": 0,
+      "result": false,
+      "was": false
+    },
+    "set-mouse-hides-on-focus (positional)": {
+      "args": [
+        "true"
+      ],
+      "error": "error: 0 values required for '[VALUE]' but 1 was provided Usage: rift-cli execute config set-mouse-hides-on-focus [VALUE] For more information, try '--help'.",
+      "exit": 2,
+      "result": false,
+      "was": false
+    },
+    "set-outer-gaps": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-outer-gaps -- -1 0 0 0": {
+      "error": "{ \"message\": \"Invalid outer gap values. All values must be >= 0.0\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-stack-default-orientation": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-stack-default-orientation diagonal": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.layout.stack.default_orientation': unknown variant `diagonal`, expected one of `perpendicular`, `same`, `horizontal`, `vertical`\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-stack-offset": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    },
+    "set-stack-offset 500": {
+      "error": "{ \"message\": \"Invalid stack_offset value: 500. Must be between 0 and 200\" }",
+      "exit": 1,
+      "ok": true,
+      "unchanged": true
+    },
+    "set-workspace-names": {
+      "exit": 0,
+      "ok": true,
+      "restored": true,
+      "took": true
+    }
+  },
+  "displays": [
+    "1864.0x1049.0",
+    "2147.0x1137.0"
+  ],
+  "hot_reload": {
+    "atomic_replace": {
+      "applied": true,
+      "restored": true
+    },
+    "in_place": {
+      "applied": true,
+      "restored": true
+    },
+    "syntax_error": {
+      "kept_old_config": true,
+      "next_edit_applied": true,
+      "rift_still_running": true
+    },
+    "type_error": {
+      "kept_old_config": true,
+      "next_edit_applied": true,
+      "rift_still_running": true
+    },
+    "validate_error": {
+      "kept_old_config": true,
+      "next_edit_applied": true,
+      "rift_still_running": true
+    },
+    "with_unknown_key": {
+      "applied": true,
+      "restored": true
+    }
+  },
+  "invalid_sets": {
+    "a whole table": {
+      "error": "",
+      "exit": 0,
+      "key": "settings.ui.tile_halo",
+      "ok": false,
+      "unchanged": true,
+      "value": "{\"enabled\": true}"
+    },
+    "empty key": {
+      "error": "",
+      "exit": 0,
+      "key": "",
+      "ok": false,
+      "unchanged": true,
+      "value": "1"
+    },
+    "master_ratio past validate": {
+      "error": "{ \"message\": \"master_stack.master_ratio must be between 0.05 and 0.95, got 2\" }",
+      "exit": 1,
+      "key": "settings.layout.master_stack.master_ratio",
+      "ok": true,
+      "unchanged": true,
+      "value": "2.0"
+    },
+    "no workspaces": {
+      "error": "{ \"message\": \"default_workspace_count must be at least 1; More workspace names provided than default_workspace_count; default_workspace (0) must be less than default_workspace_count (0)\" }",
+      "exit": 1,
+      "key": "virtual_workspaces.default_workspace_count",
+      "ok": true,
+      "unchanged": true,
+      "value": "0"
+    },
+    "out of range for validate": {
+      "error": "{ \"message\": \"animation_fps must be positive, got 0\" }",
+      "exit": 1,
+      "key": "settings.animation_fps",
+      "ok": true,
+      "unchanged": true,
+      "value": "0"
+    },
+    "path through a value": {
+      "error": "{ \"message\": \"Invalid config path: settings.animate.deeper\" }",
+      "exit": 1,
+      "key": "settings.animate.deeper",
+      "ok": true,
+      "unchanged": true,
+      "value": "1"
+    },
+    "the --key/--value form the help text documents": {
+      "error": "error: unexpected argument '--key' found tip: to pass '--key' as a value, use '-- --key' Usage: rift-cli execute config set <KEY> <VALUE> For more information, try '--help'.",
+      "exit": 2,
+      "key": "settings.animate",
+      "ok": false,
+      "unchanged": true,
+      "value": "true"
+    },
+    "unknown key": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.zz_config_compat_unknown': unknown field `zz_config_compat_unknown`, expected one of `animate`, `animation_duration`, `animation_fps`, `animation_easing`, `default_disable`, `mouse_follows_focus`, `mouse_hides_on_focus`, `focus_follows_mouse`, `focus_follows_mouse_disable_hotkey`, `auto_focus_blacklist`, `mouse_follows_focus_bla...",
+      "exit": 1,
+      "key": "settings.zz_config_compat_unknown",
+      "ok": true,
+      "unchanged": true,
+      "value": "1"
+    },
+    "unknown table": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.zz_config_compat_table.key': unknown field `zz_config_compat_table`, expected one of `animate`, `animation_duration`, `animation_fps`, `animation_easing`, `default_disable`, `mouse_follows_focus`, `mouse_hides_on_focus`, `focus_follows_mouse`, `focus_follows_mouse_disable_hotkey`, `auto_focus_blacklist`, `mouse_follows_focus_bla...",
+      "exit": 1,
+      "key": "settings.zz_config_compat_table.key",
+      "ok": true,
+      "unchanged": true,
+      "value": "1"
+    },
+    "unknown variant": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.layout.mode': unknown variant `grid`, expected one of `traditional`, `bsp`, `stack`, `master_stack`, `scrolling`, `floating`\" }",
+      "exit": 1,
+      "key": "settings.layout.mode",
+      "ok": true,
+      "unchanged": true,
+      "value": "\"grid\""
+    },
+    "wrong type": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.animate': invalid type: string \\\"yes\\\", expected a boolean\" }",
+      "exit": 1,
+      "key": "settings.animate",
+      "ok": true,
+      "unchanged": true,
+      "value": "\"yes\""
+    }
+  },
+  "messages": {
+    "hot_reload.atomic_replace": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ],
+    "hot_reload.in_place": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ],
+    "hot_reload.syntax_error": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload"
+    ],
+    "hot_reload.type_error": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload"
+    ],
+    "hot_reload.validate_error": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "WARN rift_wm::actor::config: Config change rejected, nothing applied: default_workspace (3) must be less than default_workspace_count (1)"
+    ],
+    "hot_reload.with_unknown_key": [
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "WARN rift_wm::common::config: Ignored config keys this version of rift does not know; the rest of the file was applied, keys=[\"zz_config_compat_unknown\"]",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ],
+    "reload": [
+      "INFO rift_wm::actor::config: Config reloaded successfully",
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "INFO rift_wm::actor::config: Config reloaded successfully",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ],
+    "save": [
+      "INFO rift_wm::actor::config: Config saved successfully",
+      "INFO rift_wm::actor::config_watcher: requesting config reload",
+      "INFO rift_wm::actor::config: Config reloaded successfully",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ],
+    "trap": [
+      "INFO rift_wm::actor::config: Updated settings.focus_follows_mouse_disable_hotkey to \"Fn\"",
+      "INFO rift_wm::actor::config: Config reloaded successfully"
+    ]
+  },
+  "reload": {
+    "broken_file": {
+      "error": "{ \"message\": \"Failed to reload config: TOML parse error at line 520, column 10\\n    |\\n520 | [settings\\n    |          ^\\nunclosed table, expected `]`\\n\" }",
+      "exit": 1,
+      "kept_old_config": true
+    },
+    "good_file": {
+      "error": "",
+      "exit": 0,
+      "same_config": true
+    }
+  },
+  "rift_cli_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "rift_version": "0.5.10-plus.9+a51dbac1e50d.dirty",
+  "save": {
+    "app_rules_as_array_of_tables": true,
+    "bytes": 7152,
+    "comment_lines": 0,
+    "error": "",
+    "exit": 0,
+    "headers": [
+      "[settings]",
+      "[settings.space_switch_animation]",
+      "[settings.mouse]",
+      "[settings.layout]",
+      "[settings.layout.traditional]",
+      "[settings.layout.bsp]",
+      "[settings.layout.stack]",
+      "[settings.layout.master_stack]",
+      "[settings.layout.gaps.outer]",
+      "[settings.layout.gaps.inner]",
+      "[settings.layout.gaps.per_display]",
+      "[settings.layout.scrolling]",
+      "[settings.layout.scrolling.gestures]",
+      "[settings.ui.menu_bar]",
+      "[settings.ui.stack_line]",
+      "[settings.ui.mission_control]",
+      "[settings.ui.drop_overlay]",
+      "[settings.ui.tile_halo]",
+      "[settings.gestures]",
+      "[settings.window_snapping]",
+      "[settings.layout_restore]",
+      "[keys]",
+      "[keys.\"Alt + S\"]",
+      "[keys.\"Ctrl + Alt + 1\".set_workspace_layout]",
+      "[keys.\"Shift + Alt + S\"]",
+      "[keys.\"Shift + Alt + L\"]",
+      "[keys.\"Alt + L\"]",
+      "[keys.\"Shift + Alt + H\"]",
+      "[keys.\"Ctrl + Alt + Minus\"]",
+      "[keys.\"Alt + K\"]",
+      "[keys.\"Alt + H\"]",
+      "[keys.\"Shift + Alt + 3\".move_window_to_space]",
+      "[keys.\"Alt + W\"]",
+      "[keys.\"Shift + Alt + T\".toggle_window_floating]",
+      "[keys.\"Shift + Alt + R\"]",
+      "[keys.\"Ctrl + Alt + ArrowLeft\"]",
+      "[keys.\"Alt + J\"]",
+      "[keys.\"Shift + Alt + J\"]",
+      "[keys.\"Shift + Alt + K\"]",
+      "[keys.\"Ctrl + Alt + Shift + 1\".move_window_to_space]",
+      "[keys.\"Shift + Alt + 1\".move_window_to_space]",
+      "[keys.\"Shift + Alt + 5\".move_window_to_space]",
+      "[keys.\"Ctrl + Alt + 2\".set_workspace_layout]",
+      "[keys.\"Ctrl + Alt + R\"]",
+      "[keys.\"Alt + 5\"]",
+      "[keys.\"Alt + 1\"]",
+      "[keys.\"Shift + Alt + X\"]",
+      "[keys.\"Shift + Alt + 2\".move_window_to_space]",
+      "[keys.\"Alt + G\"]",
+      "[keys.\"Alt + 2\"]",
+      "[keys.\"Shift + Alt + Space\"]",
+      "[keys.\"Alt + 3\"]",
+      "[keys.\"Alt + 4\"]",
+      "[keys.\"Shift + Alt + 4\".move_window_to_space]",
+      "[keys.\"Ctrl + Alt + Shift + 3\".move_window_to_space]",
+      "[keys.\"Ctrl + Alt + Equal\"]",
+      "[keys.\"Ctrl + Alt + Q\"]",
+      "[keys.\"Shift + Alt + Y\"]",
+      "[keys.\"Ctrl + Alt + ArrowRight\"]",
+      "[keys.\"Shift + Alt + G\"]",
+      "[keys.\"Ctrl + Alt + Shift + 2\".move_window_to_space]",
+      "[virtual_workspaces]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[[virtual_workspaces.app_rules]]",
+      "[modifier_combinations]"
+    ],
+    "keys_written": 11,
+    "lines": 367,
+    "modifier_combinations": [],
+    "original_comment_lines": 315,
+    "original_headers": [
+      "[settings]",
+      "[settings.layout_restore]",
+      "[settings.mouse]",
+      "[settings.layout]",
+      "[settings.layout.traditional]",
+      "[settings.layout.stack]",
+      "[settings.layout.gaps.outer]",
+      "[settings.layout.gaps.inner]",
+      "[settings.ui.menu_bar]",
+      "[settings.ui.drop_overlay]",
+      "[settings.ui.tile_halo]",
+      "[settings.ui.stack_line]",
+      "[settings.ui.mission_control]",
+      "[settings.gestures]",
+      "[settings.space_switch_animation]",
+      "[settings.window_snapping]",
+      "[virtual_workspaces]",
+      "[modifier_combinations]",
+      "[keys]"
+    ],
+    "original_keys": 50,
+    "original_modifier_combinations": [
+      "sa = \"Shift + Alt\"",
+      "ca = \"Ctrl + Alt\""
+    ],
+    "reads_back_identically": true,
+    "reload_error": "",
+    "reload_exit": 0,
+    "reload_reads_identically": true,
+    "sha256": "5d5ceef9bf3d5846e2699ef8dea4af2ee4eaf8527a88433ef6a0fd6b48e288b0",
+    "text": "[settings]\nanimate = false\nanimation_duration = 0.3\nanimation_fps = 100.0\nanimation_easing = \"ease_in_out\"\ndefault_disable = false\nmouse_follows_focus = true\nmouse_hides_on_focus = false\nfocus_follows_mouse = false\nauto_focus_blacklist = []\nmouse_follows_focus_blacklist = [\"pl.maketheweb.cleanshotx\"]\nspace_switch_method = \"auto\"\nspace_target = \"pointer\"\nrestore_display_layouts = true\ndisplaced_windows = \"spaces\"\nrun_on_start = [\"sudo /Users/vm/rift-harness/bin/rift sa load\"]\nhot_reload = true\n\n[settings.space_switch_animation]\nenabled = true\nduration_ms = 200\neasing = \"apple-default\"\n\n[settings.mouse]\nmodifier = \"Alt + Meta\"\naction1 = \"move\"\naction2 = \"resize\"\ntakeover_float_drags = false\nedge_resize = true\nedge_grab_px = 8.0\n\n[settings.layout]\nwindow_insertion_point = \"next_to_selection\"\nmode = \"bsp\"\ndirectional_focus_skips_floating = true\nmove_across_displays = false\nexternal_docks = [\"com.ejbills.DockDoorPro\"]\n\n[settings.layout.traditional]\nequalize_nodes = true\n\n[settings.layout.bsp]\n\n[settings.layout.stack]\nstack_offset = 0.0\ndefault_orientation = \"perpendicular\"\n\n[settings.layout.master_stack]\nmaster_ratio = 0.6\nmaster_count = 1\nmaster_side = \"left\"\nnew_window_placement = \"master\"\n\n[settings.layout.gaps.outer]\ntop = 5.0\nleft = 5.0\nbottom = 5.0\nright = 5.0\n\n[settings.layout.gaps.inner]\nhorizontal = 5.0\nvertical = 5.0\n\n[settings.layout.gaps.per_display]\n\n[settings.layout.scrolling]\ncolumn_width_ratio = 0.7\nmin_column_width_ratio = 0.3\nmax_column_width_ratio = 0.9\nalignment = \"center\"\nfocus_navigation_style = \"niri\"\n\n[settings.layout.scrolling.gestures]\nenabled = false\ninvert_horizontal = false\nvertical_tolerance = 0.4\nfingers = 3\ndistance_pct = 0.08\npropagate_to_workspace_swipe = false\nworkspace_switch_threshold = 0.15\n\n[settings.ui.menu_bar]\nenabled = false\nshow_empty = false\nmode = \"all\"\nactive_label = \"index\"\ndisplay_style = \"layout\"\nlayout_folder = \"~/.config/rift/layouts\"\n\n[settings.ui.stack_line]\nenabled = false\nhover = \"hover\"\nthickness = 20.0\nhoriz_placement = \"top\"\nvert_placement = \"left\"\nspacing = 1.0\n\n[settings.ui.mission_control]\nenabled = false\nfade_enabled = false\nfade_duration_ms = 180.0\n\n[settings.ui.drop_overlay]\nenabled = true\ncorner_radius = 12.0\nclear_style = true\nfollow_rate = 0.35\n\n[settings.ui.tile_halo]\nenabled = true\non_float = true\non_open = true\ngrow = 14.0\nthickness = 3.5\ncorner_radius = 14.0\nduration_ms = 420.0\nstack_depth = true\n\n[settings.gestures]\nenabled = false\nconsume_dock_swipe = true\ninvert_horizontal_swipe = false\nswipe_vertical_tolerance = 0.4\nskip_empty = false\nfingers = 3\ndistance_pct = 0.08\nhaptics_enabled = true\nhaptic_pattern = \"level_change\"\n\n[settings.window_snapping]\ndrag_swap_fraction = 0.3\n\n[settings.layout_restore]\non_start = true\nmax_age_secs = 120\nautosave_secs = 60\n\n[keys]\n\"Alt + Slash\" = \"toggle_orientation\"\n\"Alt + P\" = \"prev_window\"\n\"Alt + Z\" = \"toggle_space_activated\"\n\"Alt + N\" = \"next_window\"\n\"Shift + Alt + M\" = \"toggle_fullscreen_within_gaps\"\n\"Ctrl + Alt + N\" = \"create_space\"\n\"Alt + Comma\" = \"toggle_stack\"\n\"Shift + Alt + F\" = \"toggle_fullscreen\"\n\"Ctrl + Alt + Shift + Space\" = \"toggle_focus_floating\"\n\"Ctrl + Alt + Backspace\" = \"destroy_space\"\n\"Shift + Alt + E\" = \"balance\"\n\n[keys.\"Alt + S\"]\nfocus_display = \"left\"\n\n[keys.\"Ctrl + Alt + 1\".set_workspace_layout]\nmode = \"bsp\"\n\n[keys.\"Shift + Alt + S\"]\nexec = [\n    \"/bin/sh\",\n    \"-c\",\n    \"rift execute display move-window --direction left && rift execute display focus --direction left\",\n]\n\n[keys.\"Shift + Alt + L\"]\nmove_node = \"right\"\n\n[keys.\"Alt + L\"]\nmove_focus = \"right\"\n\n[keys.\"Shift + Alt + H\"]\nmove_node = \"left\"\n\n[keys.\"Ctrl + Alt + Minus\"]\nresize_window_shrink = \"vertical\"\n\n[keys.\"Alt + K\"]\nmove_focus = \"up\"\n\n[keys.\"Alt + H\"]\nmove_focus = \"left\"\n\n[keys.\"Shift + Alt + 3\".move_window_to_space]\nindex = 3\nfollow = false\n\n[keys.\"Alt + W\"]\nfocus_display = \"up\"\n\n[keys.\"Shift + Alt + T\".toggle_window_floating]\ncenter = true\nsize = \"smart\"\n\n[keys.\"Shift + Alt + R\"]\nrotate = \"270\"\n\n[keys.\"Ctrl + Alt + ArrowLeft\"]\nswitch_space = \"left\"\n\n[keys.\"Alt + J\"]\nmove_focus = \"down\"\n\n[keys.\"Shift + Alt + J\"]\nmove_node = \"down\"\n\n[keys.\"Shift + Alt + K\"]\nmove_node = \"up\"\n\n[keys.\"Ctrl + Alt + Shift + 1\".move_window_to_space]\nindex = 1\nfollow = true\n\n[keys.\"Shift + Alt + 1\".move_window_to_space]\nindex = 1\nfollow = false\n\n[keys.\"Shift + Alt + 5\".move_window_to_space]\nindex = 5\nfollow = false\n\n[keys.\"Ctrl + Alt + 2\".set_workspace_layout]\nmode = \"stack\"\n\n[keys.\"Ctrl + Alt + R\"]\nexec = [\n    \"/bin/sh\",\n    \"-c\",\n    \"brew services restart performave/tap/rift-plus\",\n]\n\n[keys.\"Alt + 5\"]\nswitch_to_space = 5\n\n[keys.\"Alt + 1\"]\nswitch_to_space = 1\n\n[keys.\"Shift + Alt + X\"]\nmirror = \"x\"\n\n[keys.\"Shift + Alt + 2\".move_window_to_space]\nindex = 2\nfollow = false\n\n[keys.\"Alt + G\"]\nfocus_display = \"right\"\n\n[keys.\"Alt + 2\"]\nswitch_to_space = 2\n\n[keys.\"Shift + Alt + Space\"]\ntoggle_workspace_layout = [\n    \"bsp\",\n    \"stack\",\n]\n\n[keys.\"Alt + 3\"]\nswitch_to_space = 3\n\n[keys.\"Alt + 4\"]\nswitch_to_space = 4\n\n[keys.\"Shift + Alt + 4\".move_window_to_space]\nindex = 4\nfollow = false\n\n[keys.\"Ctrl + Alt + Shift + 3\".move_window_to_space]\nindex = 3\nfollow = true\n\n[keys.\"Ctrl + Alt + Equal\"]\nresize_window_grow = \"vertical\"\n\n[keys.\"Ctrl + Alt + Q\"]\nexec = [\n    \"/bin/sh\",\n    \"-c\",\n    \"brew services stop performave/tap/rift-plus\",\n]\n\n[keys.\"Shift + Alt + Y\"]\nmirror = \"y\"\n\n[keys.\"Ctrl + Alt + ArrowRight\"]\nswitch_space = \"right\"\n\n[keys.\"Shift + Alt + G\"]\nexec = [\n    \"/bin/sh\",\n    \"-c\",\n    \"rift execute display move-window --direction right && rift execute display focus --direction right\",\n]\n\n[keys.\"Ctrl + Alt + Shift + 2\".move_window_to_space]\nindex = 2\nfollow = true\n\n[virtual_workspaces]\nenabled = true\ndefault_workspace_count = 1\nauto_assign_windows = true\npreserve_focus_per_workspace = true\nworkspace_auto_back_and_forth = false\nprevent_wrapping = false\nworkspace_names = [\"1\"]\ndefault_workspace = 0\nreapply_app_rules_on_title_change = false\nworkspace_rules = []\n\n[[virtual_workspaces.app_rules]]\napp_id = \"pl.maketheweb.cleanshotx\"\nfloating = false\nonly_first_window = false\nfocus = false\nmanage = false\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.adobe.PremierePro.26\"\nfloating = true\nonly_first_window = false\nfocus = false\nmanage = true\nax_role = \"AXLayoutArea\"\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.adobe.LightroomClassicCC7\"\nfloating = true\nonly_first_window = false\nfocus = false\nmanage = true\nax_subrole = \"AXDialog\"\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.automattic.beeper.desktop\"\nfloating = false\nonly_first_window = false\nfocus = false\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.hnc.Discord\"\nfloating = false\nonly_first_window = false\nfocus = false\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.microsoft.Outlook\"\nfloating = false\nonly_first_window = true\nfocus = false\n\n[[virtual_workspaces.app_rules]]\napp_id = \"com.apple.MobileSMS\"\nfloating = false\nonly_first_window = false\nfocus = false\n\n[[virtual_workspaces.app_rules]]\napp_id = \"app.zen-browser.zen\"\nfloating = false\nonly_first_window = true\nfocus = false\n\n[[virtual_workspaces.app_rules]]\nfloating = true\nonly_first_window = false\nfocus = false\nax_role = \"AXWindow\"\n\n[modifier_combinations]\n"
+  },
+  "set_round_trip_failures": [],
+  "set_round_trips": {
+    "settings.animate": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.animation_duration": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 1.3,
+      "took": true,
+      "value": 0.3
+    },
+    "settings.animation_easing": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "linear",
+      "took": true,
+      "value": "ease_in_out"
+    },
+    "settings.animation_fps": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 101.0,
+      "took": true,
+      "value": 100.0
+    },
+    "settings.auto_focus_blacklist": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        "com.example.ConfigCompat"
+      ],
+      "took": true,
+      "value": []
+    },
+    "settings.default_disable": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.displaced_windows": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "float",
+      "took": true,
+      "value": "spaces"
+    },
+    "settings.focus_follows_mouse": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.focus_follows_mouse_disable_hotkey": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.gestures.consume_dock_swipe": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.gestures.distance_pct": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.13,
+      "took": true,
+      "value": 0.08
+    },
+    "settings.gestures.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.gestures.fingers": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 4,
+      "took": true,
+      "value": 3
+    },
+    "settings.gestures.haptic_pattern": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "generic",
+      "took": true,
+      "value": "level_change"
+    },
+    "settings.gestures.haptics_enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.gestures.invert_horizontal_swipe": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.gestures.skip_empty": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.gestures.swipe_vertical_tolerance": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.45,
+      "took": true,
+      "value": 0.4
+    },
+    "settings.hot_reload": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.layout.bsp.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.directional_focus_skips_floating": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.layout.external_docks": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        "com.ejbills.DockDoorPro",
+        "com.example.ConfigCompat"
+      ],
+      "took": true,
+      "value": [
+        "com.ejbills.DockDoorPro"
+      ]
+    },
+    "settings.layout.gaps.inner.horizontal": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.inner.vertical": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.outer.bottom": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.outer.left": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.outer.right": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.outer.top": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 6.0,
+      "took": true,
+      "value": 5.0
+    },
+    "settings.layout.gaps.per_display": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.layout.master_stack.master_arrangement": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "vertical",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.master_stack.master_count": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 2,
+      "took": true,
+      "value": 1
+    },
+    "settings.layout.master_stack.master_ratio": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.55,
+      "took": true,
+      "value": 0.6
+    },
+    "settings.layout.master_stack.master_side": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "right",
+      "took": true,
+      "value": "left"
+    },
+    "settings.layout.master_stack.new_window_placement": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "stack",
+      "took": true,
+      "value": "master"
+    },
+    "settings.layout.master_stack.stack_arrangement": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "vertical",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.master_stack.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.mode": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.layout.move_across_displays": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.layout.scrolling.alignment": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "left",
+      "took": true,
+      "value": "center"
+    },
+    "settings.layout.scrolling.animate": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": null
+    },
+    "settings.layout.scrolling.column_width_ratio": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.65,
+      "took": true,
+      "value": 0.7
+    },
+    "settings.layout.scrolling.focus_navigation_style": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "anchored",
+      "took": true,
+      "value": "niri"
+    },
+    "settings.layout.scrolling.gestures.distance_pct": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.13,
+      "took": true,
+      "value": 0.08
+    },
+    "settings.layout.scrolling.gestures.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.layout.scrolling.gestures.fingers": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 4,
+      "took": true,
+      "value": 3
+    },
+    "settings.layout.scrolling.gestures.invert_horizontal": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.layout.scrolling.gestures.propagate_to_workspace_swipe": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.layout.scrolling.gestures.vertical_tolerance": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.45,
+      "took": true,
+      "value": 0.4
+    },
+    "settings.layout.scrolling.gestures.workspace_switch_threshold": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.2,
+      "took": true,
+      "value": 0.15
+    },
+    "settings.layout.scrolling.max_column_width_ratio": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.85,
+      "took": true,
+      "value": 0.9
+    },
+    "settings.layout.scrolling.min_column_width_ratio": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.35,
+      "took": true,
+      "value": 0.3
+    },
+    "settings.layout.scrolling.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.stack.default_orientation": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "same",
+      "took": true,
+      "value": "perpendicular"
+    },
+    "settings.layout.stack.stack_offset": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 1.0,
+      "took": true,
+      "value": 0.0
+    },
+    "settings.layout.stack.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.traditional.equalize_nodes": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.layout.traditional.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": null
+    },
+    "settings.layout.window_insertion_point": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "end_of_tree",
+      "took": true,
+      "value": "next_to_selection"
+    },
+    "settings.layout_restore.autosave_secs": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 61,
+      "took": true,
+      "value": 60
+    },
+    "settings.layout_restore.max_age_secs": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 121,
+      "took": true,
+      "value": 120
+    },
+    "settings.layout_restore.on_start": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.mouse.action1": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "none",
+      "took": true,
+      "value": "move"
+    },
+    "settings.mouse.action2": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "none",
+      "took": true,
+      "value": "resize"
+    },
+    "settings.mouse.edge_grab_px": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 9.0,
+      "took": true,
+      "value": 8.0
+    },
+    "settings.mouse.edge_resize": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.mouse.modifier": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "Alt",
+      "took": true,
+      "value": "Alt + Meta"
+    },
+    "settings.mouse.takeover_float_drags": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.mouse_follows_focus": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.mouse_follows_focus_blacklist": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        "pl.maketheweb.cleanshotx",
+        "com.example.ConfigCompat"
+      ],
+      "took": true,
+      "value": [
+        "pl.maketheweb.cleanshotx"
+      ]
+    },
+    "settings.mouse_hides_on_focus": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.restore_display_layouts": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.run_on_start": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "settings.space_switch_animation.duration_ms": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 201,
+      "took": true,
+      "value": 200
+    },
+    "settings.space_switch_animation.easing": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "linear",
+      "took": true,
+      "value": "apple-default"
+    },
+    "settings.space_switch_animation.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.space_switch_method": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "gesture",
+      "took": true,
+      "value": "auto"
+    },
+    "settings.space_target": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "focus",
+      "took": true,
+      "value": "pointer"
+    },
+    "settings.ui.drop_overlay.clear_style": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.drop_overlay.corner_radius": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 13.0,
+      "took": true,
+      "value": 12.0
+    },
+    "settings.ui.drop_overlay.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.drop_overlay.follow_rate": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.4,
+      "took": true,
+      "value": 0.35
+    },
+    "settings.ui.drop_overlay.tint": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        1.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "took": true,
+      "value": null
+    },
+    "settings.ui.menu_bar.active_label": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "name",
+      "took": true,
+      "value": "index"
+    },
+    "settings.ui.menu_bar.display_style": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "label",
+      "took": true,
+      "value": "layout"
+    },
+    "settings.ui.menu_bar.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.ui.menu_bar.layout_folder": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "~/.config/rift/config-compat-layouts",
+      "took": true,
+      "value": "~/.config/rift/layouts"
+    },
+    "settings.ui.menu_bar.mode": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "active",
+      "took": true,
+      "value": "all"
+    },
+    "settings.ui.menu_bar.show_empty": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.ui.mission_control.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.ui.mission_control.fade_duration_ms": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 181.0,
+      "took": true,
+      "value": 180.0
+    },
+    "settings.ui.mission_control.fade_enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.ui.stack_line.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "settings.ui.stack_line.horiz_placement": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "bottom",
+      "took": true,
+      "value": "top"
+    },
+    "settings.ui.stack_line.hover": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "click",
+      "took": true,
+      "value": "hover"
+    },
+    "settings.ui.stack_line.spacing": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 2.0,
+      "took": true,
+      "value": 1.0
+    },
+    "settings.ui.stack_line.thickness": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 21.0,
+      "took": true,
+      "value": 20.0
+    },
+    "settings.ui.stack_line.vert_placement": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": "right",
+      "took": true,
+      "value": "left"
+    },
+    "settings.ui.tile_halo.corner_radius": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 15.0,
+      "took": true,
+      "value": 14.0
+    },
+    "settings.ui.tile_halo.duration_ms": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 421.0,
+      "took": true,
+      "value": 420.0
+    },
+    "settings.ui.tile_halo.enabled": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.tile_halo.float_color": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "took": true,
+      "value": null
+    },
+    "settings.ui.tile_halo.grow": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 15.0,
+      "took": true,
+      "value": 14.0
+    },
+    "settings.ui.tile_halo.on_float": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.tile_halo.on_open": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.tile_halo.stack_depth": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "settings.ui.tile_halo.thickness": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 4.5,
+      "took": true,
+      "value": 3.5
+    },
+    "settings.ui.tile_halo.tile_color": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "took": true,
+      "value": null
+    },
+    "settings.window_snapping.drag_swap_fraction": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": 0.35,
+      "took": true,
+      "value": 0.3
+    },
+    "virtual_workspaces.app_rules": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.auto_assign_windows": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.default_workspace": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.default_workspace_count": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.enabled": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.preserve_focus_per_workspace": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": false,
+      "took": true,
+      "value": true
+    },
+    "virtual_workspaces.prevent_wrapping": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "virtual_workspaces.reapply_app_rules_on_title_change": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    },
+    "virtual_workspaces.workspace_auto_back_and_forth": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": true,
+      "took": true,
+      "value": false
+    },
+    "virtual_workspaces.workspace_names": {
+      "mode": "mutate",
+      "ok": true,
+      "restored": true,
+      "set_exit": 0,
+      "set_to": [
+        "config-compat"
+      ],
+      "took": true,
+      "value": [
+        "1"
+      ]
+    },
+    "virtual_workspaces.workspace_rules": {
+      "mode": "identity",
+      "ok": true,
+      "set_exit": 0,
+      "took": true
+    }
+  },
+  "start": {
+    "keys": 50,
+    "probe": 420.0
+  },
+  "trap": {
+    "next_set": {
+      "error": "{ \"message\": \"Failed to deserialize config after setting 'settings.animation_duration': No key specified in hotkey map\" }",
+      "exit": 1
+    },
+    "reload": {
+      "error": "",
+      "exit": 0,
+      "recovered": true
+    },
+    "set_hotkey": {
+      "error": "",
+      "exit": 0,
+      "running_value": {
+        "Hotkey": {
+          "key_code": "Fn",
+          "modifiers": 0
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "boolean_setters_accept_a_value": false,
+    "config_reload_broken_file_keeps_old_config": true,
+    "config_reload_broken_file_refused": true,
+    "config_reload_good_file": true,
+    "config_save_reads_back_identically": true,
+    "config_save_succeeds": true,
+    "config_set_documented_flag_form_works": false,
+    "config_set_every_key_round_trips": true,
+    "config_set_refuses_invalid_values": true,
+    "dedicated_setters_refuse_out_of_range": true,
+    "dedicated_setters_round_trip": true,
+    "final_config_as_found": true,
+    "final_file_restored": true,
+    "hot_reload_after_syntax_error_next_edit_applied": true,
+    "hot_reload_after_type_error_next_edit_applied": true,
+    "hot_reload_after_validate_error_next_edit_applied": true,
+    "hot_reload_atomic_replace": true,
+    "hot_reload_atomic_replace_restored": true,
+    "hot_reload_in_place": true,
+    "hot_reload_in_place_restored": true,
+    "hot_reload_syntax_error_keeps_old_config": true,
+    "hot_reload_syntax_error_rift_still_running": true,
+    "hot_reload_type_error_keeps_old_config": true,
+    "hot_reload_type_error_rift_still_running": true,
+    "hot_reload_validate_error_keeps_old_config": true,
+    "hot_reload_validate_error_rift_still_running": true,
+    "hot_reload_with_unknown_key": true,
+    "hot_reload_with_unknown_key_restored": true,
+    "rift_never_restarted": true,
+    "trap_hotkey_set_accepted": true,
+    "trap_next_set_succeeds": false,
+    "trap_reload_recovers": true
+  }
+}

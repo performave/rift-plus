@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/save_and_exit
+# group: action
+# key: keys.<save_and_exit>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "save_and_exit"
+[settings]
+
+[keys]
+"Alt + A" = "save_and_exit"

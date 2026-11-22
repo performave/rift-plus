@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/app_id-workspace-unknown-name
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+# note: no workspace has that name; nothing checks
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "com.apple.Safari", workspace = "nowhere" }]

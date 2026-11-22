@@ -1,0 +1,24 @@
+{
+  "base": "generated/_base/settings.layout.gaps.inner",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.inner.zz_unknown_key"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": [
+    {
+      "fields": {
+        "keys": "[\"zz_unknown_key\"]"
+      },
+      "level": "WARN",
+      "message": "Ignored config keys this version of rift does not know; the rest of the file was applied",
+      "target": "rift_wm::common::config"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "Could not parse hotkey: Alt_L + T",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Alt_L + T\""
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

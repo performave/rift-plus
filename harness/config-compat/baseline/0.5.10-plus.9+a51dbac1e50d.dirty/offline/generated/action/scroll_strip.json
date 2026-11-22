@@ -1,0 +1,26 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "scroll_strip": {
+          "delta": 0.5
+        }
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ReactorCommand(Layout(ScrollStrip { delta: 0.5 }))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".scroll_strip.delta"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

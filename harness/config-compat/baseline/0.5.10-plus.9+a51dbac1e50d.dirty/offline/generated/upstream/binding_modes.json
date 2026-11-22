@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 13, column 2\n   |\n13 | [binding_modes.resize]\n   |  ^^^^^^^^^^^^^\nunknown field `binding_modes`, expected one of `settings`, `keys`, `virtual_workspaces`, `modifier_combinations`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "binding_modes.resize.Escape.binding_mode"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

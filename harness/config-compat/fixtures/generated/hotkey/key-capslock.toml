@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-capslock
+# group: hotkey
+# key: keys.Ctrl + CapsLock
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + CapsLock'
+[settings]
+
+[keys]
+"Ctrl + CapsLock" = "toggle_stack"

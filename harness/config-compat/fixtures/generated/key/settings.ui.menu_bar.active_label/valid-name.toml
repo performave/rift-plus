@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.menu_bar.active_label/valid-name
+# group: key
+# key: settings.ui.menu_bar.active_label
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.menu_bar
+# note: settings.ui.menu_bar.active_label = "name"
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+active_label = "name"

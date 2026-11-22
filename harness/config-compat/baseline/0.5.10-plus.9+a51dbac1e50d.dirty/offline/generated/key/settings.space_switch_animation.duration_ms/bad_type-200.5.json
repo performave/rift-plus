@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.space_switch_animation",
+  "error": "TOML parse error at line 14, column 15\n   |\n14 | duration_ms = 200.5\n   |               ^^^^^\ninvalid type: floating point `200.5`, expected u64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.space_switch_animation.duration_ms"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-home
+# group: hotkey
+# key: keys.Ctrl + Home
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + Home'
+[settings]
+
+[keys]
+"Ctrl + Home" = "toggle_stack"

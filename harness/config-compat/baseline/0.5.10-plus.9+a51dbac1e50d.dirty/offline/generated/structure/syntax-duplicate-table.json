@@ -1,0 +1,7 @@
+{
+  "error": "TOML parse error at line 10, column 2\n   |\n10 | [settings]\n   |  ^^^^^^^^\nduplicate key\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings/dotted
+# group: unknown
+# key: settings.zz_unknown_key
+# case: unknown-dotted
+# expect: dropped
+# base: generated/_base/minimal
+# note: an unknown dotted key whose first segment is the unknown one, so it starts its line
+[settings]
+zz_unknown_key.part = 1
+
+[keys]

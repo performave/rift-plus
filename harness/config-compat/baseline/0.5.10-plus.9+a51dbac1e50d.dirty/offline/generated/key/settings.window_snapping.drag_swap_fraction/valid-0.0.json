@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.window_snapping",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.window_snapping.drag_swap_fraction": 0.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.window_snapping.drag_swap_fraction"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

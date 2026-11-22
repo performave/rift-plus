@@ -1,0 +1,19 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/array-of-tables-position-table
+# group: app_rule
+# key: virtual_workspaces.app_rules[].position
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+
+[[virtual_workspaces.app_rules]]
+app_id = "com.example.Tool"
+floating = true
+[virtual_workspaces.app_rules.position]
+x = 0.5
+y = 0.5

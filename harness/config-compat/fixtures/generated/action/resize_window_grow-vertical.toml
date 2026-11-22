@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/resize_window_grow-vertical
+# group: action
+# key: keys.<resize_window_grow-vertical>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { resize_window_grow = "vertical" }
+[settings]
+
+[keys]
+"Alt + A" = { resize_window_grow = "vertical" }

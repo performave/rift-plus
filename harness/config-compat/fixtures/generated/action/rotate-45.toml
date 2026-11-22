@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/rotate-45
+# group: action
+# key: keys.<rotate-45>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { rotate = "45" }
+[settings]
+
+[keys]
+"Alt + A" = { rotate = "45" }

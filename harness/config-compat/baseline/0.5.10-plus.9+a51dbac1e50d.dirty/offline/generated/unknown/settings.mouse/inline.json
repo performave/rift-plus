@@ -1,0 +1,25 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.mouse.zz_unknown_key.a",
+    "settings.mouse.zz_unknown_key.b"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": [
+    {
+      "fields": {
+        "keys": "[\"zz_unknown_key\"]"
+      },
+      "level": "WARN",
+      "message": "Ignored config keys this version of rift does not know; the rest of the file was applied",
+      "target": "rift_wm::common::config"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.ui.stack_line/header
+# group: unknown
+# key: settings.ui.stack_line.zz_unknown_table
+# case: unknown-header
+# expect: rejected
+# base: generated/_base/settings.ui.stack_line
+# note: an unknown table, opened with a header: a header line cannot be cut
+[settings]
+
+[keys]
+
+[settings.ui.stack_line]
+
+[settings.ui.stack_line.zz_unknown_table]
+setting = 1

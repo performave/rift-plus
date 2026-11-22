@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "error": "TOML parse error at line 14, column 14\n   |\n14 | skip_empty = \"yes\"\n   |              ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.gestures.skip_empty"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

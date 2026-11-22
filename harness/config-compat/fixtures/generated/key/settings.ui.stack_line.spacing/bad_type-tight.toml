@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.stack_line.spacing/bad_type-tight
+# group: key
+# key: settings.ui.stack_line.spacing
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.ui.stack_line
+# note: settings.ui.stack_line.spacing = "tight"
+[settings]
+
+[keys]
+
+[settings.ui.stack_line]
+spacing = "tight"

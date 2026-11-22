@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout/dotted
+# group: unknown
+# key: settings.layout.zz_unknown_key
+# case: unknown-dotted
+# expect: rejected
+# base: generated/_base/settings.layout
+# finding: an unknown key in a table that flattens BaseLayoutSettings makes the repair cut the table's header, not the key
+# note: an unknown dotted key whose first segment is the unknown one, so it starts its line
+[settings]
+
+[keys]
+
+[settings.layout]
+zz_unknown_key.part = 1

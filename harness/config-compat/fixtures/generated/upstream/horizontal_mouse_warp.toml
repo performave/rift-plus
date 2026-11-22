@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/horizontal_mouse_warp
+# group: upstream
+# key: settings.horizontal_mouse_warp
+# case: upstream-only
+# expect: dropped
+# base: generated/_base/minimal
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+horizontal_mouse_warp = "top-to-bottom"
+
+[keys]

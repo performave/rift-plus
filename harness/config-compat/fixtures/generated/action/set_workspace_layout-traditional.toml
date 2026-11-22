@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/set_workspace_layout-traditional
+# group: action
+# key: keys.<set_workspace_layout-traditional>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { set_workspace_layout = { mode = "traditional" } }
+[settings]
+
+[keys]
+"Alt + A" = { set_workspace_layout = { mode = "traditional" } }

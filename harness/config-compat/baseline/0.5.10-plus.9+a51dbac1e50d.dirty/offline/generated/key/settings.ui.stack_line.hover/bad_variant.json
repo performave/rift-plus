@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.stack_line",
+  "error": "TOML parse error at line 14, column 9\n   |\n14 | hover = \"zz_no_such_variant\"\n   |         ^^^^^^^^^^^^^^^^^^^^\nunknown variant `zz_no_such_variant`, expected `click` or `hover`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.stack_line.hover"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,27 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "toggle_window_floating": {
+          "center": true,
+          "size": null
+        }
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ConfiguredLayout(ToggleWindowFloating(ToggleWindowFloatingOptions { center: true, size: None }))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".toggle_window_floating.center"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/move_mouse_to_display-uuid
+# group: action
+# key: keys.<move_mouse_to_display-uuid>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { move_mouse_to_display = "e9a4f5a1-2f8b-45c1-9f4e-5a6b7c8d9e0f" }
+[settings]
+
+[keys]
+"Alt + A" = { move_mouse_to_display = "e9a4f5a1-2f8b-45c1-9f4e-5a6b7c8d9e0f" }

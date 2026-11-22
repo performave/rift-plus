@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.action2/valid-none
+# group: key
+# key: settings.mouse.action2
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: settings.mouse.action2 = "none"
+[settings]
+
+[keys]
+
+[settings.mouse]
+action2 = "none"

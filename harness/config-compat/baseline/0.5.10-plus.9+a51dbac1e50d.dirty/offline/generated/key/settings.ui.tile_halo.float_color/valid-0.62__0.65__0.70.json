@@ -1,0 +1,21 @@
+{
+  "base": "generated/_base/settings.ui.tile_halo",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.tile_halo.float_color": [
+      0.62,
+      0.65,
+      0.7
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.ui.tile_halo.float_color"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

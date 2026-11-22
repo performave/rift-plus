@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/action-sequence
+# group: upstream
+# key: keys.<action sequence>
+# case: upstream-only
+# expect: rejected
+# base: generated/_base/minimal
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+"Alt + A" = ["toggle_stack", "balance"]

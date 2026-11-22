@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/move_window_to_workspace-table-workspace-only
+# group: action
+# key: keys.<move_window_to_workspace-table-workspace-only>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# finding: rift.default.toml documents this form, and it does not parse
+# note: rift.default.toml documents follow and window_id as optional
+[settings]
+
+[keys]
+"Alt + A" = { move_window_to_workspace = { workspace = 1 } }

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 23\n   |\n14 | auto_assign_windows = \"yes\"\n   |                       ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.auto_assign_windows"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

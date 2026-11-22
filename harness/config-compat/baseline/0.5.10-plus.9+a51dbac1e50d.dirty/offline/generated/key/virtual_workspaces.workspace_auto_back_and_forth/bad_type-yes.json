@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 33\n   |\n14 | workspace_auto_back_and_forth = \"yes\"\n   |                                 ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.workspace_auto_back_and_forth"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.drop_overlay.enabled/valid-false
+# group: key
+# key: settings.ui.drop_overlay.enabled
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.drop_overlay
+# note: settings.ui.drop_overlay.enabled = false
+[settings]
+
+[keys]
+
+[settings.ui.drop_overlay]
+enabled = false

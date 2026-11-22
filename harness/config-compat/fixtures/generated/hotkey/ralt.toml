@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/ralt
+# group: hotkey
+# key: keys.RAlt + T
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'RAlt + T'
+[settings]
+
+[keys]
+"RAlt + T" = "toggle_stack"

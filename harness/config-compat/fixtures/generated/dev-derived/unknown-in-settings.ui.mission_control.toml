@@ -1,0 +1,543 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/dev-derived/unknown-in-settings.ui.mission_control
+# group: dev-derived
+# key: settings.ui.mission_control.zz_unknown_key
+# case: unknown-line
+# expect: dropped
+# base: dev/host
+# note: the developer's config with an unknown key at the top of [settings.ui.mission_control]
+# rift — a port of yabai/.config/yabai/yabairc + skhd/.config/skhd/skhdrc.
+#
+# Rift replaced BOTH: keybindings live here, so skhd is gone — uninstalled, and
+# removed from this repo. Run nothing else that taps the keyboard: skhd
+# head-inserted its event tap where rift does, so whichever started LAST took
+# every hotkey and the other silently got none.
+#
+#   brew services start performave/tap/rift-plus
+#   rift execute config ...                     # live tweaks without editing this file
+#
+# The principle this config encodes, same as the yabairc: FLOAT BY DEFAULT,
+# TILE ON DEMAND. In yabai that needed the fork-only `manage off`. Here it is a
+# catch-all app rule (see [virtual_workspaces].app_rules at the bottom) plus
+# Alt+Shift+T to pull a window into the tree.
+
+[settings]
+animate = false
+
+# yabai `manage off` equivalent lives in app_rules, NOT here. `default_disable`
+# makes rift ignore a macOS space entirely until Alt+Z activates it — that is a
+# coarser switch than we want, because an ignored space cannot tile on demand
+# either. Spaces stay active; the catch-all rule keeps their windows floating.
+default_disable = false
+
+# yabai: `mouse_follows_focus on`. focus_follows_mouse had no yabai counterpart
+# (yabai's focus_follows_mouse was never set), so it stays off.
+mouse_follows_focus = true
+focus_follows_mouse = false
+mouse_hides_on_focus = false
+
+# yabai had no equivalent; rift uses this to stop apps stealing focus and
+# yanking you to another workspace. Raycast/Spotlight are the usual offenders.
+auto_focus_blacklist = []
+
+# yabai: the `mouse_follows_focus=off` half of the CleanShot X rule. Upstream
+# rift has no per-app opt-out at all; this key is from the fork.
+mouse_follows_focus_blacklist = ["pl.maketheweb.cleanshotx"]
+
+
+# How alt-1..5 and the adjacent-space keys change space.
+# - "auto"               try the scripting addition, verify the space actually
+#                        changed, and use the gesture when it did not. Repeated
+#                        misses put the addition aside for 30s.
+# - "scripting_addition" always try the addition first (no cooldown memory)
+# - "gesture"            synthetic dock swipe only; needs no addition, but the
+#                        Dock's own swipe machinery shows one frame of movement
+#
+# "auto" is here because the addition teleports with no animation at all — it
+# is SLSShowSpaces/SLSHideSpaces/SLSManagedDisplaySetCurrentSpace inside Dock,
+# not a swipe — which removes that frame. The catch is that many switches in
+# quick succession can leave Dock settling on a space other than the last one
+# asked for, which is the lag-then-burst yabai users see. Verifying each switch
+# and falling back is what keeps that from turning into a wrong space.
+space_switch_method = "auto"
+
+hot_reload = true
+# Load rift's scripting addition into Dock at startup.
+#
+# The addition is a payload injected into Dock, not into rift — it keeps serving
+# /tmp/rift-sa_$USER.socket while rift is stopped, and a reboot or a Dock restart
+# is what drops it. It is needed only for the handful of things macOS 26 leaves
+# no unprivileged API for: moving a window to a space, and creating or
+# destroying one. Everything else rift does on its own.
+#
+# `sudo rift sa install-sudoers` writes the passwordless rule this line needs
+# (re-run it whenever the binary is replaced — the rule is pinned to its
+# sha256). `rift sa status` says whether the payload is live.
+run_on_start = ["sudo rift sa load"]
+
+# Fork-only. What yabai never had: a display's layout survives the display
+# going away. Unplugging, sleep and lid-close all destroy the display's macOS
+# space and hand it a brand-new one on return, which is why upstream rift (and
+# yabai) came back to an empty layout with every window piled on the laptop
+# screen. With this on, the departing display's tree is archived by display
+# UUID; on return its windows are sent home through the scripting addition and
+# the tree is restored onto the new space.
+restore_display_layouts = true
+# Where the departed display's windows go in the meantime. "spaces": they stay
+# on their own desktops, which macOS carries over to the surviving display when
+# the display that left was the main one; a desktop macOS destroyed instead has
+# its windows join the surviving tree as one cluster. "float": they float over
+# the surviving display, whose layout is left exactly as it was. Alt+Shift+T
+# tiles one on demand. "tile" joins them to the surviving tree as one cluster.
+displaced_windows = "spaces"
+
+# Fork-only. Carry the layout across a restart of rift itself — a crash respawn,
+# `brew services restart`, `just dev`. Without it every restart drops back to the
+# catch-all rule below and everything has to be re-tiled by hand.
+#
+# Only restores if rift is coming straight back up: after a reboot or a long gap
+# the windows have moved on and reasserting a stale arrangement would fight you.
+# The autosave doubles as the proof of life the age is measured against.
+[settings.layout_restore]
+on_start = true
+max_age_secs = 120
+autosave_secs = 60
+
+# yabai: `mouse_modifier alt` + `mouse_action1 move` + `mouse_action2 resize`.
+# Also fork-only — upstream rift can only move a window by its title bar and
+# resize it by its edge. Floating windows only, which under the catch-all rule
+# below is nearly all of them.
+#
+# Cmd+Alt rather than yabai's plain Alt. The match is exact, and rift swallows
+# the press, drag and release it matches, so with Alt alone Option+click and
+# Option+drag never reached the app: Photoshop's clone-stamp sampling,
+# eyedropper and duplicate-drag all became window moves.
+[settings.mouse]
+modifier = "Cmd + Alt"
+action1 = "move"
+action2 = "resize"
+
+[settings.layout]
+# yabai: `config layout bsp`
+mode = "bsp"
+
+# yabai: `config window_placement second_child` — new window lands beside the
+# selected one rather than at the end of the tree.
+window_insertion_point = "next_to_selection"
+
+# Third-party docks rift keeps clear of. The default lists DockDoor Pro, which
+# is no longer in use here; Apple's Dock is handled on its own regardless.
+external_docks = []
+
+# yabai resolved a direction with
+# window_manager_find_closest_managed_window_in_direction, which looks the
+# focused window up in the *managed* set and returns nothing when it is not
+# there. So alt-hjkl only ever walked the tiling tree, and did nothing at all
+# while a floating window was focused. Rift's default instead walks the other
+# floating windows.
+directional_focus_skips_floating = true
+
+# That same function searches within one view, so focusing or swapping simply
+# stopped at the edge of the display — a window changed display only when told
+# to, with shift+alt-s/g. Rift's default continues onto the next display.
+move_across_displays = false
+
+[settings.layout.traditional]
+# Nearest thing rift has to yabai's `space --balance` (skhdrc Shift+Alt+E):
+# there is no on-demand balance command, but this keeps the tree normalized as
+# windows are added, so the shortcut has nothing left to do.
+equalize_nodes = true
+
+[settings.layout.stack]
+# yabai's stack layout put windows exactly on top of each other. Rift's default
+# of 40 fans them out like an accordion, which is what made the bsp<->stack
+# toggle look staggered.
+stack_offset = 0.0
+default_orientation = "perpendicular"
+
+# yabai: top/bottom/left/right_padding 5, window_gap 5
+[settings.layout.gaps.outer]
+top = 5
+left = 5
+bottom = 5
+right = 5
+
+[settings.layout.gaps.inner]
+horizontal = 5
+vertical = 5
+
+# Rift's menubar workspace indicator — off, yabai had nothing like it.
+[settings.ui.menu_bar]
+enabled = false
+
+# The region shown while dragging a window, marking where it would land.
+# Fork-only: upstream rift has no drop preview at all, and yabai's draws a flat
+# rectangle in a window it creates and destroys per target, so it blinks as you
+# move. This is one rounded region of Liquid Glass that glides between drop
+# zones, and it only appears for tiled windows — a floating window's drop
+# rearranges nothing, so there is nothing to promise.
+[settings.ui.drop_overlay]
+enabled = true
+corner_radius = 12.0
+# Liquid Glass has two styles; "clear" is the more transparent of the two.
+clear_style = true
+# Share of the remaining distance covered each frame, before easing. Raise it
+# for a snappier follow; 1.0 removes the motion and snaps instead.
+follow_rate = 0.35
+
+# The confirmation that Alt+Shift+T landed. Fork-only, and the reason it exists
+# is this config specifically: under FLOAT BY DEFAULT the tile key is pressed
+# constantly, and it is the one command whose effect can be invisible. A window
+# already sized by hand often lands on the frame the layout was going to give it
+# anyway, so nothing moves; a window that joins a stack covers the windows
+# already there exactly, so nothing moves and the result actively misleads.
+#
+# A ring in the accent colour from System Settings springs onto the window's new
+# frame and fades. Inward and in the accent when the window joins the tree,
+# outward and in grey when it leaves, so the direction reads from the motion.
+# Drawn INSIDE the window's edge, because gaps.inner above is 5 points and
+# anything outside the frame lands on the neighbour.
+[settings.ui.tile_halo]
+enabled = true
+on_float = true
+# 0 removes the travel and only fades; macOS's Reduce Motion forces that anyway
+grow = 14.0
+thickness = 3.5
+# by eye for Tahoe window corners — nothing reports another app's radius
+corner_radius = 14.0
+duration_ms = 420.0
+# a fainter rim per window sharing the stack, up to two. The stack landing is
+# the one where nothing on screen moves at all
+stack_depth = true
+
+[settings.ui.stack_line]
+enabled = false
+
+[settings.ui.mission_control]
+zz_unknown_key = 1
+enabled = false
+
+[settings.gestures]
+enabled = false
+
+# The slide that finishes a trackpad swipe between macOS spaces. Dock's own is
+# a velocity spring; with this on, the scripting addition runs it on a fixed
+# duration and curve instead (finger tracking stays Dock's). Named curves:
+# linear | ease | ease-in | ease-out | ease-in-out | apple-default (Core
+# Animation's own curve), or a cubic bezier. Needs the addition loaded; after
+# `sudo rift sa load` reload the config once.
+[settings.space_switch_animation]
+enabled = true
+duration_ms = 200
+easing = "apple-default"
+
+# yabai: `config mouse_drop_action swap`. Rift always swaps on drop; this is the
+# overlap fraction required before it does. There is no `mouse_modifier alt` +
+# drag-to-move/resize in rift — that is the one yabai binding with no port.
+[settings.window_snapping]
+drag_swap_fraction = 0.3
+
+[virtual_workspaces]
+# Rift's virtual workspaces are deliberately reduced to ONE per macOS space, so
+# they never come into play. They are not macOS spaces: switching them hides the
+# outgoing windows by parking them offscreen (model/hidden_window_placement.rs),
+# which is a different thing from what `yabai -m space --focus` did. Alt+1..5
+# drives real macOS spaces instead — see the keys section.
+#
+# (`enabled = false` looks like it would do this, and its own documentation says
+# so, but no code reads that key. One workspace per space is the honest way to
+# get the same result.)
+enabled = true
+default_workspace_count = 1
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+reapply_app_rules_on_title_change = false
+workspace_rules = []
+workspace_names = ["1"]
+
+# ORDER MATTERS. Rules are scored by how many matcher fields they set, and ties
+# go to the EARLIER rule (app_rules.rs: max_by_key on (specificity, Reverse(index))).
+# Specific rules must therefore come before the catch-all, which has exactly one
+# matcher of its own.
+app_rules = [
+  # yabai: `rule --add app="CleanShot X" manage=off mouse_follows_focus=off`
+  # `manage = false` makes rift ignore it outright. Rift has no per-app
+  # mouse_follows_focus toggle — if the cursor warps onto CleanShot overlays,
+  # the fallback is turning mouse_follows_focus off globally.
+  { app_id = "pl.maketheweb.cleanshotx", manage = false },
+
+  # yabai: `rule --add app="^Adobe (Premiere|Lightroom)" role="AXLayoutArea"
+  #         subrole="AXDialog" manage=on`
+  # PORTED, narrowly, for both apps — after the first attempt was dropped and
+  # the second found the reason it had failed.
+  #
+  # The first attempt matched on role alone and caught Lightroom's *panels* —
+  # top bar, filmstrip, side panel: non-root, untitled AX elements — which it
+  # tiled as windows and kept resizing (the filmstrip refused 1917x1399).
+  # Lightroom re-laid its real window around the shoved panels, which is what
+  # "the LrC window keeps snapping to the centre" was. The conclusion drawn at
+  # the time was that rift could see Lightroom's document window as an
+  # ordinary standard AXWindow and needed no rule. That was wrong, and it is
+  # why LrC then went a long time refusing to tile at all.
+  #
+  # What LrC 15.5.1 actually reports for its document window is
+  # role=AXWindow subrole=AXDialog, is_root=true, titled "Adobe Photoshop
+  # Lightroom Classic". Subrole AXDialog is not AXStandardWindow, so
+  # `is_standard` is false and the window is never admitted: it does not even
+  # appear in `rift query windows`, and Alt+Shift+T has nothing to act on.
+  #
+  # The subrole is also what separates it cleanly from the panels that broke
+  # the first attempt: every panel is subrole=AXUnknown and non-root, so a
+  # rule keyed on AXDialog cannot touch them. The only other AXDialog window
+  # LrC opens is a genuine modal (the catalog upgrade), which `floating = true`
+  # leaves floating anyway.
+  #
+  # Premiere fails the same admission check by a different route: its
+  # document window is not an AXWindow at all. It reports
+  # role=AXLayoutArea subrole=AXFloatingWindow
+  # (with real close/zoom/minimize buttons), so rift's standard-window
+  # heuristic rejects it and it can never be tiled. `manage = true` overrides
+  # the heuristic for just that app+role. `floating = true` keeps it floating
+  # by default like everything under the catch-all; Alt+Shift+T tiles it.
+  # If a Premiere *panel* ever gets tiled by this, narrow it with a title or
+  # subrole matcher rather than dropping it.
+  { app_id = "com.adobe.PremierePro.26", ax_role = "AXLayoutArea", manage = true, floating = true },
+  { app_id = "com.adobe.LightroomClassicCC7", ax_subrole = "AXDialog", manage = true, floating = true },
+
+  # Add apps you want tiled from the start here, above the catch-all, e.g.:
+  #   { app_id = "com.microsoft.VSCode", floating = false },
+  #   { app_id = "net.kovidgoyal.kitty", floating = false },
+
+  # Chat and mail come up tiled. These four live in two fixed pairs on their
+  # own spaces — Beeper with Discord, Outlook with Messages — and retiling
+  # each window by hand every time one of them reopened was the entire cost
+  # of that habit. `floating = false` overrides the catch-all's default for
+  # these ids only: everything else still floats until Alt+Shift+T, and the
+  # space's bsp/stack mode stays yours to flip with Shift+Alt+Space.
+  #
+  # Each of these sets one matcher, exactly like the catch-all, so they win
+  # the tie only by sitting above it. Keep them here.
+  #
+  # Discord runs as Vesktop here (dev.vencord.vesktop), which is what the
+  # official app's rule could never match. com.hnc.Discord stays for the day
+  # the official client comes back; a rule that matches nothing costs nothing.
+  # If either ever fails to tile, read the real id out of `rift query windows`.
+  { app_id = "com.automattic.beeper.desktop", floating = false },
+  { app_id = "dev.vencord.vesktop", floating = false },
+  { app_id = "com.hnc.Discord", floating = false },
+  # only_first_window: tile the inbox, let every other Outlook window float.
+  # Drafts were the window this could never catch by title — a draft is
+  # "<Subject> • <account>" and the main window is "<Folder> • <account>",
+  # two arbitrary words in the same position — so the rule matches on
+  # ordinality instead, and the title rule below became a belt to its braces.
+  # Outlook's splash screen cannot take the slot: it is an AXUnknown window
+  # rift never tiles, and the key asks what is *tiled*, not what it has seen.
+  { app_id = "com.microsoft.Outlook", floating = false, only_first_window = true },
+  { app_id = "com.apple.MobileSMS", floating = false },
+  # Zen, on the same terms. This rule was dropped earlier for exactly the
+  # problem only_first_window exists to solve: blanket-tiling a browser also
+  # tiled Library, Page Info and anything else Firefox opens with openDialog,
+  # and none of those can be told from a browser window by role, subrole, size
+  # or title. The flight recorder counted 8 Zen windows in a few minutes and
+  # only 3 of them were browser windows.
+  #
+  # Ordinality separates them cleanly: the window Zen opens for itself tiles,
+  # everything spawned from it floats — with no list to keep up to date as
+  # Mozilla adds windows.
+  #
+  # Two things this implies. Private-browsing windows are genuine browser
+  # windows and will float, so Alt+Shift+T if you want one tiled. And the
+  # guarantee rests on the main window actually being tiled: float it by hand
+  # and the next window to appear claims the slot instead. A fresh Zen launch
+  # establishes that on its own, since the main window is the one that arrives
+  # first.
+  { app_id = "app.zen-browser.zen", floating = false, only_first_window = true },
+  # Yab, on Zen's terms: the first window tiles, everything it spawns floats.
+  # Its bundle id does not say Yab — dev.serafim.fast is what the app ships
+  # and what `rift query windows` reports for it.
+  { app_id = "dev.serafim.fast", floating = false, only_first_window = true },
+  # ChatGPT, on the same terms: the main window tiles, anything else it opens
+  # floats. Its bundle id does not say ChatGPT either — the app ships as
+  # com.openai.codex (it is built on the Codex framework), and that is what
+  # `rift query windows` reports for it.
+  { app_id = "com.openai.codex", floating = false, only_first_window = true },
+  # Claude desktop, likewise: the main window tiles, the rest float.
+  { app_id = "com.anthropic.claudefordesktop", floating = false, only_first_window = true },
+
+  # (A title rule used to sit here floating Outlook's per-message windows on
+  # the " - " before the bullet. only_first_window covers those now, and the
+  # pattern carried a trap the ordinality rule does not: a folder named with
+  # a " - " in it, say "Archive - Old", matched the main window too and would
+  # have floated the inbox.)
+
+
+  # THE CATCH-ALL — this is `yabai -m config manage off`.
+  # A rule with no matcher at all is discarded by rift, so it matches on
+  # ax_role instead; every ordinary window is an AXWindow, and anything that
+  # isn't one rift already leaves alone. Everything floats until Alt+Shift+T.
+  { ax_role = "AXWindow", floating = true },
+]
+
+[modifier_combinations]
+sa = "Shift + Alt"
+ca = "Ctrl + Alt"
+
+# ---------------------------------------------------------------------------
+# Keys — a port of skhdrc. Left column is the skhdrc binding it replaces.
+# ---------------------------------------------------------------------------
+[keys]
+
+# alt - h/j/k/l : yabai -m window --focus <dir>
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+# alt - s/g/w : yabai -m display --focus west/east/north
+"Alt + S" = { focus_display = "left" }
+"Alt + G" = { focus_display = "right" }
+"Alt + W" = { focus_display = "up" }
+
+# alt - x (yabai: display --focus south) IS DROPPED ON PURPOSE. focus_display
+# picks any screen whose top edge is at or below the current screen's midpoint,
+# with no requirement that it overlap horizontally. With the laptop parked
+# down-and-left of the LG, that makes "down" and "left" the same screen, so
+# Alt+X duplicated Alt+S — and every accidental press warped the pointer 1400px
+# across, because focus_display always warps the mouse whatever
+# mouse_follows_focus says.
+
+# shift + alt - h/j/k/l : yabai -m window --swap <dir>
+"sa + H" = { move_node = "left" }
+"sa + J" = { move_node = "down" }
+"sa + K" = { move_node = "up" }
+"sa + L" = { move_node = "right" }
+
+# ctrl + alt - h/j/k/l : yabai -m window --warp <dir>
+#   DROPPED ON PURPOSE. This was in the skhdrc as "move window and split", but
+#   never used, and it is easy to hit by accident next to the swap keys.
+
+# shift + alt - t : yabai -m window --toggle float --grid 4:4:1:1:2:2
+# THE ON-DEMAND TILE KEY. Under the catch-all rule every window starts floating,
+# so this is what pulls one into the tree, and pushes it back out again —
+# centred at roughly half the screen, which is what the 4:4:1:1:2:2 grid worked
+# out to. (The option form here is broken in the 0.5.3 release and fixed in
+# upstream main, so it needs a build newer than 0.5.3.)
+"sa + T" = { toggle_window_floating = { center = true, size = "smart" } }
+
+# shift + alt - m : yabai -m window --toggle zoom-fullscreen
+# within_gaps keeps the 5px padding, matching zoom-fullscreen.
+"sa + M" = "toggle_fullscreen_within_gaps"
+"sa + F" = "toggle_fullscreen"
+
+# shift + alt - s/g : yabai -m window --display <dir>; yabai -m display --focus <dir>
+# Rift has no command chaining in a binding, so the follow-the-window half runs
+# through the CLI, same as skhd's two-command line did.
+"sa + S" = { exec = ["/bin/sh", "-c", "rift execute display move-window --direction left && rift execute display focus --direction left"] }
+"sa + G" = { exec = ["/bin/sh", "-c", "rift execute display move-window --direction right && rift execute display focus --direction right"] }
+
+# shift + alt - p/n : yabai -m window --space prev/next
+#   Also unported, for the same reason as shift+alt-1..5 above.
+
+# alt - 1..5 : yabai -m space --focus N
+# Real macOS spaces, 1-based like macOS numbers its desktops, and instant: rift
+# posts a synthetic dock-swipe at a velocity that makes the WindowServer skip
+# the slide animation (sys/space_switch.rs, the same trick as InstantSpaceSwitcher
+# and iss). Upstream rift only exposes this directionally; switching by number
+# is fork-only.
+"Alt + 1" = { switch_to_space = 1 }
+"Alt + 2" = { switch_to_space = 2 }
+"Alt + 3" = { switch_to_space = 3 }
+"Alt + 4" = { switch_to_space = 4 }
+"Alt + 5" = { switch_to_space = 5 }
+
+# Adjacent spaces, also instant.
+"ca + Left" = { switch_space = "left" }
+"ca + Right" = { switch_space = "right" }
+
+# shift + alt - 1..5 : yabai -m window --space N
+# Via the scripting addition, because macOS 26 has no unprivileged API left for
+# it: every other route was probed and is dead (see rift/README.md). Does not
+# follow the window, matching yabai.
+"sa + 1" = { move_window_to_space = { index = 1 } }
+"sa + 2" = { move_window_to_space = { index = 2 } }
+"sa + 3" = { move_window_to_space = { index = 3 } }
+"sa + 4" = { move_window_to_space = { index = 4 } }
+"sa + 5" = { move_window_to_space = { index = 5 } }
+
+# Move and follow. No yabai counterpart; skhdrc spelled this out by hand for
+# displays and it is just as useful for spaces.
+"ca + Shift + 1" = { move_window_to_space = { index = 1, follow = true } }
+"ca + Shift + 2" = { move_window_to_space = { index = 2, follow = true } }
+"ca + Shift + 3" = { move_window_to_space = { index = 3, follow = true } }
+
+# ctrl + alt - n : ~/.config/skhd/create-space-right.sh
+# A real macOS space now, not a rift workspace. Scripting addition.
+"ca + N" = "create_space"
+# ctrl + alt - backspace : yabai -m space --destroy
+# A real macOS space, via the scripting addition. (destroy_workspace, added to
+# the fork earlier for rift's own workspaces, is not what you want here now that
+# there is one workspace per space.)
+"ca + Backspace" = "destroy_space"
+
+# alt - n/p : yabai -m window --focus stack.next / stack.prev
+"Alt + N" = "next_window"
+"Alt + P" = "prev_window"
+
+# shift + alt - space : the jq bsp<->stack toggle
+# A real layout toggle, which is what the jq pipeline was emulating. This was
+# briefly bound to toggle_stack, which is NOT the same command: that collapses
+# the selected container into an accordion and leaves the workspace's layout
+# mode alone, so with everything floating it had nothing to act on and did
+# nothing at all.
+"sa + Space" = { toggle_workspace_layout = ["bsp", "stack"] }
+
+# The explicit ends of that toggle.
+"ca + 1" = { set_workspace_layout = { mode = "bsp" } }
+"ca + 2" = { set_workspace_layout = { mode = "stack" } }
+
+# Per-container accordion, which is a genuinely different operation and worth
+# its own key rather than being confused with the above.
+"Alt + Comma" = "toggle_stack"
+"Alt + Slash" = "toggle_orientation"
+
+# shift + alt - r : yabai -m space --rotate 270
+"sa + R" = { rotate = "270" }
+
+# shift + alt - y / shift + alt - x : yabai -m space --mirror y-axis / x-axis
+# Unshifted Alt+X is unbound (see the display-focus keys above).
+"sa + Y" = { mirror = "y" }
+"sa + X" = { mirror = "x" }
+
+# shift + alt - e : yabai -m space --balance
+# Resets every split to an even share. equalize_nodes keeps the tree tidy as
+# windows arrive but does nothing about splits you have dragged since, which is
+# what this is for. Upstream rift has no such command — its bsp rebalance was
+# an empty function — so this is fork-only.
+"sa + E" = "balance"
+
+# Keyboard resize. Alt + right-drag (above) covers floating windows; this is
+# how you resize a tiled one, which has no mouse gesture in any build.
+#
+# Vertical only, deliberately. The horizontal pair used to be `sa + Equal` /
+# `sa + Minus`, and Shift+Alt is Option+Shift: those are macOS's own em dash
+# and plus-minus. Rift's grab takes the event before the input system sees it,
+# so binding them means those characters can no longer be typed anywhere. Any
+# `sa` binding on a key that produces text has the same problem; `ca` is
+# Ctrl+Alt, which produces none.
+"ca + Equal" = { resize_window_grow = "vertical" }
+"ca + Minus" = { resize_window_shrink = "vertical" }
+
+# ctrl + alt - q/r : yabai --stop-service / --restart-service
+"ca + Q" = { exec = ["/bin/sh", "-c", "brew services stop performave/tap/rift-plus"] }
+"ca + R" = { exec = ["/bin/sh", "-c", "brew services restart performave/tap/rift-plus"] }
+# skhd's --start-service counterpart was "ca + S" = "reload_config". Unbound:
+# a reload re-applies the workspace layout rules to every existing workspace,
+# and with workspace_rules empty that means [settings.layout] mode = "bsp" —
+# so it silently flattened every desktop kept in stack. hot_reload applies
+# config edits on save anyway.
+
+# No skhdrc counterpart, but worth having:
+"Alt + Z" = "toggle_space_activated"   # hand this macOS space back to macOS
+"ca + Shift + Space" = "toggle_focus_floating"  # reach a floating window from the tree

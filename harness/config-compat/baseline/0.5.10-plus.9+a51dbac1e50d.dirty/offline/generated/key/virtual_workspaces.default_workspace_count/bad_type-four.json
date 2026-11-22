@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 27\n   |\n14 | default_workspace_count = \"four\"\n   |                           ^^^^^^\ninvalid type: string \"four\", expected usize\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.default_workspace_count"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

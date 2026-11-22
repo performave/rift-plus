@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse_hides_on_focus/valid-false
+# group: key
+# key: settings.mouse_hides_on_focus
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.mouse_hides_on_focus = false
+[settings]
+mouse_hides_on_focus = false
+
+[keys]

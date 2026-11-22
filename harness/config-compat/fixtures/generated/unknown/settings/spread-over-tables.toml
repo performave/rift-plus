@@ -1,0 +1,18 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings/spread-over-tables
+# group: unknown
+# key: settings.zz_one
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/minimal
+# note: three unknown keys in three tables, one parse
+[settings]
+zz_one = 1
+
+[keys]
+
+[settings.ui]
+zz_two = 2
+
+[virtual_workspaces]
+zz_three = 3

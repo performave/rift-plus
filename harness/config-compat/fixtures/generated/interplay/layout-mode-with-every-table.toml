@@ -1,0 +1,23 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/layout-mode-with-every-table
+# group: interplay
+# key: settings.layout.mode
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+[settings]
+
+[keys]
+
+[settings.layout]
+mode = "master_stack"
+
+[settings.layout.master_stack]
+master_ratio = 0.7
+master_count = 2
+
+[settings.layout.scrolling]
+column_width_ratio = 0.6
+
+[settings.layout.stack]
+stack_offset = 10

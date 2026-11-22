@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.menu_bar",
+  "error": "TOML parse error at line 14, column 16\n   |\n14 | active_label = 1\n   |                ^\nwanted string or table\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.menu_bar.active_label"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

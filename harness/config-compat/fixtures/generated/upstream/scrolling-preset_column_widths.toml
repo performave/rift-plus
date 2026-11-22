@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/scrolling-preset_column_widths
+# group: upstream
+# key: settings.layout.scrolling.preset_column_widths
+# case: upstream-only
+# expect: rejected
+# base: generated/_base/settings.layout.scrolling
+# finding: an unknown key in a table that flattens BaseLayoutSettings makes the repair cut the table's header, not the key
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[settings.layout.scrolling]
+preset_column_widths = [0.5, 0.7]

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.stack.default_orientation/bad_variant
+# group: key
+# key: settings.layout.stack.default_orientation
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/settings.layout.stack
+# note: settings.layout.stack.default_orientation = "zz_no_such_variant"
+[settings]
+
+[keys]
+
+[settings.layout.stack]
+default_orientation = "zz_no_such_variant"

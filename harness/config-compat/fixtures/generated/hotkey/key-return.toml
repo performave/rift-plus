@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-return
+# group: hotkey
+# key: keys.Ctrl + Return
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + Return'
+[settings]
+
+[keys]
+"Ctrl + Return" = "toggle_stack"

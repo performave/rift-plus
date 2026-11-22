@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/fn-as-modifier
+# group: hotkey
+# key: keys.Fn + T
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# finding: two keys in one hotkey: the last one wins without a word, so `Fn + T` binds plain T
+# note: Fn is a key, not a modifier: two keys, and the last one wins, so this binds plain T
+[settings]
+
+[keys]
+"Fn + T" = "toggle_stack"

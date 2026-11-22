@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/shape/bom
+# group: shape
+# key: settings.animate
+# case: valid
+# expect: rejected
+# base: generated/_base/minimal
+# finding: a UTF-8 byte order mark makes the whole file unreadable, so rift starts on the defaults
+# note: a UTF-8 byte order mark before the first table, as some editors save one
+﻿[settings]
+animate = true
+
+[keys]

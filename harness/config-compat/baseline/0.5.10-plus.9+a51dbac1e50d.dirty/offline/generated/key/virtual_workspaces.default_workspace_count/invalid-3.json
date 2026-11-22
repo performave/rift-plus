@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.default_workspace_count": 3
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.default_workspace_count"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "More workspace names provided than default_workspace_count"
+  ],
+  "warnings": []
+}

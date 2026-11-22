@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/dump_trace
+# group: action
+# key: keys.<dump_trace>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { dump_trace = { path = "/tmp/rift-dump.trace" } }
+[settings]
+
+[keys]
+"Alt + A" = { dump_trace = { path = "/tmp/rift-dump.trace" } }

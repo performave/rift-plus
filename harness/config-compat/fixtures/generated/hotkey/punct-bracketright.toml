@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/punct-bracketright
+# group: hotkey
+# key: keys.Alt + BracketRight
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + BracketRight'
+[settings]
+
+[keys]
+"Alt + BracketRight" = "toggle_stack"

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.modifier/reject-Fn
+# group: key
+# key: settings.mouse.modifier
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.mouse
+# note: settings.mouse.modifier = "Fn"
+[settings]
+
+[keys]
+
+[settings.mouse]
+modifier = "Fn"

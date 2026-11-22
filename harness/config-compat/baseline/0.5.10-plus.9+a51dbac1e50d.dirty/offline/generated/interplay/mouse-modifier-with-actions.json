@@ -1,0 +1,21 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.mouse.action1": "move",
+    "settings.mouse.action2": "resize",
+    "settings.mouse.modifier": "Alt + Meta"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.mouse.action1",
+    "settings.mouse.action2",
+    "settings.mouse.modifier"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

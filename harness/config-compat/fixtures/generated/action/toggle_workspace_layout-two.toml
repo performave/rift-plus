@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_workspace_layout-two
+# group: action
+# key: keys.<toggle_workspace_layout-two>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { toggle_workspace_layout = ["bsp", "stack"] }
+[settings]
+
+[keys]
+"Alt + A" = { toggle_workspace_layout = ["bsp", "stack"] }

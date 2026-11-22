@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/unjoin_windows
+# group: action
+# key: keys.<unjoin_windows>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "unjoin_windows"
+[settings]
+
+[keys]
+"Alt + A" = "unjoin_windows"

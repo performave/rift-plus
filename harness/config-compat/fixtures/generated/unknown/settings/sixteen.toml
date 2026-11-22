@@ -1,0 +1,27 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings/sixteen
+# group: unknown
+# key: settings.zz_unknown_00
+# case: unknown-limit
+# expect: dropped
+# base: generated/_base/minimal
+# note: MAX_UNKNOWN_KEYS: sixteen are dropped
+[settings]
+zz_unknown_00 = 0
+zz_unknown_01 = 1
+zz_unknown_02 = 2
+zz_unknown_03 = 3
+zz_unknown_04 = 4
+zz_unknown_05 = 5
+zz_unknown_06 = 6
+zz_unknown_07 = 7
+zz_unknown_08 = 8
+zz_unknown_09 = 9
+zz_unknown_10 = 10
+zz_unknown_11 = 11
+zz_unknown_12 = 12
+zz_unknown_13 = 13
+zz_unknown_14 = 14
+zz_unknown_15 = 15
+
+[keys]

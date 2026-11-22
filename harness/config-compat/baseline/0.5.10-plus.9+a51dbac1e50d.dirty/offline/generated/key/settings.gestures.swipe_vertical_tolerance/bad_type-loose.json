@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "error": "TOML parse error at line 14, column 28\n   |\n14 | swipe_vertical_tolerance = \"loose\"\n   |                            ^^^^^^^\ninvalid type: string \"loose\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.gestures.swipe_vertical_tolerance"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

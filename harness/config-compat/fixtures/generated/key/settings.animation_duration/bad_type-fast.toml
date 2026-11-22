@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.animation_duration/bad_type-fast
+# group: key
+# key: settings.animation_duration
+# case: bad_type
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.animation_duration = "fast"
+[settings]
+animation_duration = "fast"
+
+[keys]

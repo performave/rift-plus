@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/root/line
+# group: unknown
+# key: zz_unknown_key
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/minimal
+# note: an unknown key on a line of its own
+zz_unknown_key = 1
+
+[settings]
+
+[keys]

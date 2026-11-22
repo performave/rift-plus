@@ -1,0 +1,7 @@
+{
+  "error": "TOML parse error at line 12, column 1\n   |\n12 | \"Alt + T\" = \"balance\"\n   | ^^^^^^^^^\nduplicate key\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,11 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/syntax-duplicate-table
+# group: structure
+# case: syntax
+# expect: rejected
+[settings]
+
+[keys]
+
+[settings]
+animate = true

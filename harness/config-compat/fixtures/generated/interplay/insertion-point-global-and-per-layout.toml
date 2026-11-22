@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/insertion-point-global-and-per-layout
+# group: interplay
+# key: settings.layout.window_insertion_point
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+[settings]
+
+[keys]
+
+[settings.layout]
+window_insertion_point = "end_of_tree"
+
+[settings.layout.traditional]
+window_insertion_point = "next_to_selection"

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.traditional.window_insertion_point/bad_variant
+# group: key
+# key: settings.layout.traditional.window_insertion_point
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/settings.layout.traditional
+# note: settings.layout.traditional.window_insertion_point = "zz_no_such_variant"
+[settings]
+
+[keys]
+
+[settings.layout.traditional]
+window_insertion_point = "zz_no_such_variant"

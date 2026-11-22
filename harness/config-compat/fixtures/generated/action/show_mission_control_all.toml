@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/show_mission_control_all
+# group: action
+# key: keys.<show_mission_control_all>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "show_mission_control_all"
+[settings]
+
+[keys]
+"Alt + A" = "show_mission_control_all"

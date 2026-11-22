@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 23\n   |\n10 | space_switch_method = true\n   |                       ^^^^\nwanted string or table\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.space_switch_method"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,7 @@
+{
+  "error": "TOML parse error at line 8, column 1\n  |\n8 | animate = false\n  | ^^^^^^^\nduplicate key\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

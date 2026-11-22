@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout_restore",
+  "error": "TOML parse error at line 14, column 12\n   |\n14 | on_start = \"yes\"\n   |            ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout_restore.on_start"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

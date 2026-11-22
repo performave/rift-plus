@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/settings.layout.master_stack",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.master_stack.master_count": 0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.master_stack.master_count"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "master_stack.master_count must be at least 1"
+  ],
+  "warnings": []
+}

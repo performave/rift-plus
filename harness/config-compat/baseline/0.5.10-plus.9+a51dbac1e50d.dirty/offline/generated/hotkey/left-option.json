@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "AltLeft + T",
+      "parsed": "Hotkey { modifiers: Modifiers(16), key_code: KeyT }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"LeftOption + T\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.layout.scrolling.gestures",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.scrolling.gestures.invert_horizontal": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.scrolling.gestures.invert_horizontal"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

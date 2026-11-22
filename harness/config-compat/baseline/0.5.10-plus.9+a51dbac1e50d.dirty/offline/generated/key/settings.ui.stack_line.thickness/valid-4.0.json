@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.ui.stack_line",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.stack_line.thickness": 4.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.ui.stack_line.thickness"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

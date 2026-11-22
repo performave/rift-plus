@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/_base/settings.layout.master_stack
+# group: base
+# key: settings.layout.master_stack
+# case: section-present
+# expect: accepted
+# base: generated/_base/settings.layout
+# finding: a table's defaults depend on whether its header is present at all: the struct's Default and its serde field defaults disagree
+# finding-check: effective_delta
+# note: [settings.layout.master_stack] present and empty. Its delta against its parent is what a
+# note: table's presence alone changes: serde's per-field defaults against the
+# note: struct's Default, which config.rs does not keep in step everywhere.
+[settings]
+
+[keys]
+
+[settings.layout.master_stack]

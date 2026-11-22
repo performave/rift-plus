@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_window_floating-bad-size
+# group: action
+# key: keys.<toggle_window_floating-bad-size>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { toggle_window_floating = { size = "large" } }
+[settings]
+
+[keys]
+"Alt + A" = { toggle_window_floating = { size = "large" } }

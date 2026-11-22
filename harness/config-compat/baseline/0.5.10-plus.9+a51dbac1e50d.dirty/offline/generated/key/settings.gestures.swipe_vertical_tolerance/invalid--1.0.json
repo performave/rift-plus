@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.gestures.swipe_vertical_tolerance": -1.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.gestures.swipe_vertical_tolerance"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "gestures.swipe_vertical_tolerance must be non-negative, got -1"
+  ],
+  "warnings": []
+}

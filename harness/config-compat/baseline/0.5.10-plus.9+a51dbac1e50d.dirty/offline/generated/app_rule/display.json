@@ -1,0 +1,11 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 45\n   |\n14 | app_rules = [{ app_id = \"com.apple.Safari\", display = 1 }]\n   |                                             ^^^^^^^\nunknown field `display`, expected one of `app_id`, `workspace`, `floating`, `only_first_window`, `position`, `size`, `focus`, `manage`, `app_name`, `title_regex`, `title_substring`, `ax_role`, `ax_subrole`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].app_id",
+    "virtual_workspaces.app_rules[0].display"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

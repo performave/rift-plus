@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.prevent_wrapping": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.prevent_wrapping"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

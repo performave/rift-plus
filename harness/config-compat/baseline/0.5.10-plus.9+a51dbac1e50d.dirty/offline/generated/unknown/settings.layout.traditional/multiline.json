@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.traditional",
+  "error": "TOML parse error at line 15, column 18\n   |\n15 | zz_unknown_key = [\n   |                  ^\ndata did not match any variant of untagged enum WmCommand\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.traditional.zz_unknown_key"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

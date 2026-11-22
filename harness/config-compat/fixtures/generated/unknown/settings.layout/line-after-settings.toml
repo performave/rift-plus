@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout/line-after-settings
+# group: unknown
+# key: settings.layout.zz_unknown_key
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/minimal
+# finding: an unknown key in a table that flattens BaseLayoutSettings makes the repair cut the table's header, not the key
+# note: The same unknown key with [settings] right above the header: the cut header
+# note: lets zz_unknown_key fall into [settings], where it is cut again. The warning
+# note: names both cuts, and the first is not a key.
+[settings]
+
+[settings.layout]
+zz_unknown_key = 1
+
+[keys]

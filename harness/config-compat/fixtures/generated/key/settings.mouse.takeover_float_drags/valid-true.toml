@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.takeover_float_drags/valid-true
+# group: key
+# key: settings.mouse.takeover_float_drags
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: settings.mouse.takeover_float_drags = true
+[settings]
+
+[keys]
+
+[settings.mouse]
+takeover_float_drags = true

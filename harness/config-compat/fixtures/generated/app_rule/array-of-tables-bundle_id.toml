@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/array-of-tables-bundle_id
+# group: app_rule
+# key: virtual_workspaces.app_rules[].bundle_id
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/virtual_workspaces
+# note: the same unknown field on its own line is cut out, leaving a rule with no matcher
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+
+[[virtual_workspaces.app_rules]]
+bundle_id = "com.apple.Safari"
+floating = true

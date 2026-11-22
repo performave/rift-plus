@@ -1,0 +1,27 @@
+{
+  "base": "generated/_base/settings.layout.gaps",
+  "bindings": [],
+  "conflicts": [],
+  "effective_absent": [
+    "settings.layout.gaps.per_display"
+  ],
+  "effective_delta": {
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.inner": null,
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.bottom": 1.0,
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.left": 1.0,
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.right": 1.0,
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.top": 1.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.bottom",
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.left",
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.right",
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555.outer.top"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

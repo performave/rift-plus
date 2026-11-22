@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_animation.easing/bad_variant
+# group: key
+# key: settings.space_switch_animation.easing
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/settings.space_switch_animation
+# note: settings.space_switch_animation.easing = "zz_no_such_variant"
+[settings]
+
+[keys]
+
+[settings.space_switch_animation]
+easing = "zz_no_such_variant"

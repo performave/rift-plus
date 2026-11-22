@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 20\n   |\n14 | prevent_wrapping = \"yes\"\n   |                    ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.prevent_wrapping"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

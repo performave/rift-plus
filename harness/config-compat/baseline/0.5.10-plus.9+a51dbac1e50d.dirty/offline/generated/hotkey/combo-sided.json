@@ -1,0 +1,23 @@
+{
+  "base": "generated/_base/modifier_combinations",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "AltLeft + ShiftLeft + H",
+      "parsed": "Hotkey { modifiers: Modifiers(17), key_code: KeyH }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"lefty + H\"",
+    "modifier_combinations.lefty"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

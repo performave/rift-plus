@@ -1,0 +1,23 @@
+{
+  "base": "generated/_base/modifier_combinations",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "Ctrl + Alt + Shift + 1",
+      "parsed": "Hotkey { modifiers: Modifiers(63), key_code: Digit1 }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"ca + Shift + 1\"",
+    "modifier_combinations.ca"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

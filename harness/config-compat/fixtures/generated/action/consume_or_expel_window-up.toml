@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/consume_or_expel_window-up
+# group: action
+# key: keys.<consume_or_expel_window-up>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { consume_or_expel_window = "up" }
+[settings]
+
+[keys]
+"Alt + A" = { consume_or_expel_window = "up" }

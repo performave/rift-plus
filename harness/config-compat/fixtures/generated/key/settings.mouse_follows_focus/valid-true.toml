@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse_follows_focus/valid-true
+# group: key
+# key: settings.mouse_follows_focus
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.mouse_follows_focus = true
+[settings]
+mouse_follows_focus = true
+
+[keys]

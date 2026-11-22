@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/mirror-x-axis
+# group: action
+# key: keys.<mirror-x-axis>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: yabai's spelling, an alias
+[settings]
+
+[keys]
+"Alt + A" = { mirror = "x-axis" }

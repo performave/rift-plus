@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/duplicate-arrow-two-spellings
+# group: hotkey
+# key: keys
+# case: duplicate
+# expect: accepted
+# base: generated/_base/minimal
+# finding: two bindings answer to one hotkey and this fork keeps both; upstream refuses the file
+[settings]
+
+[keys]
+"Alt + Left" = "toggle_stack"
+"Alt + ArrowLeft" = "balance"

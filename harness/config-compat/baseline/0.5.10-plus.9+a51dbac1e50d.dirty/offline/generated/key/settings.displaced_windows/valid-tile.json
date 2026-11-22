@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.displaced_windows": "tile"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.displaced_windows"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

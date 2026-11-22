@@ -1,0 +1,11 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 57\n   |\n14 | app_rules = [{ app_id = \"com.apple.Safari\", workspace = 1.5 }]\n   |                                                         ^^^\ndata did not match any variant of untagged enum WorkspaceSelector\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].app_id",
+    "virtual_workspaces.app_rules[0].workspace"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

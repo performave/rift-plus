@@ -1,0 +1,34 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.app_rules": [
+      {
+        "app_id": null,
+        "app_name": null,
+        "ax_role": null,
+        "ax_subrole": null,
+        "floating": true,
+        "focus": false,
+        "manage": null,
+        "only_first_window": false,
+        "position": null,
+        "size": null,
+        "title_regex": null,
+        "title_substring": "Preferences",
+        "workspace": null
+      }
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].floating",
+    "virtual_workspaces.app_rules[0].title_substring"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

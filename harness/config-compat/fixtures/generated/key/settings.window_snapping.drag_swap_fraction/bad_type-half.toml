@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.window_snapping.drag_swap_fraction/bad_type-half
+# group: key
+# key: settings.window_snapping.drag_swap_fraction
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.window_snapping
+# note: settings.window_snapping.drag_swap_fraction = "half"
+[settings]
+
+[keys]
+
+[settings.window_snapping]
+drag_swap_fraction = "half"

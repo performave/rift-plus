@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.scrolling.gestures",
+  "error": "TOML parse error at line 14, column 30\n   |\n14 | workspace_switch_threshold = \"high\"\n   |                              ^^^^^^\ninvalid type: string \"high\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.scrolling.gestures.workspace_switch_threshold"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

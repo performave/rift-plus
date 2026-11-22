@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.window_insertion_point/valid-end_of_tree
+# group: key
+# key: settings.layout.window_insertion_point
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+# note: settings.layout.window_insertion_point = "end_of_tree"
+[settings]
+
+[keys]
+
+[settings.layout]
+window_insertion_point = "end_of_tree"

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.menu_bar",
+  "error": "TOML parse error at line 14, column 17\n   |\n14 | layout_folder = 1\n   |                 ^\ninvalid type: integer `1`, expected path string\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.menu_bar.layout_folder"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

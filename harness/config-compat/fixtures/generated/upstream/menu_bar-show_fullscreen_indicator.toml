@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/menu_bar-show_fullscreen_indicator
+# group: upstream
+# key: settings.ui.menu_bar.show_fullscreen_indicator
+# case: upstream-only
+# expect: dropped
+# base: generated/_base/settings.ui.menu_bar
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+show_fullscreen_indicator = false

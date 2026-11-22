@@ -1,0 +1,30 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "restore_layout": {
+          "path": "/tmp/layout.ron",
+          "scope": "space",
+          "source": "current_space"
+        }
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ReactorCommand(Reactor(RestoreLayout { path: \"/tmp/layout.ron\", scope: Space, source: CurrentSpace }))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".restore_layout.path",
+    "keys.\"Alt + A\".restore_layout.scope",
+    "keys.\"Alt + A\".restore_layout.source"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

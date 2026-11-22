@@ -1,0 +1,24 @@
+{
+  "base": "generated/_base/settings.space_switch_animation",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.space_switch_animation.easing": [
+      1.5,
+      0.0,
+      0.5,
+      1.0
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.space_switch_animation.easing"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "space_switch_animation.easing control points need x1 and x2 within 0..=1, got 1.5 and 0.5"
+  ],
+  "warnings": []
+}

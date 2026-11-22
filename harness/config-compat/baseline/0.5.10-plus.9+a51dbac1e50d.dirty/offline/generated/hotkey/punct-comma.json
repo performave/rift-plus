@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "Alt + Comma",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Comma }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + Comma\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

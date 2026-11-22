@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.modifier/valid-Ctrl___Alt___Shift___Cmd
+# group: key
+# key: settings.mouse.modifier
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: settings.mouse.modifier = "Ctrl + Alt + Shift + Cmd"
+[settings]
+
+[keys]
+
+[settings.mouse]
+modifier = "Ctrl + Alt + Shift + Cmd"

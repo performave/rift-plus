@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "error": "TOML parse error at line 14, column 19\n   |\n14 | haptics_enabled = \"yes\"\n   |                   ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.gestures.haptics_enabled"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

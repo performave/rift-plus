@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.restore_display_layouts/bad_type-yes
+# group: key
+# key: settings.restore_display_layouts
+# case: bad_type
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.restore_display_layouts = "yes"
+[settings]
+restore_display_layouts = "yes"
+
+[keys]

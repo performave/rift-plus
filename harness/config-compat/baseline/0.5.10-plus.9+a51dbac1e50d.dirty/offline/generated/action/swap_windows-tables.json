@@ -1,0 +1,36 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "swap_windows": [
+          {
+            "idx": 1,
+            "pid": 123
+          },
+          {
+            "idx": 2,
+            "pid": 456
+          }
+        ]
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ReactorCommand(Layout(SwapWindows(WindowId { pid: 123, idx: 1 }, WindowId { pid: 456, idx: 2 })))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".swap_windows[0].idx",
+    "keys.\"Alt + A\".swap_windows[0].pid",
+    "keys.\"Alt + A\".swap_windows[1].idx",
+    "keys.\"Alt + A\".swap_windows[1].pid"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

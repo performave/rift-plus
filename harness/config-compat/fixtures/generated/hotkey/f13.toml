@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/f13
+# group: hotkey
+# key: keys.Alt + F13
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + F13'
+[settings]
+
+[keys]
+"Alt + F13" = "toggle_stack"

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.animation_duration/invalid--0.5
+# group: key
+# key: settings.animation_duration
+# case: invalid
+# expect: invalid
+# base: generated/_base/minimal
+# note: settings.animation_duration = -0.5: parses, but Config::validate should object
+[settings]
+animation_duration = -0.5
+
+[keys]

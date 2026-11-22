@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/plus-only
+# group: hotkey
+# key: keys.Alt + +
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: a + cannot be named as a key
+[settings]
+
+[keys]
+"Alt + +" = "toggle_stack"

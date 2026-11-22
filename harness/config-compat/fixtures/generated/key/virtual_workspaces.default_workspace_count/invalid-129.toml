@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/virtual_workspaces.default_workspace_count/invalid-129
+# group: key
+# key: virtual_workspaces.default_workspace_count
+# case: invalid
+# expect: invalid
+# base: generated/_base/virtual_workspaces
+# note: virtual_workspaces.default_workspace_count = 129: parses, but Config::validate should object
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+default_workspace_count = 129

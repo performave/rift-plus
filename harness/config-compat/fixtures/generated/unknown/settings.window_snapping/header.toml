@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.window_snapping/header
+# group: unknown
+# key: settings.window_snapping.zz_unknown_table
+# case: unknown-header
+# expect: rejected
+# base: generated/_base/settings.window_snapping
+# note: an unknown table, opened with a header: a header line cannot be cut
+[settings]
+
+[keys]
+
+[settings.window_snapping]
+
+[settings.window_snapping.zz_unknown_table]
+setting = 1

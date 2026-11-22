@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_animation.easing/invalid-1.5__0.0__0.5__1.0
+# group: key
+# key: settings.space_switch_animation.easing
+# case: invalid
+# expect: invalid
+# base: generated/_base/settings.space_switch_animation
+# note: settings.space_switch_animation.easing = [1.5, 0.0, 0.5, 1.0]: parses, but Config::validate should object
+[settings]
+
+[keys]
+
+[settings.space_switch_animation]
+easing = [1.5, 0.0, 0.5, 1.0]

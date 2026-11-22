@@ -1,0 +1,31 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "balance",
+      "hotkey": "Alt + T",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyT }",
+      "variant": "ReactorCommand(Layout(Balance))"
+    },
+    {
+      "command": "toggle_stack",
+      "hotkey": "Alt + T",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyT }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [
+    "Alt + T, Alt + T"
+  ],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + T\"",
+    "keys.\"alt + t\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

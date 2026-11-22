@@ -1,0 +1,29 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.workspace_rules": [
+      {
+        "layout": "bsp",
+        "workspace": 1
+      },
+      {
+        "layout": "scrolling",
+        "workspace": "second"
+      }
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.workspace_rules[0].layout",
+    "virtual_workspaces.workspace_rules[0].workspace",
+    "virtual_workspaces.workspace_rules[1].layout",
+    "virtual_workspaces.workspace_rules[1].workspace"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

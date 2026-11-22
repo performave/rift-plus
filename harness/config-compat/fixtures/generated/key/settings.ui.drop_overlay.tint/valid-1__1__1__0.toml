@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.drop_overlay.tint/valid-1__1__1__0
+# group: key
+# key: settings.ui.drop_overlay.tint
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.drop_overlay
+# note: settings.ui.drop_overlay.tint = [1, 1, 1, 0]
+[settings]
+
+[keys]
+
+[settings.ui.drop_overlay]
+tint = [1, 1, 1, 0]

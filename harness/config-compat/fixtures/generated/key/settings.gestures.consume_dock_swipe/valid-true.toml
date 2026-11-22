@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.consume_dock_swipe/valid-true
+# group: key
+# key: settings.gestures.consume_dock_swipe
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.consume_dock_swipe = true
+[settings]
+
+[keys]
+
+[settings.gestures]
+consume_dock_swipe = true

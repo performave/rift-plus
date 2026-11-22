@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/unknown-typo
+# group: action
+# key: keys.<unknown-typo>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: close enough to toggle_stack for a suggestion
+[settings]
+
+[keys]
+"Alt + A" = "toggle_stak"

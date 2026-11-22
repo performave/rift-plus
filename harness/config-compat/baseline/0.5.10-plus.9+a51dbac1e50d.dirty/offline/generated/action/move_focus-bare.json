@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 12, column 13\n   |\n12 | \"Alt + A\" = \"move_focus\"\n   |             ^^^^^^^^^^^^\ndata did not match any variant of untagged enum WmCommand\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Alt + A\""
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

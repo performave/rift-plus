@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/debug
+# group: action
+# key: keys.<debug>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "debug"
+[settings]
+
+[keys]
+"Alt + A" = "debug"

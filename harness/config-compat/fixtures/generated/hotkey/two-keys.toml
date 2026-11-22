@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/two-keys
+# group: hotkey
+# key: keys.Alt + A + B
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# finding: two keys in one hotkey: the last one wins without a word, so a modifier can vanish
+# note: two keys: the last one wins, silently
+[settings]
+
+[keys]
+"Alt + A + B" = "toggle_stack"

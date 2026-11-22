@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/deprecated-unstack_windows
+# group: action
+# key: keys.<deprecated-unstack_windows>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action "unstack_windows"
+[settings]
+
+[keys]
+"Alt + A" = "unstack_windows"

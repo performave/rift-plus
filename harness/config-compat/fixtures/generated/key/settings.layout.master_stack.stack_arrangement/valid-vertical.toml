@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.master_stack.stack_arrangement/valid-vertical
+# group: key
+# key: settings.layout.master_stack.stack_arrangement
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.master_stack
+# note: settings.layout.master_stack.stack_arrangement = "vertical"
+[settings]
+
+[keys]
+
+[settings.layout.master_stack]
+stack_arrangement = "vertical"

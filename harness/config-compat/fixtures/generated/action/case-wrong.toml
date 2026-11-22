@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/case-wrong
+# group: action
+# key: keys.<case-wrong>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action "Toggle_Stack"
+[settings]
+
+[keys]
+"Alt + A" = "Toggle_Stack"

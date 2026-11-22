@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/exec-empty-array
+# group: action
+# key: keys.<exec-empty-array>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { exec = [] }
+[settings]
+
+[keys]
+"Alt + A" = { exec = [] }

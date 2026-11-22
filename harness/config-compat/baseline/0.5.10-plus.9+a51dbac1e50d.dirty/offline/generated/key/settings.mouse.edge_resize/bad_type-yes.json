@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "error": "TOML parse error at line 14, column 15\n   |\n14 | edge_resize = \"yes\"\n   |               ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.mouse.edge_resize"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/focus_display-left
+# group: action
+# key: keys.<focus_display-left>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { focus_display = "left" }
+[settings]
+
+[keys]
+"Alt + A" = { focus_display = "left" }

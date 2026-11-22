@@ -1,0 +1,30 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": {
+        "move_window_to_workspace": {
+          "follow": true,
+          "window_id": 123,
+          "workspace": 1
+        }
+      },
+      "hotkey": "Alt + A",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyA }",
+      "variant": "ReactorCommand(Layout(MoveWindowToWorkspace { workspace: Index(1), follow: true, window_id: Some(123) }))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + A\".move_window_to_workspace.follow",
+    "keys.\"Alt + A\".move_window_to_workspace.window_id",
+    "keys.\"Alt + A\".move_window_to_workspace.workspace"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

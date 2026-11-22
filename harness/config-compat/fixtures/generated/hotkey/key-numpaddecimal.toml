@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-numpaddecimal
+# group: hotkey
+# key: keys.Ctrl + NumpadDecimal
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + NumpadDecimal'
+[settings]
+
+[keys]
+"Ctrl + NumpadDecimal" = "toggle_stack"

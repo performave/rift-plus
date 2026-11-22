@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/binding_modes
+# group: upstream
+# key: binding_modes
+# case: upstream-only
+# expect: rejected
+# base: generated/_base/minimal
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[binding_modes.resize]
+"Escape" = { binding_mode = "default" }

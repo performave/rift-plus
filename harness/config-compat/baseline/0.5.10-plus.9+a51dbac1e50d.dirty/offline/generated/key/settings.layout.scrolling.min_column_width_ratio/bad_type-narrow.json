@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.scrolling",
+  "error": "TOML parse error at line 14, column 26\n   |\n14 | min_column_width_ratio = \"narrow\"\n   |                          ^^^^^^^^\ninvalid type: string \"narrow\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.scrolling.min_column_width_ratio"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

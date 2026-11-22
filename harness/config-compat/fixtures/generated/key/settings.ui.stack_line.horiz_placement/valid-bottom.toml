@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.stack_line.horiz_placement/valid-bottom
+# group: key
+# key: settings.ui.stack_line.horiz_placement
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.stack_line
+# note: settings.ui.stack_line.horiz_placement = "bottom"
+[settings]
+
+[keys]
+
+[settings.ui.stack_line]
+horiz_placement = "bottom"

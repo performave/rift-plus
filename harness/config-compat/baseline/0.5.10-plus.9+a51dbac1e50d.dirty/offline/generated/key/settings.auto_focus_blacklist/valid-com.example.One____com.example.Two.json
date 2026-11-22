@@ -1,0 +1,20 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.auto_focus_blacklist": [
+      "com.example.One",
+      "com.example.Two"
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.auto_focus_blacklist"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

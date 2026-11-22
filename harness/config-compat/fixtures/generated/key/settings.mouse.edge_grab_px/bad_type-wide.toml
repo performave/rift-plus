@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.edge_grab_px/bad_type-wide
+# group: key
+# key: settings.mouse.edge_grab_px
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.mouse
+# note: settings.mouse.edge_grab_px = "wide"
+[settings]
+
+[keys]
+
+[settings.mouse]
+edge_grab_px = "wide"

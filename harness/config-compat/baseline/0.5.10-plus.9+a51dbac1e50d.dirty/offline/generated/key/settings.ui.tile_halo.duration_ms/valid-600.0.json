@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.ui.tile_halo",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.tile_halo.duration_ms": 600.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.ui.tile_halo.duration_ms"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

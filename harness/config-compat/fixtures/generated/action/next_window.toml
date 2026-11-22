@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/next_window
+# group: action
+# key: keys.<next_window>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "next_window"
+[settings]
+
+[keys]
+"Alt + A" = "next_window"

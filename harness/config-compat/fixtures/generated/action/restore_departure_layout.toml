@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/restore_departure_layout
+# group: action
+# key: keys.<restore_departure_layout>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "restore_departure_layout"
+[settings]
+
+[keys]
+"Alt + A" = "restore_departure_layout"

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/f9
+# group: hotkey
+# key: keys.Alt + F9
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + F9'
+[settings]
+
+[keys]
+"Alt + F9" = "toggle_stack"

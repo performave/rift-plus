@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/deprecated-stack_windows
+# group: action
+# key: keys.<deprecated-stack_windows>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: named in DEPRECATED_MAP
+[settings]
+
+[keys]
+"Alt + A" = "stack_windows"

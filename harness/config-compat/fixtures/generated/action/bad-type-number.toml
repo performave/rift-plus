@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/bad-type-number
+# group: action
+# key: keys.<bad-type-number>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action 1
+[settings]
+
+[keys]
+"Alt + A" = 1

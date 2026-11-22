@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.space_switch_animation",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.space_switch_animation.duration_ms": 200
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.space_switch_animation.duration_ms"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

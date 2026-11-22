@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 24\n   |\n10 | auto_focus_blacklist = \"com.example.One\"\n   |                        ^^^^^^^^^^^^^^^^^\ninvalid type: string \"com.example.One\", expected a sequence\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.auto_focus_blacklist"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

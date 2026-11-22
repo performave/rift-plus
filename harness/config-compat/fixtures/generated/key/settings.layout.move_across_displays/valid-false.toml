@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.move_across_displays/valid-false
+# group: key
+# key: settings.layout.move_across_displays
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+# note: settings.layout.move_across_displays = false
+[settings]
+
+[keys]
+
+[settings.layout]
+move_across_displays = false

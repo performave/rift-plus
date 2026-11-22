@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.mode/reject-BSP
+# group: key
+# key: settings.layout.mode
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.layout
+# note: settings.layout.mode = "BSP"
+[settings]
+
+[keys]
+
+[settings.layout]
+mode = "BSP"

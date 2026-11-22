@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.skip_empty/valid-true
+# group: key
+# key: settings.gestures.skip_empty
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.skip_empty = true
+[settings]
+
+[keys]
+
+[settings.gestures]
+skip_empty = true

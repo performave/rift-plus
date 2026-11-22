@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-pageup
+# group: hotkey
+# key: keys.Ctrl + PageUp
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + PageUp'
+[settings]
+
+[keys]
+"Ctrl + PageUp" = "toggle_stack"

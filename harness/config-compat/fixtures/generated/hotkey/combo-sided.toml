@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-sided
+# group: hotkey
+# key: modifier_combinations
+# case: valid
+# expect: accepted
+# base: generated/_base/modifier_combinations
+[settings]
+
+[keys]
+"lefty + H" = "toggle_stack"
+
+[modifier_combinations]
+lefty = "LAlt + LShift"

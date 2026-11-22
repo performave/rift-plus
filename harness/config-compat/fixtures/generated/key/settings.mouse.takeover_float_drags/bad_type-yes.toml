@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.takeover_float_drags/bad_type-yes
+# group: key
+# key: settings.mouse.takeover_float_drags
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.mouse
+# note: settings.mouse.takeover_float_drags = "yes"
+[settings]
+
+[keys]
+
+[settings.mouse]
+takeover_float_drags = "yes"

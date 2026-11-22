@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_window_floating-smart
+# group: action
+# key: keys.<toggle_window_floating-smart>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: the developer's sa + T
+[settings]
+
+[keys]
+"Alt + A" = { toggle_window_floating = { center = true, size = "smart" } }

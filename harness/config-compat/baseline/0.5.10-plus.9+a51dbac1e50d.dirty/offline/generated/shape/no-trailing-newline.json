@@ -1,0 +1,18 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.animate": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.animate",
+    "virtual_workspaces.enabled"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

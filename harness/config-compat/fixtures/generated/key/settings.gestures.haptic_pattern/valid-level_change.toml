@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.haptic_pattern/valid-level_change
+# group: key
+# key: settings.gestures.haptic_pattern
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.haptic_pattern = "level_change"
+[settings]
+
+[keys]
+
+[settings.gestures]
+haptic_pattern = "level_change"

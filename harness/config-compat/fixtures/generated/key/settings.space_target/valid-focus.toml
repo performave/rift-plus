@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_target/valid-focus
+# group: key
+# key: settings.space_target
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.space_target = "focus"
+[settings]
+space_target = "focus"
+
+[keys]

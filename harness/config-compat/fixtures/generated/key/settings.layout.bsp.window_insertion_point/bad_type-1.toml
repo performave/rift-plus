@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.bsp.window_insertion_point/bad_type-1
+# group: key
+# key: settings.layout.bsp.window_insertion_point
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.layout.bsp
+# note: settings.layout.bsp.window_insertion_point = 1
+[settings]
+
+[keys]
+
+[settings.layout.bsp]
+window_insertion_point = 1

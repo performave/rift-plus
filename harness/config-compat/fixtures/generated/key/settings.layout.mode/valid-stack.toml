@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.mode/valid-stack
+# group: key
+# key: settings.layout.mode
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+# note: settings.layout.mode = "stack"
+[settings]
+
+[keys]
+
+[settings.layout]
+mode = "stack"

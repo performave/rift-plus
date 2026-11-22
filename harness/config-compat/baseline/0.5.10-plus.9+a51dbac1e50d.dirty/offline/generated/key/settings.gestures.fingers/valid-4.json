@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.gestures.fingers": 4
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.gestures.fingers"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

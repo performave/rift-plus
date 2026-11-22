@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.swipe_vertical_tolerance/bad_type-loose
+# group: key
+# key: settings.gestures.swipe_vertical_tolerance
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.gestures
+# note: settings.gestures.swipe_vertical_tolerance = "loose"
+[settings]
+
+[keys]
+
+[settings.gestures]
+swipe_vertical_tolerance = "loose"

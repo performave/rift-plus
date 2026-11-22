@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.layout.scrolling",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.scrolling.window_insertion_point": "end_of_tree"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.scrolling.window_insertion_point"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

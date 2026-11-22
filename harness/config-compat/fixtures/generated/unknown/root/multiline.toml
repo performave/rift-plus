@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/root/multiline
+# group: unknown
+# key: zz_unknown_key
+# case: unknown-multiline
+# expect: dropped
+# base: generated/_base/minimal
+# note: an unknown key whose value spans lines
+zz_unknown_key = [
+  1,
+  2,
+]
+
+[settings]
+
+[keys]

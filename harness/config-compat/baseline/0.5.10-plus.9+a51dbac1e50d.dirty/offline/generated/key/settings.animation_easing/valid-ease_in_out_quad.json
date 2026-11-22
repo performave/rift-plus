@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.animation_easing": "ease_in_out_quad"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.animation_easing"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

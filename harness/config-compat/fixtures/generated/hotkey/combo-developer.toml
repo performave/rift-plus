@@ -1,0 +1,18 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-developer
+# group: hotkey
+# key: modifier_combinations
+# case: valid
+# expect: accepted
+# base: generated/_base/modifier_combinations
+# note: the developer's two combinations
+[settings]
+
+[keys]
+"sa + T" = "toggle_stack"
+"ca + Backspace" = "destroy_space"
+"sa + Space" = "balance"
+
+[modifier_combinations]
+sa = "Shift + Alt"
+ca = "Ctrl + Alt"

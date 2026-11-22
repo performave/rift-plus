@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings/last-line-no-newline
+# group: unknown
+# key: virtual_workspaces.zz_unknown_key
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/virtual_workspaces
+# note: the cut has to run to the end of the file
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+zz_unknown_key = 1

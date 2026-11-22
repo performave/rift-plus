@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.fingers/valid-4
+# group: key
+# key: settings.gestures.fingers
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.fingers = 4
+[settings]
+
+[keys]
+
+[settings.gestures]
+fingers = 4

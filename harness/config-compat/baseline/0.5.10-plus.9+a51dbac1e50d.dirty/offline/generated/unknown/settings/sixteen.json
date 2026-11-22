@@ -1,0 +1,39 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.zz_unknown_00",
+    "settings.zz_unknown_01",
+    "settings.zz_unknown_02",
+    "settings.zz_unknown_03",
+    "settings.zz_unknown_04",
+    "settings.zz_unknown_05",
+    "settings.zz_unknown_06",
+    "settings.zz_unknown_07",
+    "settings.zz_unknown_08",
+    "settings.zz_unknown_09",
+    "settings.zz_unknown_10",
+    "settings.zz_unknown_11",
+    "settings.zz_unknown_12",
+    "settings.zz_unknown_13",
+    "settings.zz_unknown_14",
+    "settings.zz_unknown_15"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": [
+    {
+      "fields": {
+        "keys": "[\"zz_unknown_00\", \"zz_unknown_01\", \"zz_unknown_02\", \"zz_unknown_03\", \"zz_unknown_04\", \"zz_unknown_05\", \"zz_unknown_06\", \"zz_unknown_07\", \"zz_unknown_08\", \"zz_unknown_09\", \"zz_unknown_10\", \"zz_unknown_11\", \"zz_unknown_12\", \"zz_unknown_13\", \"zz_unknown_14\", \"zz_unknown_15\"]"
+      },
+      "level": "WARN",
+      "message": "Ignored config keys this version of rift does not know; the rest of the file was applied",
+      "target": "rift_wm::common::config"
+    }
+  ]
+}

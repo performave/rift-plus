@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 27\n   |\n10 | restore_display_layouts = \"yes\"\n   |                           ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.restore_display_layouts"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

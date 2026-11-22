@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/destroy_space
+# group: action
+# key: keys.<destroy_space>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "destroy_space"
+[settings]
+
+[keys]
+"Alt + A" = "destroy_space"

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "error": "TOML parse error at line 14, column 18\n   |\n14 | haptic_pattern = \"zz_no_such_variant\"\n   |                  ^^^^^^^^^^^^^^^^^^^^\nunknown variant `zz_no_such_variant`, expected one of `generic`, `alignment`, `level_change`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.gestures.haptic_pattern"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

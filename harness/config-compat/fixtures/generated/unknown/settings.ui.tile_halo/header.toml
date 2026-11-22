@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.ui.tile_halo/header
+# group: unknown
+# key: settings.ui.tile_halo.zz_unknown_table
+# case: unknown-header
+# expect: rejected
+# base: generated/_base/settings.ui.tile_halo
+# note: an unknown table, opened with a header: a header line cannot be cut
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+
+[settings.ui.tile_halo.zz_unknown_table]
+setting = 1

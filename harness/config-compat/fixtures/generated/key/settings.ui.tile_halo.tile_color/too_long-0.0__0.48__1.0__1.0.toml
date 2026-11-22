@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.tile_color/too_long-0.0__0.48__1.0__1.0
+# group: key
+# key: settings.ui.tile_halo.tile_color
+# case: too_long
+# expect: accepted
+# base: generated/_base/settings.ui.tile_halo
+# finding: a fixed-size array given too many elements keeps the first ones and drops the rest without a word
+# note: settings.ui.tile_halo.tile_color = [0.0, 0.48, 1.0, 1.0]: a fixed-size array given an extra element
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+tile_color = [0.0, 0.48, 1.0, 1.0]

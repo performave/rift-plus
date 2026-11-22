@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.master_stack",
+  "error": "TOML parse error at line 14, column 22\n   |\n14 | master_arrangement = 1\n   |                      ^\nwanted string or table\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.master_stack.master_arrangement"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout",
+  "error": "TOML parse error at line 14, column 18\n   |\n14 | external_docks = \"com.ejbills.DockDoorPro\"\n   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^\ninvalid type: string \"com.ejbills.DockDoorPro\", expected a sequence\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.external_docks"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

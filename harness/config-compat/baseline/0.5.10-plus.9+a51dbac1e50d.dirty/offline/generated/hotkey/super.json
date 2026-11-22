@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "Could not parse hotkey: Super + T",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Super + T\""
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

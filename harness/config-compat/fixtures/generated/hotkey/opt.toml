@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/opt
+# group: hotkey
+# key: keys.Opt + T
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: not a spelling the fork knows
+[settings]
+
+[keys]
+"Opt + T" = "toggle_stack"

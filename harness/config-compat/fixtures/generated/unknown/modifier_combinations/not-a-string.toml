@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/modifier_combinations/not-a-string
+# group: unknown
+# key: modifier_combinations.zz_unknown_key
+# case: unknown-line
+# expect: rejected
+# base: generated/_base/modifier_combinations
+# note: a combination's value must be a string
+[settings]
+
+[keys]
+
+[modifier_combinations]
+zz_unknown_key = 1

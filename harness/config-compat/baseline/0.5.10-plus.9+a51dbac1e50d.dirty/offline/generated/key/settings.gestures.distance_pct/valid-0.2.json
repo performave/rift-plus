@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.gestures.distance_pct": 0.2
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.gestures.distance_pct"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.gestures",
+  "error": "TOML parse error at line 15, column 20\n   |\n15 | [settings.gestures.zz_unknown_table]\n   |                    ^^^^^^^^^^^^^^^^\nunknown field `zz_unknown_table`, expected one of `enabled`, `consume_dock_swipe`, `invert_horizontal_swipe`, `swipe_vertical_tolerance`, `skip_empty`, `fingers`, `distance_pct`, `haptics_enabled`, `haptic_pattern`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.gestures.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

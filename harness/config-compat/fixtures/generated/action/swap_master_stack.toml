@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/swap_master_stack
+# group: action
+# key: keys.<swap_master_stack>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "swap_master_stack"
+[settings]
+
+[keys]
+"Alt + A" = "swap_master_stack"

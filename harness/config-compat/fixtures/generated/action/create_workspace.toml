@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/create_workspace
+# group: action
+# key: keys.<create_workspace>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "create_workspace"
+[settings]
+
+[keys]
+"Alt + A" = "create_workspace"

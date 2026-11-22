@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/char-e-acute
+# group: hotkey
+# key: keys.Alt + é
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: not on an ASCII-capable layout's unshifted keys
+[settings]
+
+[keys]
+"Alt + é" = "toggle_stack"

@@ -1,0 +1,183 @@
+{
+  "bindings": [],
+  "conflicts": [],
+  "effective": {
+    "settings": {
+      "animate": false,
+      "animation_duration": 0.3,
+      "animation_easing": "ease_in_out",
+      "animation_fps": 100.0,
+      "auto_focus_blacklist": [],
+      "default_disable": true,
+      "displaced_windows": "spaces",
+      "focus_follows_mouse": true,
+      "focus_follows_mouse_disable_hotkey": null,
+      "gestures": {
+        "consume_dock_swipe": true,
+        "distance_pct": 0.08,
+        "enabled": false,
+        "fingers": 3,
+        "haptic_pattern": "level_change",
+        "haptics_enabled": true,
+        "invert_horizontal_swipe": false,
+        "skip_empty": true,
+        "swipe_vertical_tolerance": 0.4
+      },
+      "hot_reload": true,
+      "layout": {
+        "bsp": {
+          "window_insertion_point": null
+        },
+        "directional_focus_skips_floating": false,
+        "external_docks": [],
+        "gaps": {
+          "inner": {
+            "horizontal": 0.0,
+            "vertical": 0.0
+          },
+          "outer": {
+            "bottom": 0.0,
+            "left": 0.0,
+            "right": 0.0,
+            "top": 0.0
+          },
+          "per_display": {}
+        },
+        "master_stack": {
+          "master_arrangement": null,
+          "master_count": 1,
+          "master_ratio": 0.6,
+          "master_side": "left",
+          "new_window_placement": "master",
+          "stack_arrangement": null,
+          "window_insertion_point": null
+        },
+        "mode": "traditional",
+        "move_across_displays": false,
+        "scrolling": {
+          "alignment": "center",
+          "animate": null,
+          "column_width_ratio": 0.7,
+          "focus_navigation_style": "niri",
+          "gestures": {
+            "distance_pct": 0.08,
+            "enabled": false,
+            "fingers": 3,
+            "invert_horizontal": false,
+            "propagate_to_workspace_swipe": false,
+            "vertical_tolerance": 0.4,
+            "workspace_switch_threshold": 0.15
+          },
+          "max_column_width_ratio": 0.9,
+          "min_column_width_ratio": 0.3,
+          "window_insertion_point": null
+        },
+        "stack": {
+          "default_orientation": "perpendicular",
+          "stack_offset": 40.0,
+          "window_insertion_point": null
+        },
+        "traditional": {
+          "equalize_nodes": true,
+          "window_insertion_point": null
+        },
+        "window_insertion_point": null
+      },
+      "layout_restore": {
+        "autosave_secs": 60,
+        "max_age_secs": 120,
+        "on_start": false
+      },
+      "mouse": {
+        "action1": "none",
+        "action2": "none",
+        "edge_grab_px": 8.0,
+        "edge_resize": false,
+        "modifier": null,
+        "takeover_float_drags": false
+      },
+      "mouse_follows_focus": true,
+      "mouse_follows_focus_blacklist": [],
+      "mouse_hides_on_focus": true,
+      "restore_display_layouts": true,
+      "run_on_start": [],
+      "space_switch_animation": {
+        "duration_ms": 250,
+        "easing": "ease-out",
+        "enabled": false
+      },
+      "space_switch_method": "gesture",
+      "space_target": "pointer",
+      "ui": {
+        "drop_overlay": {
+          "clear_style": false,
+          "corner_radius": 10.0,
+          "enabled": false,
+          "follow_rate": 0.35,
+          "tint": null
+        },
+        "menu_bar": {
+          "active_label": "index",
+          "display_style": "layout",
+          "enabled": false,
+          "layout_folder": "~/.config/rift/layouts",
+          "mode": "all",
+          "show_empty": false
+        },
+        "mission_control": {
+          "enabled": false,
+          "fade_duration_ms": 0.0,
+          "fade_enabled": false
+        },
+        "stack_line": {
+          "enabled": false,
+          "horiz_placement": "top",
+          "hover": "hover",
+          "spacing": 0.0,
+          "thickness": 0.0,
+          "vert_placement": "left"
+        },
+        "tile_halo": {
+          "corner_radius": 14.0,
+          "duration_ms": 420.0,
+          "enabled": false,
+          "float_color": null,
+          "grow": 14.0,
+          "on_float": true,
+          "on_open": true,
+          "stack_depth": true,
+          "thickness": 3.5,
+          "tile_color": null
+        }
+      },
+      "window_snapping": {
+        "drag_swap_fraction": 0.0
+      }
+    },
+    "virtual_workspaces": {
+      "app_rules": [],
+      "auto_assign_windows": true,
+      "default_workspace": 0,
+      "default_workspace_count": 4,
+      "enabled": true,
+      "preserve_focus_per_workspace": true,
+      "prevent_wrapping": false,
+      "reapply_app_rules_on_title_change": false,
+      "workspace_auto_back_and_forth": false,
+      "workspace_names": [
+        "Main",
+        "Development",
+        "Communication",
+        "Utilities"
+      ],
+      "workspace_rules": []
+    }
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

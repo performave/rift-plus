@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/per_display/partial-outer
+# group: per_display
+# key: settings.layout.gaps.per_display
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.gaps
+# note: an override replaces the outer gaps whole: unnamed sides become 0, not the global value
+[settings]
+
+[keys]
+
+[settings.layout.gaps]
+
+[settings.layout.gaps.per_display."11111111-2222-3333-4444-555555555555".outer]
+top = 30

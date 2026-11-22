@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.gaps.outer",
+  "error": "TOML parse error at line 15, column 29\n   |\n15 | [settings.layout.gaps.outer.zz_unknown_table]\n   |                             ^^^^^^^^^^^^^^^^\nunknown field `zz_unknown_table`, expected one of `top`, `left`, `bottom`, `right`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.gaps.outer.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

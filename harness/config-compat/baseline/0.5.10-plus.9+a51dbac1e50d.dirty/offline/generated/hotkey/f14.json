@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "Alt + F14",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: F14 }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + F14\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

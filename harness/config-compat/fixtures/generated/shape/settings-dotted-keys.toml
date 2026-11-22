@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/shape/settings-dotted-keys
+# group: shape
+# key: settings.layout.mode
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: dotted keys inside [settings] rather than table headers
+[settings]
+layout.mode = "bsp"
+ui.tile_halo.enabled = true
+layout.gaps.outer.top = 5
+
+[keys]

@@ -1,0 +1,11 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 13, column 13\n   |\n13 | \"Alt + A\" = { focus_window = { window_id = 123, window_server_id = 456 } }\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndata did not match any variant of untagged enum WmCommand\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Alt + A\".focus_window.window_id",
+    "keys.\"Alt + A\".focus_window.window_server_id"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

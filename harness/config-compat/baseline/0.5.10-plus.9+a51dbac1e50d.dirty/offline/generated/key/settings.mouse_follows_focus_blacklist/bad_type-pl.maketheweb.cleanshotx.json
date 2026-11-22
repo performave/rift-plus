@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 33\n   |\n10 | mouse_follows_focus_blacklist = \"pl.maketheweb.cleanshotx\"\n   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^\ninvalid type: string \"pl.maketheweb.cleanshotx\", expected a sequence\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.mouse_follows_focus_blacklist"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

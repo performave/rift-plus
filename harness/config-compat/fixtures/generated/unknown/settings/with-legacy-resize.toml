@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings/with-legacy-resize
+# group: unknown
+# key: settings.zz_unknown_key
+# case: unknown-line
+# expect: dropped
+# base: generated/_base/minimal
+# note: both repairs in one parse: the unknown key is cut first, then the legacy binding
+# note: is rewritten through toml::Value
+[settings]
+zz_unknown_key = 1
+
+[keys]
+"Alt + Equal" = "resize_window_grow"

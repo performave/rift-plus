@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/space-separated
+# group: hotkey
+# key: keys.Ctrl Alt T
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl Alt T'
+[settings]
+
+[keys]
+"Ctrl Alt T" = "toggle_stack"

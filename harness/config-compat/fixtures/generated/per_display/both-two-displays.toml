@@ -1,0 +1,28 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/per_display/both-two-displays
+# group: per_display
+# key: settings.layout.gaps.per_display
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.gaps
+[settings]
+
+[keys]
+
+[settings.layout.gaps]
+
+[settings.layout.gaps.per_display."11111111-2222-3333-4444-555555555555".outer]
+top = 20
+left = 20
+bottom = 20
+right = 20
+
+[settings.layout.gaps.per_display."11111111-2222-3333-4444-555555555555".inner]
+horizontal = 8
+vertical = 8
+
+[settings.layout.gaps.per_display."37D8832A-2D66-02CA-B9F7-8F30A301B230".outer]
+top = 2
+left = 2
+bottom = 2
+right = 2

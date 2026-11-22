@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.stack.stack_offset/valid-0.0
+# group: key
+# key: settings.layout.stack.stack_offset
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.stack
+# note: settings.layout.stack.stack_offset = 0.0
+[settings]
+
+[keys]
+
+[settings.layout.stack]
+stack_offset = 0.0

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 19\n   |\n14 | workspace_names = \"one\"\n   |                   ^^^^^\ninvalid type: string \"one\", expected a sequence\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.workspace_names"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

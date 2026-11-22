@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/space_switch_animation-enabled-zero-duration
+# group: interplay
+# key: settings.space_switch_animation.duration_ms
+# case: invalid
+# expect: invalid
+# base: generated/_base/settings.space_switch_animation
+# note: 0 would hand the animation back to Dock, so validate refuses it when enabled
+[settings]
+
+[keys]
+
+[settings.space_switch_animation]
+enabled = true
+duration_ms = 0

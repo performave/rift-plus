@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 37\n   |\n14 | reapply_app_rules_on_title_change = \"yes\"\n   |                                     ^^^^^\ninvalid type: string \"yes\", expected a boolean\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.reapply_app_rules_on_title_change"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

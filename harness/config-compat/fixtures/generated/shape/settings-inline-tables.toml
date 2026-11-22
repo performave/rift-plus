@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/shape/settings-inline-tables
+# group: shape
+# key: settings.mouse
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: whole tables as inline tables
+[settings]
+mouse = { modifier = "Alt", action1 = "move" }
+layout = { mode = "stack", gaps = { inner = { horizontal = 3, vertical = 3 } } }
+
+[keys]

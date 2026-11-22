@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.gaps.inner.vertical/valid-5
+# group: key
+# key: settings.layout.gaps.inner.vertical
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.gaps.inner
+# note: settings.layout.gaps.inner.vertical = 5
+[settings]
+
+[keys]
+
+[settings.layout.gaps.inner]
+vertical = 5

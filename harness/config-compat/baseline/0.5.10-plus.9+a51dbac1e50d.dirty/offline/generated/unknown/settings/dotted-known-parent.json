@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 11, column 4\n   |\n11 | ui.zz_unknown_key = 1\n   |    ^^^^^^^^^^^^^^\nunknown field `zz_unknown_key`, expected one of `menu_bar`, `stack_line`, `mission_control`, `drop_overlay`, `tile_halo`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.zz_unknown_key"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse_follows_focus_blacklist/valid-pl.maketheweb.cleanshotx
+# group: key
+# key: settings.mouse_follows_focus_blacklist
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.mouse_follows_focus_blacklist = ["pl.maketheweb.cleanshotx"]
+[settings]
+mouse_follows_focus_blacklist = ["pl.maketheweb.cleanshotx"]
+
+[keys]

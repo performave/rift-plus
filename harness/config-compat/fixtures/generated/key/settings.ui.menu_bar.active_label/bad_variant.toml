@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.menu_bar.active_label/bad_variant
+# group: key
+# key: settings.ui.menu_bar.active_label
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/settings.ui.menu_bar
+# note: settings.ui.menu_bar.active_label = "zz_no_such_variant"
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+active_label = "zz_no_such_variant"

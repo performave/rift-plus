@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.on_open/valid-false
+# group: key
+# key: settings.ui.tile_halo.on_open
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.tile_halo
+# note: settings.ui.tile_halo.on_open = false
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+on_open = false

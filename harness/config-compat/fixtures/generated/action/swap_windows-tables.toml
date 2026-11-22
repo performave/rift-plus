@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/swap_windows-tables
+# group: action
+# key: keys.<swap_windows-tables>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { swap_windows = [{ pid = 123, idx = 1 }, { pid = 456, idx = 2 }] }
+[settings]
+
+[keys]
+"Alt + A" = { swap_windows = [{ pid = 123, idx = 1 }, { pid = 456, idx = 2 }] }

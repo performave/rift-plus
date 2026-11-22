@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/leftarrow
+# group: hotkey
+# key: keys.Alt + LeftArrow
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + LeftArrow'
+[settings]
+
+[keys]
+"Alt + LeftArrow" = "toggle_stack"

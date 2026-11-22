@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "Ctrl + Mute",
+      "parsed": "Hotkey { modifiers: Modifiers(12), key_code: AudioVolumeMute }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Ctrl + Mute\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

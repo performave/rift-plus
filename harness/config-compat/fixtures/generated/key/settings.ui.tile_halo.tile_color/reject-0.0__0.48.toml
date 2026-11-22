@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.tile_color/reject-0.0__0.48
+# group: key
+# key: settings.ui.tile_halo.tile_color
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.ui.tile_halo
+# note: settings.ui.tile_halo.tile_color = [0.0, 0.48]
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+tile_color = [0.0, 0.48]

@@ -1,0 +1,9 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/virtual_workspaces-not-a-table
+# group: structure
+# case: bad_type
+# expect: rejected
+virtual_workspaces = true
+[settings]
+
+[keys]

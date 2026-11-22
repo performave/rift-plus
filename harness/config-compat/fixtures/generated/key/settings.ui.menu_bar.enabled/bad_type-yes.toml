@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.menu_bar.enabled/bad_type-yes
+# group: key
+# key: settings.ui.menu_bar.enabled
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.ui.menu_bar
+# note: settings.ui.menu_bar.enabled = "yes"
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+enabled = "yes"

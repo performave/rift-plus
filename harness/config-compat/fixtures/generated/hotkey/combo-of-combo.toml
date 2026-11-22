@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-of-combo
+# group: hotkey
+# key: modifier_combinations
+# case: reject
+# expect: rejected
+# base: generated/_base/modifier_combinations
+# note: expansion is not recursive
+[settings]
+
+[keys]
+"comb2 + H" = "toggle_stack"
+
+[modifier_combinations]
+comb1 = "Alt + Shift"
+comb2 = "comb1 + Ctrl"

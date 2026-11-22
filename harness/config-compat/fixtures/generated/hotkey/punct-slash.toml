@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/punct-slash
+# group: hotkey
+# key: keys.Alt + Slash
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + Slash'
+[settings]
+
+[keys]
+"Alt + Slash" = "toggle_stack"

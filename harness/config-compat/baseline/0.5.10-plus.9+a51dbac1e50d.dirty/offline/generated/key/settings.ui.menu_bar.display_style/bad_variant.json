@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.menu_bar",
+  "error": "TOML parse error at line 14, column 17\n   |\n14 | display_style = \"zz_no_such_variant\"\n   |                 ^^^^^^^^^^^^^^^^^^^^\nunknown variant `zz_no_such_variant`, expected `layout` or `label`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.menu_bar.display_style"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

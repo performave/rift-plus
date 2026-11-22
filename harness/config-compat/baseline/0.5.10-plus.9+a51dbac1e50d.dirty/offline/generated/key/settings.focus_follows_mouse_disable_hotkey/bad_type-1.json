@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 10, column 38\n   |\n10 | focus_follows_mouse_disable_hotkey = 1\n   |                                      ^\ndata did not match any variant of untagged enum HotkeyRepr\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.focus_follows_mouse_disable_hotkey"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

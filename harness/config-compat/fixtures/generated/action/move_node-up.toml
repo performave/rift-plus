@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/move_node-up
+# group: action
+# key: keys.<move_node-up>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { move_node = "up" }
+[settings]
+
+[keys]
+"Alt + A" = { move_node = "up" }

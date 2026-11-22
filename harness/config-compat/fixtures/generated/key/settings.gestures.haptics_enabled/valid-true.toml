@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.haptics_enabled/valid-true
+# group: key
+# key: settings.gestures.haptics_enabled
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.haptics_enabled = true
+[settings]
+
+[keys]
+
+[settings.gestures]
+haptics_enabled = true

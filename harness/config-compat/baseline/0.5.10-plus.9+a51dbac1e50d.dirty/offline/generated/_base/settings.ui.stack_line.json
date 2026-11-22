@@ -1,0 +1,16 @@
+{
+  "base": "generated/_base/settings.ui",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.stack_line.spacing": 1.0,
+    "settings.ui.stack_line.thickness": 20.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-second-position
+# group: hotkey
+# key: modifier_combinations
+# case: reject
+# expect: rejected
+# base: generated/_base/modifier_combinations
+# note: only a leading combination is expanded
+[settings]
+
+[keys]
+"Ctrl + comb1 + H" = "toggle_stack"
+
+[modifier_combinations]
+comb1 = "Alt + Shift"

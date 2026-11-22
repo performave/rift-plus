@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/focus_window-zero-idx
+# group: action
+# key: keys.<focus_window-zero-idx>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: a window index is never 0
+[settings]
+
+[keys]
+"Alt + A" = { focus_window = { window_id = [123, 0] } }

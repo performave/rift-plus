@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-shiftleft
+# group: hotkey
+# key: keys.Ctrl + ShiftLeft
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: a modifier key's name always reads as the modifier, leaving no key
+[settings]
+
+[keys]
+"Ctrl + ShiftLeft" = "toggle_stack"

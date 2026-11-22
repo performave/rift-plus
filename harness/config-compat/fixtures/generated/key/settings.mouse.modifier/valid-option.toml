@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.modifier/valid-option
+# group: key
+# key: settings.mouse.modifier
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: settings.mouse.modifier = "option"
+[settings]
+
+[keys]
+
+[settings.mouse]
+modifier = "option"

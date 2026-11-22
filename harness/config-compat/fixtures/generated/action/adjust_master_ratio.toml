@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/adjust_master_ratio
+# group: action
+# key: keys.<adjust_master_ratio>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { adjust_master_ratio = 0.05 }
+[settings]
+
+[keys]
+"Alt + A" = { adjust_master_ratio = 0.05 }

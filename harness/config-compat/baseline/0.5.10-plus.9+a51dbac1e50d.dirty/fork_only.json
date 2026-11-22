@@ -1,0 +1,1064 @@
+{
+  "commands": {
+    "fork_only": [
+      "autosave_layout",
+      "create_space",
+      "destroy_space",
+      "destroy_workspace",
+      "dump_trace",
+      "mirror",
+      "move_window_to_space",
+      "record_trace",
+      "restore_departure_layout",
+      "rotate",
+      "switch_to_space",
+      "toggle_workspace_layout"
+    ],
+    "upstream_only": [
+      "binding_mode",
+      "move_stack_tab",
+      "open_settings",
+      "switch_preset_column_width"
+    ]
+  },
+  "configs": {
+    "dev/guest": {
+      "actions": {
+        "balance": {
+          "bindings": [
+            "Alt + Shift + E"
+          ],
+          "in_upstream": true
+        },
+        "create_space": {
+          "bindings": [
+            "Ctrl + Alt + N"
+          ],
+          "in_upstream": false
+        },
+        "destroy_space": {
+          "bindings": [
+            "Ctrl + Alt + Backspace"
+          ],
+          "in_upstream": false
+        },
+        "exec": {
+          "bindings": [
+            "Alt + Shift + G",
+            "Alt + Shift + S",
+            "Ctrl + Alt + Q",
+            "Ctrl + Alt + R"
+          ],
+          "in_upstream": true
+        },
+        "focus_display": {
+          "bindings": [
+            "Alt + G",
+            "Alt + S",
+            "Alt + W"
+          ],
+          "in_upstream": true
+        },
+        "mirror": {
+          "bindings": [
+            "Alt + Shift + X",
+            "Alt + Shift + Y"
+          ],
+          "in_upstream": false
+        },
+        "move_focus": {
+          "bindings": [
+            "Alt + H",
+            "Alt + J",
+            "Alt + K",
+            "Alt + L"
+          ],
+          "in_upstream": true
+        },
+        "move_node": {
+          "bindings": [
+            "Alt + Shift + H",
+            "Alt + Shift + J",
+            "Alt + Shift + K",
+            "Alt + Shift + L"
+          ],
+          "in_upstream": true
+        },
+        "move_window_to_space": {
+          "bindings": [
+            "Alt + Shift + 1",
+            "Alt + Shift + 2",
+            "Alt + Shift + 3",
+            "Alt + Shift + 4",
+            "Alt + Shift + 5",
+            "Ctrl + Alt + Shift + 1",
+            "Ctrl + Alt + Shift + 2",
+            "Ctrl + Alt + Shift + 3"
+          ],
+          "in_upstream": false
+        },
+        "next_window": {
+          "bindings": [
+            "Alt + N"
+          ],
+          "in_upstream": true
+        },
+        "prev_window": {
+          "bindings": [
+            "Alt + P"
+          ],
+          "in_upstream": true
+        },
+        "resize_window_grow": {
+          "bindings": [
+            "Ctrl + Alt + Equal"
+          ],
+          "in_upstream": true
+        },
+        "resize_window_shrink": {
+          "bindings": [
+            "Ctrl + Alt + Minus"
+          ],
+          "in_upstream": true
+        },
+        "rotate": {
+          "bindings": [
+            "Alt + Shift + R"
+          ],
+          "in_upstream": false
+        },
+        "set_workspace_layout": {
+          "bindings": [
+            "Ctrl + Alt + 1",
+            "Ctrl + Alt + 2"
+          ],
+          "in_upstream": true
+        },
+        "switch_space": {
+          "bindings": [
+            "Ctrl + Alt + Left",
+            "Ctrl + Alt + Right"
+          ],
+          "in_upstream": true
+        },
+        "switch_to_space": {
+          "bindings": [
+            "Alt + 1",
+            "Alt + 2",
+            "Alt + 3",
+            "Alt + 4",
+            "Alt + 5"
+          ],
+          "in_upstream": false
+        },
+        "toggle_focus_floating": {
+          "bindings": [
+            "Ctrl + Alt + Shift + Space"
+          ],
+          "in_upstream": true
+        },
+        "toggle_fullscreen": {
+          "bindings": [
+            "Alt + Shift + F"
+          ],
+          "in_upstream": true
+        },
+        "toggle_fullscreen_within_gaps": {
+          "bindings": [
+            "Alt + Shift + M"
+          ],
+          "in_upstream": true
+        },
+        "toggle_orientation": {
+          "bindings": [
+            "Alt + Slash"
+          ],
+          "in_upstream": true
+        },
+        "toggle_space_activated": {
+          "bindings": [
+            "Alt + Z"
+          ],
+          "in_upstream": true
+        },
+        "toggle_stack": {
+          "bindings": [
+            "Alt + Comma"
+          ],
+          "in_upstream": true
+        },
+        "toggle_window_floating": {
+          "bindings": [
+            "Alt + Shift + T"
+          ],
+          "in_upstream": true
+        },
+        "toggle_workspace_layout": {
+          "bindings": [
+            "Alt + Shift + Space"
+          ],
+          "in_upstream": false
+        }
+      },
+      "fork_only_actions": [
+        "create_space",
+        "destroy_space",
+        "mirror",
+        "move_window_to_space",
+        "rotate",
+        "switch_to_space",
+        "toggle_workspace_layout"
+      ],
+      "fork_only_keys": [
+        "settings.displaced_windows",
+        "settings.layout.directional_focus_skips_floating",
+        "settings.layout.move_across_displays",
+        "settings.layout_restore.autosave_secs",
+        "settings.layout_restore.max_age_secs",
+        "settings.layout_restore.on_start",
+        "settings.mouse.action1",
+        "settings.mouse.action2",
+        "settings.mouse.edge_resize",
+        "settings.mouse.modifier",
+        "settings.mouse_follows_focus_blacklist",
+        "settings.restore_display_layouts",
+        "settings.space_switch_animation.duration_ms",
+        "settings.space_switch_animation.easing",
+        "settings.space_switch_animation.enabled",
+        "settings.space_switch_method",
+        "settings.ui.drop_overlay.clear_style",
+        "settings.ui.drop_overlay.corner_radius",
+        "settings.ui.drop_overlay.enabled",
+        "settings.ui.drop_overlay.follow_rate",
+        "settings.ui.tile_halo.corner_radius",
+        "settings.ui.tile_halo.duration_ms",
+        "settings.ui.tile_halo.enabled",
+        "settings.ui.tile_halo.grow",
+        "settings.ui.tile_halo.on_float",
+        "settings.ui.tile_halo.stack_depth",
+        "settings.ui.tile_halo.thickness",
+        "settings.window_snapping.drag_swap_fraction",
+        "virtual_workspaces.app_rules.ax_role",
+        "virtual_workspaces.app_rules.manage",
+        "virtual_workspaces.app_rules.only_first_window"
+      ],
+      "keys": {
+        "settings.animate": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.auto_focus_blacklist": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.default_disable": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.displaced_windows": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.focus_follows_mouse": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.gestures.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.hot_reload": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.directional_focus_skips_floating": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout.gaps.inner.horizontal": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.inner.vertical": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.bottom": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.left": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.right": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.top": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.mode": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.move_across_displays": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout.stack.default_orientation": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.stack.stack_offset": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.traditional.equalize_nodes": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.window_insertion_point": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout_restore.autosave_secs": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout_restore.max_age_secs": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout_restore.on_start": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.action1": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.action2": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.edge_resize": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.modifier": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse_follows_focus": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.mouse_follows_focus_blacklist": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse_hides_on_focus": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.restore_display_layouts": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.run_on_start": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.space_switch_animation.duration_ms": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_animation.easing": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_animation.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_method": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.clear_style": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.corner_radius": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.follow_rate": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.menu_bar.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.mission_control.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.stack_line.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.tile_halo.corner_radius": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.duration_ms": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.grow": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.on_float": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.stack_depth": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.thickness": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.window_snapping.drag_swap_fraction": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "virtual_workspaces.app_rules.app_id": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.ax_role": {
+          "in_upstream_default": false,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.ax_subrole": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.floating": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.manage": {
+          "in_upstream_default": false,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.only_first_window": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "virtual_workspaces.auto_assign_windows": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.default_workspace_count": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.preserve_focus_per_workspace": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.prevent_wrapping": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.reapply_app_rules_on_title_change": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_auto_back_and_forth": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_names": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_rules": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        }
+      },
+      "rejected_by_upstream_schema": [
+        "settings.displaced_windows",
+        "settings.layout.directional_focus_skips_floating",
+        "settings.layout.move_across_displays",
+        "settings.layout_restore.autosave_secs",
+        "settings.layout_restore.max_age_secs",
+        "settings.layout_restore.on_start",
+        "settings.mouse.action1",
+        "settings.mouse.action2",
+        "settings.mouse.edge_resize",
+        "settings.mouse.modifier",
+        "settings.mouse_follows_focus_blacklist",
+        "settings.restore_display_layouts",
+        "settings.space_switch_animation.duration_ms",
+        "settings.space_switch_animation.easing",
+        "settings.space_switch_animation.enabled",
+        "settings.space_switch_method",
+        "settings.ui.drop_overlay.clear_style",
+        "settings.ui.drop_overlay.corner_radius",
+        "settings.ui.drop_overlay.enabled",
+        "settings.ui.drop_overlay.follow_rate",
+        "settings.ui.tile_halo.corner_radius",
+        "settings.ui.tile_halo.duration_ms",
+        "settings.ui.tile_halo.enabled",
+        "settings.ui.tile_halo.grow",
+        "settings.ui.tile_halo.on_float",
+        "settings.ui.tile_halo.stack_depth",
+        "settings.ui.tile_halo.thickness",
+        "settings.window_snapping.drag_swap_fraction",
+        "virtual_workspaces.app_rules.only_first_window"
+      ]
+    },
+    "dev/host": {
+      "actions": {
+        "balance": {
+          "bindings": [
+            "Alt + Shift + E"
+          ],
+          "in_upstream": true
+        },
+        "create_space": {
+          "bindings": [
+            "Ctrl + Alt + N"
+          ],
+          "in_upstream": false
+        },
+        "destroy_space": {
+          "bindings": [
+            "Ctrl + Alt + Backspace"
+          ],
+          "in_upstream": false
+        },
+        "exec": {
+          "bindings": [
+            "Alt + Shift + G",
+            "Alt + Shift + S",
+            "Ctrl + Alt + Q",
+            "Ctrl + Alt + R"
+          ],
+          "in_upstream": true
+        },
+        "focus_display": {
+          "bindings": [
+            "Alt + G",
+            "Alt + S",
+            "Alt + W"
+          ],
+          "in_upstream": true
+        },
+        "mirror": {
+          "bindings": [
+            "Alt + Shift + X",
+            "Alt + Shift + Y"
+          ],
+          "in_upstream": false
+        },
+        "move_focus": {
+          "bindings": [
+            "Alt + H",
+            "Alt + J",
+            "Alt + K",
+            "Alt + L"
+          ],
+          "in_upstream": true
+        },
+        "move_node": {
+          "bindings": [
+            "Alt + Shift + H",
+            "Alt + Shift + J",
+            "Alt + Shift + K",
+            "Alt + Shift + L"
+          ],
+          "in_upstream": true
+        },
+        "move_window_to_space": {
+          "bindings": [
+            "Alt + Shift + 1",
+            "Alt + Shift + 2",
+            "Alt + Shift + 3",
+            "Alt + Shift + 4",
+            "Alt + Shift + 5",
+            "Ctrl + Alt + Shift + 1",
+            "Ctrl + Alt + Shift + 2",
+            "Ctrl + Alt + Shift + 3"
+          ],
+          "in_upstream": false
+        },
+        "next_window": {
+          "bindings": [
+            "Alt + N"
+          ],
+          "in_upstream": true
+        },
+        "prev_window": {
+          "bindings": [
+            "Alt + P"
+          ],
+          "in_upstream": true
+        },
+        "resize_window_grow": {
+          "bindings": [
+            "Ctrl + Alt + Equal"
+          ],
+          "in_upstream": true
+        },
+        "resize_window_shrink": {
+          "bindings": [
+            "Ctrl + Alt + Minus"
+          ],
+          "in_upstream": true
+        },
+        "rotate": {
+          "bindings": [
+            "Alt + Shift + R"
+          ],
+          "in_upstream": false
+        },
+        "set_workspace_layout": {
+          "bindings": [
+            "Ctrl + Alt + 1",
+            "Ctrl + Alt + 2"
+          ],
+          "in_upstream": true
+        },
+        "switch_space": {
+          "bindings": [
+            "Ctrl + Alt + Left",
+            "Ctrl + Alt + Right"
+          ],
+          "in_upstream": true
+        },
+        "switch_to_space": {
+          "bindings": [
+            "Alt + 1",
+            "Alt + 2",
+            "Alt + 3",
+            "Alt + 4",
+            "Alt + 5"
+          ],
+          "in_upstream": false
+        },
+        "toggle_focus_floating": {
+          "bindings": [
+            "Ctrl + Alt + Shift + Space"
+          ],
+          "in_upstream": true
+        },
+        "toggle_fullscreen": {
+          "bindings": [
+            "Alt + Shift + F"
+          ],
+          "in_upstream": true
+        },
+        "toggle_fullscreen_within_gaps": {
+          "bindings": [
+            "Alt + Shift + M"
+          ],
+          "in_upstream": true
+        },
+        "toggle_orientation": {
+          "bindings": [
+            "Alt + Slash"
+          ],
+          "in_upstream": true
+        },
+        "toggle_space_activated": {
+          "bindings": [
+            "Alt + Z"
+          ],
+          "in_upstream": true
+        },
+        "toggle_stack": {
+          "bindings": [
+            "Alt + Comma"
+          ],
+          "in_upstream": true
+        },
+        "toggle_window_floating": {
+          "bindings": [
+            "Alt + Shift + T"
+          ],
+          "in_upstream": true
+        },
+        "toggle_workspace_layout": {
+          "bindings": [
+            "Alt + Shift + Space"
+          ],
+          "in_upstream": false
+        }
+      },
+      "fork_only_actions": [
+        "create_space",
+        "destroy_space",
+        "mirror",
+        "move_window_to_space",
+        "rotate",
+        "switch_to_space",
+        "toggle_workspace_layout"
+      ],
+      "fork_only_keys": [
+        "settings.displaced_windows",
+        "settings.layout.directional_focus_skips_floating",
+        "settings.layout.external_docks",
+        "settings.layout.move_across_displays",
+        "settings.layout_restore.autosave_secs",
+        "settings.layout_restore.max_age_secs",
+        "settings.layout_restore.on_start",
+        "settings.mouse.action1",
+        "settings.mouse.action2",
+        "settings.mouse.modifier",
+        "settings.mouse_follows_focus_blacklist",
+        "settings.restore_display_layouts",
+        "settings.space_switch_animation.duration_ms",
+        "settings.space_switch_animation.easing",
+        "settings.space_switch_animation.enabled",
+        "settings.space_switch_method",
+        "settings.ui.drop_overlay.clear_style",
+        "settings.ui.drop_overlay.corner_radius",
+        "settings.ui.drop_overlay.enabled",
+        "settings.ui.drop_overlay.follow_rate",
+        "settings.ui.tile_halo.corner_radius",
+        "settings.ui.tile_halo.duration_ms",
+        "settings.ui.tile_halo.enabled",
+        "settings.ui.tile_halo.grow",
+        "settings.ui.tile_halo.on_float",
+        "settings.ui.tile_halo.stack_depth",
+        "settings.ui.tile_halo.thickness",
+        "settings.window_snapping.drag_swap_fraction",
+        "virtual_workspaces.app_rules.ax_role",
+        "virtual_workspaces.app_rules.manage",
+        "virtual_workspaces.app_rules.only_first_window"
+      ],
+      "keys": {
+        "settings.animate": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.auto_focus_blacklist": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.default_disable": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.displaced_windows": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.focus_follows_mouse": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.gestures.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.hot_reload": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.directional_focus_skips_floating": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout.external_docks": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout.gaps.inner.horizontal": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.inner.vertical": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.bottom": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.left": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.right": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.gaps.outer.top": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.mode": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.move_across_displays": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout.stack.default_orientation": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.stack.stack_offset": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.traditional.equalize_nodes": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout.window_insertion_point": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.layout_restore.autosave_secs": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout_restore.max_age_secs": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.layout_restore.on_start": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.action1": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.action2": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse.modifier": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse_follows_focus": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.mouse_follows_focus_blacklist": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.mouse_hides_on_focus": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.restore_display_layouts": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.run_on_start": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.space_switch_animation.duration_ms": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_animation.easing": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_animation.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.space_switch_method": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.clear_style": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.corner_radius": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.drop_overlay.follow_rate": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.menu_bar.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.mission_control.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.stack_line.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "settings.ui.tile_halo.corner_radius": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.duration_ms": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.enabled": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.grow": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.on_float": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.stack_depth": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.ui.tile_halo.thickness": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "settings.window_snapping.drag_swap_fraction": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "virtual_workspaces.app_rules.app_id": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.ax_role": {
+          "in_upstream_default": false,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.ax_subrole": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.floating": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.manage": {
+          "in_upstream_default": false,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.app_rules.only_first_window": {
+          "in_upstream_default": false,
+          "in_upstream_schema": false
+        },
+        "virtual_workspaces.auto_assign_windows": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.default_workspace_count": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.enabled": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.preserve_focus_per_workspace": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.prevent_wrapping": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.reapply_app_rules_on_title_change": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_auto_back_and_forth": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_names": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        },
+        "virtual_workspaces.workspace_rules": {
+          "in_upstream_default": true,
+          "in_upstream_schema": true
+        }
+      },
+      "rejected_by_upstream_schema": [
+        "settings.displaced_windows",
+        "settings.layout.directional_focus_skips_floating",
+        "settings.layout.external_docks",
+        "settings.layout.move_across_displays",
+        "settings.layout_restore.autosave_secs",
+        "settings.layout_restore.max_age_secs",
+        "settings.layout_restore.on_start",
+        "settings.mouse.action1",
+        "settings.mouse.action2",
+        "settings.mouse.modifier",
+        "settings.mouse_follows_focus_blacklist",
+        "settings.restore_display_layouts",
+        "settings.space_switch_animation.duration_ms",
+        "settings.space_switch_animation.easing",
+        "settings.space_switch_animation.enabled",
+        "settings.space_switch_method",
+        "settings.ui.drop_overlay.clear_style",
+        "settings.ui.drop_overlay.corner_radius",
+        "settings.ui.drop_overlay.enabled",
+        "settings.ui.drop_overlay.follow_rate",
+        "settings.ui.tile_halo.corner_radius",
+        "settings.ui.tile_halo.duration_ms",
+        "settings.ui.tile_halo.enabled",
+        "settings.ui.tile_halo.grow",
+        "settings.ui.tile_halo.on_float",
+        "settings.ui.tile_halo.stack_depth",
+        "settings.ui.tile_halo.thickness",
+        "settings.window_snapping.drag_swap_fraction",
+        "virtual_workspaces.app_rules.only_first_window"
+      ]
+    }
+  },
+  "upstream_commit": "f13c2513ed96",
+  "upstream_ref": "v0.8.6"
+}

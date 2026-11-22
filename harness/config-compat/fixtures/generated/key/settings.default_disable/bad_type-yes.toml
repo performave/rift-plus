@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.default_disable/bad_type-yes
+# group: key
+# key: settings.default_disable
+# case: bad_type
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.default_disable = "yes"
+[settings]
+default_disable = "yes"
+
+[keys]

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/scroll_strip
+# group: action
+# key: keys.<scroll_strip>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { scroll_strip = { delta = 0.5 } }
+[settings]
+
+[keys]
+"Alt + A" = { scroll_strip = { delta = 0.5 } }

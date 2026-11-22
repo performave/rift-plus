@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.window_snapping.drag_swap_fraction/valid-0.5
+# group: key
+# key: settings.window_snapping.drag_swap_fraction
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.window_snapping
+# note: settings.window_snapping.drag_swap_fraction = 0.5
+[settings]
+
+[keys]
+
+[settings.window_snapping]
+drag_swap_fraction = 0.5

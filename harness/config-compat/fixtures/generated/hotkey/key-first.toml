@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-first
+# group: hotkey
+# key: keys.T + Alt
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: order does not matter to the parser
+[settings]
+
+[keys]
+"T + Alt" = "toggle_stack"

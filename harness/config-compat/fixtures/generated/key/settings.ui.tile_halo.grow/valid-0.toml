@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.grow/valid-0
+# group: key
+# key: settings.ui.tile_halo.grow
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.tile_halo
+# note: settings.ui.tile_halo.grow = 0
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+grow = 0

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/restore_layout-space-current
+# group: action
+# key: keys.<restore_layout-space-current>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { restore_layout = { path = "/tmp/layout.ron", scope = "space", source = "current_space" } }
+[settings]
+
+[keys]
+"Alt + A" = { restore_layout = { path = "/tmp/layout.ron", scope = "space", source = "current_space" } }

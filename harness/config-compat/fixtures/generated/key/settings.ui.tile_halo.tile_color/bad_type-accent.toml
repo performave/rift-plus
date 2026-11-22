@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.tile_color/bad_type-accent
+# group: key
+# key: settings.ui.tile_halo.tile_color
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.ui.tile_halo
+# note: settings.ui.tile_halo.tile_color = "accent"
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+tile_color = "accent"

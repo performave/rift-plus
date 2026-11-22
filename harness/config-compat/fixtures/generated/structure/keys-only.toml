@@ -1,0 +1,7 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/keys-only
+# group: structure
+# case: reject
+# expect: rejected
+# note: [settings] is required by this fork
+[keys]

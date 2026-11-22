@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/workspace_rule/out-of-range
+# group: workspace_rule
+# key: virtual_workspaces.workspace_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+# note: nothing checks the index
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+workspace_rules = [{ workspace = 9, layout = "stack" }]

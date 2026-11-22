@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.displaced_windows/valid-tile
+# group: key
+# key: settings.displaced_windows
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.displaced_windows = "tile"
+[settings]
+displaced_windows = "tile"
+
+[keys]

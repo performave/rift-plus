@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.traditional.equalize_nodes/bad_type-yes
+# group: key
+# key: settings.layout.traditional.equalize_nodes
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.layout.traditional
+# note: settings.layout.traditional.equalize_nodes = "yes"
+[settings]
+
+[keys]
+
+[settings.layout.traditional]
+equalize_nodes = "yes"

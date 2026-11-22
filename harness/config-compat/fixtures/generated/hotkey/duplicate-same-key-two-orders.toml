@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/duplicate-same-key-two-orders
+# group: hotkey
+# key: keys
+# case: duplicate
+# expect: accepted
+# base: generated/_base/minimal
+# finding: two bindings answer to one hotkey and this fork keeps both; upstream refuses the file
+[settings]
+
+[keys]
+"Alt + Shift + T" = "toggle_stack"
+"Shift + Alt + T" = "balance"

@@ -1,0 +1,18 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.external_docks": [
+      "com.ejbills.DockDoorPro"
+    ],
+    "settings.layout.move_across_displays": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

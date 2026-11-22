@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.directional_focus_skips_floating/valid-false
+# group: key
+# key: settings.layout.directional_focus_skips_floating
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout
+# note: settings.layout.directional_focus_skips_floating = false
+[settings]
+
+[keys]
+
+[settings.layout]
+directional_focus_skips_floating = false

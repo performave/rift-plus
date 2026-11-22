@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/settings.layout.gaps.inner",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.gaps.inner.horizontal": -1.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.inner.horizontal"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "inner.horizontal gap must be non-negative, got -1"
+  ],
+  "warnings": []
+}

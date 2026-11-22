@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_workspace_layout-bad-mode
+# group: action
+# key: keys.<toggle_workspace_layout-bad-mode>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { toggle_workspace_layout = ["bsp", "grid"] }
+[settings]
+
+[keys]
+"Alt + A" = { toggle_workspace_layout = ["bsp", "grid"] }

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "error": "TOML parse error at line 14, column 16\n   |\n14 | edge_grab_px = \"wide\"\n   |                ^^^^^^\ninvalid type: string \"wide\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.mouse.edge_grab_px"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

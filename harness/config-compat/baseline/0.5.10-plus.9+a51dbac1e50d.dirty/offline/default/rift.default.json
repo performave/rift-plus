@@ -1,0 +1,565 @@
+{
+  "bindings": [
+    {
+      "command": "debug",
+      "hotkey": "Alt + Shift + D",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyD }",
+      "variant": "ReactorCommand(Reactor(Debug))"
+    },
+    {
+      "command": "save_and_exit",
+      "hotkey": "Ctrl + Alt + Q",
+      "parsed": "Hotkey { modifiers: Modifiers(60), key_code: KeyQ }",
+      "variant": "ReactorCommand(Reactor(SaveAndExit))"
+    },
+    {
+      "command": "serialize",
+      "hotkey": "Ctrl + Alt + S",
+      "parsed": "Hotkey { modifiers: Modifiers(60), key_code: KeyS }",
+      "variant": "ReactorCommand(Reactor(Serialize))"
+    },
+    {
+      "command": "switch_to_last_workspace",
+      "hotkey": "Alt + Tab",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Tab }",
+      "variant": "Wm(SwitchToLastWorkspace)"
+    },
+    {
+      "command": "toggle_focus_floating",
+      "hotkey": "Ctrl + Alt + Shift + Space",
+      "parsed": "Hotkey { modifiers: Modifiers(63), key_code: Space }",
+      "variant": "ReactorCommand(Layout(ToggleFocusFloating))"
+    },
+    {
+      "command": "toggle_fullscreen",
+      "hotkey": "Alt + F",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyF }",
+      "variant": "ReactorCommand(Layout(ToggleFullscreen))"
+    },
+    {
+      "command": "toggle_fullscreen_within_gaps",
+      "hotkey": "Alt + Shift + F",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyF }",
+      "variant": "ReactorCommand(Layout(ToggleFullscreenWithinGaps))"
+    },
+    {
+      "command": "toggle_orientation",
+      "hotkey": "Alt + Slash",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Slash }",
+      "variant": "ReactorCommand(Layout(ToggleOrientation))"
+    },
+    {
+      "command": "toggle_space_activated",
+      "hotkey": "Alt + Z",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyZ }",
+      "variant": "Wm(ToggleSpaceActivated)"
+    },
+    {
+      "command": "toggle_stack",
+      "hotkey": "Alt + Comma",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Comma }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    },
+    {
+      "command": "toggle_window_floating",
+      "hotkey": "Alt + Shift + Space",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Space }",
+      "variant": "ReactorCommand(Layout(ToggleWindowFloating))"
+    },
+    {
+      "command": "unjoin_windows",
+      "hotkey": "Ctrl + Alt + E",
+      "parsed": "Hotkey { modifiers: Modifiers(60), key_code: KeyE }",
+      "variant": "ReactorCommand(Layout(UnjoinWindows))"
+    },
+    {
+      "command": {
+        "exec": [
+          "/bin/bash",
+          "-c",
+          "open -a \"/System/Applications/Utilities/Terminal.app\""
+        ]
+      },
+      "hotkey": "Alt + Enter",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Enter }",
+      "variant": "Wm(Exec(Array([\"/bin/bash\", \"-c\", \"open -a \\\"/System/Applications/Utilities/Terminal.app\\\"\"])))"
+    },
+    {
+      "command": {
+        "join_window": "down"
+      },
+      "hotkey": "Alt + Shift + Down",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: ArrowDown }",
+      "variant": "ReactorCommand(Layout(JoinWindow(Down)))"
+    },
+    {
+      "command": {
+        "join_window": "left"
+      },
+      "hotkey": "Alt + Shift + Left",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: ArrowLeft }",
+      "variant": "ReactorCommand(Layout(JoinWindow(Left)))"
+    },
+    {
+      "command": {
+        "join_window": "right"
+      },
+      "hotkey": "Alt + Shift + Right",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: ArrowRight }",
+      "variant": "ReactorCommand(Layout(JoinWindow(Right)))"
+    },
+    {
+      "command": {
+        "join_window": "up"
+      },
+      "hotkey": "Alt + Shift + Up",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: ArrowUp }",
+      "variant": "ReactorCommand(Layout(JoinWindow(Up)))"
+    },
+    {
+      "command": {
+        "move_focus": "down"
+      },
+      "hotkey": "Alt + J",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyJ }",
+      "variant": "ReactorCommand(Layout(MoveFocus(Down)))"
+    },
+    {
+      "command": {
+        "move_focus": "left"
+      },
+      "hotkey": "Alt + H",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyH }",
+      "variant": "ReactorCommand(Layout(MoveFocus(Left)))"
+    },
+    {
+      "command": {
+        "move_focus": "right"
+      },
+      "hotkey": "Alt + L",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyL }",
+      "variant": "ReactorCommand(Layout(MoveFocus(Right)))"
+    },
+    {
+      "command": {
+        "move_focus": "up"
+      },
+      "hotkey": "Alt + K",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: KeyK }",
+      "variant": "ReactorCommand(Layout(MoveFocus(Up)))"
+    },
+    {
+      "command": {
+        "move_node": "down"
+      },
+      "hotkey": "Alt + Shift + J",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyJ }",
+      "variant": "ReactorCommand(Layout(MoveNode(Down)))"
+    },
+    {
+      "command": {
+        "move_node": "left"
+      },
+      "hotkey": "Alt + Shift + H",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyH }",
+      "variant": "ReactorCommand(Layout(MoveNode(Left)))"
+    },
+    {
+      "command": {
+        "move_node": "right"
+      },
+      "hotkey": "Alt + Shift + L",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyL }",
+      "variant": "ReactorCommand(Layout(MoveNode(Right)))"
+    },
+    {
+      "command": {
+        "move_node": "up"
+      },
+      "hotkey": "Alt + Shift + K",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: KeyK }",
+      "variant": "ReactorCommand(Layout(MoveNode(Up)))"
+    },
+    {
+      "command": {
+        "move_window_to_workspace": 0
+      },
+      "hotkey": "Alt + Shift + 0",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Digit0 }",
+      "variant": "Wm(MoveWindowToWorkspace(Index(0)))"
+    },
+    {
+      "command": {
+        "move_window_to_workspace": 1
+      },
+      "hotkey": "Alt + Shift + 1",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Digit1 }",
+      "variant": "Wm(MoveWindowToWorkspace(Index(1)))"
+    },
+    {
+      "command": {
+        "move_window_to_workspace": 2
+      },
+      "hotkey": "Alt + Shift + 2",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Digit2 }",
+      "variant": "Wm(MoveWindowToWorkspace(Index(2)))"
+    },
+    {
+      "command": {
+        "move_window_to_workspace": 3
+      },
+      "hotkey": "Alt + Shift + 3",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Digit3 }",
+      "variant": "Wm(MoveWindowToWorkspace(Index(3)))"
+    },
+    {
+      "command": {
+        "resize_window_grow": "horizontal"
+      },
+      "hotkey": "Alt + Shift + Equal",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Equal }",
+      "variant": "ReactorCommand(Layout(ResizeWindowGrow(Horizontal)))"
+    },
+    {
+      "command": {
+        "resize_window_shrink": "horizontal"
+      },
+      "hotkey": "Alt + Shift + Minus",
+      "parsed": "Hotkey { modifiers: Modifiers(51), key_code: Minus }",
+      "variant": "ReactorCommand(Layout(ResizeWindowShrink(Horizontal)))"
+    },
+    {
+      "command": {
+        "switch_to_workspace": 0
+      },
+      "hotkey": "Alt + 0",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Digit0 }",
+      "variant": "Wm(SwitchToWorkspace(Index(0)))"
+    },
+    {
+      "command": {
+        "switch_to_workspace": 1
+      },
+      "hotkey": "Alt + 1",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Digit1 }",
+      "variant": "Wm(SwitchToWorkspace(Index(1)))"
+    },
+    {
+      "command": {
+        "switch_to_workspace": 2
+      },
+      "hotkey": "Alt + 2",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Digit2 }",
+      "variant": "Wm(SwitchToWorkspace(Index(2)))"
+    },
+    {
+      "command": {
+        "switch_to_workspace": 3
+      },
+      "hotkey": "Alt + 3",
+      "parsed": "Hotkey { modifiers: Modifiers(48), key_code: Digit3 }",
+      "variant": "Wm(SwitchToWorkspace(Index(3)))"
+    }
+  ],
+  "conflicts": [],
+  "effective": {
+    "settings": {
+      "animate": false,
+      "animation_duration": 0.3,
+      "animation_easing": "ease_in_out",
+      "animation_fps": 100.0,
+      "auto_focus_blacklist": [],
+      "default_disable": true,
+      "displaced_windows": "spaces",
+      "focus_follows_mouse": true,
+      "focus_follows_mouse_disable_hotkey": null,
+      "gestures": {
+        "consume_dock_swipe": true,
+        "distance_pct": 0.08,
+        "enabled": false,
+        "fingers": 3,
+        "haptic_pattern": "level_change",
+        "haptics_enabled": true,
+        "invert_horizontal_swipe": false,
+        "skip_empty": true,
+        "swipe_vertical_tolerance": 0.4
+      },
+      "hot_reload": true,
+      "layout": {
+        "bsp": {
+          "window_insertion_point": null
+        },
+        "directional_focus_skips_floating": false,
+        "external_docks": [
+          "com.ejbills.DockDoorPro"
+        ],
+        "gaps": {
+          "inner": {
+            "horizontal": 0.0,
+            "vertical": 0.0
+          },
+          "outer": {
+            "bottom": 0.0,
+            "left": 0.0,
+            "right": 0.0,
+            "top": 0.0
+          },
+          "per_display": {}
+        },
+        "master_stack": {
+          "master_arrangement": null,
+          "master_count": 1,
+          "master_ratio": 0.6,
+          "master_side": "left",
+          "new_window_placement": "master",
+          "stack_arrangement": null,
+          "window_insertion_point": null
+        },
+        "mode": "traditional",
+        "move_across_displays": true,
+        "scrolling": {
+          "alignment": "center",
+          "animate": null,
+          "column_width_ratio": 0.7,
+          "focus_navigation_style": "niri",
+          "gestures": {
+            "distance_pct": 0.08,
+            "enabled": false,
+            "fingers": 3,
+            "invert_horizontal": false,
+            "propagate_to_workspace_swipe": false,
+            "vertical_tolerance": 0.4,
+            "workspace_switch_threshold": 0.15
+          },
+          "max_column_width_ratio": 0.9,
+          "min_column_width_ratio": 0.3,
+          "window_insertion_point": null
+        },
+        "stack": {
+          "default_orientation": "perpendicular",
+          "stack_offset": 40.0,
+          "window_insertion_point": null
+        },
+        "traditional": {
+          "equalize_nodes": true,
+          "window_insertion_point": null
+        },
+        "window_insertion_point": "next_to_selection"
+      },
+      "layout_restore": {
+        "autosave_secs": 60,
+        "max_age_secs": 120,
+        "on_start": false
+      },
+      "mouse": {
+        "action1": "none",
+        "action2": "none",
+        "edge_grab_px": 8.0,
+        "edge_resize": false,
+        "modifier": null,
+        "takeover_float_drags": false
+      },
+      "mouse_follows_focus": true,
+      "mouse_follows_focus_blacklist": [],
+      "mouse_hides_on_focus": true,
+      "restore_display_layouts": true,
+      "run_on_start": [],
+      "space_switch_animation": {
+        "duration_ms": 250,
+        "easing": "ease-out",
+        "enabled": false
+      },
+      "space_switch_method": "gesture",
+      "space_target": "pointer",
+      "ui": {
+        "drop_overlay": {
+          "clear_style": false,
+          "corner_radius": 10.0,
+          "enabled": false,
+          "follow_rate": 0.35,
+          "tint": null
+        },
+        "menu_bar": {
+          "active_label": "index",
+          "display_style": "layout",
+          "enabled": false,
+          "layout_folder": "~/.config/rift/layouts",
+          "mode": "all",
+          "show_empty": false
+        },
+        "mission_control": {
+          "enabled": false,
+          "fade_duration_ms": 180.0,
+          "fade_enabled": false
+        },
+        "stack_line": {
+          "enabled": false,
+          "horiz_placement": "top",
+          "hover": "hover",
+          "spacing": 1.0,
+          "thickness": 20.0,
+          "vert_placement": "left"
+        },
+        "tile_halo": {
+          "corner_radius": 14.0,
+          "duration_ms": 420.0,
+          "enabled": false,
+          "float_color": null,
+          "grow": 14.0,
+          "on_float": true,
+          "on_open": true,
+          "stack_depth": true,
+          "thickness": 3.5,
+          "tile_color": null
+        }
+      },
+      "window_snapping": {
+        "drag_swap_fraction": 0.3
+      }
+    },
+    "virtual_workspaces": {
+      "app_rules": [],
+      "auto_assign_windows": true,
+      "default_workspace": 0,
+      "default_workspace_count": 4,
+      "enabled": true,
+      "preserve_focus_per_workspace": true,
+      "prevent_wrapping": false,
+      "reapply_app_rules_on_title_change": false,
+      "workspace_auto_back_and_forth": false,
+      "workspace_names": [
+        "first",
+        "second"
+      ],
+      "workspace_rules": []
+    }
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Alt + 0\".switch_to_workspace",
+    "keys.\"Alt + 1\".switch_to_workspace",
+    "keys.\"Alt + 2\".switch_to_workspace",
+    "keys.\"Alt + 3\".switch_to_workspace",
+    "keys.\"Alt + Comma\"",
+    "keys.\"Alt + Ctrl + E\"",
+    "keys.\"Alt + Ctrl + Q\"",
+    "keys.\"Alt + Ctrl + S\"",
+    "keys.\"Alt + Enter\".exec",
+    "keys.\"Alt + F\"",
+    "keys.\"Alt + H\".move_focus",
+    "keys.\"Alt + J\".move_focus",
+    "keys.\"Alt + K\".move_focus",
+    "keys.\"Alt + L\".move_focus",
+    "keys.\"Alt + Shift + D\"",
+    "keys.\"Alt + Shift + Down\".join_window",
+    "keys.\"Alt + Shift + Equal\"",
+    "keys.\"Alt + Shift + F\"",
+    "keys.\"Alt + Shift + Left\".join_window",
+    "keys.\"Alt + Shift + Minus\"",
+    "keys.\"Alt + Shift + Right\".join_window",
+    "keys.\"Alt + Shift + Space\"",
+    "keys.\"Alt + Shift + Up\".join_window",
+    "keys.\"Alt + Slash\"",
+    "keys.\"Alt + Tab\"",
+    "keys.\"Alt + Z\"",
+    "keys.\"comb1 + 0\".move_window_to_workspace",
+    "keys.\"comb1 + 1\".move_window_to_workspace",
+    "keys.\"comb1 + 2\".move_window_to_workspace",
+    "keys.\"comb1 + 3\".move_window_to_workspace",
+    "keys.\"comb1 + Ctrl + Space\"",
+    "keys.\"comb1 + H\".move_node",
+    "keys.\"comb1 + J\".move_node",
+    "keys.\"comb1 + K\".move_node",
+    "keys.\"comb1 + L\".move_node",
+    "modifier_combinations.comb1",
+    "settings.animate",
+    "settings.animation_duration",
+    "settings.animation_fps",
+    "settings.auto_focus_blacklist",
+    "settings.displaced_windows",
+    "settings.focus_follows_mouse",
+    "settings.gestures.consume_dock_swipe",
+    "settings.gestures.distance_pct",
+    "settings.gestures.enabled",
+    "settings.gestures.fingers",
+    "settings.gestures.haptic_pattern",
+    "settings.gestures.haptics_enabled",
+    "settings.gestures.invert_horizontal_swipe",
+    "settings.gestures.skip_empty",
+    "settings.gestures.swipe_vertical_tolerance",
+    "settings.hot_reload",
+    "settings.layout.external_docks",
+    "settings.layout.gaps.inner.horizontal",
+    "settings.layout.gaps.inner.vertical",
+    "settings.layout.gaps.outer.bottom",
+    "settings.layout.gaps.outer.left",
+    "settings.layout.gaps.outer.right",
+    "settings.layout.gaps.outer.top",
+    "settings.layout.master_stack.master_count",
+    "settings.layout.master_stack.master_ratio",
+    "settings.layout.master_stack.master_side",
+    "settings.layout.master_stack.new_window_placement",
+    "settings.layout.mode",
+    "settings.layout.scrolling.alignment",
+    "settings.layout.scrolling.column_width_ratio",
+    "settings.layout.scrolling.focus_navigation_style",
+    "settings.layout.scrolling.gestures.enabled",
+    "settings.layout.scrolling.gestures.fingers",
+    "settings.layout.scrolling.gestures.invert_horizontal",
+    "settings.layout.scrolling.gestures.propagate_to_workspace_swipe",
+    "settings.layout.scrolling.max_column_width_ratio",
+    "settings.layout.scrolling.min_column_width_ratio",
+    "settings.layout.stack.default_orientation",
+    "settings.layout.stack.stack_offset",
+    "settings.layout.traditional.equalize_nodes",
+    "settings.layout.window_insertion_point",
+    "settings.layout_restore.autosave_secs",
+    "settings.layout_restore.max_age_secs",
+    "settings.layout_restore.on_start",
+    "settings.mouse_follows_focus",
+    "settings.mouse_follows_focus_blacklist",
+    "settings.mouse_hides_on_focus",
+    "settings.restore_display_layouts",
+    "settings.run_on_start",
+    "settings.space_target",
+    "settings.ui.menu_bar.active_label",
+    "settings.ui.menu_bar.display_style",
+    "settings.ui.menu_bar.enabled",
+    "settings.ui.menu_bar.layout_folder",
+    "settings.ui.menu_bar.mode",
+    "settings.ui.menu_bar.show_empty",
+    "settings.ui.mission_control.enabled",
+    "settings.ui.mission_control.fade_duration_ms",
+    "settings.ui.mission_control.fade_enabled",
+    "settings.ui.stack_line.enabled",
+    "settings.ui.stack_line.horiz_placement",
+    "settings.ui.stack_line.hover",
+    "settings.ui.stack_line.spacing",
+    "settings.ui.stack_line.thickness",
+    "settings.ui.stack_line.vert_placement",
+    "settings.ui.tile_halo.corner_radius",
+    "settings.ui.tile_halo.duration_ms",
+    "settings.ui.tile_halo.enabled",
+    "settings.ui.tile_halo.grow",
+    "settings.ui.tile_halo.on_float",
+    "settings.ui.tile_halo.on_open",
+    "settings.ui.tile_halo.stack_depth",
+    "settings.ui.tile_halo.thickness",
+    "settings.window_snapping.drag_swap_fraction",
+    "virtual_workspaces.app_rules",
+    "virtual_workspaces.auto_assign_windows",
+    "virtual_workspaces.default_workspace_count",
+    "virtual_workspaces.enabled",
+    "virtual_workspaces.preserve_focus_per_workspace",
+    "virtual_workspaces.prevent_wrapping",
+    "virtual_workspaces.reapply_app_rules_on_title_change",
+    "virtual_workspaces.workspace_auto_back_and_forth",
+    "virtual_workspaces.workspace_names",
+    "virtual_workspaces.workspace_rules"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,18 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout.scrolling.gestures/multiline
+# group: unknown
+# key: settings.layout.scrolling.gestures.zz_unknown_key
+# case: unknown-multiline
+# expect: accepted
+# base: generated/_base/settings.layout.scrolling.gestures
+# finding: ScrollingGestureSettings has no deny_unknown_fields: unknown keys are ignored without a word
+# note: an unknown key whose value spans lines
+[settings]
+
+[keys]
+
+[settings.layout.scrolling.gestures]
+zz_unknown_key = [
+  1,
+  2,
+]

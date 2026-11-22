@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.layout.traditional",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.traditional.equalize_nodes": false
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.traditional.equalize_nodes"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/workspace-negative
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: rejected
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: { app_id = "com.apple.Safari", workspace = -1 }
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "com.apple.Safari", workspace = -1 }]

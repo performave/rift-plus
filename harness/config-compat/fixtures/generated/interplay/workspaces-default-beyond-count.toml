@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/workspaces-default-beyond-count
+# group: interplay
+# key: virtual_workspaces.default_workspace
+# case: invalid
+# expect: invalid
+# base: generated/_base/virtual_workspaces
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+default_workspace_count = 2
+default_workspace = 2

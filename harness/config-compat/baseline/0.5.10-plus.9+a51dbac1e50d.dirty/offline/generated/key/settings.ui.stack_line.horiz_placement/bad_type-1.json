@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.stack_line",
+  "error": "TOML parse error at line 14, column 19\n   |\n14 | horiz_placement = 1\n   |                   ^\nwanted string or table\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.stack_line.horiz_placement"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

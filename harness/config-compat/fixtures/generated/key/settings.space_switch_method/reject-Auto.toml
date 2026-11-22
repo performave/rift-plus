@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_method/reject-Auto
+# group: key
+# key: settings.space_switch_method
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.space_switch_method = "Auto"
+[settings]
+space_switch_method = "Auto"
+
+[keys]

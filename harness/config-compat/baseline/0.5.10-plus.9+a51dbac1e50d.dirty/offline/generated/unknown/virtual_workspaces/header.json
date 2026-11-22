@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 15, column 21\n   |\n15 | [virtual_workspaces.zz_unknown_table]\n   |                     ^^^^^^^^^^^^^^^^\nunknown field `zz_unknown_table`, expected one of `enabled`, `default_workspace_count`, `auto_assign_windows`, `preserve_focus_per_workspace`, `workspace_auto_back_and_forth`, `prevent_wrapping`, `prevent_wrapping_around`, `workspace_names`, `default_workspace`, `reapply_app_rules_on_title_change`, `app_rules`, `workspace_rules`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

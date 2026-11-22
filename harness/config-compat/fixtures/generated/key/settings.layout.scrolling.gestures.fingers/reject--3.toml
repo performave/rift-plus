@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.scrolling.gestures.fingers/reject--3
+# group: key
+# key: settings.layout.scrolling.gestures.fingers
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.layout.scrolling.gestures
+# note: settings.layout.scrolling.gestures.fingers = -3
+[settings]
+
+[keys]
+
+[settings.layout.scrolling.gestures]
+fingers = -3

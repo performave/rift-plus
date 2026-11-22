@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/prev_workspace-no-skip
+# group: action
+# key: keys.<prev_workspace-no-skip>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { prev_workspace = false }
+[settings]
+
+[keys]
+"Alt + A" = { prev_workspace = false }

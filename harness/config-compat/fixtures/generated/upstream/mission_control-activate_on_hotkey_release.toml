@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/mission_control-activate_on_hotkey_release
+# group: upstream
+# key: settings.ui.mission_control.activate_on_hotkey_release
+# case: upstream-only
+# expect: dropped
+# base: generated/_base/settings.ui.mission_control
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[settings.ui.mission_control]
+activate_on_hotkey_release = false

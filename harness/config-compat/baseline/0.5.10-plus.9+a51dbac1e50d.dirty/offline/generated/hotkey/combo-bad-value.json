@@ -1,0 +1,11 @@
+{
+  "base": "generated/_base/modifier_combinations",
+  "error": "Could not parse hotkey: comb1 + H",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"comb1 + H\"",
+    "modifier_combinations.comb1"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

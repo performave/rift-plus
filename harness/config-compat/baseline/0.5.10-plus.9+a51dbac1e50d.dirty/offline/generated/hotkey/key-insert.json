@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [
+    {
+      "command": "toggle_stack",
+      "hotkey": "Ctrl + Insert",
+      "parsed": "Hotkey { modifiers: Modifiers(12), key_code: Insert }",
+      "variant": "ReactorCommand(Layout(ToggleStack))"
+    }
+  ],
+  "conflicts": [],
+  "effective_delta": {},
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "keys.\"Ctrl + Insert\""
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

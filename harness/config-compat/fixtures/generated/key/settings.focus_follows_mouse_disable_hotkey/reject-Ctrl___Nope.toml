@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.focus_follows_mouse_disable_hotkey/reject-Ctrl___Nope
+# group: key
+# key: settings.focus_follows_mouse_disable_hotkey
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.focus_follows_mouse_disable_hotkey = "Ctrl + Nope"
+[settings]
+focus_follows_mouse_disable_hotkey = "Ctrl + Nope"
+
+[keys]

@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.drop_overlay",
+  "error": "TOML parse error at line 14, column 15\n   |\n14 | follow_rate = \"fast\"\n   |               ^^^^^^\ninvalid type: string \"fast\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.drop_overlay.follow_rate"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

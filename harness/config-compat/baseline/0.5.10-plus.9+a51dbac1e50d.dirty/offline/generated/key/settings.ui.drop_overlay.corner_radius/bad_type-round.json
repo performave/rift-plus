@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.drop_overlay",
+  "error": "TOML parse error at line 14, column 17\n   |\n14 | corner_radius = \"round\"\n   |                 ^^^^^^^\ninvalid type: string \"round\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.drop_overlay.corner_radius"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.tile_halo.float_color/valid-0.62__0.65__0.70
+# group: key
+# key: settings.ui.tile_halo.float_color
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.tile_halo
+# note: settings.ui.tile_halo.float_color = [0.62, 0.65, 0.70]
+[settings]
+
+[keys]
+
+[settings.ui.tile_halo]
+float_color = [0.62, 0.65, 0.70]

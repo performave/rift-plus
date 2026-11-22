@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/bundle_id
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: rejected
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: bundle_id is not a field; inside an inline table it cannot be cut out
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ bundle_id = "com.apple.Safari", floating = true }]

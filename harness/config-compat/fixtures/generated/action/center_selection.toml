@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/center_selection
+# group: action
+# key: keys.<center_selection>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "center_selection"
+[settings]
+
+[keys]
+"Alt + A" = "center_selection"

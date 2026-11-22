@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.animation_fps/valid-120
+# group: key
+# key: settings.animation_fps
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.animation_fps = 120
+[settings]
+animation_fps = 120
+
+[keys]

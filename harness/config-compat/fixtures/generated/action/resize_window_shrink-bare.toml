@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/resize_window_shrink-bare
+# group: action
+# key: keys.<resize_window_shrink-bare>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "resize_window_shrink"
+[settings]
+
+[keys]
+"Alt + A" = "resize_window_shrink"

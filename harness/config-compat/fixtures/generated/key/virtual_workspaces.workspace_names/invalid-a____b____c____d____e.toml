@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/virtual_workspaces.workspace_names/invalid-a____b____c____d____e
+# group: key
+# key: virtual_workspaces.workspace_names
+# case: invalid
+# expect: invalid
+# base: generated/_base/virtual_workspaces
+# note: virtual_workspaces.workspace_names = ["a", "b", "c", "d", "e"]: parses, but Config::validate should object
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+workspace_names = ["a", "b", "c", "d", "e"]

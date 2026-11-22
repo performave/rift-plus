@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.scrolling",
+  "error": "TOML parse error at line 15, column 24\n   |\n15 | preset_column_widths = [0.5, 0.7]\n   |                        ^^^^^^^^^^\ndata did not match any variant of untagged enum WmCommand\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.scrolling.preset_column_widths"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

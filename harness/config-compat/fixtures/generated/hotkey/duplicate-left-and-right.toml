@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/duplicate-left-and-right
+# group: hotkey
+# key: keys
+# case: duplicate
+# expect: accepted
+# base: generated/_base/minimal
+# note: distinct: no overlap
+[settings]
+
+[keys]
+"AltLeft + T" = "toggle_stack"
+"AltRight + T" = "balance"

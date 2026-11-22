@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-escape
+# group: hotkey
+# key: keys.Ctrl + Escape
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + Escape'
+[settings]
+
+[keys]
+"Ctrl + Escape" = "toggle_stack"

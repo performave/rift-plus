@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout.gaps.inner/inline
+# group: unknown
+# key: settings.layout.gaps.inner.zz_unknown_key
+# case: unknown-inline
+# expect: dropped
+# base: generated/_base/settings.layout.gaps.inner
+# note: an unknown key whose value is an inline table
+[settings]
+
+[keys]
+
+[settings.layout.gaps.inner]
+zz_unknown_key = { a = 1, b = 2 }

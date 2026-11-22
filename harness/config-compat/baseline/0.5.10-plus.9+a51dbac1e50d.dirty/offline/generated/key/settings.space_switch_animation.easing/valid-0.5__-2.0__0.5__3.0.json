@@ -1,0 +1,22 @@
+{
+  "base": "generated/_base/settings.space_switch_animation",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.space_switch_animation.easing": [
+      0.5,
+      -2.0,
+      0.5,
+      3.0
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.space_switch_animation.easing"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

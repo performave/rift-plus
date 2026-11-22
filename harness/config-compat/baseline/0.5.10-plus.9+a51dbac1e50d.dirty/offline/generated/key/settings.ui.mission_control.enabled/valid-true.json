@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.ui.mission_control",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.mission_control.enabled": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.ui.mission_control.enabled"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

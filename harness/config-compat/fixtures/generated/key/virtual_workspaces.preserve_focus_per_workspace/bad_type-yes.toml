@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/virtual_workspaces.preserve_focus_per_workspace/bad_type-yes
+# group: key
+# key: virtual_workspaces.preserve_focus_per_workspace
+# case: bad_type
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: virtual_workspaces.preserve_focus_per_workspace = "yes"
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+preserve_focus_per_workspace = "yes"

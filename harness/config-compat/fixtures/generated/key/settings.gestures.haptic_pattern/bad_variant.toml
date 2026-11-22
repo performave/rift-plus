@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.haptic_pattern/bad_variant
+# group: key
+# key: settings.gestures.haptic_pattern
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/settings.gestures
+# note: settings.gestures.haptic_pattern = "zz_no_such_variant"
+[settings]
+
+[keys]
+
+[settings.gestures]
+haptic_pattern = "zz_no_such_variant"

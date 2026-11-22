@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/reload_config
+# group: action
+# key: keys.<reload_config>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "reload_config"
+[settings]
+
+[keys]
+"Alt + A" = "reload_config"

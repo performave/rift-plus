@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "error": "TOML parse error at line 14, column 11\n   |\n14 | action1 = 1\n   |           ^\nwanted string or table\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.mouse.action1"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

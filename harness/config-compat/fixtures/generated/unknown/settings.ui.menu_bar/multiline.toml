@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.ui.menu_bar/multiline
+# group: unknown
+# key: settings.ui.menu_bar.zz_unknown_key
+# case: unknown-multiline
+# expect: dropped
+# base: generated/_base/settings.ui.menu_bar
+# note: an unknown key whose value spans lines
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+zz_unknown_key = [
+  1,
+  2,
+]

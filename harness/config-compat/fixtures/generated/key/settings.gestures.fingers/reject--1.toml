@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.fingers/reject--1
+# group: key
+# key: settings.gestures.fingers
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.gestures
+# note: settings.gestures.fingers = -1
+[settings]
+
+[keys]
+
+[settings.gestures]
+fingers = -1

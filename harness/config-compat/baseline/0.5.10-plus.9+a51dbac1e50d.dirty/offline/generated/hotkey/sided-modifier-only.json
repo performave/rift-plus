@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "Could not parse hotkey: AltLeft",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.AltLeft"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

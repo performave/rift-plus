@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/key-space
+# group: hotkey
+# key: keys.Ctrl + Space
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Ctrl + Space'
+[settings]
+
+[keys]
+"Ctrl + Space" = "toggle_stack"

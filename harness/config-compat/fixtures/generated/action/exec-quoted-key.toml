@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/exec-quoted-key
+# group: action
+# key: keys.<exec-quoted-key>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: the quoted spelling rift.default.toml uses
+[settings]
+
+[keys]
+"Alt + A" = { "exec" = ["/bin/bash", "-c", "open -a Terminal"] }

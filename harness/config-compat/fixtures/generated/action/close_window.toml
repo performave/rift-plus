@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/close_window
+# group: action
+# key: keys.<close_window>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "close_window"
+[settings]
+
+[keys]
+"Alt + A" = "close_window"

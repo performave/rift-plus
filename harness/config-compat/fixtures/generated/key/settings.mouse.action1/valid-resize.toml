@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.mouse.action1/valid-resize
+# group: key
+# key: settings.mouse.action1
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.mouse
+# note: settings.mouse.action1 = "resize"
+[settings]
+
+[keys]
+
+[settings.mouse]
+action1 = "resize"

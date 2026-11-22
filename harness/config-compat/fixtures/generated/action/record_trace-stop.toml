@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/record_trace-stop
+# group: action
+# key: keys.<record_trace-stop>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: no path stops a recording
+[settings]
+
+[keys]
+"Alt + A" = { record_trace = {} }

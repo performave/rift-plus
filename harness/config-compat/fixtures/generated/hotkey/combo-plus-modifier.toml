@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-plus-modifier
+# group: hotkey
+# key: modifier_combinations
+# case: valid
+# expect: accepted
+# base: generated/_base/modifier_combinations
+# note: the developer's `ca + Shift + 1` shape
+[settings]
+
+[keys]
+"ca + Shift + 1" = "toggle_stack"
+
+[modifier_combinations]
+ca = "Ctrl + Alt"

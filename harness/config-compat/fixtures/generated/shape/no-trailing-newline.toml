@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/shape/no-trailing-newline
+# group: shape
+# key: virtual_workspaces.enabled
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+[settings]
+animate = true
+
+[keys]
+[virtual_workspaces]
+enabled = true

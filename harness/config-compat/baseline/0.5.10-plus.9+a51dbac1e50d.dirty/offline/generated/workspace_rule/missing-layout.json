@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 20\n   |\n14 | workspace_rules = [{ workspace = 1 }]\n   |                    ^^^^^^^^^^^^^^^^^\nmissing field `layout`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.workspace_rules[0].workspace"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

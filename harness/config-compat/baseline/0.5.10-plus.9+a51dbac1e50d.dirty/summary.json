@@ -1,0 +1,172 @@
+{
+  "dirty_tracked_files": [
+    "src/actor/reactor/replay.rs"
+  ],
+  "expectation_mismatches": [],
+  "fixtures": 1185,
+  "keys_without_fixtures": [],
+  "outcomes": {
+    "action": {
+      "accepted": 129,
+      "rejected": 35
+    },
+    "app_rule": {
+      "accepted": 25,
+      "dropped": 1,
+      "invalid": 15,
+      "rejected": 8
+    },
+    "base": {
+      "accepted": 24
+    },
+    "builtin": {
+      "accepted": 2
+    },
+    "default": {
+      "accepted": 1
+    },
+    "default-example": {
+      "accepted": 29,
+      "dropped": 1,
+      "rejected": 3
+    },
+    "dev": {
+      "accepted": 2
+    },
+    "dev-derived": {
+      "dropped": 18,
+      "rejected": 1
+    },
+    "hotkey": {
+      "accepted": 164,
+      "rejected": 29
+    },
+    "interplay": {
+      "accepted": 5,
+      "invalid": 4,
+      "rejected": 1
+    },
+    "key": {
+      "accepted": 294,
+      "invalid": 29,
+      "rejected": 177
+    },
+    "per_display": {
+      "accepted": 6,
+      "dropped": 1,
+      "invalid": 1,
+      "rejected": 2
+    },
+    "shape": {
+      "accepted": 6,
+      "rejected": 1
+    },
+    "structure": {
+      "accepted": 1,
+      "rejected": 11
+    },
+    "unknown": {
+      "accepted": 6,
+      "dropped": 76,
+      "rejected": 50
+    },
+    "upstream": {
+      "dropped": 5,
+      "rejected": 9
+    },
+    "workspace_rule": {
+      "accepted": 11,
+      "rejected": 4
+    }
+  },
+  "standing_findings": {
+    "ScrollingGestureSettings has no deny_unknown_fields: unknown keys are ignored without a word": [
+      "generated/unknown/settings.layout.scrolling.gestures/dotted",
+      "generated/unknown/settings.layout.scrolling.gestures/header",
+      "generated/unknown/settings.layout.scrolling.gestures/inline",
+      "generated/unknown/settings.layout.scrolling.gestures/line",
+      "generated/unknown/settings.layout.scrolling.gestures/multiline"
+    ],
+    "a UTF-8 byte order mark makes the whole file unreadable, so rift starts on the defaults": [
+      "generated/shape/bom"
+    ],
+    "a config that sets focus_follows_mouse_disable_hotkey cannot take a `config set`, and `config save` writes a file that does not read back: HotkeySpec serialises in a shape its own deserialiser refuses": [
+      "default/example-focus_follows_mouse_disable_hotkey",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-AltRight",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-Ctrl",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-Ctrl___A",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-Ctrl___Alt",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-Fn",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-key_code____Fn",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-modifiers___12",
+      "generated/key/settings.focus_follows_mouse_disable_hotkey/valid-modifiers___48__key_code____KeyA"
+    ],
+    "a fixed-size array given too many elements keeps the first ones and drops the rest without a word": [
+      "generated/key/settings.ui.drop_overlay.tint/too_long-0.0__0.48__1.0__0.28__1.0",
+      "generated/key/settings.ui.tile_halo.tile_color/too_long-0.0__0.48__1.0__1.0"
+    ],
+    "a table's defaults depend on whether its header is present at all: the struct's Default and its serde field defaults disagree": [
+      "generated/_base/settings.gestures",
+      "generated/_base/settings.layout",
+      "generated/_base/settings.ui.mission_control",
+      "generated/_base/settings.ui.stack_line",
+      "generated/_base/settings.window_snapping"
+    ],
+    "an unknown key in a table that flattens BaseLayoutSettings makes the repair cut the table's header, not the key": [
+      "generated/dev-derived/unknown-in-settings.layout",
+      "generated/dev-derived/unknown-in-settings.layout.stack",
+      "generated/dev-derived/unknown-in-settings.layout.traditional",
+      "generated/unknown/settings.layout.bsp/dotted",
+      "generated/unknown/settings.layout.bsp/inline",
+      "generated/unknown/settings.layout.bsp/line",
+      "generated/unknown/settings.layout.bsp/multiline",
+      "generated/unknown/settings.layout.master_stack/dotted",
+      "generated/unknown/settings.layout.master_stack/inline",
+      "generated/unknown/settings.layout.master_stack/line",
+      "generated/unknown/settings.layout.master_stack/multiline",
+      "generated/unknown/settings.layout.scrolling/dotted",
+      "generated/unknown/settings.layout.scrolling/inline",
+      "generated/unknown/settings.layout.scrolling/line",
+      "generated/unknown/settings.layout.scrolling/multiline",
+      "generated/unknown/settings.layout.stack/dotted",
+      "generated/unknown/settings.layout.stack/inline",
+      "generated/unknown/settings.layout.stack/line",
+      "generated/unknown/settings.layout.stack/multiline",
+      "generated/unknown/settings.layout.traditional/dotted",
+      "generated/unknown/settings.layout.traditional/inline",
+      "generated/unknown/settings.layout.traditional/line",
+      "generated/unknown/settings.layout.traditional/multiline",
+      "generated/unknown/settings.layout/dotted",
+      "generated/unknown/settings.layout/inline",
+      "generated/unknown/settings.layout/line",
+      "generated/unknown/settings.layout/line-after-settings",
+      "generated/unknown/settings.layout/multiline",
+      "generated/upstream/bsp-single_window_aspect_ratio",
+      "generated/upstream/scrolling-preset_column_widths"
+    ],
+    "an unknown table header cannot be cut, so the whole file is refused and rift starts on the defaults": [
+      "generated/dev-derived/upstream-drag_drop-table"
+    ],
+    "rift.default.toml documents this form, and it does not parse": [
+      "generated/action/adjust_master_count-documented",
+      "generated/action/focus_window-documented",
+      "generated/action/move_window_to_workspace-table-workspace-only",
+      "generated/action/swap_windows-documented"
+    ],
+    "two bindings answer to one hotkey and this fork keeps both; upstream refuses the file": [
+      "generated/hotkey/duplicate-arrow-two-spellings",
+      "generated/hotkey/duplicate-generic-and-sided",
+      "generated/hotkey/duplicate-same-key-two-cases",
+      "generated/hotkey/duplicate-same-key-two-orders",
+      "generated/hotkey/duplicate-via-combo"
+    ],
+    "two keys in one hotkey: the last one wins without a word, so `Fn + T` binds plain T": [
+      "generated/hotkey/fn-as-modifier"
+    ],
+    "two keys in one hotkey: the last one wins without a word, so a modifier can vanish": [
+      "generated/hotkey/combo-with-key",
+      "generated/hotkey/two-keys"
+    ]
+  },
+  "version": "0.5.10-plus.9+a51dbac1e50d.dirty"
+}

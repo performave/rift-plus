@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/duplicate-generic-and-sided
+# group: hotkey
+# key: keys
+# case: duplicate
+# expect: accepted
+# base: generated/_base/minimal
+# finding: two bindings answer to one hotkey and this fork keeps both; upstream refuses the file
+# note: the generic binding covers the left-hand one
+[settings]
+
+[keys]
+"Alt + T" = "toggle_stack"
+"AltLeft + T" = "balance"

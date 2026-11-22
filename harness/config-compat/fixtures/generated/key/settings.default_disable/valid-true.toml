@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.default_disable/valid-true
+# group: key
+# key: settings.default_disable
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.default_disable = true
+[settings]
+default_disable = true
+
+[keys]

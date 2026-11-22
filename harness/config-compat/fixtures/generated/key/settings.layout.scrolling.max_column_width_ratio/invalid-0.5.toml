@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.scrolling.max_column_width_ratio/invalid-0.5
+# group: key
+# key: settings.layout.scrolling.max_column_width_ratio
+# case: invalid
+# expect: invalid
+# base: generated/_base/settings.layout.scrolling
+# note: settings.layout.scrolling.max_column_width_ratio = 0.5: parses, but Config::validate should object
+[settings]
+
+[keys]
+
+[settings.layout.scrolling]
+max_column_width_ratio = 0.5

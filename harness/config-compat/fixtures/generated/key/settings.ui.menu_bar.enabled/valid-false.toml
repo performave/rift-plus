@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.menu_bar.enabled/valid-false
+# group: key
+# key: settings.ui.menu_bar.enabled
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.menu_bar
+# note: settings.ui.menu_bar.enabled = false
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+enabled = false

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/serialize
+# group: action
+# key: keys.<serialize>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "serialize"
+[settings]
+
+[keys]
+"Alt + A" = "serialize"

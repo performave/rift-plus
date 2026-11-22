@@ -1,0 +1,12 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "error": "TOML parse error at line 14, column 73\n   |\n14 | app_rules = [{ app_id = \"com.example.Tool\", floating = true, position = { x = 0.4 } }]\n   |                                                                         ^^^^^^^^^^^\nmissing field `y`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].app_id",
+    "virtual_workspaces.app_rules[0].floating",
+    "virtual_workspaces.app_rules[0].position.x"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

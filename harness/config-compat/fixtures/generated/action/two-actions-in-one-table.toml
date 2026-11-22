@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/two-actions-in-one-table
+# group: action
+# key: keys.<two-actions-in-one-table>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { move_focus = "left", move_node = "right" }
+[settings]
+
+[keys]
+"Alt + A" = { move_focus = "left", move_node = "right" }

@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.ui.menu_bar",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.ui.menu_bar.enabled": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.ui.menu_bar.enabled"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

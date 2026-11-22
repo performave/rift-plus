@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/rotate-integer
+# group: action
+# key: keys.<rotate-integer>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: the degrees are a string
+[settings]
+
+[keys]
+"Alt + A" = { rotate = 90 }

@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/unknown/settings.layout_restore/multiline
+# group: unknown
+# key: settings.layout_restore.zz_unknown_key
+# case: unknown-multiline
+# expect: dropped
+# base: generated/_base/settings.layout_restore
+# note: an unknown key whose value spans lines
+[settings]
+
+[keys]
+
+[settings.layout_restore]
+zz_unknown_key = [
+  1,
+  2,
+]

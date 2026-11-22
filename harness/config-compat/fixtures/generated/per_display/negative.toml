@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/per_display/negative
+# group: per_display
+# key: settings.layout.gaps.per_display
+# case: invalid
+# expect: invalid
+# base: generated/_base/settings.layout.gaps
+[settings]
+
+[keys]
+
+[settings.layout.gaps]
+
+[settings.layout.gaps.per_display."11111111-2222-3333-4444-555555555555".inner]
+horizontal = -4
+vertical = 8

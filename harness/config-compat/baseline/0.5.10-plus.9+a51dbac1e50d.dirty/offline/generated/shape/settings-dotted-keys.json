@@ -1,0 +1,25 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.external_docks": [
+      "com.ejbills.DockDoorPro"
+    ],
+    "settings.layout.gaps.outer.top": 5.0,
+    "settings.layout.mode": "bsp",
+    "settings.layout.move_across_displays": true,
+    "settings.ui.tile_halo.enabled": true
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.outer.top",
+    "settings.layout.mode",
+    "settings.ui.tile_halo.enabled"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

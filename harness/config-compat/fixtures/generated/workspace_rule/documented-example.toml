@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/workspace_rule/documented-example
+# group: workspace_rule
+# key: virtual_workspaces.workspace_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+workspace_rules = [
+  { workspace = 1, layout = "bsp" },
+  { workspace = "second", layout = "scrolling" }
+]

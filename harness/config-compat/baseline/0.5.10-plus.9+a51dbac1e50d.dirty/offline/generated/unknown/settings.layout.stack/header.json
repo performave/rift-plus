@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.stack",
+  "error": "TOML parse error at line 15, column 18\n   |\n15 | [settings.layout.stack.zz_unknown_table]\n   |                  ^^^^^\nunknown field `zz_unknown_table`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.stack.zz_unknown_table.setting"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

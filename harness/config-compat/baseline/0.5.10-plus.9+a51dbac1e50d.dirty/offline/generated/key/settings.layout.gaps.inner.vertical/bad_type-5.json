@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.gaps.inner",
+  "error": "TOML parse error at line 14, column 12\n   |\n14 | vertical = \"5\"\n   |            ^^^\ninvalid type: string \"5\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.gaps.inner.vertical"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

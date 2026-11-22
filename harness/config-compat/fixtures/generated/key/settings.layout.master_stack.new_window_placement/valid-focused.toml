@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.master_stack.new_window_placement/valid-focused
+# group: key
+# key: settings.layout.master_stack.new_window_placement
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.master_stack
+# note: settings.layout.master_stack.new_window_placement = "focused"
+[settings]
+
+[keys]
+
+[settings.layout.master_stack]
+new_window_placement = "focused"

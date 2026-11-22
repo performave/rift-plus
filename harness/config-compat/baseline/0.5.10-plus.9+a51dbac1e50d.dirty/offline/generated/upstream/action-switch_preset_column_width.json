@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 12, column 13\n   |\n12 | \"Alt + W\" = \"switch_preset_column_width\"\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndata did not match any variant of untagged enum WmCommand\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "keys.\"Alt + W\""
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

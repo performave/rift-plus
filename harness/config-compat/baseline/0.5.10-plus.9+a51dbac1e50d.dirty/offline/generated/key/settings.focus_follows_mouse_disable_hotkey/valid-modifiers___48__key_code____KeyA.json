@@ -1,0 +1,26 @@
+{
+  "base": "generated/_base/minimal",
+  "bindings": [],
+  "conflicts": [],
+  "effective_absent": [
+    "settings.focus_follows_mouse_disable_hotkey"
+  ],
+  "effective_delta": {
+    "settings.focus_follows_mouse_disable_hotkey.Hotkey.key_code": "KeyA",
+    "settings.focus_follows_mouse_disable_hotkey.Hotkey.modifiers": 48
+  },
+  "json_round_trip": {
+    "deserialize": "No key specified in hotkey map"
+  },
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.focus_follows_mouse_disable_hotkey.key_code",
+    "settings.focus_follows_mouse_disable_hotkey.modifiers"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": {
+    "reread": "TOML parse error at line 19, column 11\n   |\n19 | [settings.focus_follows_mouse_disable_hotkey.Hotkey]\n   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nNo key specified in hotkey map\n"
+  },
+  "validate": [],
+  "warnings": []
+}

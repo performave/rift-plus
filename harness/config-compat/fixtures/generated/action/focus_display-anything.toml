@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/focus_display-anything
+# group: action
+# key: keys.<focus_display-anything>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: any string is taken as a display UUID
+[settings]
+
+[keys]
+"Alt + A" = { focus_display = "builtin" }

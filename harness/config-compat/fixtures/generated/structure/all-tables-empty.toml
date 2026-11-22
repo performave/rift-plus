@@ -1,0 +1,13 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/all-tables-empty
+# group: structure
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+
+[modifier_combinations]

@@ -1,0 +1,10 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/_base/minimal
+# group: base
+# case: minimal
+# expect: accepted
+# note: The smallest config this fork accepts: the two tables it requires, empty.
+# note: Every other generated fixture is a change against this or a base below it.
+[settings]
+
+[keys]

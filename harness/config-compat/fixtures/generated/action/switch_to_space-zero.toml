@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/switch_to_space-zero
+# group: action
+# key: keys.<switch_to_space-zero>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: 1-based; 0 parses
+[settings]
+
+[keys]
+"Alt + A" = { switch_to_space = 0 }

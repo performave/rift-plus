@@ -1,0 +1,15 @@
+{
+  "base": "generated/_base/minimal",
+  "error": "TOML parse error at line 13, column 11\n   |\n13 | [settings.drag_drop]\n   |           ^^^^^^^^^\nunknown field `drag_drop`, expected one of `animate`, `animation_duration`, `animation_fps`, `animation_easing`, `default_disable`, `mouse_follows_focus`, `mouse_hides_on_focus`, `focus_follows_mouse`, `focus_follows_mouse_disable_hotkey`, `auto_focus_blacklist`, `mouse_follows_focus_blacklist`, `space_switch_method`, `space_target`, `space_switch_animation`, `restore_display_layouts`, `displaced_windows`, `mouse`, `layout`, `ui`, `gestures`, `window_snapping`, `run_on_start`, `hot_reload`, `layout_restore`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.drag_drop.action1",
+    "settings.drag_drop.drop_action",
+    "settings.drag_drop.drop_zone_fraction",
+    "settings.drag_drop.enabled",
+    "settings.drag_drop.modifier",
+    "settings.drag_drop.preview"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/settings.layout.gaps.outer",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.gaps.outer.right": -1.0
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.outer.right"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "outer.right gap must be non-negative, got -1"
+  ],
+  "warnings": []
+}

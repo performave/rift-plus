@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/position-missing-y
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: rejected
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: { app_id = "com.example.Tool", floating = true, position = { x = 0.4 } }
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "com.example.Tool", floating = true, position = { x = 0.4 } }]

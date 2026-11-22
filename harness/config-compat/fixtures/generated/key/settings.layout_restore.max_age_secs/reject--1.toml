@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout_restore.max_age_secs/reject--1
+# group: key
+# key: settings.layout_restore.max_age_secs
+# case: reject
+# expect: rejected
+# base: generated/_base/settings.layout_restore
+# note: settings.layout_restore.max_age_secs = -1
+[settings]
+
+[keys]
+
+[settings.layout_restore]
+max_age_secs = -1

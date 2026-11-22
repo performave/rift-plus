@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.auto_focus_blacklist/valid-com.example.One____com.example.Two
+# group: key
+# key: settings.auto_focus_blacklist
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.auto_focus_blacklist = ["com.example.One", "com.example.Two"]
+[settings]
+auto_focus_blacklist = ["com.example.One", "com.example.Two"]
+
+[keys]

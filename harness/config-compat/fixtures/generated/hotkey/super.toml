@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/super
+# group: hotkey
+# key: keys.Super + T
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: hotkey spelling 'Super + T'
+[settings]
+
+[keys]
+"Super + T" = "toggle_stack"

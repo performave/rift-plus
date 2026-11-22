@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/interplay/prevent_wrapping-and-alias
+# group: interplay
+# key: virtual_workspaces.prevent_wrapping
+# case: reject
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: the key and its alias together
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+prevent_wrapping = true
+prevent_wrapping_around = false

@@ -1,0 +1,6 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/garbage
+# group: structure
+# case: syntax
+# expect: rejected
+this is not toml

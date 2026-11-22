@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/display
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: rejected
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: display is not a field
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "com.apple.Safari", display = 1 }]

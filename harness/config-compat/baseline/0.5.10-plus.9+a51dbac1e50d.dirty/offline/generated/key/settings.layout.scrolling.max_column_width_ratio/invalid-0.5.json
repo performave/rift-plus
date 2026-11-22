@@ -1,0 +1,19 @@
+{
+  "base": "generated/_base/settings.layout.scrolling",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.scrolling.max_column_width_ratio": 0.5
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.scrolling.max_column_width_ratio"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "layout.scrolling.column_width_ratio (0.7) must be within min/max bounds"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,8 @@
+{
+  "base": "default/rift.default",
+  "error": "TOML parse error at line 144, column 1\n    |\n144 | run_on_start = []\n    | ^^^^^^^^^^^^\nduplicate key\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

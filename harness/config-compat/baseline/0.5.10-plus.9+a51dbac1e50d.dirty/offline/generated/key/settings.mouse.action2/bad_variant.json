@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.mouse",
+  "error": "TOML parse error at line 14, column 11\n   |\n14 | action2 = \"zz_no_such_variant\"\n   |           ^^^^^^^^^^^^^^^^^^^^\nunknown variant `zz_no_such_variant`, expected one of `none`, `move`, `resize`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.mouse.action2"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

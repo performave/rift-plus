@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/promote_to_master
+# group: action
+# key: keys.<promote_to_master>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "promote_to_master"
+[settings]
+
+[keys]
+"Alt + A" = "promote_to_master"

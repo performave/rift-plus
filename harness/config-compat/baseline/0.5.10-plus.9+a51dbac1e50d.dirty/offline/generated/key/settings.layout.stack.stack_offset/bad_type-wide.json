@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.stack",
+  "error": "TOML parse error at line 14, column 16\n   |\n14 | stack_offset = \"wide\"\n   |                ^^^^^^\ninvalid type: string \"wide\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.stack.stack_offset"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

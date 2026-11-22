@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.animation_easing/valid-ease_in_out_quad
+# group: key
+# key: settings.animation_easing
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.animation_easing = "ease_in_out_quad"
+[settings]
+animation_easing = "ease_in_out_quad"
+
+[keys]

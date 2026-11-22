@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.focus_follows_mouse_disable_hotkey/valid-modifiers___48__key_code____KeyA
+# group: key
+# key: settings.focus_follows_mouse_disable_hotkey
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# finding: a config that sets focus_follows_mouse_disable_hotkey cannot take a `config set`, and `config save` writes a file that does not read back: HotkeySpec serialises in a shape its own deserialiser refuses
+# finding-check: json_round_trip
+# note: settings.focus_follows_mouse_disable_hotkey = { modifiers = 48, key_code = "KeyA" }
+[settings]
+focus_follows_mouse_disable_hotkey = { modifiers = 48, key_code = "KeyA" }
+
+[keys]

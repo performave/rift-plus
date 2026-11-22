@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/set_workspace_layout-workspace-name
+# group: action
+# key: keys.<set_workspace_layout-workspace-name>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: the workspace is an index here, not a selector
+[settings]
+
+[keys]
+"Alt + A" = { set_workspace_layout = { workspace = "first", mode = "bsp" } }

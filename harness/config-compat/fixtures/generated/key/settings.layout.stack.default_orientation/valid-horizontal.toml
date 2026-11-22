@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.stack.default_orientation/valid-horizontal
+# group: key
+# key: settings.layout.stack.default_orientation
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.stack
+# note: settings.layout.stack.default_orientation = "horizontal"
+[settings]
+
+[keys]
+
+[settings.layout.stack]
+default_orientation = "horizontal"

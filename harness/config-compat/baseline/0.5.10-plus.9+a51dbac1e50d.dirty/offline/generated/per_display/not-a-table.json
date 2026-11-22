@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.gaps",
+  "error": "TOML parse error at line 13, column 58\n   |\n13 | per_display = { \"11111111-2222-3333-4444-555555555555\" = 5 }\n   |                                                          ^\ninvalid type: integer `5`, expected struct GapOverride\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.gaps.per_display.11111111-2222-3333-4444-555555555555"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

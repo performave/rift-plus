@@ -1,0 +1,408 @@
+{
+  "configured_layout": {
+    "toggle_window_floating": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "ok",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct ToggleWindowFloatingOptions"
+    }
+  },
+  "layout": {
+    "adjust_master_count": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `delta`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "adjust_master_ratio": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected f64",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected f64"
+    },
+    "ascend": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "balance": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "center_selection": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "consume_or_expel_window": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `left`, `right`, `up`, `down`"
+    },
+    "create_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "descend": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "destroy_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "join_window": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `left`, `right`, `up`, `down`"
+    },
+    "mirror": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `x`, `x-axis`, `y`, `y-axis`"
+    },
+    "move_focus": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `left`, `right`, `up`, `down`"
+    },
+    "move_node": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `left`, `right`, `up`, `down`"
+    },
+    "move_window_to_workspace": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `workspace`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "next_window": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "next_workspace": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected a boolean",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected a boolean"
+    },
+    "prev_window": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "prev_workspace": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected a boolean",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected a boolean"
+    },
+    "promote_to_master": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "resize_window_by": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `amount`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "resize_window_grow": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `horizontal`, `vertical`, `smart`"
+    },
+    "resize_window_shrink": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `horizontal`, `vertical`, `smart`"
+    },
+    "rotate": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `90`, `180`, `270`"
+    },
+    "scroll_strip": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `delta`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "set_workspace_layout": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `mode`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "snap_strip": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "swap_master_stack": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "swap_windows": {
+      "bare": "invalid type: unit variant, expected tuple variant",
+      "empty_table": "invalid type: map, expected tuple variant",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected tuple variant"
+    },
+    "switch_to_last_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "switch_to_workspace": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected usize",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected usize"
+    },
+    "toggle_focus_floating": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_fullscreen": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_fullscreen_within_gaps": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_orientation": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_stack": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_window_floating": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "toggle_window_floating_with_options": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "ok",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct ToggleWindowFloatingOptions"
+    },
+    "toggle_workspace_layout": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected a sequence",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected a sequence"
+    },
+    "unjoin_windows": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    }
+  },
+  "metrics": {
+    "show_timing": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    }
+  },
+  "outcome": "accepted",
+  "reactor": {
+    "autosave_layout": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `path`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "close_window": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "ok",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "create_space": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "debug": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "destroy_space": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "dismiss_mission_control": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "dump_trace": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `path`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "focus_display": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "data did not match any variant of untagged enum DisplaySelector",
+      "unknown_string": "ok"
+    },
+    "focus_window": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `window_id`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "move_mouse_to_display": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "data did not match any variant of untagged enum DisplaySelector",
+      "unknown_string": "ok"
+    },
+    "move_window_to_display": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `selector`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "move_window_to_space": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `index`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "move_workspace_to_display": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `selector`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "record_trace": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "ok",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "restore_departure_layout": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "restore_layout": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `path`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "save_and_exit": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "save_layout": {
+      "bare": "invalid type: unit variant, expected struct variant",
+      "empty_table": "missing field `path`",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected struct variant"
+    },
+    "serialize": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "show_mission_control_all": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "show_mission_control_current": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "switch_space": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid value: map, expected map with a single key",
+      "unknown_string": "unknown variant `config-compat-no-such-command`, expected one of `left`, `right`, `up`, `down`"
+    },
+    "switch_to_space": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "invalid type: map, expected usize",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected usize"
+    },
+    "toggle_space_activated": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    }
+  },
+  "wm": {
+    "close_window": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "create_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "destroy_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "dismiss_mission_control": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "exec": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "data did not match any variant of untagged enum ExecCmd",
+      "unknown_string": "ok"
+    },
+    "move_window_to_workspace": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "data did not match any variant of untagged enum WorkspaceSelector",
+      "unknown_string": "ok"
+    },
+    "next_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "prev_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "reload_config": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "show_mission_control_all": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "show_mission_control_current": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "switch_to_last_workspace": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    },
+    "switch_to_workspace": {
+      "bare": "invalid type: unit variant, expected newtype variant",
+      "empty_table": "data did not match any variant of untagged enum WorkspaceSelector",
+      "unknown_string": "ok"
+    },
+    "toggle_space_activated": {
+      "bare": "ok",
+      "empty_table": "invalid type: map, expected unit",
+      "unknown_string": "invalid type: string \"config-compat-no-such-command\", expected unit"
+    }
+  }
+}

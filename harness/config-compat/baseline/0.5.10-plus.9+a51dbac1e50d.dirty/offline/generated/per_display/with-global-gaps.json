@@ -1,0 +1,35 @@
+{
+  "base": "generated/_base/settings.layout.gaps",
+  "bindings": [],
+  "conflicts": [],
+  "effective_absent": [
+    "settings.layout.gaps.per_display"
+  ],
+  "effective_delta": {
+    "settings.layout.gaps.inner.horizontal": 5.0,
+    "settings.layout.gaps.inner.vertical": 5.0,
+    "settings.layout.gaps.outer.bottom": 5.0,
+    "settings.layout.gaps.outer.left": 5.0,
+    "settings.layout.gaps.outer.right": 5.0,
+    "settings.layout.gaps.outer.top": 5.0,
+    "settings.layout.gaps.per_display.37D8832A-2D66-02CA-B9F7-8F30A301B230.inner.horizontal": 0.0,
+    "settings.layout.gaps.per_display.37D8832A-2D66-02CA-B9F7-8F30A301B230.inner.vertical": 0.0,
+    "settings.layout.gaps.per_display.37D8832A-2D66-02CA-B9F7-8F30A301B230.outer": null
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.gaps.inner.horizontal",
+    "settings.layout.gaps.inner.vertical",
+    "settings.layout.gaps.outer.bottom",
+    "settings.layout.gaps.outer.left",
+    "settings.layout.gaps.outer.right",
+    "settings.layout.gaps.outer.top",
+    "settings.layout.gaps.per_display.37D8832A-2D66-02CA-B9F7-8F30A301B230.inner.horizontal",
+    "settings.layout.gaps.per_display.37D8832A-2D66-02CA-B9F7-8F30A301B230.inner.vertical"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

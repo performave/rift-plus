@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.scrolling.min_column_width_ratio/valid-0.7
+# group: key
+# key: settings.layout.scrolling.min_column_width_ratio
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.scrolling
+# note: settings.layout.scrolling.min_column_width_ratio = 0.7
+[settings]
+
+[keys]
+
+[settings.layout.scrolling]
+min_column_width_ratio = 0.7

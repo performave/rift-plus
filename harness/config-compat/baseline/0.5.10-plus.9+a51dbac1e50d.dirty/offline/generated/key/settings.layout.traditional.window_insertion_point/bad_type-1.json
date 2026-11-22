@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.traditional",
+  "error": "TOML parse error at line 13, column 1\n   |\n13 | [settings.layout.traditional]\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ninvalid type: integer `1`, expected string or map\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.traditional.window_insertion_point"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

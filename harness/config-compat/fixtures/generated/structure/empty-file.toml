@@ -1,0 +1,6 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/structure/empty-file
+# group: structure
+# case: reject
+# expect: rejected
+# note: no [settings] and no [keys]

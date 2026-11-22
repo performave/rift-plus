@@ -1,0 +1,17 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/same-app_name-different-matchers
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: valid
+# expect: accepted
+# base: generated/_base/virtual_workspaces
+# note: a repeated app_name with another matcher is not a duplicate
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [
+  { app_name = "Safari", floating = true },
+  { app_name = "Safari", title_substring = "Downloads", floating = false },
+]

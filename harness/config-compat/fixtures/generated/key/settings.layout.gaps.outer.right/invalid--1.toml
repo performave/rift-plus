@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.gaps.outer.right/invalid--1
+# group: key
+# key: settings.layout.gaps.outer.right
+# case: invalid
+# expect: invalid
+# base: generated/_base/settings.layout.gaps.outer
+# note: settings.layout.gaps.outer.right = -1: parses, but Config::validate should object
+[settings]
+
+[keys]
+
+[settings.layout.gaps.outer]
+right = -1

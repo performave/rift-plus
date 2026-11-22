@@ -1,0 +1,16 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-with-key
+# group: hotkey
+# key: modifier_combinations
+# case: valid
+# expect: accepted
+# base: generated/_base/modifier_combinations
+# finding: two keys in one hotkey: the last one wins without a word, so a modifier can vanish
+# note: the combination names a key: two keys, the last one wins
+[settings]
+
+[keys]
+"comb1 + H" = "toggle_stack"
+
+[modifier_combinations]
+comb1 = "Alt + T"

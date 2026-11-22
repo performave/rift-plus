@@ -1,0 +1,37 @@
+{
+  "base": "generated/_base/virtual_workspaces",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "virtual_workspaces.app_rules": [
+      {
+        "app_id": "pl.maketheweb.cleanshotx",
+        "app_name": null,
+        "ax_role": null,
+        "ax_subrole": null,
+        "floating": true,
+        "focus": false,
+        "manage": false,
+        "only_first_window": false,
+        "position": null,
+        "size": null,
+        "title_regex": null,
+        "title_substring": null,
+        "workspace": null
+      }
+    ]
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "virtual_workspaces.app_rules[0].app_id",
+    "virtual_workspaces.app_rules[0].floating",
+    "virtual_workspaces.app_rules[0].manage"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [
+    "App rule 0 sets manage = false, so its workspace, floating, position, size, and focus effects are ignored"
+  ],
+  "warnings": []
+}

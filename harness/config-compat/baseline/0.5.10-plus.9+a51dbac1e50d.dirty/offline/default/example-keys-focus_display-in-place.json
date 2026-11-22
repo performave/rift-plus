@@ -1,0 +1,8 @@
+{
+  "base": "default/rift.default",
+  "error": "TOML parse error at line 665, column 1\n    |\n665 | \"Alt + Shift + F\" = { focus_display = \"right\" }\n    | ^^^^^^^^^^^^^^^^^\nduplicate key\n",
+  "outcome": "rejected",
+  "source_keys": null,
+  "source_unchanged": true,
+  "warnings": []
+}

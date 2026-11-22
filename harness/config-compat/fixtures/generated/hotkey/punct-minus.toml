@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/punct-minus
+# group: hotkey
+# key: keys.Alt + Minus
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: hotkey spelling 'Alt + Minus'
+[settings]
+
+[keys]
+"Alt + Minus" = "toggle_stack"

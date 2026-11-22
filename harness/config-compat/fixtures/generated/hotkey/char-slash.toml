@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/char-slash
+# group: hotkey
+# key: keys.Alt + /
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: a punctuation character, mapped through the current keyboard layout
+[settings]
+
+[keys]
+"Alt + /" = "toggle_stack"

@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.ui.menu_bar.mode/valid-all
+# group: key
+# key: settings.ui.menu_bar.mode
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.ui.menu_bar
+# note: settings.ui.menu_bar.mode = "all"
+[settings]
+
+[keys]
+
+[settings.ui.menu_bar]
+mode = "all"

@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.displaced_windows/reject-Spaces
+# group: key
+# key: settings.displaced_windows
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.displaced_windows = "Spaces"
+[settings]
+displaced_windows = "Spaces"
+
+[keys]

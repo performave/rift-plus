@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_animation.duration_ms/valid-200
+# group: key
+# key: settings.space_switch_animation.duration_ms
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.space_switch_animation
+# note: settings.space_switch_animation.duration_ms = 200
+[settings]
+
+[keys]
+
+[settings.space_switch_animation]
+duration_ms = 200

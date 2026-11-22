@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/swap_windows-pairs
+# group: action
+# key: keys.<swap_windows-pairs>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { swap_windows = [[123, 1], [456, 2]] }
+[settings]
+
+[keys]
+"Alt + A" = { swap_windows = [[123, 1], [456, 2]] }

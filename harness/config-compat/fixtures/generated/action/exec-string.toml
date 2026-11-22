@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/exec-string
+# group: action
+# key: keys.<exec-string>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { exec = "open -a Terminal" }
+[settings]
+
+[keys]
+"Alt + A" = { exec = "open -a Terminal" }

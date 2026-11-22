@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/empty-substring
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: invalid
+# expect: invalid
+# base: generated/_base/virtual_workspaces
+# note: { title_substring = "", floating = true }
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ title_substring = "", floating = true }]

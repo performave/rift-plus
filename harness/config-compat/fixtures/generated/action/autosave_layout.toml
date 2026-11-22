@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/autosave_layout
+# group: action
+# key: keys.<autosave_layout>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action { autosave_layout = { path = "/tmp/layout.ron" } }
+[settings]
+
+[keys]
+"Alt + A" = { autosave_layout = { path = "/tmp/layout.ron" } }

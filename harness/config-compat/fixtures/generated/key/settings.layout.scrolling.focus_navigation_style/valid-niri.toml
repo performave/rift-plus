@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout.scrolling.focus_navigation_style/valid-niri
+# group: key
+# key: settings.layout.scrolling.focus_navigation_style
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.layout.scrolling
+# note: settings.layout.scrolling.focus_navigation_style = "niri"
+[settings]
+
+[keys]
+
+[settings.layout.scrolling]
+focus_navigation_style = "niri"

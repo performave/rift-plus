@@ -1,0 +1,15 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/hotkey/combo-no-spaces
+# group: hotkey
+# key: modifier_combinations
+# case: reject
+# expect: rejected
+# base: generated/_base/modifier_combinations
+# note: expansion looks for the combination followed by " + "
+[settings]
+
+[keys]
+"comb1+H" = "toggle_stack"
+
+[modifier_combinations]
+comb1 = "Alt + Shift"

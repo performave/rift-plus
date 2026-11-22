@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/unknown-table
+# group: action
+# key: keys.<unknown-table>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: action { zz_frobnicate = 1 }
+[settings]
+
+[keys]
+"Alt + A" = { zz_frobnicate = 1 }

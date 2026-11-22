@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.layout.stack",
+  "error": "TOML parse error at line 14, column 23\n   |\n14 | default_orientation = \"zz_no_such_variant\"\n   |                       ^^^^^^^^^^^^^^^^^^^^\nunknown variant `zz_no_such_variant`, expected one of `perpendicular`, `same`, `horizontal`, `vertical`\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.layout.stack.default_orientation"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

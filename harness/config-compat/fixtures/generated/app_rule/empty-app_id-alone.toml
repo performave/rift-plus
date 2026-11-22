@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/app_rule/empty-app_id-alone
+# group: app_rule
+# key: virtual_workspaces.app_rules
+# case: invalid
+# expect: invalid
+# base: generated/_base/virtual_workspaces
+# note: an empty app_id is no matcher
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "", floating = true }]

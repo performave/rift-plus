@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/upstream/app_rule-window_tags
+# group: upstream
+# key: virtual_workspaces.app_rules[].window_tags
+# case: upstream-only
+# expect: rejected
+# base: generated/_base/virtual_workspaces
+# note: upstream v0.8.6 has this key; this fork does not
+[settings]
+
+[keys]
+
+[virtual_workspaces]
+app_rules = [{ app_id = "com.example.App", window_tags = 1 }]

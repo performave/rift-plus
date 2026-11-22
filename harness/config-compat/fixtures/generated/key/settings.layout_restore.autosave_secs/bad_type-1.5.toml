@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.layout_restore.autosave_secs/bad_type-1.5
+# group: key
+# key: settings.layout_restore.autosave_secs
+# case: bad_type
+# expect: rejected
+# base: generated/_base/settings.layout_restore
+# note: settings.layout_restore.autosave_secs = 1.5
+[settings]
+
+[keys]
+
+[settings.layout_restore]
+autosave_secs = 1.5

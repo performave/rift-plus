@@ -1,0 +1,10 @@
+{
+  "base": "generated/_base/settings.ui.mission_control",
+  "error": "TOML parse error at line 14, column 20\n   |\n14 | fade_duration_ms = \"slow\"\n   |                    ^^^^^^\ninvalid type: string \"slow\", expected f64\n",
+  "outcome": "rejected",
+  "source_keys": [
+    "settings.ui.mission_control.fade_duration_ms"
+  ],
+  "source_unchanged": true,
+  "warnings": []
+}

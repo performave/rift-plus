@@ -1,0 +1,14 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.gestures.swipe_vertical_tolerance/valid-40.0
+# group: key
+# key: settings.gestures.swipe_vertical_tolerance
+# case: valid
+# expect: accepted
+# base: generated/_base/settings.gestures
+# note: settings.gestures.swipe_vertical_tolerance = 40.0
+[settings]
+
+[keys]
+
+[settings.gestures]
+swipe_vertical_tolerance = 40.0

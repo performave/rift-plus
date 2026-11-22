@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/create_space
+# group: action
+# key: keys.<create_space>
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: action "create_space"
+[settings]
+
+[keys]
+"Alt + A" = "create_space"

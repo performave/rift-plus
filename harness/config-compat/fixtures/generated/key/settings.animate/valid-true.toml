@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.animate/valid-true
+# group: key
+# key: settings.animate
+# case: valid
+# expect: accepted
+# base: generated/_base/minimal
+# note: settings.animate = true
+[settings]
+animate = true
+
+[keys]

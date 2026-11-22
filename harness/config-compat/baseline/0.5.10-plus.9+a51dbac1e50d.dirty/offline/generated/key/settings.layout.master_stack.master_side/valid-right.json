@@ -1,0 +1,17 @@
+{
+  "base": "generated/_base/settings.layout.master_stack",
+  "bindings": [],
+  "conflicts": [],
+  "effective_delta": {
+    "settings.layout.master_stack.master_side": "right"
+  },
+  "json_round_trip": "ok",
+  "outcome": "accepted",
+  "source_keys": [
+    "settings.layout.master_stack.master_side"
+  ],
+  "source_unchanged": true,
+  "toml_round_trip": "ok",
+  "validate": [],
+  "warnings": []
+}

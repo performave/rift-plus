@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/key/settings.space_switch_method/bad_variant
+# group: key
+# key: settings.space_switch_method
+# case: bad_variant
+# expect: rejected
+# base: generated/_base/minimal
+# note: settings.space_switch_method = "zz_no_such_variant"
+[settings]
+space_switch_method = "zz_no_such_variant"
+
+[keys]

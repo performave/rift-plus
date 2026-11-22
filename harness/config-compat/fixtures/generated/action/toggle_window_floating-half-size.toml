@@ -1,0 +1,12 @@
+# config-compat fixture, written by harness/config-compat/generate.py -- do not edit
+# id: generated/action/toggle_window_floating-half-size
+# group: action
+# key: keys.<toggle_window_floating-half-size>
+# case: reject
+# expect: rejected
+# base: generated/_base/minimal
+# note: dimensions need both w and h
+[settings]
+
+[keys]
+"Alt + A" = { toggle_window_floating = { size = { w = 640 } } }
