@@ -310,6 +310,9 @@ enabled = false
 # also flash, in float_color and drifting outward rather than springing in,
 # when the toggle takes a window back out of the tree
 on_float = true
+# also flash when a window opens straight into the tree — an app rule with
+# floating = false tiling it on arrival, or tiling being the default
+on_open = true
 # points the ring starts outside the frame before it springs on. 0 draws it in
 # place and only fades it — which is also what macOS's Reduce Motion setting
 # forces, whatever this says

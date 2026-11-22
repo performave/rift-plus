@@ -71,3 +71,43 @@ unsafe extern "C" {
     fn GetProcessInformation(psn: *const ProcessSerialNumber, info: *mut ProcessInfoRec)
     -> CGError;
 }
+
+/// When `pid` started, by the wall clock.
+///
+/// From the kernel rather than `NSRunningApplication.launchDate`, which is
+/// missing for an app that did not launch through LaunchServices. Electron's
+/// own relaunch after an update, the way Claude restarts itself, is one.
+pub fn start_time(pid: pid_t) -> Option<std::time::SystemTime> {
+    use nix::libc;
+
+    let mut info = std::mem::MaybeUninit::<libc::proc_bsdinfo>::zeroed();
+    let size = size_of::<libc::proc_bsdinfo>() as libc::c_int;
+    let written = unsafe {
+        libc::proc_pidinfo(pid, libc::PROC_PIDTBSDINFO, 0, info.as_mut_ptr().cast(), size)
+    };
+    if written != size {
+        return None;
+    }
+    let info = unsafe { info.assume_init() };
+    std::time::UNIX_EPOCH.checked_add(std::time::Duration::new(
+        info.pbi_start_tvsec,
+        u32::try_from(info.pbi_start_tvusec.saturating_mul(1000)).unwrap_or(0),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn this_process_started_in_the_recent_past() {
+        let started = start_time(std::process::id() as pid_t).expect("own start time");
+        let age = std::time::SystemTime::now().duration_since(started).expect("not in the future");
+        assert!(age < std::time::Duration::from_secs(600), "{age:?}");
+    }
+
+    #[test]
+    fn a_process_that_does_not_exist_has_no_start_time() {
+        assert_eq!(start_time(-1), None);
+    }
+}

@@ -984,6 +984,12 @@ pub struct TileHaloSettings {
     /// in, when the toggle takes a window back out of the tree.
     #[serde(default = "yes")]
     pub on_float: bool,
+    /// Also flash, as the toggle does, when a window opens straight into the
+    /// tree: an app rule with `floating = false` tiling it on arrival, or
+    /// tiling being the default. The window snaps into its slot on its own,
+    /// and without the ring it reads as the app placing itself.
+    #[serde(default = "yes")]
+    pub on_open: bool,
     /// How far outside the frame the ring starts before it springs on, in
     /// points. 0 draws it in place and only fades it, which is also what
     /// macOS's Reduce Motion setting forces regardless of this value.
@@ -1027,6 +1033,7 @@ impl Default for TileHaloSettings {
         Self {
             enabled: false,
             on_float: true,
+            on_open: true,
             grow: default_tile_halo_grow(),
             thickness: default_tile_halo_thickness(),
             corner_radius: default_tile_halo_corner_radius(),

@@ -728,6 +728,14 @@ pub struct Reactor {
     /// knows, kept its tile as an empty ghost until the id finally went. The
     /// two together are a closed window.
     ax_destroyed_windows: HashSet<WindowId>,
+    /// Windows just opened, by when rift first saw them, until the layout
+    /// places them. One that lands in the tree flashes the tile halo
+    /// (`tile_halo.on_open`). See `note_window_opened`.
+    opened_windows: HashMap<WindowId, std::time::Instant>,
+    /// When this reactor started, by the wall clock, which an app's launch
+    /// date is measured in. An app that was already running then has its
+    /// windows discovered, not opened.
+    started_at: std::time::SystemTime,
     pub animation_tx: Option<AnimationSender>,
     /// Why the command now being handled could not be carried out, if it
     /// could not. Set by `fail_command` and drained by `handle_ipc_command`,
@@ -772,6 +780,11 @@ impl Reactor {
     /// generous, and short enough that a window turning up much later cannot
     /// yank the pointer.
     const FOCUS_HISTORY_LEN: usize = 32;
+    /// How long a just-opened window waits for the layout to place it before
+    /// a later placement no longer counts as its arrival. An app may create
+    /// its window hidden and show it once its content has loaded, which takes
+    /// Claude a couple of seconds after launch.
+    const OPENED_WINDOW_TTL: std::time::Duration = std::time::Duration::from_secs(10);
     const PENDING_FOCUS_WARP_TTL: std::time::Duration = std::time::Duration::from_secs(1);
 
     pub fn spawn(
@@ -936,6 +949,8 @@ impl Reactor {
             fullscreen_slots: Default::default(),
             native_tabs: Default::default(),
             ax_destroyed_windows: HashSet::default(),
+            opened_windows: HashMap::default(),
+            started_at: std::time::SystemTime::now(),
             #[cfg(test)]
             test_mouse_warps: Vec::new(),
             animation_tx: None,
@@ -2160,6 +2175,19 @@ impl Reactor {
                 main_window,
             } => {
                 let _ = (is_frontmost, main_window);
+                // An app launched since rift started brings windows the user
+                // has just opened; one that was already running only has its
+                // windows found.
+                if self.app_launched_since_start(pid) {
+                    let opened: Vec<WindowId> = visible_windows
+                        .iter()
+                        .map(|(wid, _)| *wid)
+                        .filter(|wid| !self.state.windows.contains_window(*wid))
+                        .collect();
+                    for wid in opened {
+                        self.note_window_opened(wid);
+                    }
+                }
                 self.forget_window_inventory(pid);
                 let mut outcome = application_workflow::handle_application_launched(
                     &mut self.app_manager,
@@ -2290,6 +2318,16 @@ impl Reactor {
             }
             Event::WindowCreated(wid, window, ws_info, mouse_state) => {
                 let _ = mouse_state;
+                // A window-server id rift already follows is a window macOS
+                // has handed a fresh accessibility element, which display
+                // churn does, not one the user opened.
+                let opened = !self.state.windows.contains_window(wid)
+                    && window
+                        .sys_id
+                        .is_none_or(|wsid| self.state.windows.tracked_window_id(wsid).is_none());
+                if opened {
+                    self.note_window_opened(wid);
+                }
                 let mut outcome = window_workflow::handle_window_created(
                     &mut self.state,
                     &self.transaction_manager,
@@ -6773,8 +6811,80 @@ impl Reactor {
         self.screen_for_point(window_center).map(|_| window_center)
     }
 
-    /// Flashes the halo over a window the float toggle has just moved into or
-    /// out of the tiling tree.
+    /// Records that the user has just opened `wid`, so its first landing in
+    /// the tree flashes the halo. Not while rift is asleep, its session is
+    /// away or a display change is settling: windows turning up then are
+    /// macOS reporting what it already had.
+    fn note_window_opened(&mut self, wid: WindowId) {
+        if !matches!(
+            self.refresh_quarantine_manager.state(),
+            managers::RefreshQuarantineState::Ready
+        ) {
+            return;
+        }
+        let now = std::time::Instant::now();
+        self.opened_windows
+            .retain(|_, at| now.duration_since(*at) < Self::OPENED_WINDOW_TTL);
+        self.opened_windows.insert(wid, now);
+    }
+
+    /// Whether `pid` was launched after this reactor started. A process the
+    /// kernel cannot date counts as already running, so a doubt never
+    /// flashes.
+    fn app_launched_since_start(&self, pid: pid_t) -> bool {
+        crate::sys::process::start_time(pid).is_some_and(|started| started > self.started_at)
+    }
+
+    /// The window a layout event may be putting into the tree for the first
+    /// time since it was opened, and the desktop it is going to. Read before
+    /// the engine sees the event; `flash_opened_window_if_tiled` reads the
+    /// answer after.
+    fn window_opening_into_tree(&mut self, event: &LayoutEvent) -> Option<(SpaceId, WindowId)> {
+        let (space, window) = match event {
+            LayoutEvent::WindowAdded(space, window) => (*space, *window),
+            LayoutEvent::WindowObserved(space, resolved) => (*space, resolved.info.window_id),
+            _ => return None,
+        };
+        let opened_at = *self.opened_windows.get(&window)?;
+        if opened_at.elapsed() >= Self::OPENED_WINDOW_TTL {
+            self.opened_windows.remove(&window);
+            return None;
+        }
+        if self.layout_manager.layout_engine.is_window_tiled(space, window) {
+            return None;
+        }
+        Some((space, window))
+    }
+
+    /// Flashes the halo over a just-opened window the event landed in the
+    /// tree. Called after the arrange that gave it its frame, which is where
+    /// the ring has to be drawn.
+    ///
+    /// Only on a desktop a display is showing: the arrange has no reason to
+    /// visit any other, so the frame there is wherever the app opened the
+    /// window, and the ring would outline another desktop's windows. A
+    /// floating layout has no tree to join, so nothing there flashes either.
+    fn flash_opened_window_if_tiled(&mut self, space: SpaceId, window: WindowId) {
+        let engine = &self.layout_manager.layout_engine;
+        if !engine.is_window_tiled(space, window)
+            || matches!(
+                engine.active_layout_mode_at(space),
+                crate::common::config::LayoutMode::Floating
+            )
+        {
+            return;
+        }
+        self.opened_windows.remove(&window);
+        if !self.config.settings.ui.tile_halo.on_open
+            || self.space_state.screens.iter().all(|screen| screen.space != Some(space))
+        {
+            return;
+        }
+        self.flash_tile_halo(window, true);
+    }
+
+    /// Flashes the halo over a window that has just moved into or out of the
+    /// tiling tree: by the float toggle, or by opening into it.
     fn flash_tile_halo(&mut self, wid: WindowId, tiled: bool) {
         if !self.config.settings.ui.tile_halo.enabled {
             return;
@@ -7480,6 +7590,7 @@ impl Reactor {
         // sees this event; any of them tiled afterwards was inserted by it,
         // and gets its slot back before this event's arrange writes a frame.
         let slots_awaiting_insertion = self.fullscreen_slots_awaiting_insertion();
+        let opening = self.window_opening_into_tree(&event);
         let focus_changed = matches!(
             &event,
             LayoutEvent::WindowFocused(_, window)
@@ -7543,6 +7654,9 @@ impl Reactor {
                 workspace_switch_space.is_some(),
                 workspace_switch_space.or(event_space),
             );
+        }
+        if let Some((space, window)) = opening {
+            self.flash_opened_window_if_tiled(space, window);
         }
         if focus_desktop && let Some(space) = self.workspace_command_space() {
             self.focus_desktop_if_active_workspace_empty(space);

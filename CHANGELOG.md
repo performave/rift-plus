@@ -11,6 +11,15 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
+### Added
+
+- **The tile halo also flashes when a window opens straight into the tree.**
+  This covers an app rule with `floating = false` tiling a window as it
+  arrives, or tiling being the default. Without the ring, the window snapped
+  into its slot as if the app had placed itself. Windows rift merely finds,
+  when it starts or after a wake or a display change, stay quiet. Set
+  `on_open = false` under `[settings.ui.tile_halo]` to turn it off.
+
 ### Fixed
 
 - **An app that restarts itself is no longer left unmanaged.** Rift used to

@@ -15832,6 +15832,200 @@ fn a_toggle_that_moves_nothing_still_flashes() {
     );
 }
 
+/// The halo the float toggle shows also marks a window opening straight into
+/// the tree, so an app rule tiling it on arrival is visibly rift's doing.
+mod halo_on_open {
+    use test_log::test;
+
+    use super::*;
+    use crate::actor::tile_halo::Event as HaloEvent;
+    use crate::common::config::AppWorkspaceRule;
+    use crate::ui::tile_halo::HaloKind;
+
+    fn space() -> SpaceId { SpaceId::new(1) }
+
+    /// The test's own process: the one pid whose start time the kernel is sure
+    /// to give, so a reactor dated to the epoch sees it as launched since.
+    fn launched_pid() -> pid_t { std::process::id() as pid_t }
+
+    /// A reactor with the halo on and its flashes captured, showing one
+    /// desktop, with an app running and its first window already found. That
+    /// app is pid 1, which predates any reactor, or with
+    /// `launched_since_start` one launched after the reactor started.
+    fn reactor_watching_halo(
+        app_rules: Vec<AppWorkspaceRule>,
+        launched_since_start: bool,
+    ) -> (Reactor, crate::actor::Receiver<HaloEvent>) {
+        let settings = crate::common::config::VirtualWorkspaceSettings {
+            app_rules,
+            ..Default::default()
+        };
+        let (mut apps, mut reactor) =
+            (Apps::new(), test_reactor_with_workspace_settings(&settings));
+        reactor.config.virtual_workspaces = settings;
+        reactor.config.settings.ui.tile_halo.enabled = true;
+        let pid = if launched_since_start {
+            reactor.started_at = std::time::UNIX_EPOCH;
+            launched_pid()
+        } else {
+            1
+        };
+        let (tx, rx) = crate::actor::channel();
+        reactor.communication_manager.tile_halo_tx = Some(tx);
+        reactor.handle_event(space_state_event(
+            vec![CGRect::new(CGPoint::ZERO, CGSize::new(1000., 1000.))],
+            vec![Some(space())],
+        ));
+        reactor.handle_events(apps.make_app(pid, make_windows(1)));
+        (reactor, rx)
+    }
+
+    /// The frames of every tile flash sent so far.
+    fn tile_flashes(rx: &mut crate::actor::Receiver<HaloEvent>) -> Vec<CGRect> {
+        let mut frames = Vec::new();
+        while let Ok((_span, event)) = rx.try_recv() {
+            if let HaloEvent::Flash {
+                frame,
+                kind: HaloKind::Tiled { .. },
+                ..
+            } = event
+            {
+                frames.push(frame);
+            }
+        }
+        frames
+    }
+
+    fn open_window(reactor: &mut Reactor, idx: u32) -> WindowId {
+        let wid = WindowId::new(1, idx);
+        reactor.handle_event(Event::WindowCreated(
+            wid,
+            make_window(idx as usize),
+            None,
+            Some(MouseState::Up),
+        ));
+        wid
+    }
+
+    /// Floats everything app 1 opens except the window titled `Window2`: the
+    /// shape of a float-by-default config with one app's window tiled.
+    fn float_all_but_window2() -> Vec<AppWorkspaceRule> {
+        vec![
+            AppWorkspaceRule {
+                app_id: Some("com.testapp1".into()),
+                floating: true,
+                ..Default::default()
+            },
+            AppWorkspaceRule {
+                app_id: Some("com.testapp1".into()),
+                title_substring: Some("Window2".into()),
+                floating: false,
+                ..Default::default()
+            },
+        ]
+    }
+
+    #[test]
+    fn a_window_a_rule_tiles_on_arrival_flashes_on_its_tile() {
+        let (mut reactor, mut rx) = reactor_watching_halo(float_all_but_window2(), false);
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+
+        let wid = open_window(&mut reactor, 2);
+
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        let target = reactor.state.windows.window(wid).expect("window").frame_monotonic;
+        assert_eq!(
+            tile_flashes(&mut rx),
+            vec![target],
+            "one ring, on the frame the layout gave the window, not where it opened"
+        );
+    }
+
+    #[test]
+    fn a_window_a_rule_floats_on_arrival_does_not_flash() {
+        let (mut reactor, mut rx) = reactor_watching_halo(float_all_but_window2(), false);
+
+        let wid = open_window(&mut reactor, 3);
+
+        assert!(reactor.layout_manager.layout_engine.is_window_floating(wid));
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+    }
+
+    /// Windows of an app that was already running when rift started are found,
+    /// not opened: a restart of rift must not flash every tile on screen.
+    #[test]
+    fn windows_found_at_discovery_do_not_flash() {
+        let (reactor, mut rx) = reactor_watching_halo(Vec::new(), false);
+
+        assert!(
+            reactor
+                .layout_manager
+                .layout_engine
+                .is_window_tiled(space(), WindowId::new(1, 1))
+        );
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+    }
+
+    /// An app launched after rift started has often opened its window before
+    /// its actor first looks, so the window arrives with the launch rather
+    /// than as a creation. It is just as new.
+    #[test]
+    fn the_first_window_of_an_app_launched_since_start_flashes() {
+        let (reactor, mut rx) = reactor_watching_halo(Vec::new(), true);
+
+        let wid = WindowId::new(launched_pid(), 1);
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        let target = reactor.state.windows.window(wid).expect("window").frame_monotonic;
+        assert_eq!(tile_flashes(&mut rx), vec![target]);
+    }
+
+    #[test]
+    fn a_window_flashes_once_however_often_the_layout_sees_it() {
+        let (mut reactor, mut rx) = reactor_watching_halo(Vec::new(), false);
+        let wid = open_window(&mut reactor, 2);
+        assert_eq!(tile_flashes(&mut rx).len(), 1);
+
+        reactor.send_layout_event(LayoutEvent::WindowRemoved(wid));
+        reactor.send_layout_event(LayoutEvent::WindowAdded(space(), wid));
+
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+    }
+
+    #[test]
+    fn on_open_off_keeps_arrivals_quiet() {
+        let (mut reactor, mut rx) = reactor_watching_halo(Vec::new(), false);
+        reactor.config.settings.ui.tile_halo.on_open = false;
+
+        let wid = open_window(&mut reactor, 2);
+
+        assert!(reactor.layout_manager.layout_engine.is_window_tiled(space(), wid));
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+    }
+
+    /// A display change hands windows fresh accessibility elements, which
+    /// arrive as creations of windows the window server already had.
+    #[test]
+    fn a_new_element_for_a_known_window_server_window_does_not_flash() {
+        let (mut reactor, mut rx) = reactor_watching_halo(Vec::new(), false);
+        let known = WindowId::new(1, 1);
+        let wsid = reactor.state.windows.window(known).and_then(|w| w.info.sys_id).expect("wsid");
+
+        let mut info = make_window(1);
+        info.sys_id = Some(wsid);
+        let replacement = WindowId::new(1, 7);
+        reactor.handle_event(Event::WindowCreated(
+            replacement,
+            info,
+            None,
+            Some(MouseState::Up),
+        ));
+
+        assert!(!reactor.opened_windows.contains_key(&replacement));
+        assert_eq!(tile_flashes(&mut rx), Vec::<CGRect>::new());
+    }
+}
+
 /// An alt-drag resize of a tile has to move the boundary with the pointer and
 /// leave no gap behind it.
 ///
