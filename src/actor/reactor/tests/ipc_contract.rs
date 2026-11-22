@@ -43,35 +43,10 @@ fn a_command_that_ran_reports_success() {
 #[test]
 fn a_command_not_ported_yet_says_which_port_brings_it_back() {
     let (_apps, mut reactor, _space) = settled(2);
-    let pending = [
-        (
-            Command::Layout(LayoutCommand::Rotate(rift_protocol::RotateDegrees::Ninety)),
-            "sync port 5",
-        ),
-        (
-            Command::Layout(LayoutCommand::Mirror(rift_protocol::MirrorAxis::X)),
-            "sync port 5",
-        ),
-        (
-            Command::Layout(LayoutCommand::ToggleWorkspaceLayout(vec![
-                LayoutMode::Bsp,
-                LayoutMode::Stack,
-            ])),
-            "sync port 5",
-        ),
-        (Command::Layout(LayoutCommand::DestroyWorkspace), "sync port 5"),
-        (Command::Reactor(ReactorCommand::SwitchToSpace(1)), "sync port 9"),
-        (
-            Command::Reactor(ReactorCommand::MoveWindowToSpace { index: 1, follow: false }),
-            "sync port 9",
-        ),
-        (Command::Reactor(ReactorCommand::CreateSpace), "sync port 9"),
-        (Command::Reactor(ReactorCommand::DestroySpace), "sync port 9"),
-        (
-            Command::Reactor(ReactorCommand::RestoreDepartureLayout),
-            "sync port 9",
-        ),
-    ];
+    let pending = [(
+        Command::Reactor(ReactorCommand::RestoreDepartureLayout),
+        "sync port 9",
+    )];
     for (command, port) in pending {
         let error = reactor
             .handle_ipc_command(command.clone())

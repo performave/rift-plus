@@ -2948,13 +2948,8 @@ impl LayoutEngine {
             | LayoutCommand::SetWorkspaceLayout { .. }
             | LayoutCommand::ToggleWorkspaceLayout(_)
             | LayoutCommand::CreateWorkspace
+            | LayoutCommand::DestroyWorkspace
             | LayoutCommand::SwitchToLastWorkspace => EventResponse::default(),
-            // SP-14 comes back with the reactor port; until then it is parsed
-            // and does nothing.
-            LayoutCommand::DestroyWorkspace => {
-                warn!(?command, "Not ported onto the merged layout engine yet; ignored");
-                EventResponse::default()
-            }
             // Only the tree layouts can turn (LE-12); the others answer
             // `Unsupported`, which changes nothing.
             LayoutCommand::Rotate(degrees) => EventResponse {
@@ -3619,6 +3614,7 @@ impl LayoutEngine {
                     EventResponse::default()
                 }
             },
+            LayoutCommand::DestroyWorkspace => self.destroy_active_workspace(window_store, space),
             LayoutCommand::SwitchToLastWorkspace => {
                 self.switch_to_previous_workspace(window_store, context)
             }
@@ -3963,6 +3959,57 @@ impl LayoutEngine {
     fn ensure_workspace_layouts(&mut self, space: SpaceId, screen_size: CGSize) {
         self.workspaces.ensure_layouts_for_size(space, screen_size);
         self.sync_scrolling_widths_for_space(space);
+    }
+
+    /// `workspace destroy` (SP-14): the active workspace's windows go to its
+    /// neighbour first -- the one to its left, or to its right for the first
+    /// -- which becomes active; a desktop's last workspace is never
+    /// destroyed, and the destroyed one leaves the (last, active) pair, or
+    /// `workspace last` would fail silently on a dangling id. Per display
+    /// only: a workspace of the global catalogue can be shown on another
+    /// display, and destroying it under that display is not this command's
+    /// to do.
+    fn destroy_active_workspace(
+        &mut self,
+        window_store: &mut WindowStore,
+        space: SpaceId,
+    ) -> EventResponse {
+        if self.workspaces.effective_mode() != crate::common::config::WorkspaceMode::PerDisplay {
+            warn!("workspace destroy is only supported with per-display workspaces");
+            return EventResponse::default();
+        }
+        let Some(doomed) = self.workspaces.active_workspace(space) else {
+            return EventResponse::default();
+        };
+        let Some(successor) = self.workspaces.workspace_absorbing(space, doomed) else {
+            warn!(?space, "Refusing to destroy the only workspace on this desktop");
+            return EventResponse::default();
+        };
+        // Windows have to leave before the workspace does, or they are
+        // orphaned on a workspace id that no longer resolves.
+        for window in window_store.workspace_windows(doomed) {
+            if !self.relocate_window_to_workspace(
+                window_store,
+                doomed,
+                (space, successor),
+                window,
+                WindowRelocation::Workspace,
+            ) {
+                warn!(
+                    ?window,
+                    "Could not rehome a window while destroying its workspace"
+                );
+            }
+        }
+        if !window_store.workspace_windows(doomed).is_empty()
+            || !self.workspaces.remove_workspace(space, doomed)
+        {
+            return EventResponse::default();
+        }
+        let mut response = self.activate_workspace(window_store, space, successor, None);
+        response.changed = true;
+        response.workspace_space = Some(space);
+        response
     }
 
     fn relocate_window_to_workspace(

@@ -79,12 +79,9 @@ pub enum LayoutCommand {
     ToggleOrientation,
     #[command(group = 4, order = 19)]
     Balance,
-    // The fork's layout commands are offered in Settings once the layout
-    // engine carries them out again (sync port 5); until then the reactor
-    // answers them with an error saying so.
-    #[command(skip)]
+    #[command(group = 4, order = 62, sample = "Self::Rotate(RotateDegrees::Ninety)")]
     Rotate(RotateDegrees),
-    #[command(skip)]
+    #[command(group = 4, order = 63, sample = "Self::Mirror(MirrorAxis::X)")]
     Mirror(MirrorAxis),
     #[command(group = 4, order = 20)]
     UnjoinWindows,
@@ -142,14 +139,16 @@ pub enum LayoutCommand {
     /// yabai had no such command either; its users wrote the toggle out as a
     /// shell pipeline that queried the space's current type and picked the
     /// other one. Two modes make that a toggle; more make it a cycle.
-    /// Skipped from Settings with `Rotate`, for the same reason.
-    #[command(skip)]
+    #[command(
+        group = 4,
+        label = "Toggle workspace layout",
+        order = 64,
+        sample = "Self::ToggleWorkspaceLayout(vec![LayoutMode::Bsp, LayoutMode::Stack])"
+    )]
     ToggleWorkspaceLayout(Vec<LayoutMode>),
     #[command(skip)]
     CreateWorkspace,
-    // Settings offers the workspace commands as `WmCmd`s, and
-    // `WmCmd::DestroyWorkspace` waits, like this, for the layout engine to
-    // carry it out again (sync port 5).
+    // Settings offers the workspace commands as `WmCmd`s.
     #[command(skip)]
     DestroyWorkspace,
     #[command(skip)]
@@ -254,31 +253,42 @@ pub enum ReactorCommand {
     },
     #[command(group = 2, order = 39)]
     SwitchSpace(Direction),
-    /// Switch to a macOS space by its position on the active display, 1-based.
-    ///
-    /// This one and the four after it are skipped from Settings until their
-    /// callers are ported onto the merged reactor (sync port 9); until then
-    /// the reactor answers them with an error saying so.
-    #[command(skip)]
+    /// Switch to a macOS space by its number across every display, in Mission
+    /// Control order, 1-based.
+    #[command(
+        group = 2,
+        label = "Switch to space",
+        order = 58,
+        sample = "Self::SwitchToSpace(1)"
+    )]
     SwitchToSpace(usize),
-    /// Move a window to a macOS space by its position on the active display,
+    /// Move a window to a macOS space by its number across every display,
     /// 1-based. Defaults to the focused window. Needs yabai's scripting
     /// addition: macOS 26 has no unprivileged API left that can do this.
-    #[command(skip)]
+    #[command(
+        group = 2,
+        label = "Move window to space",
+        order = 59,
+        sample = "Self::MoveWindowToSpace { index: 1, follow: false }"
+    )]
     MoveWindowToSpace {
         index: usize,
         #[serde(default)]
         follow: bool,
     },
-    /// Create a macOS space on the active display. Scripting addition only.
-    #[command(skip)]
+    /// Create a macOS space after the one under the pointer (or the focused
+    /// one, per `space_target`). Scripting addition only.
+    #[command(group = 2, order = 60)]
     CreateSpace,
-    /// Destroy the active macOS space. Scripting addition only.
-    #[command(skip)]
+    /// Destroy the macOS space under the pointer (or the focused one, per
+    /// `space_target`). Scripting addition only.
+    #[command(group = 2, order = 61)]
     DestroySpace,
     /// Put the active macOS space's layout back the way it was when a display
     /// last departed. In spaces mode a desktop rearranged while a display was
     /// away keeps the rearrangement on replug; this undoes that on demand.
+    /// Skipped from Settings until the display record is ported (sync port
+    /// 9); until then the reactor answers it with an error saying so.
     #[command(skip)]
     RestoreDepartureLayout,
     #[command(skip)]

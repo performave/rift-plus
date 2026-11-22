@@ -77,6 +77,7 @@ impl Reactor {
                 LayoutCommand::NextWorkspace(_)
                 | LayoutCommand::PrevWorkspace(_)
                 | LayoutCommand::SwitchToWorkspace(_)
+                | LayoutCommand::DestroyWorkspace
                 | LayoutCommand::SwitchToLastWorkspace => (true, true, true),
                 LayoutCommand::MoveWindowToWorkspace { follow, .. } => (true, follow, follow),
                 LayoutCommand::SetWorkspaceLayout { .. }
@@ -119,6 +120,10 @@ impl Reactor {
         .then(|| self.layout_manager.layout_engine.focused_window())
         .flatten()
         .map(|wid| (wid, self.layout_manager.layout_engine.is_window_floating(wid)));
+        let switch_index = match cmd {
+            LayoutCommand::SwitchToWorkspace(index) => Some(index),
+            _ => None,
+        };
         let response = if is_virtual_workspace_command {
             command_space
                 .map(|space| {
@@ -152,6 +157,28 @@ impl Reactor {
             && self.layout_manager.layout_engine.is_window_floating(window) != was_floating
         {
             changes.post_arrange_halo = Some((window, was_floating));
+        }
+        // A workspace asked for by a number nothing answers to did nothing,
+        // and says so; out of range is not success (IC-02).
+        if let Some(index) = switch_index
+            && !response.changed
+            && let Some(space) = command_space
+            && self
+                .layout_manager
+                .layout_engine
+                .workspaces()
+                .resolve_workspace(
+                    crate::model::virtual_workspace::WorkspaceContext {
+                        space,
+                        visible: visible_spaces,
+                    },
+                    &crate::common::config::WorkspaceSelector::Index(index),
+                )
+                .is_none()
+        {
+            self.fail_command(format!(
+                "there is no workspace {index} on this desktop, so the command did nothing"
+            ));
         }
         if is_virtual_workspace_command && !response.changed && response.workspace_space.is_none() {
             if is_workspace_switch {
@@ -365,6 +392,21 @@ impl Reactor {
         move_mouse: bool,
     ) {
         let Some(screen) = self.screen_for_selector(&selector, None) else {
+            // A display asked for that is not there did nothing, and says so
+            // (IC-02): `display focus --index 99` reported success.
+            self.fail_command(match &selector {
+                DisplaySelector::Index(index) => {
+                    format!("there is no display {index}, so the command did nothing")
+                }
+                DisplaySelector::Uuid(uuid) => {
+                    format!("there is no display {uuid}, so the command did nothing")
+                }
+                DisplaySelector::Direction(direction) => {
+                    format!(
+                        "there is no display {direction:?} of this one, so the command did nothing"
+                    )
+                }
+            });
             return;
         };
         let center = screen.frame.mid();

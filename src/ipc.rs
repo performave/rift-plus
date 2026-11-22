@@ -673,8 +673,11 @@ mod tests {
             reply(&mut reactor, RiftCommand::Reactor(ReactorCommand::Debug)),
             serde_json::json!({ "data": "Command executed successfully" })
         );
+        // Without the scripting addition a desktop cannot be made, and the
+        // answer names what would have made it.
+        crate::sys::scripting_addition::test_hooks::set_available(false);
         let answer = reply(&mut reactor, RiftCommand::Reactor(ReactorCommand::CreateSpace));
         let message = answer["error"]["message"].as_str().unwrap_or_else(|| panic!("{answer}"));
-        assert!(message.contains("did nothing"), "{message}");
+        assert!(message.contains("scripting addition"), "{message}");
     }
 }

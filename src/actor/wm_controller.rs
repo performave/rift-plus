@@ -138,7 +138,7 @@ pub enum WmCmd {
     MoveWindowToWorkspace(WorkspaceSelector),
     #[command(group = 2, order = 34)]
     CreateWorkspace,
-    #[command(skip)]
+    #[command(group = 2, order = 65)]
     DestroyWorkspace,
     #[command(group = 2, label = "Last workspace", order = 33)]
     SwitchToLastWorkspace,

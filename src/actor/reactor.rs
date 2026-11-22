@@ -33,6 +33,8 @@ mod managers;
 mod native_tabs;
 mod query;
 mod replay;
+// The space commands through the scripting addition (SP-06 to SP-13).
+mod space_commands;
 pub mod transaction_manager;
 mod transient_focus;
 mod utils;
@@ -503,6 +505,8 @@ pub struct Reactor {
     /// Windows that left the screen a moment ago, for the native-tab
     /// fallback (`native_tabs`, decision 15).
     native_tabs: native_tabs::NativeTabs,
+    /// What the space commands remember (`space_commands`).
+    space_commands: space_commands::SpaceCommands,
     /// Every point the pointer was sent to, for the tests to read.
     #[cfg(test)]
     pub(crate) test_mouse_warps: Vec<CGPoint>,
@@ -652,6 +656,7 @@ impl Reactor {
             focus_warps: Default::default(),
             halo: Default::default(),
             native_tabs: Default::default(),
+            space_commands: Default::default(),
             #[cfg(test)]
             test_mouse_warps: Vec::new(),
             #[cfg(test)]
@@ -2585,9 +2590,12 @@ impl Reactor {
                     tracing::error!("Could not save master file: {error}");
                     // Keep the live layout available for retry if the save fails.
                     println!("Could not save master file; Rift is still running: {error}");
-                    return Ok(());
+                    anyhow::bail!("could not save the layout, so rift is still running: {error}");
                 }
-                std::process::exit(0);
+                // Answered first: exiting here left the client waiting for a
+                // reply that never came.
+                ipc_reply::exit_once_answered();
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::SaveLayout { path })) => {
                 self.layout_manager.layout_engine.save_current_layout(
@@ -2654,6 +2662,25 @@ impl Reactor {
             }
             Event::Command(Command::Reactor(ReactorCommand::ToggleSpaceActivated)) => {
                 self.toggle_space(changes);
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::SwitchToSpace(index))) => {
+                self.switch_to_space(changes, index);
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::MoveWindowToSpace {
+                index,
+                follow,
+            })) => {
+                self.move_focused_window_to_space(changes, index, follow);
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::CreateSpace)) => {
+                self.create_space();
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::DestroySpace)) => {
+                self.destroy_space();
                 return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::BindingMode(mode))) => {
@@ -3853,6 +3880,11 @@ impl Reactor {
                 .update_display_count(display_count);
         }
         for (previous_space, space) in space_remaps {
+            // Not a replacement: rift destroyed this desktop itself, and the
+            // display simply landed on one it already had (SP-06).
+            if self.remap_is_own_destroy(previous_space, space) {
+                continue;
+            }
             if let Some(frame) = self.last_screen_frames.remove(&previous_space) {
                 self.last_screen_frames.insert(space, frame);
             }

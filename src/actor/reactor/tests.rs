@@ -12691,6 +12691,7 @@ fn display_refresh_reapplies_frames_when_macos_resized_windows_without_notificat
 }
 
 mod claims;
+mod commands;
 mod focus_rules;
 mod ipc_contract;
 mod slots;
@@ -14137,7 +14138,6 @@ fn a_window_aftercare_sends_home_is_taken_to_have_arrived_there() {
     sa::set_available(false);
 }
 
-#[cfg(feature = "pending-port")]
 /// Deleting a desktop with the keybind must not rewrite the desktop landed on.
 ///
 /// From the snapshot a destroy looks like a replacement, so the spaces actor
@@ -16234,7 +16234,6 @@ fn cross_display_drag_of_a_float_keeps_it_floating() {
     assert!(!reactor.layout_manager.layout_engine.is_window_tiled(space1, wid));
 }
 
-#[cfg(feature = "pending-port")]
 /// A CLI that answers "Command executed successfully" to a command that did
 /// nothing sends you looking anywhere but at the scripting addition, which is
 /// the one thing that would have fixed it. The three commands that need the
@@ -16256,7 +16255,6 @@ fn space_commands_report_that_they_need_the_scripting_addition() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// The desktop these commands act on used to be whichever one `CGSGetActiveSpace`
 /// named, which is the desktop of the display owning the menu bar. Switching
 /// the *other* display to an empty desktop moves neither: an empty desktop has
@@ -16291,7 +16289,6 @@ fn space_destroy_follows_the_pointer_onto_the_other_display() {
     );
 }
 
-#[cfg(feature = "pending-port")]
 /// The other half of the bargain: sometimes the desktop you mean is the one
 /// you are working in, whatever the pointer happens to be sitting on. That is
 /// what `space_target = "focus"` keeps, and it is the pre-pointer behaviour
@@ -16304,7 +16301,7 @@ fn space_target_focus_ignores_the_pointer() {
     let (mut reactor, _wid, _wsid, _space1, space2, _frame, screen2) =
         reactor_with_window_on_space1_two_displays();
     sa::set_available(true);
-    reactor.config.settings.space_target = SpaceCommandTarget::Focus;
+    reactor.config.settings.space_target = crate::common::config::SpaceCommandTarget::Focus;
 
     let on_screen2 = CGPoint::new(screen2.origin.x + 10., screen2.origin.y + 10.);
     crate::sys::window_server::set_cursor_location_override(Some(on_screen2));
@@ -16319,7 +16316,6 @@ fn space_target_focus_ignores_the_pointer() {
     assert_ne!(sa::space_destroys(), vec![space2.get()]);
 }
 
-#[cfg(feature = "pending-port")]
 /// Create had the same anchor and so the same bug: it appended to whichever
 /// display held the menu bar. The reorder that follows is not exercised here —
 /// the display's desktops are stated by an override that the addition, stubbed
@@ -16354,7 +16350,6 @@ fn space_create_anchors_on_the_pointed_at_desktop() {
     assert_eq!(sa::space_creations(), vec![space2.get()]);
 }
 
-#[cfg(feature = "pending-port")]
 /// The other silent path: a command whose target does not exist at all. It
 /// used to return the same success as one that worked.
 #[test]

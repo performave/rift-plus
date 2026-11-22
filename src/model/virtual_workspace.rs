@@ -1339,6 +1339,56 @@ impl WorkspaceStore {
         Ok(id)
     }
 
+    /// The workspace that takes `workspace_id`'s windows when it is destroyed:
+    /// its left-hand neighbour on `space`, or its right-hand one when it is the
+    /// first. `None` for a desktop's only workspace, which is never destroyed
+    /// (SP-14).
+    pub(crate) fn workspace_absorbing(
+        &self,
+        space: SpaceId,
+        workspace_id: VirtualWorkspaceId,
+    ) -> Option<VirtualWorkspaceId> {
+        let ordered: Vec<_> = self.workspaces_on(space).collect();
+        if ordered.len() <= 1 {
+            return None;
+        }
+        let position = ordered.iter().position(|id| *id == workspace_id)?;
+        Some(if position == 0 {
+            ordered[1]
+        } else {
+            ordered[position - 1]
+        })
+    }
+
+    /// Destroys `workspace_id`, whose windows the caller has already moved
+    /// out, and makes its neighbour active in its place. Refused for a
+    /// desktop's only workspace. Returns whether it was destroyed.
+    pub(crate) fn remove_workspace(
+        &mut self,
+        space: SpaceId,
+        workspace_id: VirtualWorkspaceId,
+    ) -> bool {
+        if self.workspaces.get(workspace_id).map(|workspace| workspace.space) != Some(space) {
+            return false;
+        }
+        let Some(successor) = self.workspace_absorbing(space, workspace_id) else {
+            return false;
+        };
+        self.workspaces.remove(workspace_id);
+        self.order.retain(|id| *id != workspace_id);
+        for activation in self.active_workspace_per_space.values_mut() {
+            if activation.previous == Some(workspace_id) {
+                activation.previous = None;
+            }
+            if activation.current == Some(workspace_id) {
+                activation.previous = None;
+                activation.current = Some(successor);
+            }
+        }
+        self.repair_activation(space);
+        true
+    }
+
     pub fn last_workspace(&self, space: SpaceId) -> Option<VirtualWorkspaceId> {
         self.active_workspace_per_space.get(&space)?.previous
     }

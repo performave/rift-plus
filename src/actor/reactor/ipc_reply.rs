@@ -7,7 +7,6 @@
 //! on a path that leaves it undone without returning one.
 
 use super::*;
-use crate::layout_engine::LayoutCommand;
 
 /// The layout commands rift drops while macOS is still changing the
 /// displays: running them against a topology about to be replaced would
@@ -46,6 +45,33 @@ impl Reactor {
     }
 }
 
+/// How long `save-and-exit` waits for its reply to leave before rift exits.
+/// The reply is written as soon as the reactor returns from the command; this
+/// is only a margin for the IPC thread to send it.
+const EXIT_AFTER_REPLY: std::time::Duration = std::time::Duration::from_millis(250);
+
+#[cfg(test)]
+thread_local! {
+    pub(super) static EXIT_REQUESTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Exits rift once the command in flight has been answered. `save-and-exit`
+/// used to exit inside the command, so its client never heard that the save
+/// had worked and waited until it gave up. Under test the request is noted
+/// instead: a test process cannot exit.
+pub(super) fn exit_once_answered() {
+    #[cfg(test)]
+    {
+        let _ = EXIT_AFTER_REPLY;
+        EXIT_REQUESTED.with(|requested| requested.set(true));
+    }
+    #[cfg(not(test))]
+    std::thread::spawn(|| {
+        std::thread::sleep(EXIT_AFTER_REPLY);
+        std::process::exit(0);
+    });
+}
+
 /// Why a command the CLI and the hotkeys can send has nothing to run on in
 /// this build, if it has nothing. The fork's commands parse and reach the
 /// reactor, but some of what carries them out has not been ported onto the
@@ -53,43 +79,7 @@ impl Reactor {
 /// that brings it back, which removes its arm here.
 pub(super) fn not_ported(command: &Command) -> Option<&'static str> {
     Some(match command {
-        // TODO(sync port 5): the layout engine carries these out again
-        // (LE-12, LE-14, SP-14); `engine.rs` still only logs them.
-        Command::Layout(LayoutCommand::Rotate(_)) => {
-            "`layout rotate` is not ported onto the merged layout engine yet (sync port 5), \
-             so it did nothing"
-        }
-        Command::Layout(LayoutCommand::Mirror(_)) => {
-            "`layout mirror` is not ported onto the merged layout engine yet (sync port 5), \
-             so it did nothing"
-        }
-        Command::Layout(LayoutCommand::ToggleWorkspaceLayout(_)) => {
-            "`workspace toggle-layout` is not ported onto the merged layout engine yet \
-             (sync port 5), so it did nothing"
-        }
-        Command::Layout(LayoutCommand::DestroyWorkspace) => {
-            "`workspace destroy` is not ported onto the merged layout engine yet (sync port 5), \
-             so it did nothing"
-        }
-        // TODO(sync port 9): the scripting addition's callers and the
-        // display record.
-        Command::Reactor(ReactorCommand::SwitchToSpace(_)) => {
-            "switching to a desktop by number is not available until the scripting addition's \
-             callers are ported (sync port 9), so it did nothing; `rift execute space switch \
-             <direction>` works meanwhile"
-        }
-        Command::Reactor(ReactorCommand::MoveWindowToSpace { .. }) => {
-            "moving a window to a desktop by number is not available until the scripting \
-             addition's callers are ported (sync port 9), so it did nothing"
-        }
-        Command::Reactor(ReactorCommand::CreateSpace) => {
-            "creating a desktop is not available until the scripting addition's callers are \
-             ported (sync port 9), so it did nothing"
-        }
-        Command::Reactor(ReactorCommand::DestroySpace) => {
-            "destroying a desktop is not available until the scripting addition's callers are \
-             ported (sync port 9), so it did nothing"
-        }
+        // TODO(sync port 9): the display record.
         Command::Reactor(ReactorCommand::RestoreDepartureLayout) => {
             "restoring a desktop's departure layout needs the display record, which is not \
              ported yet (sync port 9), so it did nothing"
