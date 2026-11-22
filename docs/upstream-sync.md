@@ -124,9 +124,11 @@ Worth repeating, because it held up:
   diverges. The code change is usually still right: retarget the test rather
   than dropping it, and confirm the retarget fails against a revert of the
   fork's change.
-- **The config.** Upstream's parser refuses keys it does not declare. The
-  fork's keys are declared in `src/common/config/fork.rs`, each
-  `#[setting(ignore)]`, so a sync conflicts in field lines and not in types.
+- **The config.** Upstream's parser refuses a key it does not declare, and
+  this fork's pruning (IC-05) drops one with a warning, so every fork key has
+  to be declared on upstream's side. They are, in
+  `src/common/config/fork.rs`, each `#[setting(ignore)]`, so a sync conflicts
+  in field lines and not in types.
   config-compat needs the developer's gitignored `dev/` fixtures copied into
   the worktree, or it silently skips the two fixtures that matter most.
 - **The Settings window writes the config file.** Its saves stay off until a

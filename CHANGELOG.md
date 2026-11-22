@@ -156,9 +156,11 @@ when its part lands.
 
 - **Display restoration.** A display that returns from an unplug or sleep
   does not get its desktops and windows back yet.
-- **The saved layout.** Rift does not save the layout when it quits or on
-  its heartbeat yet, and it starts with a fresh layout rather than the
-  `layout.ron` 0.5.10-plus.9 saved.
+- **The saved layout.** Rift does not save the layout yet when it is stopped
+  or on its heartbeat, and it starts with a fresh layout rather than the
+  `layout.ron` 0.5.10-plus.9 saved. Quit Rift in the menu bar and
+  `save_and_exit` do still save, in upstream's format, which 0.5.10-plus.9
+  cannot read back.
 - **Desktop commands through the scripting addition**: switching to a desktop
   by number, moving a window to one, creating and destroying desktops, and
   putting back a departed display's layout. They log that they are not
