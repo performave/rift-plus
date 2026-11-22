@@ -40,12 +40,23 @@ done
 SCRIPT="$1"; shift
 [[ -f "$SCRIPT" ]] || { echo "vm-exec: $SCRIPT is not a file" >&2; exit 2; }
 
+# HX_LOCK_WAIT=<seconds> waits for the lock instead of refusing, polling every
+# ten seconds; several harness authors sharing the one guest queue this way.
+# The lock is also honoured by vm-ab's: neither runs while the other holds its
+# directory, since a reboot under a running harness is the worst outcome.
 LOCK=/tmp/rift-vm-exec.lock
-if ! mkdir "$LOCK" 2>/dev/null; then
-    echo "  refusing to run: another vm-exec holds $LOCK ($(cat "$LOCK/who" 2>/dev/null))" >&2
-    echo "  wait for it, or remove the directory if it is stale" >&2
-    exit 2
-fi
+ABLOCK=/tmp/rift-vm-ab.lock
+WAITED=0
+until mkdir "$LOCK" 2>/dev/null && [[ ! -d "$ABLOCK" ]]; do
+    [[ -d "$LOCK" && ! -f "$LOCK/who" ]] && rmdir "$LOCK" 2>/dev/null   # ours, ab held
+    if (( WAITED >= ${HX_LOCK_WAIT:-0} )); then
+        echo "  refusing to run: the guest is busy ($(cat "$LOCK/who" 2>/dev/null || echo "vm-ab holds $ABLOCK"))" >&2
+        echo "  set HX_LOCK_WAIT=<seconds> to queue, or remove a stale lock directory" >&2
+        exit 2
+    fi
+    (( WAITED == 0 )) && echo "  waiting for the guest ($(cat "$LOCK/who" 2>/dev/null || echo vm-ab))..." >&2
+    sleep 10; WAITED=$(( WAITED + 10 ))
+done
 echo "pid $$ running $SCRIPT since $(date +%H:%M:%S)" > "$LOCK/who"
 trap 'rm -rf "$LOCK"' EXIT
 

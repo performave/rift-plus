@@ -5,15 +5,19 @@
 set -uo pipefail
 SC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CMD="$*"
-LOG=/tmp/gx1.log
+# One label per invocation: two concurrent one-shots with the same label boot
+# each other out and share a log, which looks like the command printing
+# nothing. The job and its log are removed on the way out.
+LABEL="gx1-$$"
+LOG=/tmp/$LABEL.log
 "$SC/vm-ssh" "U=\$(id -u)
-launchctl bootout gui/\$U/gx1 2>/dev/null
-rm -f ~/Library/LaunchAgents/gx1.plist
+launchctl bootout gui/\$U/$LABEL 2>/dev/null
+rm -f ~/Library/LaunchAgents/$LABEL.plist
 : > $LOG
-cat > ~/Library/LaunchAgents/gx1.plist <<PLIST
+cat > ~/Library/LaunchAgents/$LABEL.plist <<PLIST
 <?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <plist version=\"1.0\"><dict>
-  <key>Label</key><string>gx1</string>
+  <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array>
     <string>/bin/bash</string><string>-lc</string><string>$CMD</string>
   </array>
@@ -23,12 +27,12 @@ cat > ~/Library/LaunchAgents/gx1.plist <<PLIST
   <key>StandardErrorPath</key><string>$LOG</string>
 </dict></plist>
 PLIST
-launchctl bootstrap gui/\$U ~/Library/LaunchAgents/gx1.plist
-rm -f ~/Library/LaunchAgents/gx1.plist"
+launchctl bootstrap gui/\$U ~/Library/LaunchAgents/$LABEL.plist
+rm -f ~/Library/LaunchAgents/$LABEL.plist"
 DEADLINE=$(( SECONDS + ${GX_TIMEOUT:-300} ))
 while (( SECONDS < DEADLINE )); do
-    S="$("$SC/vm-ssh" "launchctl print gui/\$(id -u)/gx1 2>/dev/null | grep -m1 -E '^[[:space:]]*state = '")"
+    S="$("$SC/vm-ssh" "launchctl print gui/\$(id -u)/$LABEL 2>/dev/null | grep -m1 -E '^[[:space:]]*state = '")"
     [[ "$S" == *"not running"* ]] && break
     sleep 3
 done
-"$SC/vm-ssh" "cat $LOG; launchctl bootout gui/\$(id -u)/gx1 2>/dev/null" 
+"$SC/vm-ssh" "cat $LOG; launchctl bootout gui/\$(id -u)/$LABEL 2>/dev/null; rm -f $LOG"
