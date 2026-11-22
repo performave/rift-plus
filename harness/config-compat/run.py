@@ -983,7 +983,12 @@ def compare_live(old, result, documented):
             if before.get(key) == after.get(key):
                 continue
             was_ok = (before.get(key) or {}).get("ok")
-            severity = REGRESSION if was_ok else REVIEW
+            still_ok = (after.get(key) or {}).get("ok")
+            # A case that held its guarantee before and still holds it is not a
+            # regression because its record changed: a refusal worded another
+            # way, or a round trip that set a different value because the
+            # default it starts from moved. Only a case that stopped holding is.
+            severity = REGRESSION if was_ok and not still_ok else REVIEW
             findings.add(severity, f"{section} changed", "live", key, before.get(key), after.get(key),
                          path=f"live.{section}.{key}")
     for section in ["save", "reload", "hot_reload", "trap", "messages"]:
