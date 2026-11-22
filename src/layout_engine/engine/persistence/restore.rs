@@ -160,8 +160,41 @@ impl LayoutEngine {
         window_store: &mut WindowStore,
         layout_settings: &LayoutSettings,
     ) -> anyhow::Result<RestoreReport> {
-        let mut snapshot = PersistedLayout::read(&path)?;
+        let snapshot = PersistedLayout::read(&path)?;
         let pairs = snapshot.space_pairs(self, request, visible_spaces)?;
+        self.restore_parsed_layout(snapshot, pairs, request, window_store, layout_settings, &path)
+    }
+
+    /// A restore from the display record's in-memory snapshot (`snapshot_current_layout`) of the
+    /// desktop that was `from` when it was taken, onto `request.active_space`: the desktop that
+    /// stands for it now. The record says which saved desktop is which, because the ids it was
+    /// taken under are gone; the file's own matching by display cannot know.
+    pub fn restore_layout_from_snapshot(
+        &mut self,
+        snapshot: &str,
+        request: RestoreRequest,
+        from: SpaceId,
+        window_store: &mut WindowStore,
+        layout_settings: &LayoutSettings,
+    ) -> anyhow::Result<RestoreReport> {
+        let snapshot = PersistedLayout::parse(snapshot)?;
+        if !snapshot.workspaces.layout_spaces().contains(&from) {
+            anyhow::bail!("the snapshot has no layout for desktop {}", from.get());
+        }
+        let origin = PathBuf::from(format!("<display record, desktop {}>", from.get()));
+        let pairs = vec![(from, request.active_space)];
+        self.restore_parsed_layout(snapshot, pairs, request, window_store, layout_settings, &origin)
+    }
+
+    fn restore_parsed_layout(
+        &mut self,
+        mut snapshot: PersistedLayout,
+        pairs: Vec<(SpaceId, SpaceId)>,
+        request: RestoreRequest,
+        window_store: &mut WindowStore,
+        layout_settings: &LayoutSettings,
+        path: &Path,
+    ) -> anyhow::Result<RestoreReport> {
         let mappings = if request.scope == RestoreScope::Displays
             && self.workspaces.effective_mode() == WorkspaceMode::Global
         {

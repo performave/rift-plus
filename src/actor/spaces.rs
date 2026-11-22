@@ -81,6 +81,16 @@ pub enum Event {
         revision: u64,
         attempt: u8,
     },
+    /// A desktop rift just made through the scripting addition, on `display`:
+    /// the display record's stand-ins, and `space create`. It is that display's
+    /// own from the start. Taken for a replacement instead, a stand-in made as
+    /// the main display is taken over reads as a second new desktop beside
+    /// macOS's, which makes every later sample ambiguous and nothing is ever
+    /// forwarded again (DC-52).
+    SpaceMadeByRift {
+        space: SpaceId,
+        display: String,
+    },
 }
 
 pub type Sender = actor::Sender<Event>;
@@ -132,6 +142,19 @@ pub struct ForwardedSpaceState {
     #[serde(with = "resized_spaces_serde")]
     pub resized_spaces: Vec<(SpaceId, CGSize)>,
     pub active_window_spaces: HashMap<WindowServerId, SpaceId>,
+    /// Each display's desktops in Mission Control order, as the window server
+    /// lists them, where `display_space_ids` is sorted by id. The display
+    /// record walks desktops in this order -- a stand-in goes where the desktop
+    /// it stands in for stood, a returning display gets its desktops back in
+    /// order (DC-15, DC-16) -- and `query displays` reports it (SP-07).
+    #[serde(default)]
+    pub display_space_order: HashMap<String, Vec<SpaceId>>,
+    /// The first snapshot after a wake, or after a session that was inactive
+    /// became active again: the end of a lifecycle quarantine. The
+    /// standby-lock harness reads it as proof that the session gate shut and
+    /// opened again (DC-51).
+    #[serde(default)]
+    pub releases_lifecycle_refresh_quarantine: bool,
 }
 
 /// `CGSize` has no serde of its own; a resize is written as the fork's traces
@@ -207,6 +230,15 @@ pub struct AuthorityState {
     timers_enabled: bool,
     topology_guard: TopologyGuard,
     churn_started: Option<Instant>,
+    /// A wake or an unlock is waiting for the snapshot that ends it; see
+    /// `ForwardedSpaceState::releases_lifecycle_refresh_quarantine`.
+    release_lifecycle_on_next_forward: bool,
+    /// The change in force is a physical one -- a display reconfiguration, or
+    /// the screens themselves changed -- and so has been noted in
+    /// `display_churn`. Identity loss alone, which follows every `space
+    /// destroy`, is not: counted as a display change, it would read every
+    /// frame report in the next ten seconds as an echo (DC-42, DC-43).
+    physical_churn: bool,
 }
 
 impl Default for AuthorityState {
@@ -234,6 +266,8 @@ impl Default for AuthorityState {
             timers_enabled: true,
             topology_guard: TopologyGuard::default(),
             churn_started: None,
+            release_lifecycle_on_next_forward: false,
+            physical_churn: false,
         }
     }
 }
@@ -300,6 +334,7 @@ impl SpacesActor {
         match event {
             Event::SystemWillSleep => {
                 self.state.sleeping = true;
+                self.state.release_lifecycle_on_next_forward = false;
                 self.invalidate_topology();
                 self.state.recovering_membership = false;
                 if let Some(screen_cache) = self.state.screen_cache.as_mut() {
@@ -316,6 +351,7 @@ impl SpacesActor {
 
                 // Only a fresh stable sample can release the sleep quarantine.
                 self.state.recovering_membership = true;
+                self.state.release_lifecycle_on_next_forward = true;
                 self.schedule_screen_refresh();
             }
             Event::SessionDidResignActive => {
@@ -323,6 +359,7 @@ impl SpacesActor {
                     return;
                 }
                 self.state.session_inactive = true;
+                self.state.release_lifecycle_on_next_forward = false;
                 self.invalidate_topology();
                 self.state.recovering_membership = false;
             }
@@ -341,6 +378,7 @@ impl SpacesActor {
                 // workspace model; always resample after the user session becomes
                 // active again.
                 self.state.recovering_membership = true;
+                self.state.release_lifecycle_on_next_forward = true;
                 self.schedule_screen_refresh();
             }
             Event::ActiveDisplayChanged => {
@@ -422,11 +460,29 @@ impl SpacesActor {
             Event::ProcessScreenRefresh { revision, attempt } => {
                 if revision == self.state.revision {
                     let snapshot = if self.lifecycle_quarantined() {
+                        // While asleep or locked, as the harnesses read it:
+                        // `["buffered", sleeping, session_inactive, churn]`
+                        // (DC-51, TR-04).
+                        crate::sys::trace::act(
+                            "screen_refresh",
+                            &(
+                                "buffered",
+                                self.state.sleeping,
+                                self.state.session_inactive,
+                                self.state.display_churn_active,
+                            ),
+                        );
                         None
                     } else {
                         self.collect_state()
                     };
                     self.process_screen_refresh(attempt, snapshot);
+                }
+            }
+            Event::SpaceMadeByRift { space, display } => {
+                let known = self.state.last_known_display_space_ids.entry(display).or_default();
+                if !known.contains(&space) {
+                    known.push(space);
                 }
             }
         }
@@ -562,6 +618,7 @@ impl SpacesActor {
         &mut self,
         screens: Vec<ScreenInfo>,
         inventory: HashMap<String, Vec<SpaceId>>,
+        order: HashMap<String, Vec<SpaceId>>,
     ) -> ForwardedSpaceState {
         // Internal WindowServer Spaces must not participate in desktop identity,
         // remapping, or presentation invalidation.
@@ -697,6 +754,18 @@ impl SpacesActor {
             inventory.values().any(|spaces| spaces.contains(space))
                 || fullscreen_spaces.contains(space)
         });
+        // The same desktops as `display_space_ids`, in the window server's order
+        // rather than by id.
+        let display_space_order = order
+            .into_iter()
+            .filter_map(|(display, spaces)| {
+                let listed = inventory.get(&display)?;
+                Some((
+                    display,
+                    spaces.into_iter().filter(|space| listed.contains(space)).collect(),
+                ))
+            })
+            .collect();
         let mut forwarded = ForwardedSpaceState {
             revision: self.state.revision,
             authoritative: true,
@@ -713,6 +782,10 @@ impl SpacesActor {
             should_force_refresh_layout,
             resized_spaces,
             active_window_spaces: self.state.visible_window_spaces.clone(),
+            display_space_order,
+            releases_lifecycle_refresh_quarantine: std::mem::take(
+                &mut self.state.release_lifecycle_on_next_forward,
+            ),
         };
         let presentation_changed = self
             .state
@@ -1129,9 +1202,13 @@ impl SpacesActor {
             quiet,
         }) = snapshot
         else {
+            crate::sys::trace::act("screen_refresh", &("no screens", attempt));
             self.reject_native_snapshot();
             return false;
         };
+        // Mission Control order, which the display record walks; see
+        // `ForwardedSpaceState::display_space_order`.
+        let order = inventory.clone();
         // Native Space enumeration order carries no identity or geometry authority.
         for spaces in inventory.values_mut() {
             spaces.sort_unstable();
@@ -1140,6 +1217,17 @@ impl SpacesActor {
             || !Self::inventory_matches_screens(&screens, &inventory)
             || self.space_replacements_are_ambiguous(&inventory)
         {
+            crate::sys::trace::act(
+                "screen_refresh",
+                &(
+                    "not ready",
+                    attempt,
+                    screens
+                        .iter()
+                        .map(|screen| (screen.display_uuid.clone(), screen.space))
+                        .collect::<Vec<_>>(),
+                ),
+            );
             self.reject_native_snapshot();
             return false;
         }
@@ -1167,6 +1255,9 @@ impl SpacesActor {
         {
             self.begin_display_churn(DisplayReconfigFlags::empty());
         }
+        if !self.state.screens.is_empty() && physical_topology_changed {
+            self.note_physical_churn();
+        }
         // Without physical evidence, borrowing is accepted only if it outlasts the
         // whole retry burst: a real move is not frozen, a transition never commits.
         let required_hits = if borrowed
@@ -1188,7 +1279,8 @@ impl SpacesActor {
         {
             return false;
         }
-        let forwarded = self.build_forwarded_state(screens, inventory);
+        crate::sys::trace::act("screen_refresh", &("forwarding", attempt, screens.len()));
+        let forwarded = self.build_forwarded_state(screens, inventory, order);
         self.state.last_sent_spaces =
             Some(forwarded.screens.iter().map(|screen| screen.space).collect());
         self.state.awaiting_space_switch_confirmation = false;
@@ -1211,6 +1303,9 @@ impl SpacesActor {
                 "Display reconciliation finished");
             self.state.display_churn_active = false;
             self.state.display_churn_flags = DisplayReconfigFlags::empty();
+            if std::mem::take(&mut self.state.physical_churn) {
+                crate::sys::display_churn::note_ended();
+            }
         }
         self.state.display_topology_state = None;
         if !membership_complete {
@@ -1266,6 +1361,7 @@ impl SpacesActor {
             return;
         }
         self.begin_display_churn(flags);
+        self.note_physical_churn();
         if let Some(screen_cache) = self.state.screen_cache.as_mut() {
             screen_cache.mark_dirty();
         }
@@ -1308,6 +1404,15 @@ impl SpacesActor {
             );
         }
         self.invalidate_topology();
+    }
+
+    /// The display record's clocks (`display_churn`) count a physical change
+    /// from here until the snapshot that ends it.
+    fn note_physical_churn(&mut self) {
+        if !self.state.physical_churn {
+            self.state.physical_churn = true;
+            crate::sys::display_churn::note_began();
+        }
     }
 
     fn observe_stable_topology(

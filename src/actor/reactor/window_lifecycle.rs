@@ -523,6 +523,14 @@ impl Reactor {
             }
             return;
         }
+        // A tiled window a display change carried to another display goes
+        // back, keeping its leaf, rather than leaving its tree (FS-09).
+        if let Some(owner) = owner
+            && owner != space
+            && self.keep_window_home_across_displays(wid, owner, space)
+        {
+            return;
+        }
         if owner != Some(space) {
             let departed_from = self.state.windows.workspace_for_window(wid);
             let engine = &mut self.layout_manager.layout_engine;

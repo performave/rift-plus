@@ -50,12 +50,11 @@
 
 use std::time::{Duration, Instant};
 
-use objc2_core_foundation::CGSize;
 use tracing::{debug, info, warn};
 
-use super::{LayoutEvent, Reactor, desktop_match};
+use super::changes::{Changes, Presentation};
+use super::{Reactor, desktop_match};
 use crate::actor::app::WindowId;
-use crate::actor::reactor::events::EventOutcome;
 use crate::common::collections::{HashMap, HashSet};
 use crate::common::config::LayoutMode;
 use crate::layout_engine::{RestoreRequest, RestoreScope, RestoreSource};
@@ -315,6 +314,22 @@ impl DisplayRecord {
 
     /// Whether no pass is in flight, so a settle can run.
     pub(super) fn destination_free(&self) -> bool { self.pass.is_none() }
+
+    /// Whether `space` is a desktop of the record's: one of a recorded
+    /// display's, one rift made at a departure, or one a made desktop stands
+    /// in for.
+    pub(super) fn holds_desktop(&self, space: SpaceId) -> bool {
+        self.displays.iter().any(|d| d.desktops.contains(&space))
+            || self.stopgaps.iter().any(|(made, lost)| *made == space || *lost == space)
+    }
+
+    /// Whether rift itself sent `wid` where it is waited for.
+    pub(super) fn sent_by_rift(&self, wid: WindowId) -> bool { self.own_moves.contains(&wid) }
+
+    /// Whether rift made `space` at a departure.
+    pub(super) fn made_desktop(&self, space: SpaceId) -> bool {
+        self.stopgaps.iter().any(|(made, _)| *made == space)
+    }
 
     pub(super) fn is_arrival(&self) -> bool { self.arrival }
 
@@ -767,7 +782,7 @@ impl Reactor {
             Some(pre) => (pre.layout.clone(), pre.members.clone(), pre.modes.clone()),
             None => {
                 let engine = &mut self.layout_manager.layout_engine;
-                let spaces = engine.virtual_workspace_manager().initialized_spaces();
+                let spaces = engine.workspaces().initialized_spaces();
                 let members: HashMap<SpaceId, Vec<WindowId>> = spaces
                     .iter()
                     .map(|space| (*space, engine.windows_on_space_in_layout_order(*space)))
@@ -776,13 +791,11 @@ impl Reactor {
                     .iter()
                     .map(|space| (*space, engine.layout_modes_on_space(*space)))
                     .collect();
-                match engine.snapshot_current_layout_lightly(&self.state.windows) {
-                    Ok(layout) => (layout, members, modes),
-                    Err(error) => {
-                        warn!(%error, "Could not record the layout at departure");
-                        return;
-                    }
-                }
+                (
+                    engine.snapshot_current_layout(&self.state.windows),
+                    members,
+                    modes,
+                )
             }
         };
         let mut windows = HashMap::default();
@@ -910,13 +923,11 @@ impl Reactor {
                     .iter()
                     .map(|space| (*space, engine.layout_modes_on_space(*space)))
                     .collect();
-                match engine.snapshot_current_layout_lightly(&self.state.windows) {
-                    Ok(layout) => (layout, members, modes),
-                    Err(error) => {
-                        warn!(%error, "Could not take the survivor's layout again");
-                        return;
-                    }
-                }
+                (
+                    engine.snapshot_current_layout(&self.state.windows),
+                    members,
+                    modes,
+                )
             }
         };
         let Some(record) = self.display_archive.record.as_mut() else {
@@ -1171,13 +1182,12 @@ impl Reactor {
     /// made one included: its windows get another — and after a wake, in
     /// case the Mac went to sleep before Dock had carried out the previous
     /// settle: whatever it did not do is done again.
-    pub(super) fn settle_after_departure(&mut self, screens: &[ScreenInfo]) -> EventOutcome {
-        let outcome = EventOutcome::default();
+    pub(super) fn settle_after_departure(&mut self, changes: &mut Changes, screens: &[ScreenInfo]) {
         let Some(record) = self.display_archive.record.as_mut() else {
-            return outcome;
+            return;
         };
         if record.pass.is_some() {
-            return outcome;
+            return;
         }
         // Whatever turned up somewhere else just before this reshuffle was
         // seen was the window server's doing, not the user's.
@@ -1192,7 +1202,7 @@ impl Reactor {
         // leaving the destroyed desktop standing on the stopgap for good and
         // macOS's new one empty beside it.
         if record.displays.iter().all(|d| on_screen.contains(&d.uuid.as_str())) {
-            return outcome;
+            return;
         }
         let Some(survivor) = record
             .displays
@@ -1200,7 +1210,7 @@ impl Reactor {
             .find(|d| d.uuid == record.survivor && on_screen.contains(&d.uuid.as_str()))
             .or_else(|| record.displays.iter().find(|d| on_screen.contains(&d.uuid.as_str())))
         else {
-            return outcome;
+            return;
         };
         let addition = scripting_addition::is_available();
         let mut now = self.display_space_ids_now();
@@ -1281,7 +1291,7 @@ impl Reactor {
         if record.settled && destroyed.is_empty() && astray.is_empty() {
             let record = self.display_archive.record.as_mut().expect("checked above");
             record.seen.extend(listed_all);
-            return outcome;
+            return;
         }
         // Only a desktop lost or made is a reason to reorder the survivor's
         // desktops and switch what it shows; windows sent again are not.
@@ -1313,6 +1323,9 @@ impl Reactor {
         {
             match anchor.filter(|_| addition).and_then(scripting_addition::create_space_after) {
                 Some(made) => {
+                    if let Some(beside) = anchor {
+                        self.note_space_made_by_rift(made, beside);
+                    }
                     info!(display = %survivor.uuid, lost = lost.get(), gone = gone.get(), made = made.get(), "Made the survivor a desktop for the windows of the one macOS destroyed");
                     now.entry(survivor.uuid.clone()).or_default().push(made);
                     stopgaps.push((made, gone, lost));
@@ -1473,7 +1486,7 @@ impl Reactor {
                 .remap_space(&mut self.state.windows, gone, made);
             self.layout_manager
                 .layout_engine
-                .update_space_display(made, Some(survivor.uuid.clone()));
+                .update_space_display(made, Some(&survivor.uuid));
         }
         for (_, wsid) in &sent {
             self.note_window_sent_to_space(*wsid);
@@ -1490,7 +1503,7 @@ impl Reactor {
         }
         record.own_moves.extend(sent.iter().map(|(wid, _)| *wid));
         if restores.is_empty() {
-            return outcome;
+            return;
         }
         record.pass = Some(Pass {
             stage: Stage::Away,
@@ -1501,10 +1514,10 @@ impl Reactor {
             started: crate::sys::trace::now(),
         });
         if immediate {
-            return self.finish_pass();
+            self.finish_pass(changes);
+            return;
         }
         self.schedule_homing_deadline(RECORD_DEADLINE_KEY.to_string());
-        outcome
     }
 
     /// A window arriving on a user desktop once the churn has settled and
@@ -1564,8 +1577,7 @@ impl Reactor {
 
     /// Once every display of the record is back: diff the record against
     /// what the window server reports and put the differences right.
-    pub(super) fn reconcile_record(&mut self) -> EventOutcome {
-        let mut outcome = EventOutcome::default();
+    pub(super) fn reconcile_record(&mut self, changes: &mut Changes) {
         // Before anything waits on it: a display the window server has
         // stopped listing altogether is not coming back by itself, and the
         // return below waits for every recorded display.
@@ -1583,7 +1595,7 @@ impl Reactor {
             }
         }
         let Some(record) = self.display_archive.record.as_ref() else {
-            return outcome;
+            return;
         };
         let on_screen: Vec<String> = self
             .space_state
@@ -1592,13 +1604,13 @@ impl Reactor {
             .map(|screen| screen.display_uuid.clone())
             .collect();
         if !record.displays.iter().all(|d| on_screen.contains(&d.uuid)) {
-            return outcome;
+            return;
         }
         match record.pass.as_ref().map(|pass| pass.stage) {
-            Some(Stage::Back) => return outcome,
+            Some(Stage::Back) => return,
             // The display came back before the settling was over; whatever
             // has landed is restored and the rest goes with the return.
-            Some(Stage::Away) => outcome.absorb(self.finish_pass()),
+            Some(Stage::Away) => self.finish_pass(changes),
             None => {}
         }
         let record = self.display_archive.record.as_ref().expect("kept by finish_pass");
@@ -2028,14 +2040,13 @@ impl Reactor {
         }
         for d in &record.displays {
             for space in now.get(&d.uuid).into_iter().flatten() {
-                self.layout_manager
-                    .layout_engine
-                    .update_space_display(*space, Some(d.uuid.clone()));
+                self.layout_manager.layout_engine.update_space_display(*space, Some(&d.uuid));
             }
         }
-        for x in &touched {
-            self.layout_manager.layout_engine.adopt_active_layout_for_all_sizes(map(*x));
-        }
+        // A rearranged desktop keeps what it shows now. A workspace has one
+        // tree whatever the screen size (decision 16 of the v0.8.6 merge), so
+        // that is all there is to it: the fork used to drop the trees kept for
+        // other sizes here.
 
         let shown_now = |uuid: &str| -> Option<SpaceId> {
             self.space_state
@@ -2145,15 +2156,16 @@ impl Reactor {
                     // again, so it is assigned here, for the restore to
                     // match. One still assigned elsewhere is left to the
                     // report of its move, which takes it out of that tree.
-                    let engine = &mut self.layout_manager.layout_engine;
-                    let assigned_now = engine.active_workspace(desired).is_some_and(|workspace| {
-                        engine.virtual_workspace_manager_mut().assign_window_to_workspace(
-                            &mut self.state.windows,
-                            desired,
-                            *wid,
-                            workspace,
-                        )
-                    });
+                    let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+                    let assigned_now =
+                        workspaces.active_workspace(desired).is_some_and(|workspace| {
+                            workspaces.assign_window_to_workspace(
+                                &mut self.state.windows,
+                                desired,
+                                *wid,
+                                workspace,
+                            )
+                        });
                     if !assigned_now {
                         waiting.insert(*wid, desired);
                     }
@@ -2269,47 +2281,51 @@ impl Reactor {
             started: crate::sys::trace::now(),
         });
         if immediate {
-            outcome.absorb(self.finish_pass());
-            return outcome;
+            self.finish_pass(changes);
+            return;
         }
         self.schedule_homing_deadline(RECORD_DEADLINE_KEY.to_string());
-        outcome
     }
 
     /// Runs after every event while a pass is in flight: once every window
     /// waited for is assigned where it was sent, restore.
-    pub(super) fn advance_record(&mut self) -> Option<EventOutcome> {
-        let record = self.display_archive.record.as_mut()?;
-        let pass = record.pass.as_mut()?;
-        let landed: Vec<WindowId> = pass
-            .waiting
+    pub(super) fn advance_record(&mut self, changes: &mut Changes) {
+        let Some(waiting) = self
+            .display_archive
+            .record
+            .as_ref()
+            .and_then(|record| record.pass.as_ref())
+            .map(|pass| pass.waiting.clone())
+        else {
+            return;
+        };
+        let landed: Vec<WindowId> = waiting
             .iter()
             .filter(|(wid, target)| {
                 self.state.windows.window(**wid).is_none()
-                    || self
-                        .layout_manager
-                        .layout_engine
-                        .virtual_workspace_manager()
-                        .workspace_info_for_window_any(&self.state.windows, **wid)
-                        .is_some_and(|info| info.space == **target)
+                    || self.assigned_space_for_window_id(**wid) == Some(**target)
             })
             .map(|(wid, _)| *wid)
             .collect();
         if landed.is_empty() {
-            return None;
+            return;
         }
+        let Some(pass) =
+            self.display_archive.record.as_mut().and_then(|record| record.pass.as_mut())
+        else {
+            return;
+        };
         pass.waiting.retain(|wid, _| !landed.contains(wid));
         if pass.waiting.is_empty() {
-            return Some(self.finish_pass());
+            self.finish_pass(changes);
         }
-        None
     }
 
-    pub(super) fn handle_record_deadline(&mut self) -> EventOutcome {
+    pub(super) fn handle_record_deadline(&mut self, changes: &mut Changes) {
         let Some(pass) =
             self.display_archive.record.as_ref().and_then(|record| record.pass.as_ref())
         else {
-            return EventOutcome::default();
+            return;
         };
         if !pass.waiting.is_empty() {
             warn!(
@@ -2318,15 +2334,15 @@ impl Reactor {
                 "Not every window had arrived before the deadline; restoring without them"
             );
         }
-        self.finish_pass()
+        self.finish_pass(changes);
     }
 
     /// `RestoreDepartureLayout`: the active desktop's tree as it was when a
-    /// display last departed.
-    pub(super) fn restore_departure_layout(&mut self) -> EventOutcome {
+    /// display last departed (DC-53). Its failures are the command's reply
+    /// (IC-02).
+    pub(super) fn restore_departure_layout(&mut self, changes: &mut Changes) -> anyhow::Result<()> {
         let Some(space) = self.active_display_space() else {
-            self.fail_command("no active desktop");
-            return EventOutcome::default();
+            anyhow::bail!("no active desktop");
         };
         let Some(then) = self
             .display_archive
@@ -2334,51 +2350,39 @@ impl Reactor {
             .as_ref()
             .and_then(|snapshot| snapshot.then.get(&space).copied())
         else {
-            self.fail_command(format!(
+            anyhow::bail!(
                 "no layout from a display's departure for desktop {}",
                 space.get()
-            ));
-            return EventOutcome::default();
+            );
         };
         let layout = self.display_archive.last_departure.as_ref().expect("checked").layout.clone();
         let request = RestoreRequest {
             scope: RestoreScope::Space,
             active_space: space,
             source: RestoreSource::CurrentSpace,
-            from_space: Some(then),
         };
         let layout_settings = self.config.settings.layout.clone();
-        match self.layout_manager.layout_engine.restore_layout_from_snapshot(
-            &layout,
-            request,
-            &mut self.state.windows,
-            &layout_settings,
-        ) {
-            Ok(report) => {
-                info!(
-                    space = space.get(),
-                    from = then.get(),
-                    matched = report.matched,
-                    unmatched = report.unmatched,
-                    "Put the desktop's layout back the way it was at the last departure"
-                );
-                self.layout_manager.layout_engine.adopt_active_layout_for_all_sizes(space);
-            }
-            Err(error) => {
-                self.fail_command(format!("could not restore the desktop's layout: {error}"));
-                return EventOutcome::default();
-            }
-        }
-        let mut outcome = EventOutcome::window_membership_changed(false, true);
-        if let Some(screen) =
-            self.space_state.screens.iter().find(|screen| screen.space == Some(space))
-        {
-            let size: CGSize = screen.frame.size;
-            if size.width > 0.0 && size.height > 0.0 {
-                outcome = outcome.with_layout_event(LayoutEvent::SpaceExposed(space, size));
-            }
-        }
-        outcome.with_arrange_passes(1)
+        let report = self
+            .layout_manager
+            .layout_engine
+            .restore_layout_from_snapshot(
+                &layout,
+                request,
+                then,
+                &mut self.state.windows,
+                &layout_settings,
+            )
+            .map_err(|error| anyhow::anyhow!("could not restore the desktop's layout: {error}"))?;
+        info!(
+            space = space.get(),
+            from = then.get(),
+            matched = report.matched,
+            unmatched = report.unmatched,
+            "Put the desktop's layout back the way it was at the last departure"
+        );
+        changes.membership_for(Some(space));
+        changes.arrange(Some(space), Presentation::Force);
+        Ok(())
     }
 
     /// Whether a display is showing `space` right now, by the window
@@ -2760,12 +2764,12 @@ impl Reactor {
     /// Restores the pass's trees. After the return, the record is done and
     /// the desktops made at departure whose windows went back — empty by
     /// now — are destroyed once nothing shows them.
-    fn finish_pass(&mut self) -> EventOutcome {
+    fn finish_pass(&mut self, changes: &mut Changes) {
         let Some(record) = self.display_archive.record.as_mut() else {
-            return EventOutcome::default();
+            return;
         };
         let Some(pass) = record.pass.take() else {
-            return EventOutcome::default();
+            return;
         };
         let layout = record.layout.clone();
         let carried_layouts = record.carried_layouts.clone();
@@ -2777,11 +2781,11 @@ impl Reactor {
                 scope: RestoreScope::Space,
                 active_space: *to,
                 source: RestoreSource::CurrentSpace,
-                from_space: Some(*from),
             };
             match self.layout_manager.layout_engine.restore_layout_from_snapshot(
-                &layout,
+                layout,
                 request,
+                *from,
                 &mut self.state.windows,
                 &layout_settings,
             ) {
@@ -2849,16 +2853,16 @@ impl Reactor {
             });
             self.retire_made_desktops();
         }
-        let mut outcome = EventOutcome::window_membership_changed(false, true);
-        for screen in &self.space_state.screens {
-            let Some(space) = screen.space else {
-                continue;
-            };
-            let size: CGSize = screen.frame.size;
-            if size.width > 0.0 && size.height > 0.0 {
-                outcome = outcome.with_layout_event(LayoutEvent::SpaceExposed(space, size));
-            }
+        // Every shown desktop is laid out again from the trees just put back,
+        // and every app asked what it has: a restore reads the windows the
+        // apps report, and the ones the pass moved have not been reported yet.
+        let shown: Vec<SpaceId> =
+            self.space_state.screens.iter().filter_map(|screen| screen.space).collect();
+        for space in shown {
+            self.expose_space_if_known(space);
         }
-        outcome.with_window_inventory_refresh().with_arrange_passes(1)
+        changes.membership_for(None);
+        changes.inventory_all = true;
+        changes.arrange(None, Presentation::Force);
     }
 }

@@ -455,6 +455,7 @@ struct ForkSpaceState {
     should_force_refresh_layout: bool,
     resized_spaces: Vec<(SpaceId, f64, f64)>,
     active_window_spaces: HashMap<WindowServerId, SpaceId>,
+    releases_lifecycle_refresh_quarantine: bool,
 }
 
 impl LegacyReader {
@@ -604,6 +605,9 @@ impl LegacyReader {
             active_spaces: fork.active_spaces,
             menu_bar_space: fork.menu_bar_space,
             command_space: fork.command_space,
+            // The fork's snapshots listed each display's desktops in Mission
+            // Control order.
+            display_space_order: fork.display_space_ids.clone(),
             display_space_ids: fork.display_space_ids,
             space_remaps: fork.space_remaps,
             display_set_changed: fork.display_set_changed,
@@ -614,6 +618,7 @@ impl LegacyReader {
                 .map(|(space, width, height)| (space, CGSize::new(width, height)))
                 .collect(),
             active_window_spaces: fork.active_window_spaces,
+            releases_lifecycle_refresh_quarantine: fork.releases_lifecycle_refresh_quarantine,
         };
         snapshot.revision = match &self.space_state {
             None => 1,

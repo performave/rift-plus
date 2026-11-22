@@ -9555,12 +9555,23 @@ fn inventory_observes_only_eligible_omitted_windows() {
     reactor.state.windows.debug_assert_invariants();
 }
 
+/// Upstream's own recovery of a departed display's windows -- the workspace
+/// ordinal a window goes back to, the tree it left -- runs only with the
+/// display record off (decision 18 of the v0.8.6 merge, DC-04). The tests
+/// that pin it as upstream wrote them turn the record off first; with it on,
+/// the record's return is what puts windows back, and its tests are
+/// `display_archive::*`.
+fn with_the_record_off(reactor: &mut Reactor) {
+    reactor.config.settings.restore_display_layouts = false;
+}
+
 #[test]
 fn topology_snapshot_preserves_workspace_placement_with_incomplete_delta() {
     // Reused ID, removed display, and stable ownership during unrelated churn.
     for (scenario, early_move) in (0..5).flat_map(|scenario| [(scenario, false), (scenario, true)])
     {
         let (mut apps, mut reactor) = test_context_with_workspace_count(4);
+        with_the_record_off(&mut reactor);
         let old = SpaceId::new(1);
         let destination = SpaceId::new(327);
         let frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
@@ -10038,6 +10049,7 @@ fn unplug_and_replug_second_display(
     between: impl FnOnce(&mut Reactor, &[WindowId; 6], SpaceId),
 ) -> (Reactor, [WindowId; 6], SpaceId, SpaceId) {
     let mut reactor = test_reactor_with_workspace_count(3);
+    with_the_record_off(&mut reactor);
     let (a, b, returned) = (SpaceId::new(901), SpaceId::new(902), SpaceId::new(903));
     let left = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 800.));
     let right = CGRect::new(CGPoint::new(1000., 0.), left.size);
@@ -10293,6 +10305,7 @@ fn authoritative_display_membership_round_trip_preserves_ordered_stack() {
         "workspace navigation",
     ] {
         let (mut apps, mut reactor) = test_context();
+        with_the_record_off(&mut reactor);
         let left = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
         let right = CGRect::new(CGPoint::new(1440., 0.), CGSize::new(2560., 1440.));
         let (origin, destination) = (SpaceId::new(1), SpaceId::new(2));
@@ -10540,6 +10553,7 @@ fn authoritative_display_membership_round_trip_preserves_ordered_stack() {
 #[test]
 fn simultaneous_display_membership_swap_preserves_both_original_layouts() {
     let (mut apps, mut reactor) = test_context();
+    with_the_record_off(&mut reactor);
     let frames = [
         CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.)),
         CGRect::new(CGPoint::new(1440., 0.), CGSize::new(1920., 1080.)),

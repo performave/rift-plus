@@ -171,6 +171,15 @@ impl LayoutEngine {
         self.snapshot_string(window_store, None)
     }
 
+    /// The snapshot a save writes, kept in memory instead of on disk: what the display record
+    /// holds of the desktops a departing display took with it, to restore them from when it
+    /// returns (docs/upstream-sync-plan.md, (b)). `snapshot_string` observes the engine without
+    /// touching it, so the fork's "light" variant, which existed to avoid a save's rewrites, is
+    /// the same call now.
+    pub fn snapshot_current_layout(&self, window_store: &WindowStore) -> String {
+        self.snapshot_string(window_store, None)
+    }
+
     pub fn finish_loading(
         &mut self,
         virtual_workspace_config: &VirtualWorkspaceSettings,

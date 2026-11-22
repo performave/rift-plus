@@ -1286,6 +1286,29 @@ impl WorkspaceStore {
         detached
     }
 
+    /// Detach a native Space that is gone for good -- one the display record destroyed itself --
+    /// from the catalog: its workspaces leave `order`, the activations and the home pins, and are
+    /// returned. Unlike `remove_space` their slotmap entries stay. `self[id]` is indexed
+    /// everywhere, and removing them panicked the reactor (`invalid SlotMap key used`) right after
+    /// it destroyed its stand-in, through a key something else still held (DC-24). A save leaves
+    /// detached workspaces out (`drop_unindexed_workspaces`, PE-04).
+    pub(crate) fn take_workspaces_of(&mut self, space: SpaceId) -> Vec<VirtualWorkspaceId> {
+        let taken = self.workspace_ids(space);
+        self.order.retain(|id| !taken.contains(id));
+        self.active_workspace_per_space.remove(&space);
+        for activation in self.active_workspace_per_space.values_mut() {
+            for slot in [&mut activation.previous, &mut activation.remembered] {
+                *slot = slot.filter(|id| !taken.contains(id));
+            }
+        }
+        for workspace in self.workspaces.values_mut() {
+            if workspace.home_space == Some(space) {
+                workspace.home_space = None;
+            }
+        }
+        taken
+    }
+
     /// Delete a native Space that no longer exists, returning the workspaces it took with it.
     pub(crate) fn remove_space(&mut self, space: SpaceId) -> Vec<VirtualWorkspaceId> {
         let removed = self.workspace_ids(space);

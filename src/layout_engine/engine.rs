@@ -1030,7 +1030,7 @@ impl LayoutEngine {
         }
     }
 
-    fn active_floating_windows_in_workspace(
+    pub(crate) fn active_floating_windows_in_workspace(
         &self,
         window_store: &WindowStore,
         space: SpaceId,
@@ -4174,6 +4174,66 @@ impl LayoutEngine {
             .count()
     }
 
+    /// Forget a desktop that is gone for good: the stand-in the display record
+    /// made at a departure and destroyed again once its windows had somewhere
+    /// better to be, or a blank one macOS minted for a display change (DC-22 to
+    /// DC-24). `remap_space` is for a desktop that came back under a new id;
+    /// nothing comes back to this one. Its workspaces leave the catalog and keep
+    /// their slotmap entries (`take_workspaces_of`), so a churn that makes and
+    /// unmakes a desktop no longer adds a workspace every cycle.
+    pub fn forget_space(&mut self, space: SpaceId) {
+        self.floating.forget_space(space);
+        let _detached = self.workspaces.take_workspaces_of(space);
+        self.space_display_map.remove(&space);
+        self.display_last_space.retain(|_, held| *held != space);
+    }
+
+    /// Re-insert `windows` into the active layout of `space` as one cluster:
+    /// the first next to the current selection and each following one next to
+    /// its predecessor, so the group takes one region of the tree instead of
+    /// being scattered wherever each window happened to be appended. What
+    /// `displaced_windows = "tile"` does with a departed display's windows
+    /// (DC-03). Windows not tiled in that layout are skipped, and so is a window
+    /// set aside: re-added, its leaf would take part, and a minimised window
+    /// would get a tile. The selection is put back where it was.
+    pub fn cluster_windows_after_selection(&mut self, space: SpaceId, windows: &[WindowId]) {
+        let Some((workspace, layout)) = self.workspaces.active_layout_for_space(space) else {
+            return;
+        };
+        let system = &mut self.workspaces[workspace].layout_system;
+        let members: Vec<WindowId> = windows
+            .iter()
+            .copied()
+            .filter(|wid| system.contains_window(layout, *wid) && system.window_participates(*wid))
+            .collect();
+        if members.len() < 2 {
+            return;
+        }
+        let selected = system.selected_window(layout).filter(|wid| !members.contains(wid));
+        for wid in &members {
+            system.update(WindowChange::Remove(*wid));
+        }
+        if let Some(anchor) = selected {
+            system.focus(layout, Focus::Select(anchor));
+        }
+        for wid in &members {
+            system.update(WindowChange::Add(layout, *wid, None));
+            system.focus(layout, Focus::Select(*wid));
+        }
+        if let Some(anchor) = selected {
+            system.focus(layout, Focus::Select(anchor));
+        }
+    }
+
+    /// A rendering of the active layout on `space` that changes when the tree
+    /// does -- which windows, in what order, how it is split -- and not with
+    /// the selection: what tells a tree that came back from a display's return
+    /// from one rebuilt in another order (DC-01, DC-25).
+    pub fn tree_digest(&self, space: SpaceId) -> Option<String> {
+        let (workspace, layout) = self.workspaces.active_layout_for_space(space)?;
+        Some(self.workspaces[workspace].layout_system.draw_tree(layout))
+    }
+
     /// Every window in `space`'s trees, in tree order across the space's
     /// workspaces, stack-hidden and set-aside members included; the space's
     /// active floats follow. The order is what a graft of these windows into
@@ -4240,8 +4300,9 @@ impl LayoutEngine {
     }
 
     /// Float `window_id` before it joins a layout, as an app rule's
-    /// `floating` does on arrival. For the reactor's tests.
-    #[cfg(test)]
+    /// `floating` does on arrival: what `displaced_windows = "float"` does to a
+    /// departed display's windows before they are reassigned to the survivor,
+    /// so they float over its tree instead of reshaping it (DC-02).
     pub(crate) fn mark_window_floating(&mut self, window_id: WindowId) {
         self.floating.add_floating(window_id);
     }

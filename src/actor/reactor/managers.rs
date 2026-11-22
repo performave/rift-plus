@@ -317,6 +317,9 @@ impl LayoutManager {
         reactor.hold_ghost_tiles(changes);
         // Floats are laid out where the window server says they are (DR-10).
         reactor.refresh_floating_frames_from_window_server();
+        // Nothing is laid out for a display or desktop the window server has
+        // already moved, for a moment (DC-41).
+        let held = reactor.arranges_held_for_display_change(changes);
         let publish_stacks = !reactor.communication_manager.event_broadcaster.is_closed();
         let tabs_enabled = reactor.config.settings.ui.stack_line.enabled;
         let collect_groups = publish_stacks
@@ -362,7 +365,7 @@ impl LayoutManager {
             let Some(mut presentation) = change.presentation else {
                 continue;
             };
-            if !reactor.is_space_active(space) {
+            if !reactor.is_space_active(space) || held.contains(&space) {
                 continue;
             }
             if reactor.workspace_switch_manager.active_workspace_switch == Some(space)

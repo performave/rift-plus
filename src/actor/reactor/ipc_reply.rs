@@ -71,19 +71,3 @@ pub(super) fn exit_once_answered() {
         std::process::exit(0);
     });
 }
-
-/// Why a command the CLI and the hotkeys can send has nothing to run on in
-/// this build, if it has nothing. The fork's commands parse and reach the
-/// reactor, but some of what carries them out has not been ported onto the
-/// merged reactor and layout engine yet; each answer names the sync port
-/// that brings it back, which removes its arm here.
-pub(super) fn not_ported(command: &Command) -> Option<&'static str> {
-    Some(match command {
-        // TODO(sync port 9): the display record.
-        Command::Reactor(ReactorCommand::RestoreDepartureLayout) => {
-            "restoring a desktop's departure layout needs the display record, which is not \
-             ported yet (sync port 9), so it did nothing"
-        }
-        _ => return None,
-    })
-}

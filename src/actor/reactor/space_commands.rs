@@ -135,6 +135,7 @@ impl Reactor {
             }
             return;
         };
+        self.note_space_made_by_rift(created, anchor);
         // Already in the right place when the anchor was the last one.
         if before.last() == Some(&anchor) {
             scripting_addition::focus_space(created.get());

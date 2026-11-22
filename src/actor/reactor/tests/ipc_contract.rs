@@ -35,26 +35,19 @@ fn a_command_that_ran_reports_success() {
     );
 }
 
-/// The fork's commands whose machinery is not on the merged reactor and
-/// layout engine yet still parse and reach the reactor, and answer that they
-/// did nothing and which sync port brings them back. Each port deletes its
-/// rows here with its arm in `ipc_reply::not_ported`.
+/// `space restore-departure` with no departure to go back to says so rather
+/// than answering success (IC-02, DC-53). It was the last of the fork's
+/// commands to answer "not ported yet"; nothing does now.
 #[test]
-fn a_command_not_ported_yet_says_which_port_brings_it_back() {
+fn restore_departure_with_nothing_recorded_says_so() {
     let (_apps, mut reactor, _space) = settled(2);
-    let pending = [(
-        Command::Reactor(ReactorCommand::RestoreDepartureLayout),
-        "sync port 9",
-    )];
-    for (command, port) in pending {
-        let error = reactor
-            .handle_ipc_command(command.clone())
-            .expect_err(&format!("{command:?} has nothing to run on"));
-        assert!(
-            error.contains(port) && error.contains("did nothing"),
-            "{command:?}: {error:?}"
-        );
-    }
+    let error = reactor
+        .handle_ipc_command(Command::Reactor(ReactorCommand::RestoreDepartureLayout))
+        .expect_err("nothing has departed, so there is nothing to put back");
+    assert!(
+        error.contains("no layout from a display's departure"),
+        "{error:?}"
+    );
 }
 
 /// A desktop handed back to macOS leaves the layout commands nothing to act

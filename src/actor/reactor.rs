@@ -11,11 +11,12 @@ mod claims;
 // WL-03, WL-13).
 mod admission;
 mod desktop_match;
-// The fork's display record (docs/upstream-sync-plan.md, (b)) waits on its
-// port.
-#[cfg(feature = "pending-port")]
+// The fork's display record on upstream's spaces actor (DC-01 to DC-54,
+// docs/upstream-sync-plan.md, (b)).
 mod display_archive;
-#[cfg(feature = "pending-port")]
+// What a display change leaves behind outside the record (DC-41, DC-48,
+// DC-49, FS-09).
+mod display_change;
 mod display_record;
 mod events;
 // Where a dropped float is left and how a seam drop is finished (DR-10,
@@ -53,58 +54,6 @@ pub(crate) mod testing;
 
 #[cfg(test)]
 mod tests;
-
-// The fork tests behind the gate drive the space workflow through this.
-#[cfg(all(test, feature = "pending-port"))]
-#[allow(non_snake_case)]
-mod SpaceEventHandler {
-    pub use super::events::space::WindowServerLifecyclePayload;
-
-    pub fn handle_window_server_destroyed(
-        reactor: &mut super::Reactor,
-        payload: WindowServerLifecyclePayload,
-    ) -> anyhow::Result<super::EventOutcome> {
-        let wsid = payload.window_server_id;
-        if matches!(payload.kind, super::SpaceEventKind::User)
-            && reactor.keep_held_native_tab(wsid, payload.space)
-        {
-            return Ok(super::EventOutcome::default());
-        }
-        let tracked_window = reactor.state.windows.tracked_window_id(wsid);
-        let assigned_space =
-            tracked_window.and_then(|window| reactor.assigned_space_for_window_id(window));
-        let observations = super::events::space::WindowServerDestroyedObservations {
-            resolved_space: reactor.resolve_native_space(wsid, None),
-            active_spaces: reactor.active_spaces.clone(),
-            mission_control_active: reactor.is_mission_control_active(),
-            ordered_in: crate::sys::window_server::window_ordered_in(wsid),
-            still_known: crate::sys::window_server::get_window(wsid).is_some(),
-            assigned_space,
-            last_known_user_space: super::events::space::resolve_last_known_user_space(
-                tracked_window.and_then(|window| reactor.best_space_for_window_id(window)),
-                reactor.space_state.iter_known_spaces().next(),
-            ),
-        };
-        let outcome = super::events::space::handle_window_server_destroyed(
-            &mut reactor.state,
-            &reactor.transaction_manager,
-            &mut reactor.drag_manager,
-            payload,
-            observations,
-        )?;
-        reactor.apply_event_outcome(outcome);
-        Ok(super::EventOutcome::default())
-    }
-
-    pub fn handle_window_server_appeared(
-        reactor: &mut super::Reactor,
-        window_server_id: crate::sys::window_server::WindowServerId,
-        space: crate::sys::screen::SpaceId,
-        kind: super::SpaceEventKind,
-    ) {
-        reactor.handle_event(super::Event::WindowServerAppeared(window_server_id, space, kind));
-    }
-}
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -431,6 +380,16 @@ pub enum Event {
     /// frames, and a replay that never heard of the invalidation would.
     TopologyInvalidated(u64),
 
+    /// The display record's return trip, or a returned display's homing in
+    /// the float and tile modes, ran out of time waiting for its windows to
+    /// land: restore with whatever has (`display_archive`, `HOMING_DEADLINE`).
+    DisplayHomingDeadline(String),
+
+    /// Arrange again once a desktop that changed display has had a moment to
+    /// settle, and bring back any float it left off screen (DC-41, DC-48,
+    /// DC-49).
+    ArrangeAfterDisplayMoved,
+
     MissionControlNativeEntered,
     MissionControlNativeExited,
 
@@ -534,6 +493,9 @@ pub struct Reactor {
     space_commands: space_commands::SpaceCommands,
     /// Sizes refused once, waiting for a second asking (`refusals`).
     refusals: refusals::Refusals,
+    /// What the display record remembers across a display's absence
+    /// (`display_archive`, `display_record`).
+    display_archive: display_archive::DisplayArchive,
     /// Every point the pointer was sent to, for the tests to read.
     #[cfg(test)]
     pub(crate) test_mouse_warps: Vec<CGPoint>,
@@ -686,6 +648,7 @@ impl Reactor {
             native_tabs: Default::default(),
             space_commands: Default::default(),
             refusals: Default::default(),
+            display_archive: Default::default(),
             #[cfg(test)]
             test_mouse_warps: Vec::new(),
             #[cfg(test)]
@@ -1102,9 +1065,11 @@ impl Reactor {
                 preserve_missing_assignments,
             ) {
                 if let Some(space) = target {
-                    let preserve_ordinal = self
-                        .assigned_space_for_window_id(wid)
-                        .is_some_and(|assigned| invalidated_spaces.contains(&assigned));
+                    // See `reconcile_windows_in_authoritative_active_snapshot`.
+                    let preserve_ordinal = !self.display_archive_enabled()
+                        && self
+                            .assigned_space_for_window_id(wid)
+                            .is_some_and(|assigned| invalidated_spaces.contains(&assigned));
                     self.reassign_window_to_authoritative_space(
                         changes,
                         wid,
@@ -1534,6 +1499,9 @@ impl Reactor {
         if is_command && let Some(error) = &error {
             self.note_command_error(error);
         }
+        // A return trip in flight restores its trees once the last window it
+        // waits for has landed, whichever event that was.
+        self.advance_display_homing(&mut changes);
         self.follow_focus_change(
             &mut changes,
             previously_focused_window,
@@ -1629,6 +1597,7 @@ impl Reactor {
         ) {
             self.suppress_auto_workspace_switch_until_input = false;
         }
+        self.note_user_input(&event);
 
         match event {
             Event::TopologyInvalidated(revision) => {
@@ -1639,6 +1608,18 @@ impl Reactor {
                 self.drag_manager.reset();
                 self.suppress_auto_workspace_switch_until_input = true;
                 changes.refresh_notifications = true;
+                // Dock may have gone to sleep before it carried out the last
+                // settle; the first whole report after the wake does it again
+                // (DC-09).
+                self.display_archive.recheck_after_wake = true;
+                return Ok(());
+            }
+            Event::DisplayHomingDeadline(uuid) => {
+                self.handle_display_homing_deadline(changes, &uuid);
+                return Ok(());
+            }
+            Event::ArrangeAfterDisplayMoved => {
+                self.arrange_after_display_moved(changes);
                 return Ok(());
             }
             Event::SessionDidBecomeActive => {
@@ -1647,13 +1628,6 @@ impl Reactor {
             }
             _ => {}
         }
-        // A command this build has nothing to run on says so (IC-02).
-        if let Event::Command(command) = &event
-            && let Some(reason) = ipc_reply::not_ported(command)
-        {
-            anyhow::bail!(reason);
-        }
-
         // Focus reported on a window that is not admitted -- an app's child
         // window, such as Lightroom's filmstrip, which the window server and
         // AX both happily report as focused -- is focus on the top-level
@@ -1999,6 +1973,11 @@ impl Reactor {
             Event::WindowServerAppeared(wsid, sid, kind) => {
                 let resolved = self.resolve_native_space(wsid, Some(sid));
                 let tracked_window = self.state.windows.tracked_window_id(wsid);
+                if matches!(kind, SpaceEventKind::User)
+                    && let Some(wid) = tracked_window
+                {
+                    self.note_window_appeared_for_record(wid, sid);
+                }
                 let queried = window_server::get_window_with_transient(wsid)
                     .filter(|(info, _)| tracked_window.is_none_or(|wid| wid.pid == info.pid));
                 if let Some((info, native)) = queried {
@@ -2768,6 +2747,9 @@ impl Reactor {
                 self.destroy_space();
                 return Ok(());
             }
+            Event::Command(Command::Reactor(ReactorCommand::RestoreDepartureLayout)) => {
+                return self.restore_departure_layout(changes);
+            }
             Event::Command(Command::Reactor(ReactorCommand::BindingMode(mode))) => {
                 if let Some(input_tx) = &self.communication_manager.input_tx {
                     input_tx.send(input::Request::SetBindingMode(mode));
@@ -2831,6 +2813,7 @@ impl Reactor {
                     return Ok(());
                 }
                 self.sync_layout_focus_for_command(changes, &command);
+                self.note_layout_command_for_record(&command);
                 self.dispatch_layout_command(changes, command, self.command_context_space(), false);
                 return Ok(());
             }
@@ -3776,6 +3759,10 @@ impl Reactor {
         changes: &mut Changes,
         mut space_state: ForwardedSpaceState,
     ) {
+        // While refreshes were blocked the spaces actor dropped every window
+        // appearance; the display record replays what this snapshot shows of
+        // them (`after_display_snapshot`).
+        let appearances_dropped = self.refreshes_blocked();
         if let Some(pending) = self.pending_space_change_manager.pending_space_change.take() {
             // Keep accepted display continuity while the virtual model is deferred.
             // Geometry and membership always come from the newest revision.
@@ -3854,10 +3841,14 @@ impl Reactor {
             membership_complete,
             resized_spaces,
             active_window_spaces,
+            display_space_order,
             ..
         } = space_state;
-        self.space_state.active_window_spaces = active_window_spaces;
+        let window_spaces_before =
+            std::mem::replace(&mut self.space_state.active_window_spaces, active_window_spaces);
         self.space_state.membership_complete = membership_complete;
+        let display_space_order =
+            display_archive::desktops_in_order(&display_space_ids, &display_space_order);
         let activation_config = self.activation_cfg();
         let topology_workflow::SpaceSnapshotAnalysis {
             spaces,
@@ -3866,6 +3857,12 @@ impl Reactor {
             invalidates_pending_targets,
         } = analysis;
 
+        // The display record: an arrival or a departure is recorded against
+        // the displays as they were, before anything below reads the new ones
+        // (DC-05 to DC-38).
+        if display_set_changed {
+            self.record_display_set_change(changes, &screens, &display_space_order);
+        }
         let current_display_spaces = screens
             .iter()
             .filter_map(|screen| {
@@ -3893,6 +3890,12 @@ impl Reactor {
         );
         self.space_state.fullscreen_spaces = fullscreen_spaces;
         self.space_state.active_spaces = active_spaces;
+        // Before the short cut below: the first report after a wake can be
+        // one that changes nothing, and it is still the one that re-checks a
+        // settle the sleep may have cut short (DC-07, DC-09, DC-11, DC-22).
+        if self.display_archive_enabled() {
+            self.note_display_set(changes, &screens, &display_space_order);
+        }
         if command_space_only_update {
             self.space_state.menu_bar_space = menu_bar_space;
             self.space_state.command_space = command_space;
@@ -3912,7 +3915,9 @@ impl Reactor {
         }
         self.space_state.menu_bar_space = menu_bar_space;
         self.space_state.command_space = command_space;
+        self.note_desktops_moved(&display_space_ids);
         self.space_state.display_space_ids = display_space_ids;
+        self.space_state.display_space_order = display_space_order;
 
         if screens.is_empty() {
             self.refocus_manager.stale_cleanup_state = StaleCleanupState::Suppressed;
@@ -3976,6 +3981,12 @@ impl Reactor {
             if self.remap_is_own_destroy(previous_space, space) {
                 continue;
             }
+            // Nor one of the display record's: it pairs the desktops it holds
+            // by their windows (DC-16), and a desktop it made or is retiring
+            // replaces nothing.
+            if self.remap_belongs_to_record(previous_space, space) {
+                continue;
+            }
             if let Some(frame) = self.last_screen_frames.remove(&previous_space) {
                 self.last_screen_frames.insert(space, frame);
             }
@@ -4000,6 +4011,12 @@ impl Reactor {
             self.layout_manager
                 .layout_engine
                 .update_space_display(space, Some(display_uuid));
+        }
+        // The record's return once every display it waits for is back, the
+        // float and tile modes' homing, and the desktops it is retiring
+        // (DC-01, DC-16, DC-22 to DC-25, DC-53, DC-54).
+        if self.display_archive_enabled() {
+            self.begin_display_homing(changes);
         }
         self.space_activation_policy
             .on_spaces_updated(activation_config, &self.space_state.screens);
@@ -4094,6 +4111,7 @@ impl Reactor {
             !membership_complete,
             &invalidated_spaces,
         );
+        self.after_display_snapshot(&previous_screens, &window_spaces_before, appearances_dropped);
         self.handle_active_space_change(changes, &previously_active);
         self.try_apply_pending_space_change(changes);
         self.last_screen_frames.extend(
@@ -4942,13 +4960,23 @@ impl Reactor {
                 Some((wid, authoritative_space))
             })
             .collect();
-        self.layout_manager
-            .layout_engine
-            .begin_native_reconcile(&self.state.windows, &windows);
+        // Upstream's own recovery of a departed display's windows -- the
+        // workspace ordinal a window is put back at, and the tree it left
+        // kept to restore -- is the display record's job while that is on
+        // (decision 18 of the v0.8.6 merge): both moving the same windows
+        // back, each from its own idea of where they were, is two owners for
+        // one move. With the record off it runs as upstream has it (DC-04).
+        let recover = !self.display_archive_enabled();
+        if recover {
+            self.layout_manager
+                .layout_engine
+                .begin_native_reconcile(&self.state.windows, &windows);
+        }
         for (wid, authoritative_space) in windows {
-            let preserve_ordinal = self
-                .assigned_space_for_window_id(wid)
-                .is_some_and(|space| invalidated_spaces.contains(&space));
+            let preserve_ordinal = recover
+                && self
+                    .assigned_space_for_window_id(wid)
+                    .is_some_and(|space| invalidated_spaces.contains(&space));
             self.reassign_window_to_authoritative_space(
                 changes,
                 wid,
@@ -4956,7 +4984,9 @@ impl Reactor {
                 preserve_ordinal,
             );
         }
-        self.layout_manager.layout_engine.finish_native_reconcile(&self.state.windows);
+        if recover {
+            self.layout_manager.layout_engine.finish_native_reconcile(&self.state.windows);
+        }
     }
 
     #[cfg(test)]
@@ -4993,6 +5023,19 @@ impl Reactor {
         wsid: WindowServerId,
         observation: Option<SpaceId>,
     ) -> Option<SpaceId> {
+        // A window rift itself sent home after a display's return: the report
+        // that it arrived is the move landing, whatever frame write is pending
+        // for the tree it left (DC-30).
+        if let Some(observed) = observation
+            && self
+                .state
+                .windows
+                .tracked_window_id(wsid)
+                .and_then(|wid| self.display_archive.homing_destination(wid))
+                == Some(observed)
+        {
+            return Some(observed);
+        }
         let transferring = self
             .state
             .windows
@@ -5140,6 +5183,12 @@ impl Reactor {
     }
 
     fn reconcile_layout_event(&mut self, changes: &mut Changes, event: LayoutEvent) {
+        // The first window to leave its tree for another desktop is the first
+        // sign of a display change, a beat before it is reported; the display
+        // record wants the layout from before it (DC-26, DC-35).
+        if matches!(event, LayoutEvent::WindowRemovedPreserveFloating(_)) {
+            self.capture_pre_churn_layout();
+        }
         if let LayoutEvent::WindowFocused(space, window) = event
             && (!self.is_space_active(space)
                 || !self.state.windows.is_admitted(window)
