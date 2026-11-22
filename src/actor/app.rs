@@ -1473,7 +1473,7 @@ impl State {
             windows.push((wid, info));
         }
 
-        self.main_window = self.app.main_window().ok().and_then(|w| self.id(&w).ok());
+        self.main_window = self.read_main_window().ok().and_then(|w| self.id(&w).ok());
         self.is_frontmost = self.app.frontmost().unwrap_or(false);
 
         self.events_tx.send(Event::ApplicationLaunched {
@@ -2130,12 +2130,27 @@ impl State {
         Ok(())
     }
 
+    /// The app's main window, or its focused window when the app does not
+    /// support `AXMainWindow` at all. Premiere Pro is one: its document
+    /// window is an `AXLayoutArea`, `AXMainWindow` is unsupported, and only
+    /// `AXFocusedWindow` names it. Without the fallback an activation from
+    /// the Dock resolved no window, and every focused-window command kept
+    /// acting on whatever was focused before (`3646b882`; the merge with
+    /// upstream's app actor had dropped it).
+    fn read_main_window(&self) -> Result<AXUIElement, AxError> {
+        main_or_focused_window(
+            || trace("main_window", &self.app, || self.app.main_window()),
+            || trace("focused_window", &self.app, || self.app.focused_window()),
+            self.pid,
+        )
+    }
+
     fn on_main_window_changed(
         &mut self,
         quiet_if: Option<WindowId>,
         allow_register: bool,
     ) -> Option<WindowId> {
-        let elem = match trace("main_window", &self.app, || self.app.main_window()) {
+        let elem = match self.read_main_window() {
             Ok(elem) => elem,
             Err(e) => {
                 if self.windows.is_empty() {
@@ -2887,6 +2902,29 @@ pub(crate) async fn run_app(
     state.run(info, handle, requests_rx, notifications_rx, raises_rx).await;
 }
 
+/// `main`'s answer, or `focused`'s when `main` has none. An error from
+/// `focused` is not the one reported: `AXMainWindow` is what was asked.
+fn main_or_focused_window<T, E: std::fmt::Debug>(
+    main: impl FnOnce() -> Result<T, E>,
+    focused: impl FnOnce() -> Result<T, E>,
+    pid: pid_t,
+) -> Result<T, E> {
+    match main() {
+        Ok(window) => Ok(window),
+        Err(main_err) => match focused() {
+            Ok(window) => {
+                debug!(
+                    ?pid,
+                    ?main_err,
+                    "AXMainWindow unavailable; using AXFocusedWindow"
+                );
+                Ok(window)
+            }
+            Err(_) => Err(main_err),
+        },
+    }
+}
+
 fn trace<T>(
     desc: &str,
     elem: &AXUIElement,
@@ -3247,7 +3285,25 @@ mod frame_tests {
 
 #[cfg(test)]
 mod tests {
-    use super::is_transient_menu_role;
+    use super::{is_transient_menu_role, main_or_focused_window};
+
+    /// An app without `AXMainWindow`, such as Premiere Pro, is resolved
+    /// through its focused window; one with both answers with its main
+    /// window, and one with neither reports the main window's error.
+    #[test]
+    fn a_main_window_read_falls_back_to_the_focused_window() {
+        type Read = Result<u32, &'static str>;
+        let unsupported = || -> Read { Err("AXMainWindow unsupported") };
+        let focused = || -> Read { Ok(7) };
+        let main = || -> Read { Ok(3) };
+        let none = || -> Read { Err("no focused window") };
+        assert_eq!(main_or_focused_window(unsupported, focused, 1), Ok(7));
+        assert_eq!(main_or_focused_window(main, focused, 1), Ok(3));
+        assert_eq!(
+            main_or_focused_window(unsupported, none, 1),
+            Err("AXMainWindow unsupported")
+        );
+    }
 
     #[test]
     fn transient_menu_roles_are_not_window_candidates() {
