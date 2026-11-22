@@ -1,0 +1,3543 @@
+{
+ "coverage": {
+  "exempt": {},
+  "exercised": [
+   "execute config get",
+   "execute config reload",
+   "execute config save",
+   "execute config set",
+   "execute config set-animate",
+   "execute config set-animation-duration",
+   "execute config set-animation-easing",
+   "execute config set-animation-fps",
+   "execute config set-focus-follows-mouse",
+   "execute config set-inner-gaps",
+   "execute config set-mouse-follows-focus",
+   "execute config set-mouse-hides-on-focus",
+   "execute config set-outer-gaps",
+   "execute config set-stack-default-orientation",
+   "execute config set-stack-offset",
+   "execute config set-workspace-names",
+   "execute debug",
+   "execute display focus",
+   "execute display move-mouse-to-index",
+   "execute display move-mouse-to-uuid",
+   "execute display move-window",
+   "execute layout adjust-master-count",
+   "execute layout adjust-master-ratio",
+   "execute layout ascend",
+   "execute layout balance",
+   "execute layout center-selection",
+   "execute layout consume-or-expel-window",
+   "execute layout descend",
+   "execute layout join-window",
+   "execute layout mirror",
+   "execute layout move-node",
+   "execute layout next-window",
+   "execute layout prev-window",
+   "execute layout promote-to-master",
+   "execute layout rotate",
+   "execute layout scroll-strip",
+   "execute layout snap-strip",
+   "execute layout swap-master-stack",
+   "execute layout swap-windows",
+   "execute layout toggle-focus-float",
+   "execute layout toggle-orientation",
+   "execute layout toggle-stack",
+   "execute layout unjoin",
+   "execute load-layout",
+   "execute mission-control dismiss",
+   "execute mission-control show-all",
+   "execute mission-control show-current",
+   "execute save-and-exit",
+   "execute save-layout",
+   "execute serialize",
+   "execute show-timing",
+   "execute space create",
+   "execute space destroy",
+   "execute space move-window",
+   "execute space restore-departure",
+   "execute space switch",
+   "execute space switch-to",
+   "execute space toggle-activated",
+   "execute toggle-space-activated",
+   "execute trace dump",
+   "execute trace start",
+   "execute trace stop",
+   "execute window close",
+   "execute window focus",
+   "execute window next",
+   "execute window prev",
+   "execute window resize-by",
+   "execute window resize-grow",
+   "execute window resize-shrink",
+   "execute window toggle-float",
+   "execute window toggle-fullscreen",
+   "execute window toggle-fullscreen-within-gaps",
+   "execute workspace create",
+   "execute workspace destroy",
+   "execute workspace last",
+   "execute workspace move-window",
+   "execute workspace next",
+   "execute workspace prev",
+   "execute workspace set-layout",
+   "execute workspace switch",
+   "execute workspace toggle-layout",
+   "subscribe cli",
+   "subscribe list-cli",
+   "subscribe mach",
+   "subscribe unsub-cli",
+   "subscribe unsub-mach"
+  ],
+  "leaves": [
+   "execute config get",
+   "execute config reload",
+   "execute config save",
+   "execute config set",
+   "execute config set-animate",
+   "execute config set-animation-duration",
+   "execute config set-animation-easing",
+   "execute config set-animation-fps",
+   "execute config set-focus-follows-mouse",
+   "execute config set-inner-gaps",
+   "execute config set-mouse-follows-focus",
+   "execute config set-mouse-hides-on-focus",
+   "execute config set-outer-gaps",
+   "execute config set-stack-default-orientation",
+   "execute config set-stack-offset",
+   "execute config set-workspace-names",
+   "execute debug",
+   "execute display focus",
+   "execute display move-mouse-to-index",
+   "execute display move-mouse-to-uuid",
+   "execute display move-window",
+   "execute layout adjust-master-count",
+   "execute layout adjust-master-ratio",
+   "execute layout ascend",
+   "execute layout balance",
+   "execute layout center-selection",
+   "execute layout consume-or-expel-window",
+   "execute layout descend",
+   "execute layout join-window",
+   "execute layout mirror",
+   "execute layout move-node",
+   "execute layout next-window",
+   "execute layout prev-window",
+   "execute layout promote-to-master",
+   "execute layout rotate",
+   "execute layout scroll-strip",
+   "execute layout snap-strip",
+   "execute layout swap-master-stack",
+   "execute layout swap-windows",
+   "execute layout toggle-focus-float",
+   "execute layout toggle-orientation",
+   "execute layout toggle-stack",
+   "execute layout unjoin",
+   "execute load-layout",
+   "execute mission-control dismiss",
+   "execute mission-control show-all",
+   "execute mission-control show-current",
+   "execute save-and-exit",
+   "execute save-layout",
+   "execute serialize",
+   "execute show-timing",
+   "execute space create",
+   "execute space destroy",
+   "execute space move-window",
+   "execute space restore-departure",
+   "execute space switch",
+   "execute space switch-to",
+   "execute space toggle-activated",
+   "execute toggle-space-activated",
+   "execute trace dump",
+   "execute trace start",
+   "execute trace stop",
+   "execute window close",
+   "execute window focus",
+   "execute window next",
+   "execute window prev",
+   "execute window resize-by",
+   "execute window resize-grow",
+   "execute window resize-shrink",
+   "execute window toggle-float",
+   "execute window toggle-fullscreen",
+   "execute window toggle-fullscreen-within-gaps",
+   "execute workspace create",
+   "execute workspace destroy",
+   "execute workspace last",
+   "execute workspace move-window",
+   "execute workspace next",
+   "execute workspace prev",
+   "execute workspace set-layout",
+   "execute workspace switch",
+   "execute workspace toggle-layout",
+   "subscribe cli",
+   "subscribe list-cli",
+   "subscribe mach",
+   "subscribe unsub-cli",
+   "subscribe unsub-mach"
+  ],
+  "not_exercised": []
+ },
+ "steps": {
+  "execute config get": {
+   "argv": [
+    "execute",
+    "config",
+    "get"
+   ],
+   "effect": {},
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "shape": {
+     "$": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.key_specs": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.key_specs[]": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.keys": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.keys[]": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.settings": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.animate": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.animation_duration": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.animation_easing": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.animation_fps": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.auto_focus_blacklist": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.settings.default_disable": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.displaced_windows": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.focus_follows_mouse": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.focus_follows_mouse_disable_hotkey": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.gestures": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.gestures.consume_dock_swipe": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.gestures.distance_pct": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.gestures.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.gestures.fingers": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.gestures.haptic_pattern": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.gestures.haptics_enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.gestures.invert_horizontal_swipe": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.gestures.skip_empty": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.gestures.swipe_vertical_tolerance": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.hot_reload": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.bsp": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.bsp.window_insertion_point": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.directional_focus_skips_floating": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.external_docks": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.settings.layout.external_docks[]": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.gaps": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.gaps.inner": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.gaps.inner.horizontal": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.inner.vertical": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.outer": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.gaps.outer.bottom": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.outer.left": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.outer.right": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.outer.top": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.gaps.per_display": {
+      "dynamic": true,
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.master_stack": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.master_stack.master_arrangement": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.master_stack.master_count": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.layout.master_stack.master_ratio": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.master_stack.master_side": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.master_stack.new_window_placement": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.master_stack.stack_arrangement": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.master_stack.window_insertion_point": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.mode": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.move_across_displays": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.scrolling": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.scrolling.alignment": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.scrolling.animate": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.scrolling.column_width_ratio": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.focus_navigation_style": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.distance_pct": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.fingers": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.invert_horizontal": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.propagate_to_workspace_swipe": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.vertical_tolerance": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.gestures.workspace_switch_threshold": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.max_column_width_ratio": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.min_column_width_ratio": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.scrolling.window_insertion_point": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.stack": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.stack.default_orientation": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout.stack.stack_offset": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.layout.stack.window_insertion_point": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.traditional": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout.traditional.equalize_nodes": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.layout.traditional.window_insertion_point": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.layout.window_insertion_point": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.layout_restore": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.layout_restore.autosave_secs": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.layout_restore.max_age_secs": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.layout_restore.on_start": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.mouse": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.mouse.action1": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.mouse.action2": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.mouse.edge_grab_px": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.mouse.edge_resize": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.mouse.modifier": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.mouse.takeover_float_drags": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.mouse_follows_focus": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.mouse_follows_focus_blacklist": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.settings.mouse_follows_focus_blacklist[]": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.mouse_hides_on_focus": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.restore_display_layouts": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.run_on_start": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.settings.run_on_start[]": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.space_switch_animation": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.space_switch_animation.duration_ms": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.settings.space_switch_animation.easing": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.space_switch_animation.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.space_switch_method": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.space_target": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.drop_overlay": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.drop_overlay.clear_style": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.drop_overlay.corner_radius": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.drop_overlay.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.drop_overlay.follow_rate": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.drop_overlay.tint": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.ui.menu_bar": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.menu_bar.active_label": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.menu_bar.display_style": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.menu_bar.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.menu_bar.layout_folder": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.menu_bar.mode": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.menu_bar.show_empty": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.mission_control": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.mission_control.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.mission_control.fade_duration_ms": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.mission_control.fade_enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.stack_line": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.stack_line.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.stack_line.horiz_placement": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.stack_line.hover": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.stack_line.spacing": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.stack_line.thickness": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.stack_line.vert_placement": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.settings.ui.tile_halo": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.ui.tile_halo.corner_radius": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.tile_halo.duration_ms": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.tile_halo.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.tile_halo.float_color": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.ui.tile_halo.grow": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.tile_halo.on_float": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.tile_halo.on_open": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.tile_halo.stack_depth": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.settings.ui.tile_halo.thickness": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.settings.ui.tile_halo.tile_color": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.settings.window_snapping": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.settings.window_snapping.drag_swap_fraction": {
+      "types": [
+       "float"
+      ]
+     },
+     "$.virtual_workspaces": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.virtual_workspaces.app_rules": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[]": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].app_id": {
+      "types": [
+       "null",
+       "str"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].app_name": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].ax_role": {
+      "types": [
+       "null",
+       "str"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].ax_subrole": {
+      "types": [
+       "null",
+       "str"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].floating": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].focus": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].manage": {
+      "types": [
+       "bool",
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].only_first_window": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].position": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].size": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].title_regex": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].title_substring": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.app_rules[].workspace": {
+      "types": [
+       "null"
+      ]
+     },
+     "$.virtual_workspaces.auto_assign_windows": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.default_workspace": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.virtual_workspaces.default_workspace_count": {
+      "types": [
+       "int"
+      ]
+     },
+     "$.virtual_workspaces.enabled": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.preserve_focus_per_workspace": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.prevent_wrapping": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.reapply_app_rules_on_title_change": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.workspace_auto_back_and_forth": {
+      "types": [
+       "bool"
+      ]
+     },
+     "$.virtual_workspaces.workspace_names": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.virtual_workspaces.workspace_names[]": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.virtual_workspaces.workspace_rules": {
+      "types": [
+       "array"
+      ]
+     }
+    }
+   },
+   "success": true
+  },
+  "execute config reload": {
+   "argv": [
+    "execute",
+    "config",
+    "reload"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config save": {
+   "argv": [
+    "execute",
+    "config",
+    "save"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.animate",
+    "true"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.animate",
+    "false"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animate": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animate",
+    "true"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animate [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animate",
+    "false"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-duration": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-duration",
+    "0.35"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-duration [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-duration",
+    "0.3"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-easing": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-easing",
+    "linear"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-easing [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-easing",
+    "ease_in_out"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-fps": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-fps",
+    "90.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-animation-fps [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-fps",
+    "100.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-focus-follows-mouse": {
+   "argv": [
+    "execute",
+    "config",
+    "set-focus-follows-mouse"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-focus-follows-mouse [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.focus_follows_mouse",
+    "false"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-inner-gaps": {
+   "argv": [
+    "execute",
+    "config",
+    "set-inner-gaps",
+    "9.0",
+    "9.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-inner-gaps [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-inner-gaps",
+    "5.0",
+    "5.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-mouse-follows-focus": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-follows-focus"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-mouse-follows-focus [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.mouse_follows_focus",
+    "true"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-mouse-hides-on-focus": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-hides-on-focus"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-mouse-hides-on-focus [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.mouse_hides_on_focus",
+    "false"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-outer-gaps": {
+   "argv": [
+    "execute",
+    "config",
+    "set-outer-gaps",
+    "9.0",
+    "9.0",
+    "9.0",
+    "9.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-outer-gaps [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-outer-gaps",
+    "5.0",
+    "5.0",
+    "5.0",
+    "5.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-stack-default-orientation": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-default-orientation",
+    "same"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-stack-default-orientation [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-default-orientation",
+    "perpendicular"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-stack-offset": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-offset",
+    "12.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-stack-offset [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-offset",
+    "0.0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-workspace-names": {
+   "argv": [
+    "execute",
+    "config",
+    "set-workspace-names",
+    "cli-contract-0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute config set-workspace-names [restore]": {
+   "argv": [
+    "execute",
+    "config",
+    "set-workspace-names",
+    "1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Config applied successfully"
+   },
+   "success": true
+  },
+  "execute debug": {
+   "argv": [
+    "execute",
+    "debug"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display focus [--direction]": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--direction",
+    "left"
+   ],
+   "effect": {
+    "observed": false
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display focus [--index]": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--index",
+    "0"
+   ],
+   "effect": {
+    "observed": false
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display focus [--uuid]": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--uuid",
+    "<UUID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display move-mouse-to-index": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-index",
+    "0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display move-mouse-to-uuid": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-uuid",
+    "<UUID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display move-window [--index]": {
+   "argv": [
+    "execute",
+    "display",
+    "move-window",
+    "--index",
+    "0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute display move-window [--uuid, back]": {
+   "argv": [
+    "execute",
+    "display",
+    "move-window",
+    "--uuid",
+    "<UUID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout adjust-master-count [+]": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-count",
+    "1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout adjust-master-count [-]": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-count",
+    "--",
+    "-1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout adjust-master-ratio [+]": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-ratio",
+    "0.1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout adjust-master-ratio [-]": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-ratio",
+    "--",
+    "-0.1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout ascend": {
+   "argv": [
+    "execute",
+    "layout",
+    "ascend"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "selection_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout balance": {
+   "argv": [
+    "execute",
+    "layout",
+    "balance"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout center-selection [off]": {
+   "argv": [
+    "execute",
+    "layout",
+    "center-selection"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout center-selection [on]": {
+   "argv": [
+    "execute",
+    "layout",
+    "center-selection"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout consume-or-expel-window [consume]": {
+   "argv": [
+    "execute",
+    "layout",
+    "consume-or-expel-window",
+    "right"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout consume-or-expel-window [expel]": {
+   "argv": [
+    "execute",
+    "layout",
+    "consume-or-expel-window",
+    "right"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout descend": {
+   "argv": [
+    "execute",
+    "layout",
+    "descend"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "selection_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout join-window": {
+   "argv": [
+    "execute",
+    "layout",
+    "join-window",
+    "right"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout mirror [y again]": {
+   "argv": [
+    "execute",
+    "layout",
+    "mirror",
+    "y"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout mirror [y]": {
+   "argv": [
+    "execute",
+    "layout",
+    "mirror",
+    "y"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout move-node": {
+   "argv": [
+    "execute",
+    "layout",
+    "move-node",
+    "down"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout next-window": {
+   "argv": [
+    "execute",
+    "layout",
+    "next-window"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "stacks_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout prev-window": {
+   "argv": [
+    "execute",
+    "layout",
+    "prev-window"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "stacks_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout promote-to-master": {
+   "argv": [
+    "execute",
+    "layout",
+    "promote-to-master"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout rotate [270]": {
+   "argv": [
+    "execute",
+    "layout",
+    "rotate",
+    "270"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout rotate [90]": {
+   "argv": [
+    "execute",
+    "layout",
+    "rotate",
+    "<SPACE>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout scroll-strip": {
+   "argv": [
+    "execute",
+    "layout",
+    "scroll-strip",
+    "--",
+    "-0.1"
+   ],
+   "effect": {
+    "observed": false
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout snap-strip": {
+   "argv": [
+    "execute",
+    "layout",
+    "snap-strip"
+   ],
+   "effect": {
+    "observed": false
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout swap-master-stack": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-master-stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout swap-windows": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-windows",
+    "<WINDOW_ID>",
+    "<WINDOW_ID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout swap-windows [back]": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-windows",
+    "<WINDOW_ID>",
+    "<WINDOW_ID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-focus-float [to floating]": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-focus-float"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-focus-float [to tiled]": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-focus-float"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-orientation": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-orientation"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-orientation [back]": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-orientation"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-stack [stack]": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "stacks_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout toggle-stack [unstack]": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute layout unjoin": {
+   "argv": [
+    "execute",
+    "layout",
+    "unjoin"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute load-layout [--master --scope space]": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "--master",
+    "--scope",
+    "space"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute load-layout [path]": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "<PATH>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute mission-control dismiss": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "dismiss"
+   ],
+   "effect": {
+    "noop": "settings.ui.mission_control.enabled is false in the guest config, so the mission-control actor drops every event",
+    "observed": null
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute mission-control show-all": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "show-all"
+   ],
+   "effect": {
+    "noop": "settings.ui.mission_control.enabled is false in the guest config, so the mission-control actor drops every event",
+    "observed": null
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute mission-control show-current": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "show-current"
+   ],
+   "effect": {
+    "noop": "settings.ui.mission_control.enabled is false in the guest config, so the mission-control actor drops every event",
+    "observed": null
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute save-and-exit": {
+   "argv": [
+    "execute",
+    "save-and-exit"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 124,
+   "stderr": {
+    "first": "timed out after 10s"
+   },
+   "stdout": {
+    "empty": true
+   },
+   "success": false
+  },
+  "execute save-layout [--master]": {
+   "argv": [
+    "execute",
+    "save-layout",
+    "--master"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute save-layout [path]": {
+   "argv": [
+    "execute",
+    "save-layout",
+    "<PATH>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute serialize": {
+   "argv": [
+    "execute",
+    "serialize"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute show-timing": {
+   "argv": [
+    "execute",
+    "show-timing"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space create": {
+   "argv": [
+    "execute",
+    "space",
+    "create"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space destroy": {
+   "argv": [
+    "execute",
+    "space",
+    "destroy"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space move-window": {
+   "argv": [
+    "execute",
+    "space",
+    "move-window",
+    "<SPACE>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space move-window [--follow]": {
+   "argv": [
+    "execute",
+    "space",
+    "move-window",
+    "3",
+    "--follow"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space restore-departure": {
+   "argv": [
+    "execute",
+    "space",
+    "restore-departure"
+   ],
+   "effect": {
+    "noop": "no display departs during this run, so rift has no layout to put back and says so",
+    "observed": null
+   },
+   "events": [],
+   "exit": 1,
+   "stderr": {
+    "json_keys": [
+     "message"
+    ],
+    "message": "no layout from a display's departure for desktop <SPACE>"
+   },
+   "stdout": {
+    "empty": true
+   },
+   "success": false
+  },
+  "execute space switch [back]": {
+   "argv": [
+    "execute",
+    "space",
+    "switch",
+    "right"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space switch [direction]": {
+   "argv": [
+    "execute",
+    "space",
+    "switch",
+    "left"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space switch-to": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to",
+    "3"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space switch-to [back]": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to",
+    "<SPACE>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space toggle-activated [off]": {
+   "argv": [
+    "execute",
+    "space",
+    "toggle-activated"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute space toggle-activated [on]": {
+   "argv": [
+    "execute",
+    "space",
+    "toggle-activated"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute toggle-space-activated [off]": {
+   "argv": [
+    "execute",
+    "toggle-space-activated"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stderr": {
+    "first": "this command is deprecated, use `rift execute space toggle-activated`"
+   },
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute toggle-space-activated [on]": {
+   "argv": [
+    "execute",
+    "toggle-space-activated"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stderr": {
+    "first": "this command is deprecated, use `rift execute space toggle-activated`"
+   },
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute trace dump": {
+   "argv": [
+    "execute",
+    "trace",
+    "dump",
+    "<PATH>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute trace start": {
+   "argv": [
+    "execute",
+    "trace",
+    "start",
+    "<PATH>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute trace stop": {
+   "argv": [
+    "execute",
+    "trace",
+    "stop"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window close [--window-id]": {
+   "argv": [
+    "execute",
+    "window",
+    "close",
+    "--window-id",
+    "<WSID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "windows_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window focus [--window-id]": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "--window-id",
+    "<WINDOW_ID>",
+    "--window-server-id",
+    "<WSID>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window focus [direction]": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "right"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window next": {
+   "argv": [
+    "execute",
+    "window",
+    "next"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "stacks_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window prev": {
+   "argv": [
+    "execute",
+    "window",
+    "prev"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "stacks_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window resize-by": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-by",
+    "0.05"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window resize-grow": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-grow"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window resize-grow [--orientation smart]": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-grow",
+    "--orientation",
+    "smart"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window resize-shrink": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-shrink"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-float [float]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-float"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-float [tile again]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-float"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-fullscreen [off]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-fullscreen [on]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-fullscreen-within-gaps [off]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen-within-gaps"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute window toggle-fullscreen-within-gaps [on]": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen-within-gaps"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace create": {
+   "argv": [
+    "execute",
+    "workspace",
+    "create"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace destroy": {
+   "argv": [
+    "execute",
+    "workspace",
+    "destroy"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace last": {
+   "argv": [
+    "execute",
+    "workspace",
+    "last"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace move-window": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window",
+    "1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "windows_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace move-window [--follow]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window",
+    "0",
+    "--follow"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace next": {
+   "argv": [
+    "execute",
+    "workspace",
+    "next"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace prev": {
+   "argv": [
+    "execute",
+    "workspace",
+    "prev"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace set-layout [bsp]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "bsp"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace set-layout [master_stack]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "master_stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace set-layout [scrolling]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "scrolling"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true,
+   "windows_left_desktop": 0
+  },
+  "execute workspace set-layout [stack]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "stacks_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace set-layout [traditional]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "traditional"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace switch": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "1"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace switch [back]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "0"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace toggle-layout [back]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "toggle-layout",
+    "bsp",
+    "stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "execute workspace toggle-layout [to stack]": {
+   "argv": [
+    "execute",
+    "workspace",
+    "toggle-layout",
+    "bsp",
+    "stack"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "layout_changed",
+    "stacks_changed",
+    "workspace_changed"
+   ],
+   "exit": 0,
+   "stdout": {
+    "literal": "Command executed successfully"
+   },
+   "success": true
+  },
+  "subscribe cli": {
+   "argv": [
+    "subscribe",
+    "cli",
+    "--event",
+    "*",
+    "--command",
+    "<RECORDER>"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "shape": {
+     "$": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.args": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.cli_subscribed": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.command": {
+      "types": [
+       "str"
+      ]
+     }
+    }
+   },
+   "success": true
+  },
+  "subscribe list-cli": {
+   "argv": [
+    "subscribe",
+    "list-cli"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "shape": {
+     "$": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.cli_subscriptions": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.cli_subscriptions[]": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.cli_subscriptions[].args": {
+      "types": [
+       "array"
+      ]
+     },
+     "$.cli_subscriptions[].command": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.cli_subscriptions[].event": {
+      "types": [
+       "str"
+      ]
+     },
+     "$.total_count": {
+      "types": [
+       "int"
+      ]
+     }
+    }
+   },
+   "success": true
+  },
+  "subscribe mach [*]": {
+   "argv": [
+    "subscribe",
+    "mach",
+    "*"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed",
+    "layout_changed",
+    "selection_changed",
+    "stacks_changed",
+    "window_title_changed",
+    "windows_changed",
+    "workspace_changed"
+   ],
+   "exit": null,
+   "stdout": {
+    "jsonl_types": [
+     "focused_window_changed",
+     "layout_changed",
+     "selection_changed",
+     "stacks_changed",
+     "window_title_changed",
+     "windows_changed",
+     "workspace_changed"
+    ]
+   },
+   "success": true
+  },
+  "subscribe mach [focused_window_changed]": {
+   "argv": [
+    "subscribe",
+    "mach",
+    "focused_window_changed"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [
+    "focused_window_changed"
+   ],
+   "exit": null,
+   "stdout": {
+    "jsonl_types": [
+     "focused_window_changed"
+    ]
+   },
+   "success": true
+  },
+  "subscribe unsub-cli": {
+   "argv": [
+    "subscribe",
+    "unsub-cli",
+    "*"
+   ],
+   "effect": {
+    "observed": true
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "shape": {
+     "$": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.cli_unsubscribed": {
+      "types": [
+       "str"
+      ]
+     }
+    }
+   },
+   "success": true
+  },
+  "subscribe unsub-mach": {
+   "argv": [
+    "subscribe",
+    "unsub-mach",
+    "*"
+   ],
+   "background_subscriber_unaffected": true,
+   "effect": {
+    "noop": "a fresh client has no subscription to drop; the running subscriber is checked below",
+    "observed": null
+   },
+   "events": [],
+   "exit": 0,
+   "stdout": {
+    "shape": {
+     "$": {
+      "types": [
+       "object"
+      ]
+     },
+     "$.unsubscribed": {
+      "types": [
+       "str"
+      ]
+     }
+    }
+   },
+   "success": true
+  }
+ }
+}

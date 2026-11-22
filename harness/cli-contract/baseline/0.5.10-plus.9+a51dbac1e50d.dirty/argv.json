@@ -1,0 +1,4622 @@
+{
+ "live": {
+  "query layout: unknown space id": {
+   "argv": [
+    "query",
+    "layout",
+    "--space-id",
+    "999999999"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Space or workspace not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Space or workspace not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "query layout: unknown workspace index": {
+   "argv": [
+    "query",
+    "layout",
+    "--workspace-id",
+    "999"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Space or workspace not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Space or workspace not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "query window: unknown id": {
+   "argv": [
+    "query",
+    "window",
+    "{\"pid\":1,\"idx\":999999}"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Window not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Window not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "query window: unknown id, debug-text form": {
+   "argv": [
+    "query",
+    "window",
+    "WindowId { pid: 1, idx: 999999 }"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Window not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Window not found"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "query windows: unknown space id": {
+   "argv": [
+    "query",
+    "windows",
+    "--space-id",
+    "999999999"
+   ],
+   "rift": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      }
+     }
+    }
+   },
+   "rift-cli": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "query workspace-layout: unknown workspace index": {
+   "argv": [
+    "query",
+    "workspace-layout",
+    "--workspace-id",
+    "999"
+   ],
+   "rift": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      }
+     }
+    }
+   },
+   "rift-cli": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "server": {
+  "execute config set-animation-duration: out of range": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-duration",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Invalid animation_duration value: 99. Must be between 0 and <SPACE>"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set-animation-fps: out of range": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-fps",
+    "999"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Invalid animation_fps value: 999. Must be between 0 and 240"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set-stack-default-orientation: unknown value": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-default-orientation",
+    "diagonal"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Failed to deserialize config after setting 'settings.layout.stack.default_orientation': unknown variant `diagonal`, expected one of `perpendicular`, `same`, `horizontal`, `vertical`"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set-stack-offset: out of range": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-offset",
+    "999"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Invalid stack_offset value: 999. Must be between 0 and 200"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set-workspace-names: too many": {
+   "argv": [
+    "execute",
+    "config",
+    "set-workspace-names",
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9",
+    "n10",
+    "n11",
+    "n12",
+    "n13",
+    "n14",
+    "n15",
+    "n16",
+    "n17",
+    "n18",
+    "n19",
+    "n20",
+    "n21",
+    "n22",
+    "n23",
+    "n24",
+    "n25",
+    "n26",
+    "n27",
+    "n28",
+    "n29",
+    "n30",
+    "n31",
+    "n32"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "More workspace names provided than default_workspace_count"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set: unknown key": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.no_such_key",
+    "1"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Failed to deserialize config after setting 'settings.no_such_key': unknown field `no_such_key`, expected one of `animate`, `animation_duration`, `animation_fps`, `animation_easing`, `default_disable`, `mouse_follows_focus`, `mouse_hides_on_focus`, `focus_follows_mouse`, `focus_follows_mouse_disable_hotkey`, `auto_focus_blacklist`, `mouse_follows_focus_blacklist`, `space_switch_method`, `space_target`, `space_switch_animation`, `restore_display_layouts`, `displaced_windows`, `mouse`, `layout`, `ui`, `gestures`, `window_snapping`, `run_on_start`, `hot_reload`, `layout_restore`"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute config set: wrong type": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.animate",
+    "\"yes\""
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "Failed to deserialize config after setting 'settings.animate': invalid type: string \"yes\", expected a boolean"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute display focus: unknown index": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--index",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute display focus: unknown uuid": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--uuid",
+    "<UUID>"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute display move-mouse-to-index: unknown index": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-index",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute display move-mouse-to-uuid: unknown uuid": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-uuid",
+    "<UUID>"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute display move-window: unknown index": {
+   "argv": [
+    "execute",
+    "display",
+    "move-window",
+    "--index",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute layout swap-windows: unknown ids": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-windows",
+    "{\"pid\":1,\"idx\":999998}",
+    "{\"pid\":1,\"idx\":999999}"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute space move-window: unknown index": {
+   "argv": [
+    "execute",
+    "space",
+    "move-window",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 1,
+    "stage": "server",
+    "stderr": {
+     "json_keys": [
+      "message"
+     ],
+     "message": "there is no macOS space 99"
+    },
+    "stdout": {
+     "empty": true
+    }
+   }
+  },
+  "execute space switch-to: unknown index": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to",
+    "99"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute window close: unknown --window-id": {
+   "argv": [
+    "execute",
+    "window",
+    "close",
+    "--window-id",
+    "4000000000"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute window focus: unknown --window-id": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "--window-id",
+    "{\"pid\":1,\"idx\":999999}"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute workspace move-window: unknown index": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window",
+    "999"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "execute workspace switch: unknown index": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "999"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "literal": "Command executed successfully"
+    }
+   }
+  },
+  "query workspace-layout: unknown space id": {
+   "argv": [
+    "query",
+    "workspace-layout",
+    "--space-id",
+    "<UNKNOWN_SPACE>"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "side_effect": "created 1 workspace(s)",
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      },
+      "$[]": {
+       "types": [
+        "object"
+       ]
+      },
+      "$[].id": {
+       "types": [
+        "str"
+       ]
+      },
+      "$[].index": {
+       "types": [
+        "int"
+       ]
+      },
+      "$[].is_active": {
+       "types": [
+        "bool"
+       ]
+      },
+      "$[].layout_mode": {
+       "types": [
+        "str"
+       ],
+       "values": [
+        "bsp"
+       ]
+      },
+      "$[].name": {
+       "types": [
+        "str"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "query workspaces: unknown space id": {
+   "argv": [
+    "query",
+    "workspaces",
+    "--space-id",
+    "<UNKNOWN_SPACE>"
+   ],
+   "rift-cli": {
+    "events": [],
+    "exit": 0,
+    "side_effect": "created 1 workspace(s)",
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "shape": {
+      "$": {
+       "types": [
+        "array"
+       ]
+      },
+      "$[]": {
+       "types": [
+        "object"
+       ]
+      },
+      "$[].id": {
+       "types": [
+        "str"
+       ]
+      },
+      "$[].index": {
+       "types": [
+        "int"
+       ]
+      },
+      "$[].is_active": {
+       "types": [
+        "bool"
+       ]
+      },
+      "$[].layout_mode": {
+       "types": [
+        "str"
+       ],
+       "values": [
+        "bsp"
+       ]
+      },
+      "$[].name": {
+       "types": [
+        "str"
+       ]
+      },
+      "$[].window_count": {
+       "types": [
+        "int"
+       ]
+      },
+      "$[].windows": {
+       "types": [
+        "array"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "static": {
+  "execute binding-mode (upstream subcommand)": {
+   "argv": [
+    "execute",
+    "binding-mode",
+    "default"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'binding-mode'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'binding-mode'"
+    }
+   }
+  },
+  "execute config get: extra argument": {
+   "argv": [
+    "execute",
+    "config",
+    "get",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute config reload: extra argument": {
+   "argv": [
+    "execute",
+    "config",
+    "reload",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute config save: extra argument": {
+   "argv": [
+    "execute",
+    "config",
+    "save",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute config set-animate: missing value": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animate"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute config set-animate: not a bool": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animate",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid boolean value: maybe. Use true/false"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid boolean value: maybe. Use true/false"
+    }
+   }
+  },
+  "execute config set-animation-duration: not a number": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-duration",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   }
+  },
+  "execute config set-animation-easing: unknown easing": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-easing",
+    "bouncy"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid animation easing: bouncy"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid animation easing: bouncy"
+    }
+   }
+  },
+  "execute config set-animation-fps: not a number": {
+   "argv": [
+    "execute",
+    "config",
+    "set-animation-fps",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   }
+  },
+  "execute config set-focus-follows-mouse: explicit true": {
+   "argv": [
+    "execute",
+    "config",
+    "set-focus-follows-mouse",
+    "true"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   }
+  },
+  "execute config set-focus-follows-mouse: not a bool": {
+   "argv": [
+    "execute",
+    "config",
+    "set-focus-follows-mouse",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   }
+  },
+  "execute config set-inner-gaps: one value": {
+   "argv": [
+    "execute",
+    "config",
+    "set-inner-gaps",
+    "1"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute config set-mouse-follows-focus: explicit false": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-follows-focus",
+    "false"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   }
+  },
+  "execute config set-mouse-follows-focus: no value": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-follows-focus"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   }
+  },
+  "execute config set-mouse-follows-focus: not a bool": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-follows-focus",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   }
+  },
+  "execute config set-mouse-hides-on-focus: not a bool": {
+   "argv": [
+    "execute",
+    "config",
+    "set-mouse-hides-on-focus",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: 0 values required for '[VALUE]' but 1 was provided"
+    }
+   }
+  },
+  "execute config set-outer-gaps: negative": {
+   "argv": [
+    "execute",
+    "config",
+    "set-outer-gaps",
+    "-1",
+    "0",
+    "0",
+    "0"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   }
+  },
+  "execute config set-outer-gaps: three values": {
+   "argv": [
+    "execute",
+    "config",
+    "set-outer-gaps",
+    "1",
+    "2",
+    "3"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute config set-stack-default-orientation: unknown value": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-default-orientation",
+    "diagonal"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   }
+  },
+  "execute config set-stack-offset: not a number": {
+   "argv": [
+    "execute",
+    "config",
+    "set-stack-offset",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<VALUE>': invalid float literal"
+    }
+   }
+  },
+  "execute config set: missing value": {
+   "argv": [
+    "execute",
+    "config",
+    "set",
+    "settings.animate"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute config: missing subcommand": {
+   "argv": [
+    "execute",
+    "config"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Configuration management commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Configuration management commands"
+    }
+   }
+  },
+  "execute debug: extra argument": {
+   "argv": [
+    "execute",
+    "debug",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute display focus: --index not a number": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--index",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--index <INDEX>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--index <INDEX>': invalid digit found in string"
+    }
+   }
+  },
+  "execute display focus: bad direction": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--direction",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   }
+  },
+  "execute display focus: no selector": {
+   "argv": [
+    "execute",
+    "display",
+    "focus"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   }
+  },
+  "execute display focus: two selectors": {
+   "argv": [
+    "execute",
+    "display",
+    "focus",
+    "--index",
+    "0",
+    "--uuid",
+    "X"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   }
+  },
+  "execute display move-mouse-to-index: missing index": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-index"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute display move-mouse-to-index: not a number": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-index",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<INDEX>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<INDEX>': invalid digit found in string"
+    }
+   }
+  },
+  "execute display move-mouse-to-uuid: missing uuid": {
+   "argv": [
+    "execute",
+    "display",
+    "move-mouse-to-uuid"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute display move-window: bad window id": {
+   "argv": [
+    "execute",
+    "display",
+    "move-window",
+    "--index",
+    "0",
+    "--window-id",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--window-id <WINDOW_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--window-id <WINDOW_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "execute display move-window: no selector": {
+   "argv": [
+    "execute",
+    "display",
+    "move-window"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: display selection requires exactly one of --direction, --index, or --uuid"
+    }
+   }
+  },
+  "execute display: missing subcommand": {
+   "argv": [
+    "execute",
+    "display"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Display/mouse commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Display/mouse commands"
+    }
+   }
+  },
+  "execute layout adjust-master-count: negative without --": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-count",
+    "-1"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   }
+  },
+  "execute layout adjust-master-count: not an integer": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-count",
+    "1.5"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value '1.5' for '<DELTA>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value '1.5' for '<DELTA>': invalid digit found in string"
+    }
+   }
+  },
+  "execute layout adjust-master-ratio: negative without --": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-ratio",
+    "-0.1"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   }
+  },
+  "execute layout adjust-master-ratio: not a number": {
+   "argv": [
+    "execute",
+    "layout",
+    "adjust-master-ratio",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<DELTA>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<DELTA>': invalid float literal"
+    }
+   }
+  },
+  "execute layout ascend: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "ascend",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout balance: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "balance",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout center-selection: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "center-selection",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout consume-or-expel-window: bad direction": {
+   "argv": [
+    "execute",
+    "layout",
+    "consume-or-expel-window",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   },
+   "rift-cli": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   }
+  },
+  "execute layout descend: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "descend",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout join-window: bad direction": {
+   "argv": [
+    "execute",
+    "layout",
+    "join-window",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   },
+   "rift-cli": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   }
+  },
+  "execute layout mirror: missing axis": {
+   "argv": [
+    "execute",
+    "layout",
+    "mirror"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute layout mirror: z": {
+   "argv": [
+    "execute",
+    "layout",
+    "mirror",
+    "z"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: invalid axis z; expected x or y"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: invalid axis z; expected x or y"
+    }
+   }
+  },
+  "execute layout move-node: bad direction": {
+   "argv": [
+    "execute",
+    "layout",
+    "move-node",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   },
+   "rift-cli": {
+    "exit": 101,
+    "stage": "panic",
+    "stderr": {
+     "message": "Invalid direction string: sideways",
+     "panic": "thread 'main' panicked at crates/rift-protocol/src/layout.rs"
+    }
+   }
+  },
+  "execute layout move-node: missing direction": {
+   "argv": [
+    "execute",
+    "layout",
+    "move-node"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute layout next-window: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "next-window",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout prev-window: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "prev-window",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout promote-to-master: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "promote-to-master",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout rotate: 45": {
+   "argv": [
+    "execute",
+    "layout",
+    "rotate",
+    "45"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: invalid rotation 45; expected 90, 180 or 270"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: invalid rotation 45; expected 90, 180 or 270"
+    }
+   }
+  },
+  "execute layout rotate: missing degrees": {
+   "argv": [
+    "execute",
+    "layout",
+    "rotate"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute layout scroll-strip: negative without --": {
+   "argv": [
+    "execute",
+    "layout",
+    "scroll-strip",
+    "-0.3"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   }
+  },
+  "execute layout scroll-strip: not a number": {
+   "argv": [
+    "execute",
+    "layout",
+    "scroll-strip",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<DELTA>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<DELTA>': invalid float literal"
+    }
+   }
+  },
+  "execute layout snap-strip: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "snap-strip",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout swap-master-stack: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-master-stack",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout swap-windows: bad JSON": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-windows",
+    "{bad",
+    "{\"pid\":1,\"idx\":1}"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   }
+  },
+  "execute layout swap-windows: one id": {
+   "argv": [
+    "execute",
+    "layout",
+    "swap-windows",
+    "{\"pid\":1,\"idx\":1}"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute layout switch-preset-column-width (upstream subcommand)": {
+   "argv": [
+    "execute",
+    "layout",
+    "switch-preset-column-width"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'switch-preset-column-width'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'switch-preset-column-width'"
+    }
+   }
+  },
+  "execute layout toggle-focus-float: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-focus-float",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout toggle-orientation: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-orientation",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout toggle-stack: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "toggle-stack",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout unjoin: extra argument": {
+   "argv": [
+    "execute",
+    "layout",
+    "unjoin",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute layout: missing subcommand": {
+   "argv": [
+    "execute",
+    "layout"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Layout commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Layout commands"
+    }
+   }
+  },
+  "execute load-layout: --scope displays (upstream value)": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "--master",
+    "--scope",
+    "displays"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'displays' for '--scope <SCOPE>'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'displays' for '--scope <SCOPE>'"
+    }
+   }
+  },
+  "execute load-layout: missing file": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "/tmp/cli-contract/does-not-exist.ron"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: could not load layout file at /tmp/cli-contract/does-not-exist.ron: No such file or directory (os error 2)"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: could not load layout file at /tmp/cli-contract/does-not-exist.ron: No such file or directory (os error 2)"
+    }
+   }
+  },
+  "execute load-layout: neither PATH nor --master": {
+   "argv": [
+    "execute",
+    "load-layout"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute load-layout: not a layout file": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "/tmp/cli-contract/garbage.ron"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: could not load layout file at /tmp/cli-contract/garbage.ron: 1:1: Expected opening `{`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: could not load layout file at /tmp/cli-contract/garbage.ron: 1:1: Expected opening `{`"
+    }
+   }
+  },
+  "execute load-layout: unknown scope": {
+   "argv": [
+    "execute",
+    "load-layout",
+    "--master",
+    "--scope",
+    "everywhere"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'everywhere' for '--scope <SCOPE>'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'everywhere' for '--scope <SCOPE>'"
+    }
+   }
+  },
+  "execute mission-control dismiss: extra argument": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "dismiss",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute mission-control show-all: extra argument": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "show-all",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute mission-control show-current: extra argument": {
+   "argv": [
+    "execute",
+    "mission-control",
+    "show-current",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute mission-control: missing subcommand": {
+   "argv": [
+    "execute",
+    "mission-control"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Mission control commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Mission control commands"
+    }
+   }
+  },
+  "execute save-and-exit: extra argument": {
+   "argv": [
+    "execute",
+    "save-and-exit",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute save-layout: both PATH and --master": {
+   "argv": [
+    "execute",
+    "save-layout",
+    "--master",
+    "/tmp/cli-contract/x.ron"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the argument '--master' cannot be used with '[PATH]'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the argument '--master' cannot be used with '[PATH]'"
+    }
+   }
+  },
+  "execute save-layout: neither PATH nor --master": {
+   "argv": [
+    "execute",
+    "save-layout"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute serialize: extra argument": {
+   "argv": [
+    "execute",
+    "serialize",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute show-timing: extra argument": {
+   "argv": [
+    "execute",
+    "show-timing",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute space create: extra argument": {
+   "argv": [
+    "execute",
+    "space",
+    "create",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute space destroy: extra argument": {
+   "argv": [
+    "execute",
+    "space",
+    "destroy",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute space move-window: missing index": {
+   "argv": [
+    "execute",
+    "space",
+    "move-window"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute space move-window: zero": {
+   "argv": [
+    "execute",
+    "space",
+    "move-window",
+    "0"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: space numbers are 1-based"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: space numbers are 1-based"
+    }
+   }
+  },
+  "execute space restore-departure: extra argument": {
+   "argv": [
+    "execute",
+    "space",
+    "restore-departure",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute space switch-to: missing index": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute space switch-to: not a number": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<INDEX>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<INDEX>': invalid digit found in string"
+    }
+   }
+  },
+  "execute space switch-to: zero": {
+   "argv": [
+    "execute",
+    "space",
+    "switch-to",
+    "0"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: space numbers are 1-based"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: space numbers are 1-based"
+    }
+   }
+  },
+  "execute space switch: bad direction": {
+   "argv": [
+    "execute",
+    "space",
+    "switch",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   }
+  },
+  "execute space switch: missing direction": {
+   "argv": [
+    "execute",
+    "space",
+    "switch"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute space toggle-activated: extra argument": {
+   "argv": [
+    "execute",
+    "space",
+    "toggle-activated",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute space: missing subcommand": {
+   "argv": [
+    "execute",
+    "space"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "macOS space commands (Mission Control spaces, not virtual workspaces)"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "macOS space commands (Mission Control spaces, not virtual workspaces)"
+    }
+   }
+  },
+  "execute toggle-space-activated: extra argument": {
+   "argv": [
+    "execute",
+    "toggle-space-activated",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute trace dump: missing path": {
+   "argv": [
+    "execute",
+    "trace",
+    "dump"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute trace start: missing path": {
+   "argv": [
+    "execute",
+    "trace",
+    "start"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute trace stop: extra argument": {
+   "argv": [
+    "execute",
+    "trace",
+    "stop",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute trace: missing subcommand": {
+   "argv": [
+    "execute",
+    "trace"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Record a trace of everything rift sees, for offline replay (see `tests/traces`)"
+    }
+   }
+  },
+  "execute window close: bad hex id": {
+   "argv": [
+    "execute",
+    "window",
+    "close",
+    "--window-id",
+    "0xZZ"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid hexadecimal window server id: 0xZZ"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid hexadecimal window server id: 0xZZ"
+    }
+   }
+  },
+  "execute window close: bad id": {
+   "argv": [
+    "execute",
+    "window",
+    "close",
+    "--window-id",
+    "zz"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window server id: zz"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window server id: zz"
+    }
+   }
+  },
+  "execute window close: empty id": {
+   "argv": [
+    "execute",
+    "window",
+    "close",
+    "--window-id",
+    ""
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: window_server_id cannot be empty"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: window_server_id cannot be empty"
+    }
+   }
+  },
+  "execute window focus: --window-id bad JSON": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "--window-id",
+    "{bad"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   }
+  },
+  "execute window focus: --window-server-id alone": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "--window-server-id",
+    "5"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute window focus: bad --window-server-id": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "--window-id",
+    "{\"pid\":1,\"idx\":1}",
+    "--window-server-id",
+    "zz"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window server id: zz"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window server id: zz"
+    }
+   }
+  },
+  "execute window focus: bad direction": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "sideways"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid focus direction 'sideways'; must be left, right, up, or down"
+    }
+   }
+  },
+  "execute window focus: direction and --window-id": {
+   "argv": [
+    "execute",
+    "window",
+    "focus",
+    "left",
+    "--window-id",
+    "{\"pid\":1,\"idx\":1}"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the argument '[DIRECTION]' cannot be used with '--window-id <WINDOW_ID>'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the argument '[DIRECTION]' cannot be used with '--window-id <WINDOW_ID>'"
+    }
+   }
+  },
+  "execute window focus: nothing": {
+   "argv": [
+    "execute",
+    "window",
+    "focus"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: window focus requires a direction or --window-id"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: window focus requires a direction or --window-id"
+    }
+   }
+  },
+  "execute window next: extra argument": {
+   "argv": [
+    "execute",
+    "window",
+    "next",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute window prev: extra argument": {
+   "argv": [
+    "execute",
+    "window",
+    "prev",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute window resize-by: --amount as its help shows": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-by",
+    "--amount",
+    "0.05"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--amount' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--amount' found"
+    }
+   }
+  },
+  "execute window resize-by: missing amount": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-by"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute window resize-by: negative without --": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-by",
+    "-0.05"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-0' found"
+    }
+   }
+  },
+  "execute window resize-by: not a number": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-by",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<AMOUNT>': invalid float literal"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<AMOUNT>': invalid float literal"
+    }
+   }
+  },
+  "execute window resize-grow: bad orientation": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-grow",
+    "--orientation",
+    "diagonal"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'diagonal' for '--orientation <ORIENTATION>'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'diagonal' for '--orientation <ORIENTATION>'"
+    }
+   }
+  },
+  "execute window resize-shrink: bad orientation": {
+   "argv": [
+    "execute",
+    "window",
+    "resize-shrink",
+    "--orientation",
+    "diagonal"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'diagonal' for '--orientation <ORIENTATION>'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'diagonal' for '--orientation <ORIENTATION>'"
+    }
+   }
+  },
+  "execute window toggle-float: extra argument": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-float",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute window toggle-fullscreen-within-gaps: extra argument": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen-within-gaps",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute window toggle-fullscreen: extra argument": {
+   "argv": [
+    "execute",
+    "window",
+    "toggle-fullscreen",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute window: missing subcommand": {
+   "argv": [
+    "execute",
+    "window"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Window management commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Window management commands"
+    }
+   }
+  },
+  "execute workspace create: extra argument": {
+   "argv": [
+    "execute",
+    "workspace",
+    "create",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute workspace destroy: extra argument": {
+   "argv": [
+    "execute",
+    "workspace",
+    "destroy",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute workspace last: extra argument": {
+   "argv": [
+    "execute",
+    "workspace",
+    "last",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "execute workspace move-window: bad window id": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window",
+    "1",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '[WINDOW_ID]': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '[WINDOW_ID]': invalid digit found in string"
+    }
+   }
+  },
+  "execute workspace move-window: missing index": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute workspace move-window: not a number": {
+   "argv": [
+    "execute",
+    "workspace",
+    "move-window",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<WORKSPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<WORKSPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "execute workspace next: not a bool": {
+   "argv": [
+    "execute",
+    "workspace",
+    "next",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'maybe' for '[SKIP_EMPTY]'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'maybe' for '[SKIP_EMPTY]'"
+    }
+   }
+  },
+  "execute workspace prev: not a bool": {
+   "argv": [
+    "execute",
+    "workspace",
+    "prev",
+    "maybe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'maybe' for '[SKIP_EMPTY]'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'maybe' for '[SKIP_EMPTY]'"
+    }
+   }
+  },
+  "execute workspace set-layout: --workspace-id not a number": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "--workspace-id",
+    "abc",
+    "bsp"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--workspace-id <WORKSPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--workspace-id <WORKSPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "execute workspace set-layout: floating": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "floating"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'floating'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'floating'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   }
+  },
+  "execute workspace set-layout: missing mode": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute workspace set-layout: unknown mode": {
+   "argv": [
+    "execute",
+    "workspace",
+    "set-layout",
+    "nonsense"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'nonsense'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'nonsense'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   }
+  },
+  "execute workspace switch: missing index": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute workspace switch: negative": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "-1"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   }
+  },
+  "execute workspace switch: not a number": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<WORKSPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '<WORKSPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "execute workspace switch: unknown index": {
+   "argv": [
+    "execute",
+    "workspace",
+    "switch",
+    "999"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   }
+  },
+  "execute workspace toggle-layout: floating": {
+   "argv": [
+    "execute",
+    "workspace",
+    "toggle-layout",
+    "bsp",
+    "floating"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'floating'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'floating'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   }
+  },
+  "execute workspace toggle-layout: no modes": {
+   "argv": [
+    "execute",
+    "workspace",
+    "toggle-layout"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "execute workspace toggle-layout: unknown mode": {
+   "argv": [
+    "execute",
+    "workspace",
+    "toggle-layout",
+    "bsp",
+    "nonsense"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'nonsense'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid layout mode 'nonsense'; must be traditional, bsp, stack, master_stack, or scrolling"
+    }
+   }
+  },
+  "execute workspace: missing subcommand": {
+   "argv": [
+    "execute",
+    "workspace"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Virtual workspace commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Virtual workspace commands"
+    }
+   }
+  },
+  "execute: missing subcommand": {
+   "argv": [
+    "execute"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Execute commands in rift"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Execute commands in rift"
+    }
+   }
+  },
+  "execute: unknown subcommand": {
+   "argv": [
+    "execute",
+    "no-such"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   }
+  },
+  "query applications: extra argument": {
+   "argv": [
+    "query",
+    "applications",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "query binding-mode (upstream subcommand)": {
+   "argv": [
+    "query",
+    "binding-mode"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'binding-mode'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'binding-mode'"
+    }
+   }
+  },
+  "query displays: extra argument": {
+   "argv": [
+    "query",
+    "displays",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "query layout: --display (upstream flag)": {
+   "argv": [
+    "query",
+    "layout",
+    "--display",
+    "X"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   }
+  },
+  "query layout: --space-id not a number": {
+   "argv": [
+    "query",
+    "layout",
+    "--space-id",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "query layout: --workspace-id negative": {
+   "argv": [
+    "query",
+    "layout",
+    "--workspace-id",
+    "-3"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-3' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-3' found"
+    }
+   }
+  },
+  "query metrics: extra argument": {
+   "argv": [
+    "query",
+    "metrics",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "query window: bad JSON": {
+   "argv": [
+    "query",
+    "window",
+    "{bad"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{bad'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   }
+  },
+  "query window: debug-text form": {
+   "argv": [
+    "query",
+    "window",
+    "WindowId { pid: 1, idx: 2 }"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "sent",
+    "stderr": {
+     "first": "Communication error: Rift's Mach service is not registered"
+    }
+   }
+  },
+  "query window: idx zero": {
+   "argv": [
+    "query",
+    "window",
+    "{\"pid\":1,\"idx\":0}"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{\"pid\":1,\"idx\":0}'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{\"pid\":1,\"idx\":0}'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   }
+  },
+  "query window: missing id": {
+   "argv": [
+    "query",
+    "window"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "query window: no pid": {
+   "argv": [
+    "query",
+    "window",
+    "{\"idx\":5}"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{\"idx\":5}'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid window id '{\"idx\":5}'; expected `{\"pid\":123,\"idx\":456}` or `WindowId { pid: 123, idx: 456 }`"
+    }
+   }
+  },
+  "query windows: --display (upstream flag)": {
+   "argv": [
+    "query",
+    "windows",
+    "--display",
+    "X"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   }
+  },
+  "query windows: --space-id negative": {
+   "argv": [
+    "query",
+    "windows",
+    "--space-id",
+    "-1"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '-1' found"
+    }
+   }
+  },
+  "query windows: --space-id not a number": {
+   "argv": [
+    "query",
+    "windows",
+    "--space-id",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "query workspace-layout: --workspace-id not a number": {
+   "argv": [
+    "query",
+    "workspace-layout",
+    "--workspace-id",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--workspace-id <WORKSPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--workspace-id <WORKSPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "query workspaces: --display (upstream flag)": {
+   "argv": [
+    "query",
+    "workspaces",
+    "--display",
+    "X"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--display' found"
+    }
+   }
+  },
+  "query workspaces: --space-id not a number": {
+   "argv": [
+    "query",
+    "workspaces",
+    "--space-id",
+    "abc"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: invalid value 'abc' for '--space-id <SPACE_ID>': invalid digit found in string"
+    }
+   }
+  },
+  "query: missing subcommand": {
+   "argv": [
+    "query"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Query information from rift"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Query information from rift"
+    }
+   }
+  },
+  "query: unknown subcommand": {
+   "argv": [
+    "query",
+    "no-such"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   }
+  },
+  "sa: missing subcommand": {
+   "argv": [
+    "sa"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Manage the scripting addition rift injects into Dock"
+    }
+   }
+  },
+  "sa: unknown subcommand": {
+   "argv": [
+    "sa",
+    "no-such"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   }
+  },
+  "service: missing subcommand": {
+   "argv": [
+    "service"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Manage the launchd service for rift"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Manage the launchd service for rift"
+    }
+   }
+  },
+  "service: unknown subcommand": {
+   "argv": [
+    "service",
+    "no-such"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such'"
+    }
+   }
+  },
+  "status: extra argument": {
+   "argv": [
+    "status",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "status: unknown flag": {
+   "argv": [
+    "status",
+    "--no-such"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--no-such' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--no-such' found"
+    }
+   }
+  },
+  "subscribe cli: missing --command": {
+   "argv": [
+    "subscribe",
+    "cli",
+    "--event",
+    "*"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "subscribe cli: unknown event": {
+   "argv": [
+    "subscribe",
+    "cli",
+    "--event",
+    "no_such_event",
+    "--command",
+    "/usr/bin/true"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   }
+  },
+  "subscribe list-cli: extra argument": {
+   "argv": [
+    "subscribe",
+    "list-cli",
+    "extra"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument 'extra' found"
+    }
+   }
+  },
+  "subscribe mach: missing event": {
+   "argv": [
+    "subscribe",
+    "mach"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: the following required arguments were not provided:"
+    }
+   }
+  },
+  "subscribe mach: unknown event": {
+   "argv": [
+    "subscribe",
+    "mach",
+    "no_such_event"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Communication error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Communication error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   }
+  },
+  "subscribe unsub-cli: unknown event": {
+   "argv": [
+    "subscribe",
+    "unsub-cli",
+    "no_such_event"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   }
+  },
+  "subscribe unsub-mach: unknown event": {
+   "argv": [
+    "subscribe",
+    "unsub-mach",
+    "no_such_event"
+   ],
+   "rift": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   },
+   "rift-cli": {
+    "exit": 1,
+    "stage": "client",
+    "stderr": {
+     "first": "Error: Invalid event 'no_such_event'; expected workspace_changed, windows_changed, window_title_changed, focused_window_changed, stacks_changed, layout_changed, selection_changed, or *"
+    }
+   }
+  },
+  "subscribe: missing subcommand": {
+   "argv": [
+    "subscribe"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Event subscription commands"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Event subscription commands"
+    }
+   }
+  },
+  "top: --version": {
+   "argv": [
+    "--version"
+   ],
+   "rift": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "text": "rift <VERSION>"
+    }
+   },
+   "rift-cli": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "text": "rift-cli <VERSION>"
+    }
+   }
+  },
+  "top: -V": {
+   "argv": [
+    "-V"
+   ],
+   "rift": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "text": "rift <VERSION>"
+    }
+   },
+   "rift-cli": {
+    "exit": 0,
+    "stage": "accepted",
+    "stderr": {},
+    "stdout": {
+     "text": "rift-cli <VERSION>"
+    }
+   }
+  },
+  "top: `config` one-shot": {
+   "argv": [
+    "config",
+    "get"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'config'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'config'"
+    }
+   }
+  },
+  "top: `sa` on rift-cli": {
+   "argv": [
+    "sa",
+    "status"
+   ],
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'sa'"
+    }
+   }
+  },
+  "top: no subcommand": {
+   "argv": [],
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "Command-line interface for rift window manager"
+    }
+   }
+  },
+  "top: query form without `query`": {
+   "argv": [
+    "displays"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'displays'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'displays'"
+    }
+   }
+  },
+  "top: reactor-command one-shot": {
+   "argv": [
+    "window",
+    "next"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'window'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'window'"
+    }
+   }
+  },
+  "top: unknown flag": {
+   "argv": [
+    "--no-such-flag"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--no-such-flag' found"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unexpected argument '--no-such-flag' found"
+    }
+   }
+  },
+  "top: unknown subcommand": {
+   "argv": [
+    "no-such-command"
+   ],
+   "rift": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such-command'"
+    }
+   },
+   "rift-cli": {
+    "exit": 2,
+    "stage": "parse",
+    "stderr": {
+     "first": "error: unrecognized subcommand 'no-such-command'"
+    }
+   }
+  }
+ }
+}

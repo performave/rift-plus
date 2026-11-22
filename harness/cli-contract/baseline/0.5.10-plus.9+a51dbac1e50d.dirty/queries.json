@@ -1,0 +1,7473 @@
+{
+ "exercise": {
+  "execute config get": {
+   "exits": [
+    0
+   ],
+   "form": "config get",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.key_specs": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.key_specs[]": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.keys": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.keys[]": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.animate": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.animation_duration": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.animation_easing": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.animation_fps": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.auto_focus_blacklist": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.default_disable": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.displaced_windows": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.focus_follows_mouse": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.focus_follows_mouse_disable_hotkey": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.gestures": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.gestures.consume_dock_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.distance_pct": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.gestures.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.fingers": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.gestures.haptic_pattern": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.gestures.haptics_enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.invert_horizontal_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.skip_empty": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.swipe_vertical_tolerance": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.hot_reload": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.bsp": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.bsp.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.directional_focus_skips_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.external_docks": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.layout.external_docks[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.gaps": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.inner": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.inner.horizontal": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.inner.vertical": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.outer.bottom": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.left": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.right": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.top": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.per_display": {
+     "dynamic": true,
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.master_stack": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.master_stack.master_arrangement": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.master_stack.master_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout.master_stack.master_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.master_stack.master_side": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.master_stack.new_window_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.master_stack.stack_arrangement": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.master_stack.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.mode": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.move_across_displays": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.scrolling.alignment": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.scrolling.animate": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.scrolling.column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.focus_navigation_style": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.distance_pct": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.fingers": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.invert_horizontal": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.propagate_to_workspace_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.vertical_tolerance": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.workspace_switch_threshold": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.max_column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.min_column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.stack": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.stack.default_orientation": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.stack.stack_offset": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.stack.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.traditional": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.traditional.equalize_nodes": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.traditional.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.window_insertion_point": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout_restore": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout_restore.autosave_secs": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout_restore.max_age_secs": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout_restore.on_start": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.mouse.action1": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.action2": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.edge_grab_px": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.mouse.edge_resize": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse.modifier": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.takeover_float_drags": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse_follows_focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse_follows_focus_blacklist": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.mouse_follows_focus_blacklist[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse_hides_on_focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.restore_display_layouts": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.run_on_start": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.run_on_start[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_switch_animation": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.space_switch_animation.duration_ms": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.space_switch_animation.easing": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_switch_animation.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.space_switch_method": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_target": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.drop_overlay": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.drop_overlay.clear_style": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.drop_overlay.corner_radius": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.drop_overlay.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.drop_overlay.follow_rate": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.drop_overlay.tint": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.ui.menu_bar": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.menu_bar.active_label": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.display_style": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.menu_bar.layout_folder": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.mode": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.show_empty": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.mission_control": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.mission_control.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.mission_control.fade_duration_ms": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.mission_control.fade_enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.stack_line": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.stack_line.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.stack_line.horiz_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.stack_line.hover": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.stack_line.spacing": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.stack_line.thickness": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.stack_line.vert_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.tile_halo": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.tile_halo.corner_radius": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.duration_ms": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.float_color": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.ui.tile_halo.grow": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.on_float": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.on_open": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.stack_depth": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.thickness": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.tile_color": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.window_snapping": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.window_snapping.drag_swap_fraction": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.virtual_workspaces": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.virtual_workspaces.app_rules": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].app_id": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].app_name": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].ax_role": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].ax_subrole": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].manage": {
+     "types": [
+      "bool",
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].only_first_window": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].size": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].title_regex": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].title_substring": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].workspace": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.auto_assign_windows": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.default_workspace": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.virtual_workspaces.default_workspace_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.virtual_workspaces.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.preserve_focus_per_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.prevent_wrapping": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.reapply_app_rules_on_title_change": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.workspace_auto_back_and_forth": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.workspace_names": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.virtual_workspaces.workspace_names[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.workspace_rules": {
+     "types": [
+      "array"
+     ]
+    }
+   }
+  },
+  "query applications": {
+   "exits": [
+    0
+   ],
+   "form": "query applications",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].is_frontmost": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query displays": {
+   "exits": [
+    0
+   ],
+   "form": "query displays",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].active_space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].active_space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].inactive_space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].inactive_space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active_context": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_active_space": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].screen_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].space": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].uuid": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query layout": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S>": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [bsp]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [master_stack]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "master",
+      "stack"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "master_stack"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [scrolling]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "column"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "scrolling"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [stack]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "vertical_stack"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "stack"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [traditional, stacked]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical_stack"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "traditional"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <S> [traditional]": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "traditional"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.floating_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.floating_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query metrics": {
+   "exits": [
+    0
+   ],
+   "form": "query metrics",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.applications": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.screens": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.version": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.windows_managed": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_stats": {
+     "dynamic": true,
+     "types": [
+      "object"
+     ]
+    },
+    "$.workspace_stats{*}": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspaces": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query window [debug-text id]": {
+   "exits": [
+    0
+   ],
+   "form": "query window",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query window [floating]": {
+   "exits": [
+    0
+   ],
+   "form": "query window",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query window [tiled]": {
+   "exits": [
+    0
+   ],
+   "form": "query window",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query windows": {
+   "exits": [
+    0
+   ],
+   "form": "query windows",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query windows --space-id <S>": {
+   "exits": [
+    0
+   ],
+   "form": "query windows",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query windows --space-id <S> [all modes]": {
+   "exits": [
+    0
+   ],
+   "form": "query windows",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspace-layout": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspace-layout --space-id <S>": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspace-layout --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspaces": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspaces --space-id <S>": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspaces --space-id <S> [all modes]": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp",
+      "master_stack",
+      "scrolling",
+      "stack",
+      "traditional"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$[].windows[].layout_position.column": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].layout_position.row": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspaces --space-id <S> [two workspaces]": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "status --json": {
+   "exits": [
+    0
+   ],
+   "form": "status",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.checks": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.checks[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.checks[].detail": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.checks[].health": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "down",
+      "ok"
+     ]
+    },
+    "$.checks[].name": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "launchd service",
+      "scripting addition",
+      "window manager"
+     ]
+    }
+   }
+  },
+  "subscribe list-cli": {
+   "exits": [
+    0
+   ],
+   "form": "subscribe list-cli",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.cli_subscriptions": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.cli_subscriptions[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.cli_subscriptions[].args": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.cli_subscriptions[].command": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.cli_subscriptions[].event": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.total_count": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  }
+ },
+ "static": {
+  "execute config get": {
+   "exits": [
+    0
+   ],
+   "form": "config get",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.key_specs": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.key_specs[]": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.keys": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.keys[]": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.animate": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.animation_duration": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.animation_easing": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.animation_fps": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.auto_focus_blacklist": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.default_disable": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.displaced_windows": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.focus_follows_mouse": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.focus_follows_mouse_disable_hotkey": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.gestures": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.gestures.consume_dock_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.distance_pct": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.gestures.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.fingers": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.gestures.haptic_pattern": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.gestures.haptics_enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.invert_horizontal_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.skip_empty": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.gestures.swipe_vertical_tolerance": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.hot_reload": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.bsp": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.bsp.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.directional_focus_skips_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.external_docks": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.layout.external_docks[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.gaps": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.inner": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.inner.horizontal": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.inner.vertical": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.gaps.outer.bottom": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.left": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.right": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.outer.top": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.gaps.per_display": {
+     "dynamic": true,
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.master_stack": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.master_stack.master_arrangement": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.master_stack.master_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout.master_stack.master_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.master_stack.master_side": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.master_stack.new_window_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.master_stack.stack_arrangement": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.master_stack.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.mode": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.move_across_displays": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.scrolling.alignment": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.scrolling.animate": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.scrolling.column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.focus_navigation_style": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.distance_pct": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.fingers": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.invert_horizontal": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.propagate_to_workspace_swipe": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.vertical_tolerance": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.gestures.workspace_switch_threshold": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.max_column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.min_column_width_ratio": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.scrolling.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.stack": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.stack.default_orientation": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout.stack.stack_offset": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.layout.stack.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.traditional": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout.traditional.equalize_nodes": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.layout.traditional.window_insertion_point": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.layout.window_insertion_point": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.layout_restore": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.layout_restore.autosave_secs": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout_restore.max_age_secs": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.layout_restore.on_start": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.mouse.action1": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.action2": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.edge_grab_px": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.mouse.edge_resize": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse.modifier": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse.takeover_float_drags": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse_follows_focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.mouse_follows_focus_blacklist": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.mouse_follows_focus_blacklist[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.mouse_hides_on_focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.restore_display_layouts": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.run_on_start": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.settings.run_on_start[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_switch_animation": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.space_switch_animation.duration_ms": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.settings.space_switch_animation.easing": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_switch_animation.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.space_switch_method": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.space_target": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.drop_overlay": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.drop_overlay.clear_style": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.drop_overlay.corner_radius": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.drop_overlay.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.drop_overlay.follow_rate": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.drop_overlay.tint": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.ui.menu_bar": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.menu_bar.active_label": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.display_style": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.menu_bar.layout_folder": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.mode": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.menu_bar.show_empty": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.mission_control": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.mission_control.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.mission_control.fade_duration_ms": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.mission_control.fade_enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.stack_line": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.stack_line.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.stack_line.horiz_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.stack_line.hover": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.stack_line.spacing": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.stack_line.thickness": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.stack_line.vert_placement": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.settings.ui.tile_halo": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.ui.tile_halo.corner_radius": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.duration_ms": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.float_color": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.ui.tile_halo.grow": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.on_float": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.on_open": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.stack_depth": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.settings.ui.tile_halo.thickness": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.settings.ui.tile_halo.tile_color": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.settings.window_snapping": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.settings.window_snapping.drag_swap_fraction": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.virtual_workspaces": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.virtual_workspaces.app_rules": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].app_id": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].app_name": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].ax_role": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].ax_subrole": {
+     "types": [
+      "null",
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].focus": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].manage": {
+     "types": [
+      "bool",
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].only_first_window": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].size": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].title_regex": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].title_substring": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.app_rules[].workspace": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.virtual_workspaces.auto_assign_windows": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.default_workspace": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.virtual_workspaces.default_workspace_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.virtual_workspaces.enabled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.preserve_focus_per_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.prevent_wrapping": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.reapply_app_rules_on_title_change": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.workspace_auto_back_and_forth": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.virtual_workspaces.workspace_names": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.virtual_workspaces.workspace_names[]": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.virtual_workspaces.workspace_rules": {
+     "types": [
+      "array"
+     ]
+    }
+   }
+  },
+  "query applications": {
+   "exits": [
+    0
+   ],
+   "form": "query applications",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].is_frontmost": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query displays": {
+   "exits": [
+    0
+   ],
+   "form": "query displays",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].active_space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].active_space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].inactive_space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].inactive_space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active_context": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_active_space": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].screen_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].space": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].space_ids": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].space_ids[]": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].uuid": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query layout": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <shown>": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "placeholder",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --space-id <shown> --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "placeholder",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query layout --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query layout",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.children": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.container_tree.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.container_tree.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.container_tree.is_fullscreen": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_fullscreen_within_gaps": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.is_selected": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.container_tree.layout_kind": {
+     "types": [
+      "null",
+      "str"
+     ],
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "$.container_tree.node_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.node_type": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "container",
+      "window"
+     ]
+    },
+    "$.container_tree.pending_split": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.role": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.container_tree.weight": {
+     "types": [
+      "float",
+      "null"
+     ]
+    },
+    "$.container_tree.window_id": {
+     "types": [
+      "null",
+      "object"
+     ]
+    },
+    "$.container_tree.window_id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.container_tree.window_id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.floating_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.focused_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.focused_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.focused_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_active_workspace": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$.selected_window": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.selected_window.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.selected_window.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.space_id": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.tiled_windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.tiled_windows[].idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.tiled_windows[].pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query metrics": {
+   "exits": [
+    0
+   ],
+   "form": "query metrics",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.applications": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.screens": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.version": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.windows_managed": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspace_stats": {
+     "dynamic": true,
+     "types": [
+      "object"
+     ]
+    },
+    "$.workspace_stats{*}": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.workspaces": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query window <listed>": {
+   "exits": [
+    0
+   ],
+   "form": "query window",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$.id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$.is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$.layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$.title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query windows": {
+   "exits": [
+    0
+   ],
+   "form": "query windows",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query windows --space-id <shown>": {
+   "exits": [
+    0
+   ],
+   "form": "query windows",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspace-layout": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspace-layout --space-id <shown>": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspace-layout --workspace-id 0": {
+   "exits": [
+    0
+   ],
+   "form": "query workspace-layout",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    }
+   }
+  },
+  "query workspaces": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "query workspaces --space-id <shown>": {
+   "exits": [
+    0
+   ],
+   "form": "query workspaces",
+   "shape": {
+    "$": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].index": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].is_active": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].layout_mode": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "bsp"
+     ]
+    },
+    "$[].name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].window_count": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows": {
+     "types": [
+      "array"
+     ]
+    },
+    "$[].windows[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].app_name": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].bundle_id": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].frame": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.origin.x": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.origin.y": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].frame.size.height": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].frame.size.width": {
+     "types": [
+      "float"
+     ]
+    },
+    "$[].windows[].id": {
+     "types": [
+      "object"
+     ]
+    },
+    "$[].windows[].id.idx": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].id.pid": {
+     "types": [
+      "int"
+     ]
+    },
+    "$[].windows[].is_floating": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_focused": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].is_tiled": {
+     "types": [
+      "bool"
+     ]
+    },
+    "$[].windows[].layout_position": {
+     "types": [
+      "null"
+     ]
+    },
+    "$[].windows[].title": {
+     "types": [
+      "str"
+     ]
+    },
+    "$[].windows[].window_server_id": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  },
+  "status": {
+   "exits": [
+    0
+   ],
+   "form": "status text",
+   "rows": [
+    "launchd service",
+    "scripting addition",
+    "window manager"
+   ]
+  },
+  "status --json": {
+   "exits": [
+    0
+   ],
+   "form": "status",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.checks": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.checks[]": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.checks[].detail": {
+     "types": [
+      "str"
+     ]
+    },
+    "$.checks[].health": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "down",
+      "ok"
+     ]
+    },
+    "$.checks[].name": {
+     "types": [
+      "str"
+     ],
+     "values": [
+      "launchd service",
+      "scripting addition",
+      "window manager"
+     ]
+    }
+   }
+  },
+  "subscribe list-cli": {
+   "exits": [
+    0
+   ],
+   "form": "subscribe list-cli",
+   "shape": {
+    "$": {
+     "types": [
+      "object"
+     ]
+    },
+    "$.cli_subscriptions": {
+     "types": [
+      "array"
+     ]
+    },
+    "$.total_count": {
+     "types": [
+      "int"
+     ]
+    }
+   }
+  }
+ }
+}
