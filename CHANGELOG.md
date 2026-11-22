@@ -96,6 +96,11 @@ From this fork:
 
 ### Changed
 
+- **Switching a desktop to `master_stack` makes the last window in tree order
+  the master.** The merged layout engine re-adds the windows in order when the
+  mode changes, so with `new_window_placement = master` the last one lands in
+  the master slot; 0.5.10-plus.9 kept the window that was shown there.
+  Switching back restores the earlier tree exactly.
 - **A command that did nothing says so in two more cases.** Rift drops layout
   and display commands while macOS is still changing the displays, and a
   `rift execute trace dump` can fail to write its file. Both now make `rift
