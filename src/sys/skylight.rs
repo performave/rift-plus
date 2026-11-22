@@ -11,14 +11,11 @@ use objc2_application_services::{AXError, AXUIElement};
 use objc2_core_foundation::{
     CFArray, CFData, CFDictionary, CFNumber, CFString, CFType, CGPoint, CGRect, CGSize,
 };
-use objc2_core_graphics::{CGContext, CGError, CGEventSourceStateID, CGImage, CGWindowID};
+use objc2_core_graphics::{CGError, CGEventSourceStateID, CGImage, CGWindowID};
 use objc2_foundation::NSArray;
-use once_cell::sync::Lazy;
 
 use super::process::ProcessSerialNumber;
 use crate::sys::screen::SpaceId;
-
-pub static G_CONNECTION: Lazy<cid_t> = Lazy::new(|| unsafe { SLSMainConnectionID() });
 
 #[allow(non_camel_case_types)]
 pub type cid_t = i32;
@@ -369,7 +366,6 @@ unsafe extern "C" {
     pub safe fn CGSetLocalEventsSuppressionInterval(int: f32);
     pub safe fn CGEnableEventStateCombining(enable: bool);
 
-    pub fn SLSMainConnectionID() -> cid_t;
     pub fn SLSServerPort(zero: *mut c_void) -> u32;
     pub fn SLSWindowManagementBridgeSetDelegate(delegate: *mut c_void) -> CGError;
     pub safe fn SLSDisableUpdate(cid: cid_t) -> i32;
@@ -428,6 +424,11 @@ unsafe extern "C" {
     pub fn SLSCopyAssociatedWindows(cid: cid_t, wid: u32) -> *mut CFArray<CFNumber>;
     pub fn SLSManagedDisplayGetCurrentSpace(cid: cid_t, uuid: *mut CFString) -> u64;
     pub fn SLSCopyActiveMenuBarDisplayIdentifier(cid: cid_t) -> *mut CFString;
+    pub fn SLSSetActiveMenuBarDisplayIdentifier(
+        cid: cid_t,
+        uuid: *mut CFString,
+        repeat_uuid: *mut CFString,
+    ) -> CGError;
     pub fn SLSSpaceGetType(cid: cid_t, sid: u64) -> c_int;
     pub fn SLSGetMenuBarAutohideEnabled(cid: cid_t, enabled: *mut i32) -> i32;
     /// Mach absolute time of the last display reconfiguration in which the
@@ -461,6 +462,7 @@ unsafe extern "C" {
     pub fn SLSWindowIteratorGetAttachedWindowCount(iterator: *mut CFType) -> c_int;
     pub fn SLSWindowIteratorGetPID(iterator: *mut CFType) -> c_int;
     pub fn SLSWindowIteratorGetBounds(iterator: *mut CFType) -> CGRect;
+    pub fn SLSWindowIteratorCopyTitle(iterator: *mut CFType) -> *mut CFString;
     pub fn SLSWindowIteratorGetAlpha(iterator: *mut CFType) -> f32;
     pub fn SLSWindowIteratorGetConstraints(
         iterator: *mut CFType,
@@ -495,51 +497,6 @@ unsafe extern "C" {
         options: u32,
     ) -> *mut CFArray<CGImage>;
 
-    pub fn SLSNewWindowWithOpaqueShapeAndContext(
-        cid: cid_t,
-        r#type: c_int,
-        region: *mut CFType,
-        opaque_region: *mut CFType,
-        options: c_int,
-        tags: *mut u64,
-        x: f32,
-        y: f32,
-        tag_count: c_int,
-        out_wid: *mut u32,
-        context: *mut c_void,
-    ) -> CGError;
-    pub fn SLSReleaseWindow(cid: cid_t, wid: u32) -> CGError;
-    pub fn SLSSetWindowResolution(cid: cid_t, wid: u32, resolution: f64) -> CGError;
-    pub fn SLSSetWindowAlpha(cid: cid_t, wid: u32, alpha: f32) -> CGError;
-    pub fn SLSSetWindowBackgroundBlurRadiusStyle(
-        cid: cid_t,
-        wid: u32,
-        radius: c_int,
-        style: c_int,
-    ) -> CGError;
-    pub fn SLSSetWindowBackgroundBlurRadius(cid: cid_t, wid: u32, radius: c_int) -> CGError;
-    pub fn SLSSetWindowLevel(cid: cid_t, wid: u32, level: c_int) -> CGError;
-    pub fn SLSSetWindowSubLevel(cid: cid_t, wid: u32, sub_level: c_int) -> CGError;
-    pub fn SLSSetWindowOpacity(cid: cid_t, wid: u32, opaque: bool) -> CGError;
-    pub fn SLSSetWindowShape(
-        cid: cid_t,
-        wid: u32,
-        x_offset: f32,
-        y_offset: f32,
-        shape: *mut CFType,
-    ) -> CGError;
-    pub fn SLSOrderWindow(cid: cid_t, wid: u32, order: c_int, relative_to: u32) -> CGError;
-    pub fn SLSSetWindowTags(cid: cid_t, wid: u32, tags: *mut u64, tag_count: c_int) -> CGError;
-    pub fn SLSClearWindowTags(cid: cid_t, wid: u32, tags: *mut u64, tag_count: c_int) -> CGError;
-    pub fn CGSNewRegionWithRect(rect: *const CGRect, region: *mut *mut CFType) -> CGError;
-    pub fn CGRegionCreateEmptyRegion() -> *mut CFType;
-    pub fn SLWindowContextCreate(cid: cid_t, wid: u32, options: *mut CFType) -> *mut CGContext;
-    pub fn SLSSetWindowProperty(
-        cid: cid_t,
-        wid: u32,
-        property: *mut CFString,
-        value: *mut CFType,
-    ) -> CGError;
     pub fn SLSSetWindowShadowParameters(
         cid: cid_t,
         wid: u32,
@@ -548,5 +505,4 @@ unsafe extern "C" {
         x_offset: u32,
         y_offset: u32,
     ) -> CGError;
-    pub fn SLSFlushWindowContentRegion(cid: cid_t, wid: u32, dirty: *mut c_void) -> CGError;
 }

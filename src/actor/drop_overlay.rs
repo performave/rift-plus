@@ -15,8 +15,8 @@ use tracing::{debug, instrument, warn};
 use crate::actor;
 use crate::common::config::Config;
 use crate::sys::dispatch::DispatchExt;
+use crate::ui::common::Color;
 use crate::ui::drop_overlay::{DropOverlayConfig, DropOverlayWindow};
-use crate::ui::stack_line::Color;
 
 /// Frame interval while the region is moving, in nanoseconds. Roughly 60Hz.
 ///

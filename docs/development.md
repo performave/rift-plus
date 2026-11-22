@@ -13,6 +13,12 @@ through `opt/`, re-signs them, and restarts the service.
 That is the whole answer to "how do I test a change." Everything else here
 exists because one of its steps is easy to get wrong by hand.
 
+It needs Rust 1.100 or newer: the `cgs` crate upstream's v0.8.6 brought in
+uses `AtomicUsize::try_update`, and `rust-version` in `Cargo.toml` makes an
+older cargo refuse the build with that number rather than an error deep in a
+dependency. There is no `rust-toolchain.toml`; `rustup update` brings the
+stable toolchain `just` runs up to date.
+
 ### Why swap into the Cellar rather than run from `target/`
 
 rift needs Accessibility, and macOS grants that to a *binary*, not to a project

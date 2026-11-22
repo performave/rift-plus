@@ -1,0 +1,310 @@
+{
+  "documented": [
+    {
+      "path": "settings.layout.scrolling.animate",
+      "fixtures": [
+        "builtin/default",
+        "default/rift.default",
+        "dev/guest",
+        "dev/host",
+        "generated/_base/minimal"
+      ],
+      "old": null,
+      "new": true,
+      "why": "upstream v0.8.6 animates the scrolling layout by default (default_scrolling_animate); the fork never set this key, so it takes upstream's default"
+    },
+    {
+      "path": "\"settings.layout.scrolling.animate\"",
+      "fixtures": [
+        "generated/key/settings.layout.scrolling.animate/valid-true"
+      ],
+      "old": true,
+      "new": null,
+      "why": "consequence of the default above: setting true no longer differs from the default"
+    },
+    {
+      "path": "settings.layout.scrolling.gestures.workspace_switch_threshold",
+      "fixtures": [
+        "builtin/default",
+        "default/rift.default",
+        "dev/guest",
+        "dev/host",
+        "generated/_base/minimal"
+      ],
+      "old": 0.15,
+      "new": 0.55,
+      "why": "upstream's scrolling gesture rewrite (95cd9bad) moved the overscroll threshold to 0.55; the fork never changed it"
+    },
+    {
+      "path": "settings.ui.stack_line.enabled",
+      "fixtures": [
+        "builtin/default",
+        "generated/_base/minimal"
+      ],
+      "old": false,
+      "new": true,
+      "why": "the stack line is upstream's native tab bar now and is on by default (decision 5: taken as upstream has it)"
+    },
+    {
+      "path": "\"settings.ui.stack_line.enabled\"",
+      "fixtures": [
+        "generated/key/settings.ui.stack_line.enabled/valid-true"
+      ],
+      "old": true,
+      "new": null,
+      "why": "consequence of the tab bar being on by default"
+    },
+    {
+      "path": "",
+      "fixtures": [
+        "generated/key/settings.ui.stack_line.enabled/valid-false"
+      ],
+      "old": {},
+      "new": null,
+      "why": "consequence of the tab bar being on by default: false is now the change the fixture makes"
+    },
+    {
+      "path": "settings.ui.stack_line.spacing",
+      "fixtures": [
+        "builtin/default",
+        "dev/guest",
+        "dev/host"
+      ],
+      "old": 1.0,
+      "new": 0.0,
+      "why": "the native tab bar sits flush against the window (upstream default 0); the old indicator's 1 point gap no longer applies (decision 5)"
+    },
+    {
+      "path": "settings.ui.stack_line.thickness",
+      "fixtures": [
+        "builtin/default",
+        "dev/guest",
+        "dev/host",
+        "generated/_base/minimal"
+      ],
+      "new": 28.0,
+      "why": "the native tab bar's height (cgs TabBar::HEIGHT, 28) replaces the indicator's thickness (decision 5)"
+    },
+    {
+      "path": "\"settings.ui.stack_line.thickness\"",
+      "fixtures": [
+        "generated/key/settings.ui.stack_line.thickness/valid-0",
+        "generated/key/settings.ui.stack_line.thickness/valid-4.0"
+      ],
+      "new": 20.0,
+      "why": "upstream's migrate_legacy_stack_line raises a thickness below the smallest usable tab bar to StackLineSettings::MIN_THICKNESS"
+    },
+    {
+      "path": "\"settings.ui.stack_line.thickness\"",
+      "fixtures": [
+        "generated/_base/settings.ui.stack_line"
+      ],
+      "old": 20.0,
+      "new": null,
+      "why": "an empty [settings.ui.stack_line] now reads as the struct defaults; the fork's present-but-empty asymmetry (config-compat finding 5) is gone for this table"
+    },
+    {
+      "path": "\"settings.ui.stack_line.spacing\"",
+      "fixtures": [
+        "generated/_base/settings.ui.stack_line"
+      ],
+      "old": 1.0,
+      "new": null,
+      "why": "an empty [settings.ui.stack_line] now reads as the struct defaults; the fork's present-but-empty asymmetry (config-compat finding 5) is gone for this table"
+    },
+    {
+      "path": "",
+      "fixtures": [
+        "generated/_base/settings.ui.menu_bar",
+        "generated/key/settings.ui.menu_bar.enabled/valid-false"
+      ],
+      "old": {},
+      "new": null,
+      "why": "upstream reads an empty [settings.ui.menu_bar] as enabled (serde default yes, Default impl off): a present table now turns the indicators on"
+    },
+    {
+      "path": "\"settings.ui.menu_bar.enabled\"",
+      "fixtures": [
+        "generated/key/settings.ui.menu_bar.enabled/valid-true"
+      ],
+      "old": true,
+      "new": null,
+      "why": "consequence of upstream's present-table default above: true no longer differs from its base"
+    },
+    {
+      "path": "settings.window_snapping.drag_swap_fraction",
+      "fixtures": [
+        "builtin/default",
+        "default/rift.default",
+        "dev/guest",
+        "dev/host",
+        "generated/_base/minimal"
+      ],
+      "new": null,
+      "why": "the overlap scorer this tuned is gone with drag_swap.rs; drags choose their target by drop zone (settings.drag_drop.drop_zone_fraction). The table is dropped with a WARN, not silently (plan (d))"
+    },
+    {
+      "path": "\"settings.window_snapping.drag_swap_fraction\"",
+      "fixtures": [
+        "generated/_base/settings.window_snapping",
+        "generated/key/settings.window_snapping.drag_swap_fraction/*"
+      ],
+      "new": null,
+      "why": "the overlap scorer this tuned is gone with drag_swap.rs; drags choose their target by drop zone. Dropped with a WARN (plan (d))"
+    },
+    {
+      "path": "\"settings.focus_follows_mouse_disable_hotkey.Hotkey.key_code\"",
+      "fixtures": [
+        "default/example-focus_follows_mouse_disable_hotkey",
+        "generated/key/settings.focus_follows_mouse_disable_hotkey/*"
+      ],
+      "new": null,
+      "why": "upstream's HotkeySpec serializes untagged, so the effective dump names the fields without the variant; the value is the same, and config set and config save now round-trip it (config-compat finding 2, fixed)"
+    },
+    {
+      "path": "\"settings.focus_follows_mouse_disable_hotkey.Hotkey.modifiers\"",
+      "fixtures": [
+        "default/example-focus_follows_mouse_disable_hotkey",
+        "generated/key/settings.focus_follows_mouse_disable_hotkey/*"
+      ],
+      "new": null,
+      "why": "upstream's HotkeySpec serializes untagged, so the effective dump names the fields without the variant; the value is the same, and config set and config save now round-trip it (config-compat finding 2, fixed)"
+    },
+    {
+      "path": "\"settings.focus_follows_mouse_disable_hotkey.ModifiersOnly.modifiers\"",
+      "fixtures": [
+        "default/example-focus_follows_mouse_disable_hotkey",
+        "generated/key/settings.focus_follows_mouse_disable_hotkey/*"
+      ],
+      "new": null,
+      "why": "upstream's HotkeySpec serializes untagged, so the effective dump names the fields without the variant; the value is the same, and config set and config save now round-trip it (config-compat finding 2, fixed)"
+    },
+    {
+      "path": "\"settings.layout.directional_focus_skips_floating\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "\"settings.layout.external_docks\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "\"settings.layout.mode\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "\"settings.layout.move_across_displays\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "\"settings.layout.window_insertion_point\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "\"settings.layout.stack.stack_offset\"",
+      "fixtures": [
+        "generated/dev-derived/unknown-in-settings.layout",
+        "generated/dev-derived/unknown-in-settings.layout.stack",
+        "generated/dev-derived/unknown-in-settings.layout.traditional"
+      ],
+      "new": null,
+      "why": "the baseline recorded config-compat finding 1: the fork's text cut removed the [settings.layout*] header and its keys fell into the table above. Unknown keys are now pruned from the parsed document (IC-05 re-ported), so the developer's layout keys stay"
+    },
+    {
+      "path": "",
+      "fixtures": [
+        "generated/unknown/settings.layout/line-after-settings"
+      ],
+      "old": {},
+      "new": null,
+      "why": "config-compat finding 1 fixed: only the unknown key is dropped now, not the [settings.layout] header"
+    },
+    {
+      "path": "",
+      "fixtures": [
+        "generated/upstream/horizontal_mouse_warp"
+      ],
+      "old": {},
+      "new": null,
+      "why": "horizontal_mouse_warp is an upstream v0.8.6 key: the fork dropped it as unknown, the merged build applies it"
+    },
+    {
+      "path": "keys",
+      "fixtures": [
+        "generated/hotkey/duplicate-*"
+      ],
+      "why": "upstream refuses a keymap that binds one shortcut twice (config-compat finding 6: the fork kept both, last one winning). Taken with upstream's parser; whether a duplicate should rather be dropped with a warning, IC-05 style, is for the lead"
+    },
+    {
+      "path": "keys.Alt + A + B",
+      "fixtures": [
+        "generated/hotkey/two-keys"
+      ],
+      "why": "upstream refuses a hotkey with two keys; the fork silently bound the last one (config-compat finding 6)"
+    },
+    {
+      "path": "keys.Fn + T",
+      "fixtures": [
+        "generated/hotkey/fn-as-modifier"
+      ],
+      "why": "upstream refuses Fn as a key-binding modifier; the fork silently bound plain T (config-compat finding 6)"
+    },
+    {
+      "path": "keys.Alt ++ T",
+      "fixtures": [
+        "generated/hotkey/double-plus"
+      ],
+      "why": "upstream refuses an empty segment in a hotkey; the fork read `Alt ++ T` as Alt + T"
+    },
+    {
+      "path": "modifier_combinations",
+      "fixtures": [
+        "generated/hotkey/combo-with-key"
+      ],
+      "why": "a modifier combination that names a key expands to a two-key hotkey, which upstream refuses; the fork silently bound the last key (config-compat finding 6)"
+    },
+    {
+      "path": "settings.ui.drop_overlay.tint",
+      "fixtures": [
+        "generated/key/settings.ui.drop_overlay.tint/too_long-*"
+      ],
+      "why": "a fixed-size colour given too many elements is refused as the malformed value it is; the fork truncated it silently (config-compat finding 7). The parse now reads a toml::Value, whose arrays are length-checked"
+    },
+    {
+      "path": "settings.ui.tile_halo.tile_color",
+      "fixtures": [
+        "generated/key/settings.ui.tile_halo.tile_color/too_long-*"
+      ],
+      "why": "a fixed-size colour given too many elements is refused as the malformed value it is; the fork truncated it silently (config-compat finding 7)"
+    }
+  ]
+}

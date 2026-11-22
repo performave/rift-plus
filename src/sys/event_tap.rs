@@ -130,6 +130,10 @@ impl EventTap {
         let port = unsafe {
             CGEvent::tap_create(
                 location,
+                // At the head, so no tap installed earlier can swallow rift's
+                // hotkeys (IN-02). Upstream appends instead (80d54f0d) so HID
+                // remappers such as a Hyper key see events first; that is
+                // declined here until someone who needs it asks for a setting.
                 CGTapPlace::HeadInsertEventTap,
                 options,
                 mask,

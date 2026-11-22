@@ -31,6 +31,7 @@
 use std::cell::{Cell, RefCell};
 use std::time::Instant;
 
+use cgs::compositor::with_disabled_actions;
 use objc2::rc::Retained;
 use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
@@ -42,8 +43,7 @@ use objc2_quartz_core::CALayer;
 use tracing::warn;
 
 use crate::sys::screen::CoordinateConverter;
-use crate::ui::common::with_disabled_actions;
-use crate::ui::stack_line::Color;
+use crate::ui::common::Color;
 
 /// Share of the flash spent fading out. The rest is the ring arriving and
 /// holding, which is the part anybody reads.

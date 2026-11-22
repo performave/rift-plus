@@ -16,7 +16,7 @@ use tracing::{debug, instrument, warn};
 use crate::actor;
 use crate::common::config::Config;
 use crate::sys::dispatch::DispatchExt;
-use crate::ui::stack_line::Color;
+use crate::ui::common::Color;
 use crate::ui::tile_halo::{HaloKind, TileHaloConfig, TileHaloWindow};
 
 /// Frame interval while a flash is on screen, in nanoseconds. Roughly 60Hz.

@@ -5,23 +5,38 @@
 //! changes by sending requests out to the other actors in the system.
 
 mod animation;
+mod changes;
+mod claims;
 mod desktop_match;
+// The fork's display record (docs/upstream-sync-plan.md, (b)) and the slot
+// snapshots upstream's participation replaces ((c)) wait on their ports.
+#[cfg(feature = "pending-port")]
 mod display_archive;
+#[cfg(feature = "pending-port")]
 mod display_record;
 mod events;
+#[cfg(feature = "pending-port")]
 mod fullscreen_slots;
+mod gesture;
+pub(crate) use crate::layout_engine::WorkspaceDropRequest as OverviewDrop;
 mod main_window;
 mod managers;
 mod native_tabs;
 mod query;
 mod replay;
 pub mod transaction_manager;
+mod transient_focus;
 mod utils;
+mod window_lifecycle;
 
 #[cfg(test)]
-mod testing;
+pub(crate) mod testing;
 
 #[cfg(test)]
+mod tests;
+
+// The fork tests behind the gate drive the space workflow through this.
+#[cfg(all(test, feature = "pending-port"))]
 #[allow(non_snake_case)]
 mod SpaceEventHandler {
     pub use super::events::space::WindowServerLifecyclePayload;
@@ -72,28 +87,27 @@ mod SpaceEventHandler {
     }
 }
 
-#[cfg(test)]
-mod tests;
-
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use animation::Sender as AnimationSender;
+use animation::AnimationSender;
+use changes::{Changes, Presentation, SpaceChange};
 use events::{
-    CloseWindowRequest, EventOutcome, app as application_workflow, command as command_workflow,
-    drag as interaction_workflow, focus as focus_service, space as topology_workflow,
-    system as system_workflow, window as window_workflow,
+    drag as interaction_workflow, space as topology_workflow, system as system_workflow,
+    window as window_workflow,
 };
 use main_window::MainWindowTracker;
 use managers::LayoutManager;
-use objc2_core_foundation::{CGPoint, CGRect, CGSize};
+use objc2_core_foundation::{CGPoint, CGRect};
 pub use replay::{Record, replay};
+use rift_protocol::DirectionalDistance;
 use serde::{Deserialize, Serialize};
 use serde_with::serde_as;
-use tracing::{debug, info, instrument, trace, warn};
+use tokio::sync::oneshot;
+use tracing::{debug, instrument, trace, warn};
 use transaction_manager::TransactionId;
 
 use super::input;
@@ -102,20 +116,23 @@ use crate::actor::app::{
 };
 use crate::actor::raise_manager::{self, RaiseManager, RaiseRequest};
 use crate::actor::reactor::events::window_discovery;
-use crate::actor::spaces::{ForwardedSpaceState, TopologyWindowDelta};
+use crate::actor::spaces::ForwardedSpaceState;
+use crate::actor::wm_controller::WmEvent;
 use crate::actor::{self, menu_bar, stack_line};
-use crate::common::collections::{BTreeMap, HashMap, HashSet};
-use crate::common::config::{Config, SpaceCommandTarget};
-use crate::layout_engine::{self as layout, Direction, LayoutEngine, LayoutEvent, ResolvedWindow};
+use crate::common::collections::{HashMap, HashSet};
+use crate::common::config::Config;
+use crate::layout_engine::{self as layout, Direction, LayoutEngine, LayoutEvent};
+use crate::model::RiftState;
+use crate::model::app_rules::{AppRuleFrame, AppRulePlacement, AppRuleResize};
 use crate::model::broadcast::{
     BroadcastEvent, BroadcastSender, protocol_window_id, protocol_workspace_id,
 };
 use crate::model::space_activation::{SpaceActivationConfig, SpaceActivationPolicy};
 use crate::model::tx_store::WindowTxStore;
-use crate::model::{AppRuleResult, RiftState};
+use crate::model::window_store::NativeFullscreenTransition;
 use crate::sys::event::MouseState;
 use crate::sys::executor::Executor;
-use crate::sys::geometry::{CGPointDef, CGRectDef, CGRectExt, SameAs};
+use crate::sys::geometry::{CGRectDef, CGRectExt, SameAs};
 pub use crate::sys::screen::ScreenInfo;
 use crate::sys::screen::{SpaceId, order_visible_spaces_by_position};
 use crate::sys::window_server::{
@@ -128,9 +145,8 @@ pub use query::ReactorQueryHandle;
 
 pub(crate) use crate::model::reactor::{AppState, WindowState};
 pub use crate::model::reactor::{
-    Command, DisplaySelector, DragSession, DragState, MenuState, MissionControlState,
-    ReactorCommand, RefocusState, Requested, StaleCleanupState, WorkspaceSwitchOrigin,
-    WorkspaceSwitchState,
+    Command, DisplaySelector, MenuState, MissionControlState, ReactorCommand, RefocusState,
+    Requested, StaleCleanupState, WorkspaceSwitchOrigin,
 };
 
 #[doc(hidden)]
@@ -217,138 +233,39 @@ impl std::ops::Deref for ReactorHandle {
 
 use crate::model::server::RuntimeWindowData;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpaceEventKind {
     User,
     Fullscreen,
 }
 
-/// Floor for modifier-drag resizing, so a fast drag cannot collapse a window
-/// to nothing (or invert it) before the user lets go.
-const MIN_MODIFIER_DRAG_SIZE: f64 = 100.0;
-
-/// How long after the window server last moved windows for a display change a
-/// window answering larger than asked is taken for macOS's resize rather than
-/// its app refusing the size.
-const REFUSAL_AFTER_CHURN: Duration = Duration::from_secs(5);
-
-/// What became of a window answering a write with a larger size.
-enum Refusal {
-    /// Confirmed by a second write: its size is now a minimum.
-    Learnt,
-    /// The first refusal: asked again before anything is learnt.
-    Pending,
-    Nothing,
-}
-
-/// The half of `frame` a window dropped on that side would occupy.
-fn half_of(frame: CGRect, direction: Direction) -> CGRect {
-    let half_w = frame.size.width / 2.0;
-    let half_h = frame.size.height / 2.0;
-    match direction {
-        Direction::Left => CGRect::new(frame.origin, CGSize::new(half_w, frame.size.height)),
-        Direction::Right => CGRect::new(
-            CGPoint::new(frame.origin.x + half_w, frame.origin.y),
-            CGSize::new(half_w, frame.size.height),
-        ),
-        Direction::Up => CGRect::new(frame.origin, CGSize::new(frame.size.width, half_h)),
-        Direction::Down => CGRect::new(
-            CGPoint::new(frame.origin.x, frame.origin.y + half_h),
-            CGSize::new(frame.size.width, half_h),
-        ),
-    }
-}
-
-/// Which edges of a window a modifier resize moves.
-///
-/// Chosen from where the press landed, like grabbing a corner: the halves the
-/// cursor is in are the ones that follow it.
-/// `None` on an axis means that axis is not being dragged at all.
-///
-/// A modifier drag grabs a corner, so both axes move. Grabbing one edge of a
-/// tile moves only its own axis: a right-edge drag must leave the window's
-/// height alone, or it would also move whichever split owns its top or bottom
-/// boundary and the drag would shove two boundaries at once.
-#[derive(Clone, Copy, Debug, Default)]
-struct ResizeEdges {
-    horizontal: Option<bool>,
-    vertical: Option<bool>,
-}
-
-impl ResizeEdges {
-    fn from_press(frame: CGRect, at: CGPoint) -> Self {
-        Self {
-            horizontal: Some(at.x < frame.mid().x),
-            vertical: Some(at.y < frame.mid().y),
-        }
-    }
-
-    /// The edges a tile-edge grab moves: whichever the pointer actually caught.
-    fn from_grabbed(horizontal: Option<bool>, vertical: Option<bool>) -> Self {
-        Self { horizontal, vertical }
-    }
-
-    /// The frame after dragging `dx`/`dy` from where the press landed.
-    ///
-    /// A left-edge drag moves the origin and takes the width the other way, so
-    /// the opposite edge stays put; a right-edge drag only changes the width.
-    fn apply(self, frame: CGRect, dx: f64, dy: f64) -> CGRect {
-        let mut out = frame;
-        match self.horizontal {
-            Some(true) => {
-                out.origin.x = frame.origin.x + dx;
-                out.size.width = frame.size.width - dx;
-            }
-            Some(false) => out.size.width = frame.size.width + dx,
-            None => {}
-        }
-        match self.vertical {
-            Some(true) => {
-                out.origin.y = frame.origin.y + dy;
-                out.size.height = frame.size.height - dy;
-            }
-            Some(false) => out.size.height = frame.size.height + dy,
-            None => {}
-        }
-        // Never let a fast drag invert the window through zero. Clamping the
-        // size alone would let a left drag keep walking the origin, so the
-        // origin is pinned to the edge that is not moving.
-        if out.size.width < MIN_MODIFIER_DRAG_SIZE {
-            out.size.width = MIN_MODIFIER_DRAG_SIZE;
-            if self.horizontal == Some(true) {
-                out.origin.x = frame.origin.x + frame.size.width - MIN_MODIFIER_DRAG_SIZE;
-            }
-        }
-        if out.size.height < MIN_MODIFIER_DRAG_SIZE {
-            out.size.height = MIN_MODIFIER_DRAG_SIZE;
-            if self.vertical == Some(true) {
-                out.origin.y = frame.origin.y + frame.size.height - MIN_MODIFIER_DRAG_SIZE;
-            }
-        }
-        out
-    }
-}
-
-/// An in-flight modifier drag, as the reactor sees it.
-#[derive(Clone, Copy)]
-struct ModifierDragState {
-    window: WindowId,
-    action: crate::common::config::MouseAction,
-    /// The window's frame when the drag began; every update is applied to this
-    /// rather than to the previous frame, so nothing drifts.
-    origin_frame: CGRect,
-    /// The frame the last update aimed at. Which edges an update moved is
-    /// read against this rather than against the window's reported frame:
-    /// an app's report lags rift's write by a beat, and a lagging one made
-    /// both edges look moved, so the layout moved the boundary the user was
-    /// not dragging.
-    last_target: CGRect,
-    edges: ResizeEdges,
+/// Destination geometry is prepared by the reactor while the overview covers the desktop.
+#[derive(Debug)]
+pub struct OverviewTarget {
+    pub(crate) workspace: crate::model::VirtualWorkspaceId,
+    pub(crate) window: Option<WindowId>,
+    pub(crate) stamp: Instant,
+    pub(crate) frames: Vec<(WindowId, CGRect)>,
 }
 
 #[serde_as]
 #[derive(Serialize, Deserialize, Debug)]
 pub enum Event {
+    #[serde(skip)]
+    CameraFinished,
+    #[serde(skip)]
+    OverviewSelectWorkspace {
+        display: String,
+        workspace: crate::model::VirtualWorkspaceId,
+        window: Option<WindowId>,
+        transition: Option<Instant>,
+    },
+    #[serde(skip)]
+    OverviewDrop {
+        intent: OverviewDrop,
+        reply: std::sync::mpsc::SyncSender<bool>,
+    },
+    #[serde(skip)]
     SpaceStateChanged(ForwardedSpaceState),
     #[serde(skip)]
     ActiveDisplayChanged {
@@ -383,7 +300,8 @@ pub enum Event {
     ApplicationGloballyDeactivated(pid_t),
     ApplicationMainWindowChanged(pid_t, Option<WindowId>, Quiet),
     /// Authoritative focus resolved from WindowServer's key-focus process and
-    /// the z-ordered windows on the active native spaces.
+    /// the z-ordered windows on the active native space.
+    #[serde(skip)]
     WindowServerFocusChanged(WindowId, SpaceId),
 
     WindowsDiscovered {
@@ -407,41 +325,29 @@ pub enum Event {
         Option<MouseState>,
     ),
     WindowDestroyed(WindowId),
-    /// Recorded, not skipped: a window's arrival on and departure from a space
-    /// is where native fullscreen is decided, and leaving these two out of the
-    /// flight recorder made every fullscreen bug invisible to a trace.
     /// this event is only for the sls windowclosed event that provides a wsid
     #[serde(skip)]
     WindowClosed(WindowServerId),
+    #[serde(skip)]
+    WindowServerHidden(WindowServerId),
+    #[serde(skip)]
+    WindowServerUnhidden(WindowServerId),
     /// The AXUIElement became invalid, but that is not proof that its native
     /// WindowServer window was destroyed. This commonly happens before macOS
     /// publishes sleep/session lifecycle notifications.
     WindowInvalidated(WindowId, WindowInvalidationSource),
-    /// Recorded, not skipped: a window's arrival on and departure from a space
-    /// is where native fullscreen is decided, and leaving these two out of the
-    /// flight recorder made every fullscreen bug invisible to a trace.
+    #[serde(skip)]
     WindowServerDestroyed(
         crate::sys::window_server::WindowServerId,
         SpaceId,
         SpaceEventKind,
     ),
+    #[serde(skip)]
     WindowServerAppeared(
         crate::sys::window_server::WindowServerId,
         SpaceId,
         SpaceEventKind,
     ),
-    #[serde(skip)]
-    SpaceCreated(SpaceId),
-    /// A returned display's windows were given until now to arrive on its
-    /// new space. See `display_archive`.
-    #[serde(skip)]
-    DisplayHomingDeadline(String),
-    /// An arrange held for a display the window server had moved, run again.
-    /// See `apply_layout`.
-    #[serde(skip)]
-    ArrangeAfterDisplayMoved,
-    #[serde(skip)]
-    SpaceDestroyed(SpaceId),
     WindowMinimized(WindowId),
     WindowDeminiaturized(WindowId),
     WindowFrameChanged(
@@ -451,118 +357,46 @@ pub enum Event {
         Requested,
         Option<MouseState>,
     ),
+    WindowFrameWriteFailed(WindowId, TransactionId),
     WindowTitleChanged(WindowId, String),
     MenuOpened(pid_t),
     MenuClosed(pid_t),
 
-    /// Left mouse button was released.
-    ///
-    /// Layout changes are suppressed while the button is down so that they
-    /// don't interfere with drags. This event is used to update the layout in
-    /// case updates were supressed while the button was down.
-    ///
-    /// FIXME: This can be interleaved incorrectly with the MouseState in app
-    /// actor events.
-    MouseUp,
-    /// A modifier-held drag has started over `window`, at `at` in window-server
-    /// coordinates.
-    ///
-    /// The tap swallows the whole gesture so the application never sees it. The
-    /// press is reported separately from the movement because which edges a
-    /// resize moves is decided by where in the window it began — the same rule
-    /// as dragging a window's corner — and that has to be captured before the
-    /// window starts changing shape.
-    MouseModifierDragBegin {
-        window: WindowServerId,
-        #[serde(with = "CGPointDef")]
-        at: CGPoint,
-        action: crate::common::config::MouseAction,
-    },
-    /// A plain drag that grabbed a tiled window's edge, at `at` in
-    /// window-server coordinates.
-    ///
-    /// Distinct from `MouseModifierDragBegin` because the edges are decided by
-    /// which boundary the pointer actually caught, not by which quadrant of the
-    /// window the press landed in: dragging a right edge must move only the
-    /// vertical boundary, leaving the window's height alone. `None` on an axis
-    /// means that axis is not part of the drag.
-    MouseEdgeDragBegin {
-        window: WindowServerId,
-        #[serde(with = "CGPointDef")]
-        at: CGPoint,
-        horizontal: Option<bool>,
-        vertical: Option<bool>,
-    },
-    /// The window server ordered a window in or out.
-    ///
-    /// Closing the window of an app that keeps running orders the window out
-    /// rather than destroying it, so no destroy notification ever arrives and
-    /// the window keeps its place in the layout.
-    WindowServerVisibilityChanged(WindowServerId, bool),
-    /// Movement during a modifier drag, measured from where the drag began
-    /// rather than from the previous event, so the window cannot drift away
-    /// from the cursor over a long drag.
-    MouseModifierDrag {
-        dx: f64,
-        dy: f64,
-        /// The last report of the gesture, sent as the button comes up.
-        ///
-        /// This one may never be coalesced away. A slow app applies rift's
-        /// writes late and out of turn, so an earlier frame can land after the
-        /// final one and the window settles at a size nobody asked for; only
-        /// holding one write in flight prevents that, and only letting this
-        /// one through regardless prevents the cure from eating the position
-        /// the gesture ended at.
-        ///
-        /// Defaulted, because the traces under `tests/` were recorded before
-        /// it existed and have to go on replaying: an old recording has no
-        /// final report to mark, and false is what it meant.
-        #[serde(default)]
-        last: bool,
-        /// Where the pointer was when this report was generated.
-        ///
-        /// Not where it is when the reactor gets round to the event: the tap
-        /// queues updates and the reactor drains them afterwards, so sampling
-        /// the cursor here reads the same position for every update in a burst
-        /// and says nothing about which way the hand went. That is the one
-        /// thing the record needs and the only thing it cannot reconstruct.
-        #[serde(default)]
-        at_x: f64,
-    },
-    /// Sent by the event tap only when the cursor enters a different window.
-    /// Window resolution and transition deduplication stay on the input
-    /// thread; the reactor only applies the model-dependent focus/raise work.
-    MouseMoved(WindowServerId),
-    /// Sent by the event tap while a mouse button is held and the pointer
-    /// moves. A window being dragged reports its frame at whatever cadence
-    /// its app chooses; the pointer is what decides where a drop lands, so
-    /// the drop target is re-evaluated on every sample of it.
-    MouseDragged {
-        x: f64,
-        y: f64,
-    },
+    /// A mouse button was released, allowing an owned drag to finish and arrange.
+    MouseUp(crate::actor::drag::MouseButton),
+    /// Keyboard input not generated by Rift, observed by the input event tap.
+    KeyboardInput,
     /// A hover resolved by the reactor from the latest input position.
+    MouseMoved(WindowServerId),
     /// Coalesced wake for the latest pointer position from the input thread.
     #[serde(skip)]
     MouseFocusPending(MouseFocusPublisher),
+    /// Coalesced wake for native/modifier drag pointer motion.
+    #[serde(skip)]
+    DragMotionPending(crate::actor::drag::DragMotionPublisher),
+    #[serde(skip)]
+    Gesture(crate::actor::gesture::Lifecycle),
+    #[serde(skip)]
+    DragMotion(crate::actor::drag::DragMotion),
+    #[serde(skip)]
+    ModifierMouseDown {
+        button: crate::actor::drag::MouseButton,
+        point: CGPoint,
+        action: crate::common::config::MouseAction,
+    },
+    #[serde(skip)]
+    DragCancel,
     /// Forwarded by the spaces actor after wake has been observed.
     ///
     /// The spaces actor is the authority for sleep/lock/display lifecycle.
-    /// The reactor uses this only to reopen refresh gating and resubscribe
-    /// WindowServer notifications once the topology authority says wake
-    /// processing has advanced.
+    /// The reactor resubscribes notifications and suppresses synthetic activation;
+    /// topology authority arrives separately in revisioned observations.
     SystemWoke,
-    #[serde(skip)]
-    SystemWillSleep,
-    #[serde(skip)]
-    SessionDidResignActive,
     #[serde(skip)]
     SessionDidBecomeActive,
 
     #[serde(skip)]
-    DisplayChurnBegin,
-    #[serde(skip)]
-    DisplayChurnEnd,
+    TopologyInvalidated(u64),
 
     #[serde(skip)]
     MissionControlNativeEntered,
@@ -587,22 +421,26 @@ pub enum Event {
 
     #[serde(skip)]
     InstallIpc(crate::ipc::InstallRequest),
+    #[serde(skip)]
+    ReleaseClaims(crate::ipc::ReleaseClaims),
+
+    BindingModeChanged {
+        mode: String,
+    },
 
     Command(Command),
 
     #[serde(skip)]
-    RegisterWmSender(crate::actor::wm_controller::Sender),
+    RegisterSenders {
+        wm: crate::actor::wm_controller::Sender,
+        spaces: crate::actor::spaces::Sender,
+        topology_guard: crate::actor::spaces::TopologyGuard,
+    },
 
     #[serde(skip)]
     ConfigUpdated(Config),
 }
 
-/// What to say when the scripting addition is not answering. The addition is
-/// the only route macOS 26 leaves for these three, so naming it — and the
-/// command that loads it — is the whole of the useful advice.
-const SA_REQUIRED_CREATE: &str = "creating a space needs the scripting addition; run `sudo rift sa load` (`rift sa status` to check)";
-const SA_REQUIRED_DESTROY: &str = "destroying a space needs the scripting addition; run `sudo rift sa load` (`rift sa status` to check)";
-const SA_REQUIRED_MOVE: &str = "moving a window to a space needs the scripting addition; run `sudo rift sa load` (`rift sa status` to check)";
 /// The AX-side observation that caused an app actor to discard its handle.
 /// None of these observations prove that the WindowServer window is gone.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -615,178 +453,48 @@ pub enum WindowInvalidationSource {
 pub struct Reactor {
     pub config: Config,
     pub one_space: bool,
+    pub(crate) binding_mode: String,
     app_manager: managers::AppManager,
     layout_manager: managers::LayoutManager,
     pub(crate) state: RiftState,
     space_state: ForwardedSpaceState,
+    // Presentation geometry survives empty/dormant topology samples; it is not ownership evidence.
+    last_screen_frames: HashMap<SpaceId, CGRect>,
     space_activation_policy: SpaceActivationPolicy,
+    spaces_tx: Option<crate::actor::spaces::Sender>,
+    topology_guard: crate::actor::spaces::TopologyGuard,
     main_window_tracker: MainWindowTracker,
     pending_mouse_focus: Option<(WindowId, Instant)>,
+    overview_focus: Option<(SpaceId, WindowId, Instant)>,
+    mouse_inventory_hit: Option<WindowServerId>,
     drag_manager: managers::DragManager,
     workspace_switch_manager: managers::WorkspaceSwitchManager,
     recording_manager: managers::RecordingManager,
     communication_manager: managers::CommunicationManager,
     notification_manager: managers::NotificationManager,
     transaction_manager: transaction_manager::TransactionManager,
-    /// The modifier drag in flight, if any. See `ModifierDragState`.
-    modifier_drag: Option<ModifierDragState>,
-    /// When the last modifier drag ended. The apps' notifications trail
-    /// rift's writes, so the last few land after the button is up and have
-    /// to be read as echoes too.
-    modifier_drag_ended: Option<std::time::Instant>,
-    /// The window a modifier drag last ended on, and the frame rift had
-    /// driven it to. A press that lands while those writes are still in
-    /// flight measures from this rather than from the window's last reported
-    /// frame, which is a frame or two behind.
-    modifier_drag_left_at: Option<(WindowId, CGRect)>,
-    /// The update being handled is the gesture's last, and its write must go
-    /// out even if one is already in flight.
-    modifier_drag_final: bool,
-    /// Where the pointer was when the update being handled was generated.
-    modifier_drag_at_x: f64,
-    /// The desktop rift last destroyed on command, and when. A destroy looks
-    /// like macOS replacing a desktop -- the one the display showed is listed
-    /// nowhere, and it shows another -- and the spaces actor answers that with
-    /// a remap onto the desktop now shown. For a destroy that desktop is the
-    /// one landed on, which has a tree of its own, and the remap overwrote it:
-    /// "deleting a space swaps the tiles on the one you land on". The spaces
-    /// actor cannot tell the two apart from what it sees; rift knows which
-    /// desktops it destroyed itself.
-    destroyed_on_command: Option<(SpaceId, std::time::Instant)>,
-    /// The window last sent to each desktop nobody was looking at, to be
-    /// focused when the user next arrives there. macOS focuses whatever was
-    /// frontmost on a desktop when it was last shown, and a window sent there
-    /// in the meantime never was: send Claude to the desktop where Zen was
-    /// last in use, follow it, and Zen comes forward over it. Sending a window
-    /// somewhere makes it the thing most recently put there, so it is what
-    /// arriving should show. See `focus_window_sent_to_arrived_space`.
-    sent_to_space: HashMap<SpaceId, WindowId>,
-    /// A switch rift just made to a desktop with a window sent to it, and
-    /// when. macOS brings forward whichever app was last in front on a
-    /// desktop about 30ms after arriving, well before the switch is reported;
-    /// the report then sets off an inventory of every app, and a focus asked
-    /// for after it waits behind that app's share. Answering macOS's
-    /// activation directly takes the window back while the desktop is still
-    /// appearing, instead of 200ms later. See `retake_focus_for_sent_window`.
-    arriving_with_sent_window: Option<(SpaceId, WindowId, std::time::Instant)>,
-    /// A window's first refusal of a size, by the transaction it answered,
-    /// waiting for a second write to confirm it. See `confirm_refusal`.
-    refusal_candidates: HashMap<WindowId, TransactionId>,
-    /// When the user last gave a layout command. A fullscreen slot's snapshot
-    /// from before it would undo it; see `reinstate_fullscreen_slot`.
-    pub(super) last_layout_command: Option<std::time::Instant>,
-    /// When the user last clicked or gave rift a command. A window a display
-    /// change carried to another display is sent back to its slot, but not
-    /// one the user may have moved since.
-    pub(super) last_user_input: Option<std::time::Instant>,
-    /// Displays the window server has moved and rift's record has not caught
-    /// up with, by display id, since when. See `apply_layout`.
-    pub(super) display_disagreement: HashMap<u32, std::time::Instant>,
-    /// An `ArrangeAfterDisplayMoved` is on its way.
-    pub(super) rearrange_scheduled: bool,
-    /// Desktops the window server has lately listed on a different display
-    /// than before, with when, and since when a display has shown each. See
-    /// `rescue_floats_left_off_screen`.
-    pub(super) desktops_moved: HashMap<SpaceId, (std::time::Instant, Option<std::time::Instant>)>,
-    /// The float grab strips last pushed to the event tap, to push only
-    /// changes. See `Request::SetFloatDragStrips` (event tap).
-    last_float_strips: Vec<(u32, i32, CGRect)>,
-    /// See `sync_tile_frames`.
-    last_tile_frames: Vec<(u32, i32, CGRect)>,
-    /// When the mouse button last came up. A focus change that follows a
-    /// click is the pointer's doing; the pointer is not moved for it.
-    last_mouse_up: Option<std::time::Instant>,
-    /// The window that had focus when focus went somewhere rift cannot name
-    /// a window for — a status-item popover, a menu, a windowless app. Focus
-    /// coming straight back to it is the user finishing with that, not
-    /// choosing the window again, and does not move the pointer.
-    focus_left_from: Option<WindowId>,
-    /// A warp owed to a window that had focus before rift knew it existed. A
-    /// freshly opened window is reported focused a few milliseconds before
-    /// its discovery lands -- a PDF opened from Finder into Preview -- and
-    /// there is no frame to aim at yet. Paid once the window is known, if it
-    /// still has focus; dropped after `PENDING_FOCUS_WARP_TTL`.
-    pending_focus_warp: Option<(WindowId, std::time::Instant)>,
-    /// Windows that have had focus, across every app and display, most recent
-    /// first. What focus goes back to when an app is left in front with its
-    /// last window closed.
-    focus_history: Vec<WindowId>,
     menu_manager: managers::MenuManager,
     mission_control_manager: managers::MissionControlManager,
     window_inventory_manager: managers::WindowInventoryManager,
     refocus_manager: managers::RefocusManager,
-    refresh_quarantine_manager: managers::RefreshQuarantineManager,
+    suppress_auto_workspace_switch_until_input: bool,
     pending_space_change_manager: managers::PendingSpaceChangeManager,
+    transient_focus: transient_focus::TransientFocusGuard,
+    mouse_raise_token: tokio_util::sync::CancellationToken,
     active_spaces: HashSet<SpaceId>,
-    display_archive: display_archive::DisplayArchive,
-    fullscreen_slots: fullscreen_slots::FullscreenSlots,
-    native_tabs: native_tabs::NativeTabs,
-    /// Windows whose app announced their accessibility element destroyed.
-    /// An app can leave the window-server window of a closed window behind,
-    /// ordered out but still listed on its desktop -- Preview does, for up to
-    /// a minute -- and rift, which keeps any window the window server still
-    /// knows, kept its tile as an empty ghost until the id finally went. The
-    /// two together are a closed window.
-    ax_destroyed_windows: HashSet<WindowId>,
-    /// Windows just opened, by when rift first saw them, until the layout
-    /// places them. One that lands in the tree flashes the tile halo
-    /// (`tile_halo.on_open`). See `note_window_opened`.
-    opened_windows: HashMap<WindowId, std::time::Instant>,
-    /// When this reactor started, by the wall clock, which an app's launch
-    /// date is measured in. An app that was already running then has its
-    /// windows discovered, not opened.
-    started_at: std::time::SystemTime,
+    startup_ready: Option<oneshot::Sender<()>>,
     pub animation_tx: Option<AnimationSender>,
-    /// Why the command now being handled could not be carried out, if it
-    /// could not. Set by `fail_command` and drained by `handle_ipc_command`,
-    /// so a command that does nothing says so instead of reporting success.
-    command_error: Option<String>,
+    viewport_gesture: Option<gesture::ViewportSession>,
+    presentations: HashMap<SpaceId, animation::ViewportHandle>,
     #[cfg(test)]
-    pub(crate) test_mouse_warps: Vec<CGPoint>,
+    layout_calculations: Vec<SpaceId>,
     #[cfg(test)]
-    event_outcome_phase_trace: Vec<&'static str>,
-}
-
-/// Layout commands that act on the focused window rather than on the
-/// workspace or the tree as a whole.
-fn targets_focused_window(command: &layout::LayoutCommand) -> bool {
-    use layout::LayoutCommand as L;
-    matches!(
-        command,
-        L::MoveNode(_)
-            | L::JoinWindow(_)
-            | L::ConsumeOrExpelWindow(_)
-            | L::UnjoinWindows
-            | L::ToggleWindowFloating
-            | L::ToggleWindowFloatingWithOptions(_)
-            | L::ToggleFullscreen
-            | L::ToggleFullscreenWithinGaps
-            | L::ResizeWindowGrow(_)
-            | L::ResizeWindowShrink(_)
-            | L::ResizeWindowBy { .. }
-            | L::CenterSelection
-            | L::MoveWindowToWorkspace { .. }
-            | L::PromoteToMaster
-    )
+    native_focus_for_removal: Option<WindowId>,
+    #[cfg(test)]
+    native_tab_successor: Option<(WindowId, CGRect)>,
 }
 
 impl Reactor {
-    /// How long after a click a focus change is still taken to be its
-    /// consequence: the app activates on mouse-down, and the reports of it
-    /// reach rift up to a few hundred milliseconds later.
-    const CLICK_FOCUS_GRACE: std::time::Duration = std::time::Duration::from_millis(500);
-    /// How long a warp owed to a not-yet-discovered window stays owed.
-    /// Discovery follows the focus report within milliseconds; a second is
-    /// generous, and short enough that a window turning up much later cannot
-    /// yank the pointer.
-    const FOCUS_HISTORY_LEN: usize = 32;
-    /// How long a just-opened window waits for the layout to place it before
-    /// a later placement no longer counts as its arrival. An app may create
-    /// its window hidden and show it once its content has loaded, which takes
-    /// Claude a couple of seconds after launch.
-    const OPENED_WINDOW_TTL: std::time::Duration = std::time::Duration::from_secs(10);
-    const PENDING_FOCUS_WARP_TTL: std::time::Duration = std::time::Duration::from_secs(1);
-
     pub fn spawn(
         config: Config,
         layout_engine: LayoutEngine,
@@ -795,12 +503,12 @@ impl Reactor {
         broadcast_tx: BroadcastSender,
         menu_tx: menu_bar::Sender,
         stack_line_tx: stack_line::Sender,
-        drop_overlay_tx: crate::actor::drop_overlay::Sender,
-        tile_halo_tx: crate::actor::tile_halo::Sender,
         window_notify: Option<(crate::actor::window_notify::Sender, WindowTxStore)>,
         one_space: bool,
-    ) -> ReactorHandle {
+        native_motion_active: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    ) -> (ReactorHandle, oneshot::Receiver<()>) {
         let (events_tx, events) = actor::channel();
+        let (ready_tx, ready_rx) = oneshot::channel();
         let events_tx_clone = events_tx.clone();
         let mut reactor = Reactor::new(
             config,
@@ -810,11 +518,11 @@ impl Reactor {
             window_notify,
             one_space,
         );
+        reactor.startup_ready = Some(ready_tx);
+        reactor.drag_manager.native_motion_active = native_motion_active;
         reactor.communication_manager.input_tx = Some(input_tx);
         reactor.menu_manager.menu_tx = Some(menu_tx);
         reactor.communication_manager.stack_line_tx = Some(stack_line_tx);
-        reactor.communication_manager.drop_overlay_tx = Some(drop_overlay_tx);
-        reactor.communication_manager.tile_halo_tx = Some(tile_halo_tx);
         reactor.communication_manager.events_tx = Some(events_tx_clone.clone());
         let query_handle = ReactorQueryHandle::new(events_tx_clone.clone());
         thread::Builder::new()
@@ -823,7 +531,7 @@ impl Reactor {
                 Executor::run(Reactor::run(reactor, events, events_tx_clone));
             })
             .unwrap();
-        ReactorHandle::new(events_tx, query_handle)
+        (ReactorHandle::new(events_tx, query_handle), ready_rx)
     }
 
     pub fn new(
@@ -844,45 +552,34 @@ impl Reactor {
         let reactor = Reactor {
             config: config.clone(),
             one_space,
-            command_error: None,
+            binding_mode: "default".into(),
             app_manager: managers::AppManager::new(),
-            layout_manager: managers::LayoutManager {
-                layout_engine,
-                arrange_pending: HashSet::default(),
-            },
+            layout_manager: managers::LayoutManager { layout_engine },
             state: RiftState::default(),
             space_state: ForwardedSpaceState::default(),
+            last_screen_frames: HashMap::default(),
             space_activation_policy: SpaceActivationPolicy::new(),
             main_window_tracker: MainWindowTracker::default(),
             pending_mouse_focus: None,
+            overview_focus: None,
+            mouse_inventory_hit: None,
             drag_manager: managers::DragManager {
-                drag_state: DragState::Inactive,
-                drop_overlay_shown: false,
-                notifications_silenced: None,
-                space_sync_at: None,
-                seam_finish: None,
-                zone_candidate: None,
-                drop_preview_cache: None,
-                drag_swap_manager: crate::actor::drag_swap::DragManager::new(
-                    config.settings.window_snapping,
-                ),
-                skip_layout_for_window: None,
-                drop_pin: None,
-                held_window: None,
+                actor: crate::actor::drag::DragActor::new(config.settings.drag_drop),
+                native_motion_active: std::sync::Arc::default(),
+                preview: None,
+                preview_enabled: config.settings.drag_drop.enabled
+                    && config.settings.drag_drop.preview,
+                haptics_enabled: config.settings.drag_drop.haptics_enabled,
+                deferred_layouts: Vec::new(),
             },
             workspace_switch_manager: managers::WorkspaceSwitchManager {
-                workspace_switch_state: WorkspaceSwitchState::Inactive,
-                workspace_switch_generation: 0,
                 active_workspace_switch: None,
                 pending_workspace_switch_origin: None,
-                pending_workspace_mouse_warp: None,
             },
             recording_manager: managers::RecordingManager { record },
             communication_manager: managers::CommunicationManager {
                 input_tx: None,
                 stack_line_tx: None,
-                drop_overlay_tx: None,
-                tile_halo_tx: None,
                 raise_manager_tx,
                 event_broadcaster: broadcast_tx,
                 wm_sender: None,
@@ -894,35 +591,15 @@ impl Reactor {
                 _window_notify_tx: window_notify_tx,
             },
             transaction_manager: transaction_manager::TransactionManager::new(window_tx_store),
-            modifier_drag: None,
-            modifier_drag_ended: None,
-            modifier_drag_left_at: None,
-            modifier_drag_final: false,
-            modifier_drag_at_x: 0.0,
-            destroyed_on_command: None,
-            sent_to_space: HashMap::default(),
-            arriving_with_sent_window: None,
-            refusal_candidates: HashMap::default(),
-            last_layout_command: None,
-            last_user_input: None,
-            display_disagreement: HashMap::default(),
-            rearrange_scheduled: false,
-            desktops_moved: HashMap::default(),
-            last_float_strips: Vec::new(),
-            last_tile_frames: Vec::new(),
-            last_mouse_up: None,
-            focus_left_from: None,
-            pending_focus_warp: None,
-            focus_history: Vec::new(),
             menu_manager: managers::MenuManager {
                 menu_state: MenuState::Closed,
                 menu_tx: None,
+                last_projection_signature: None,
             },
             mission_control_manager: managers::MissionControlManager {
                 mission_control_state: MissionControlState::Inactive,
             },
             window_inventory_manager: managers::WindowInventoryManager {
-                topology_revision: 0,
                 next_request_id: 0,
                 in_flight: HashMap::default(),
                 pending: HashSet::default(),
@@ -932,30 +609,25 @@ impl Reactor {
                 stale_cleanup_state: StaleCleanupState::Enabled,
                 refocus_state: RefocusState::None,
             },
-            refresh_quarantine_manager: managers::RefreshQuarantineManager {
-                sleeping: false,
-                session_inactive: false,
-                display_churn_active: false,
-                awaiting_post_wake_snapshot: false,
-                awaiting_post_session_snapshot: false,
-                pending_inventory_refresh: false,
-                suppress_auto_workspace_switch_until_input: false,
-            },
+            suppress_auto_workspace_switch_until_input: false,
             pending_space_change_manager: managers::PendingSpaceChangeManager {
                 pending_space_change: None,
             },
+            spaces_tx: None,
+            topology_guard: Default::default(),
+            transient_focus: Default::default(),
+            mouse_raise_token: Default::default(),
             active_spaces: HashSet::default(),
-            display_archive: Default::default(),
-            fullscreen_slots: Default::default(),
-            native_tabs: Default::default(),
-            ax_destroyed_windows: HashSet::default(),
-            opened_windows: HashMap::default(),
-            started_at: std::time::SystemTime::now(),
-            #[cfg(test)]
-            test_mouse_warps: Vec::new(),
+            startup_ready: None,
             animation_tx: None,
+            viewport_gesture: None,
+            presentations: HashMap::default(),
             #[cfg(test)]
-            event_outcome_phase_trace: Vec::new(),
+            layout_calculations: Vec::new(),
+            #[cfg(test)]
+            native_focus_for_removal: None,
+            #[cfg(test)]
+            native_tab_successor: None,
         };
         reactor
     }
@@ -973,20 +645,14 @@ impl Reactor {
         self.active_spaces.iter().copied()
     }
 
-    fn advance_window_inventory_revision_if_needed(&mut self, incoming: &ForwardedSpaceState) {
-        let topology_changed = self.space_state.screens != incoming.screens
-            || self.space_state.active_spaces != incoming.active_spaces
-            || self.space_state.display_space_ids != incoming.display_space_ids
-            || self.space_state.active_window_spaces != incoming.active_window_spaces;
-        if !topology_changed {
+    fn invalidate_native_topology(&mut self, revision: u64) {
+        if revision <= self.space_state.revision {
             return;
         }
-
-        self.window_inventory_manager.topology_revision =
-            self.window_inventory_manager.topology_revision.wrapping_add(1);
-        self.window_inventory_manager
-            .pending
-            .extend(self.window_inventory_manager.in_flight.keys().copied());
+        self.space_state.revision = revision;
+        self.space_state.authoritative = false;
+        self.drag_manager.reset();
+        self.defer_window_inventory_refresh();
     }
 
     fn abandon_window_inventories_from_instability(&mut self) {
@@ -1003,8 +669,39 @@ impl Reactor {
         self.window_inventory_manager.pending.extend(abandoned);
     }
 
+    fn window_needs_inventory(&self, wid: WindowId) -> bool {
+        self.state.windows.window(wid).is_none_or(|window| {
+            // A rejected window is stale only if it now passes the normal
+            // eligibility checks. Minimized, rule-excluded, and heuristic-
+            // excluded windows must not trigger an AX scan just for focus.
+            !window.is_admitted()
+                && window.manage_override != Some(false)
+                && utils::compute_window_info_manageability(&window.info, |wsid| {
+                    self.state.windows.get_window_server_info(wsid)
+                })
+        })
+    }
+
+    fn app_needs_window_inventory(&self, pid: pid_t) -> bool {
+        let mut windows = self.state.windows.window_ids_for_pid(pid).peekable();
+        if windows.peek().is_none() {
+            return true;
+        }
+        let mut has_stale_window = false;
+        for wid in windows {
+            if self.state.windows.window(wid).is_some_and(WindowState::is_admitted) {
+                return false;
+            }
+            has_stale_window |= self.window_needs_inventory(wid);
+        }
+        has_stale_window
+    }
+
     fn request_window_inventory(&mut self, pid: pid_t) {
-        if self.refreshes_blocked() || self.window_inventory_manager.in_flight.contains_key(&pid) {
+        if self.refreshes_blocked()
+            || self.pending_space_change_manager.pending_space_change.is_some()
+            || self.window_inventory_manager.in_flight.contains_key(&pid)
+        {
             self.window_inventory_manager.pending.insert(pid);
             return;
         }
@@ -1017,7 +714,7 @@ impl Reactor {
             self.window_inventory_manager.next_request_id.wrapping_add(1);
         let token = WindowInventoryToken {
             request_id: self.window_inventory_manager.next_request_id,
-            topology_revision: self.window_inventory_manager.topology_revision,
+            topology_revision: self.space_state.revision,
         };
         if app.handle.send(Request::RefreshWindowInventory(token)).is_ok() {
             self.window_inventory_manager.in_flight.insert(pid, token);
@@ -1044,37 +741,19 @@ impl Reactor {
 
         let accepted = successful
             && !self.refreshes_blocked()
-            && token.topology_revision == self.window_inventory_manager.topology_revision;
+            && self.pending_space_change_manager.pending_space_change.is_none()
+            && token.topology_revision == self.space_state.revision;
         if !accepted && successful {
             self.window_inventory_manager.pending.insert(pid);
         }
         if self.window_inventory_manager.pending.remove(&pid) {
             self.request_window_inventory(pid);
         }
-        // A refresh that failed is the one that most needs repeating, and was
-        // the only one not queued again: `windows()` answers
-        // kAXErrorCannotComplete while an app is busy, which is what a display
-        // change makes every app at once. Dropped here, rift's idea of that
-        // app's windows stays as it was, and the restore after the display
-        // returns matches a saved tree against windows it no longer knows the
-        // whereabouts of — they go unmatched, and unmatched candidates are
-        // discarded, so they fall out of the layout for good. Queued rather
-        // than asked again now: an app too busy to answer this instant is
-        // still too busy the next, and the sweep after the churn settles is
-        // the moment that gets an answer.
-        if !successful {
-            self.window_inventory_manager.pending.insert(pid);
-        }
         accepted
     }
 
     fn active_space_ids(&self) -> Vec<u64> {
         self.active_spaces.iter().map(|space| space.get()).collect()
-    }
-
-    fn is_window_on_active_space(&self, wid: WindowId) -> bool {
-        self.best_space_for_window_id(wid)
-            .is_some_and(|space| self.is_space_active(space))
     }
 
     fn activation_cfg(&self) -> SpaceActivationConfig {
@@ -1107,26 +786,46 @@ impl Reactor {
         let Some(screen) = self.space_state.screen_by_space(space) else {
             return;
         };
-        self.layout_manager
+        let size = screen.frame.size;
+        let display = screen.display_uuid_opt();
+        let _ = self
+            .layout_manager
             .layout_engine
-            .virtual_workspace_manager_mut()
-            .list_workspaces(space);
-        self.send_layout_event(LayoutEvent::SpaceExposed(space, screen.frame.size));
+            .handle_event(&mut self.state.windows, LayoutEvent::SpaceExposed(space, size));
+        self.layout_manager.layout_engine.update_space_display(space, display);
     }
 
-    fn recompute_and_set_active_spaces(&mut self, spaces: &[Option<SpaceId>]) {
+    fn recompute_and_set_active_spaces(
+        &mut self,
+        changes: &mut Changes,
+        spaces: &[Option<SpaceId>],
+    ) {
+        let previous = self.set_active_spaces_from_snapshot(spaces);
+        if previous != self.active_spaces {
+            self.handle_active_space_change(changes, &previous);
+            self.reconcile_authoritative_active_window_snapshot(
+                changes,
+                self.authoritative_active_space_windows(),
+                true,
+                &[],
+            );
+            changes.inventory_all = true;
+        }
+    }
+
+    fn set_active_spaces_from_snapshot(&mut self, spaces: &[Option<SpaceId>]) -> HashSet<SpaceId> {
         let cfg = self.activation_cfg();
         let display_uuids = self.display_uuids_for_current_screens();
         let active_spaces =
             self.space_activation_policy.compute_active_spaces(cfg, spaces, &display_uuids);
-        let previous_active = self.active_spaces.clone();
+        let previous = self.active_spaces.clone();
         self.set_active_spaces(&active_spaces);
-        self.handle_active_space_change(previous_active);
+        previous
     }
 
-    fn recompute_and_set_active_spaces_from_current_screens(&mut self) {
+    fn recompute_and_set_active_spaces_from_current_screens(&mut self, changes: &mut Changes) {
         let raw_spaces = self.authoritative_spaces_for_current_screens();
-        self.recompute_and_set_active_spaces(&raw_spaces);
+        self.recompute_and_set_active_spaces(changes, &raw_spaces);
     }
 
     fn authoritative_spaces_for_current_screens(&self) -> Vec<Option<SpaceId>> {
@@ -1139,51 +838,32 @@ impl Reactor {
             .collect()
     }
 
-    fn handle_active_space_change(&mut self, previous_active: HashSet<SpaceId>) {
-        if previous_active == self.active_spaces {
-            return;
+    fn handle_active_space_change(&mut self, changes: &mut Changes, previous: &HashSet<SpaceId>) {
+        let activated: Vec<_> = self.active_spaces.difference(previous).copied().collect();
+        for space in &activated {
+            self.expose_space_if_known(*space);
         }
-
-        let deactivated: Vec<SpaceId> =
-            previous_active.difference(&self.active_spaces).copied().collect();
-        let activated: Vec<SpaceId> =
-            self.active_spaces.difference(&previous_active).copied().collect();
-
-        // Do not remove windows when a space is merely deactivated (e.g. macOS Space
-        // switches). Removing them clears workspace assignments and causes windows
-        // without app rules to be re-assigned to the current workspace.
-
-        if !activated.is_empty() {
-            for space in &activated {
-                self.expose_space_if_known(*space);
-            }
-        }
-
-        if !activated.is_empty() || !deactivated.is_empty() {
-            self.refresh_window_server_snapshot_for_active_spaces();
-            self.request_window_inventories();
-        }
-
-        if !activated.is_empty() {
-            self.apply_app_rules_for_activated_spaces(&activated);
-        }
+        self.apply_app_rules_for_activated_spaces(changes, &activated);
     }
 
-    fn apply_app_rules_for_activated_spaces(&mut self, activated: &[SpaceId]) {
-        let activated_set: HashSet<SpaceId> = activated.iter().copied().collect();
+    fn apply_app_rules_for_activated_spaces(
+        &mut self,
+        changes: &mut Changes,
+        activated: &[SpaceId],
+    ) {
+        if activated.is_empty() {
+            return;
+        }
         let mut windows_by_pid: HashMap<pid_t, Vec<WindowId>> = HashMap::default();
 
         for (&wsid, &space) in &self.space_state.active_window_spaces {
-            if !activated_set.contains(&space) {
+            if !activated.contains(&space) {
                 continue;
             }
             let Some(wid) = self.state.windows.tracked_window_id(wsid) else {
                 continue;
             };
-            let Some(state) = self.state.windows.window(wid) else {
-                continue;
-            };
-            if !state.can_reconcile_admission() {
+            if !self.state.windows.can_reconcile_admission(wid) {
                 continue;
             }
             windows_by_pid.entry(wid.pid).or_default().push(wid);
@@ -1194,169 +874,181 @@ impl Reactor {
                 continue;
             };
 
-            self.process_windows_for_app_rules(window_ids, app_state.info.clone(), false);
+            self.process_windows_for_app_rules(changes, window_ids, app_state.info.clone(), false);
         }
     }
 
-    fn refresh_window_server_snapshot_for_active_spaces(&mut self) {
-        let active_windows = self.authoritative_active_space_windows();
-        self.reconcile_authoritative_active_window_snapshot(active_windows, true);
+    fn request_space_snapshot(&self) {
+        if let Some(tx) = &self.spaces_tx {
+            tx.send(crate::actor::spaces::Event::ReconcileWindowSpaces);
+        }
+    }
+
+    fn defer_native_space_move(&mut self, wsid: WindowServerId, space: SpaceId) -> bool {
+        let Some(wid) = self.state.windows.tracked_window_id(wsid) else {
+            return false;
+        };
+        if self.is_known_fullscreen_window(wsid)
+            || self.assigned_space_for_window_id(wid).is_none_or(|assigned| assigned == space)
+        {
+            return false;
+        }
+        self.state
+            .windows
+            .observe_native_space(wsid, space, self.is_space_active(space));
+        self.request_space_snapshot();
+        true
     }
 
     fn authoritative_active_space_windows(&self) -> Vec<(WindowServerId, Option<SpaceId>)> {
-        let mut queried = HashMap::default();
-        for space in self.iter_active_spaces() {
-            for wsid in window_server::space_window_list_for_connection(&[space.get()], 0, false)
-                .into_iter()
-                .map(WindowServerId::new)
-            {
-                queried.entry(wsid).or_insert(space);
-            }
-        }
-
-        // A refresh can be partial while WindowServer is waking. Keep the last
-        // forwarded per-space sample in that case, but never use the global
-        // visible-window union as a substitute for querying each active space.
-        let membership = if queried.is_empty() {
-            self.space_state.active_window_spaces.clone()
-        } else {
-            queried
-        };
-
-        let mut membership: Vec<_> = membership
-            .into_iter()
-            .map(|(wsid, space)| (wsid, self.resolve_native_space(wsid, Some(space))))
+        let mut membership: Vec<_> = self
+            .space_state
+            .active_window_spaces
+            .iter()
+            .filter(|(_, space)| self.is_space_active(**space))
+            .map(|(&wsid, &space)| (wsid, Some(space)))
             .collect();
         membership.sort_by_key(|(wsid, _)| *wsid);
         membership
     }
 
-    fn has_known_windows_for_active_spaces(&self) -> bool {
-        self.state.windows.iter_windows().any(|(wid, _)| {
-            self.authoritative_space_for_window_id(wid)
-                .is_some_and(|space| self.is_space_active(space))
-        })
-    }
-
-    fn refresh_active_space_window_membership(
-        &mut self,
-        active_windows: Vec<(WindowServerId, Option<SpaceId>)>,
-    ) {
-        let active_wsids: HashSet<WindowServerId> =
-            active_windows.iter().map(|(wsid, _)| *wsid).collect();
-
-        // An empty active-space list is valid, but an empty WS-id result while we
-        // already know about windows assigned to the active space is typically the
-        // transient post-wake race on same-display space switches. Preserve the
-        // existing visibility basis in that case and let the follow-up AX refresh
-        // reconcile instead of blanking the workspace immediately.
-        if active_wsids.is_empty() && self.has_known_windows_for_active_spaces() {
-            return;
-        }
-
-        let previously_visible_wsids: Vec<_> =
-            self.state.windows.iter_visible_window_server_ids().collect();
-        for wsid in previously_visible_wsids {
-            if !active_wsids.contains(&wsid) {
-                self.state.windows.mark_window_hidden(wsid);
-            }
-        }
-
-        for (wsid, space) in active_windows {
-            let space = self.resolve_native_space(wsid, space);
-            if let Some(space) = space {
-                self.state.windows.set_window_server_space(wsid, Some(space));
-                self.clear_pending_target_if_confirmed_space(wsid, space);
-            }
-            self.state.windows.mark_window_visible(wsid);
-            self.state.windows.clear_window_server_observed(wsid);
-        }
-    }
-
-    fn remove_windows_missing_from_active_space_snapshot(
-        &mut self,
-        previously_visible_wsids: Vec<WindowServerId>,
-        preserve_assignments: bool,
-    ) {
-        for wsid in previously_visible_wsids {
-            if self.state.windows.is_window_visible(wsid) {
-                continue;
-            }
-            let Some(wid) = self.state.windows.tracked_window_id(wsid) else {
-                continue;
-            };
-            let Some(space) = self.assigned_space_for_window_id(wid) else {
-                continue;
-            };
-            if !self.is_space_active(space) {
-                continue;
-            }
-
-            let inactive_target = self
-                .resolve_native_space(wsid, None)
-                .filter(|current_space| *current_space != space)
-                .filter(|current_space| window_server::space_is_user(current_space.get()))
-                .filter(|current_space| !self.is_space_active(*current_space));
-            if let Some(current_space) = inactive_target {
-                self.state.windows.set_window_server_space(wsid, Some(current_space));
-                let _ = self.reassign_window_to_authoritative_space(wid, current_space);
-                continue;
-            }
-
-            if preserve_assignments {
-                debug!(
-                    ?wid,
-                    ?wsid,
-                    "Preserving workspace assignment omitted from partial authoritative snapshot"
-                );
-                continue;
-            }
-
-            // If the authoritative active-space snapshot no longer includes a
-            // previously visible window and WindowServer cannot confirm a new
-            // native space for it, drop the stale origin-space ownership. Keeping
-            // the old assignment lets later discovery/MC refresh rebuild the
-            // origin layout from stale workspace state.
-            self.state.windows.set_window_server_space(wsid, None);
-            self.send_layout_event(LayoutEvent::WindowRemoved(wid));
-        }
-    }
-
     fn reconcile_authoritative_active_window_snapshot(
         &mut self,
+        changes: &mut Changes,
         active_windows: Vec<(WindowServerId, Option<SpaceId>)>,
         preserve_missing_assignments: bool,
+        invalidated_spaces: &[SpaceId],
     ) {
-        let observed_windows = active_windows.clone();
-        let previously_visible_wsids: Vec<_> =
-            self.state.windows.iter_visible_window_server_ids().collect();
-        self.refresh_active_space_window_membership(active_windows);
-        self.remove_windows_missing_from_active_space_snapshot(
-            previously_visible_wsids,
-            preserve_missing_assignments,
+        if active_windows.is_empty() && !self.space_state.membership_complete {
+            return;
+        }
+        for &(wsid, observed) in &active_windows {
+            if let Some(window) = self.state.windows.tracked_window_id(wsid)
+                && let Some(operation) =
+                    self.state.windows.record(window).and_then(|record| record.pending_transfer())
+                && self.space_state.membership_complete
+                && Some(operation.requested_space) == observed
+            {
+                self.state.windows.confirm_transfer(
+                    window,
+                    operation.generation,
+                    self.space_state.revision,
+                    observed,
+                );
+            }
+        }
+        let native: Vec<_> = active_windows
+            .iter()
+            .map(|&(wsid, observed)| {
+                let pending = self
+                    .state
+                    .windows
+                    .tracked_window_id(wsid)
+                    .and_then(|wid| self.state.windows.record(wid))
+                    .and_then(|record| record.pending_transfer())
+                    .is_some();
+                (
+                    wsid,
+                    if pending {
+                        observed
+                    } else {
+                        self.resolve_native_space(wsid, observed)
+                    },
+                )
+            })
+            .collect();
+        let missing = self.state.windows.reconcile_native_snapshot(
+            self.layout_manager.layout_engine.workspaces(),
+            &native,
+            &self.active_spaces,
         );
-        self.reconcile_windows_in_authoritative_active_snapshot(&observed_windows);
+        for wsid in missing {
+            if self
+                .state
+                .windows
+                .tracked_window_id(wsid)
+                .and_then(|wid| self.state.windows.record(wid))
+                .and_then(|record| record.pending_transfer())
+                .is_some()
+            {
+                continue;
+            }
+            // Only a unique live membership can establish a destination for
+            // a window omitted by the accepted inventory.
+            let membership = window_server::window_spaces(wsid);
+            let resolved = match membership.as_slice() {
+                [space] => Some(*space),
+                _ => None,
+            };
+            if let Some(fullscreen) = resolved.filter(|space| self.is_fullscreen_space(*space)) {
+                let user = self
+                    .state
+                    .windows
+                    .tracked_window_id(wsid)
+                    .and_then(|wid| self.assigned_space_for_window_id(wid));
+                if let Some(wid) =
+                    self.state.windows.observe_native_fullscreen(wsid, fullscreen, user, None)
+                {
+                    self.reconcile_window_membership(changes, wid, None);
+                }
+                continue;
+            }
+            // Live membership can precede the accepted Space inventory. Stale
+            // absence alone must not change layout participation or ownership.
+            if resolved.is_some_and(|space| self.is_space_active(space)) {
+                continue;
+            }
+            let inactive_target =
+                resolved.filter(|space| !self.is_space_active(*space)).filter(|space| {
+                    #[cfg(test)]
+                    {
+                        let _ = space;
+                        true
+                    }
+                    #[cfg(not(test))]
+                    {
+                        window_server::space_is_user(space.get())
+                    }
+                });
+            // Fullscreen topology can precede a positive entry observation.
+            // Preserve ownership, but another window's fullscreen is not evidence
+            // that this window is logically unavailable.
+            if inactive_target.is_none() && !self.space_state.fullscreen_spaces.is_empty() {
+                continue;
+            }
+            if let Some((wid, target)) = self.state.windows.reconcile_native_absence(
+                self.layout_manager.layout_engine.workspaces(),
+                wsid,
+                &self.active_spaces,
+                inactive_target,
+                preserve_missing_assignments,
+            ) {
+                if let Some(space) = target {
+                    let preserve_ordinal = self
+                        .assigned_space_for_window_id(wid)
+                        .is_some_and(|assigned| invalidated_spaces.contains(&assigned));
+                    self.reassign_window_to_authoritative_space(
+                        changes,
+                        wid,
+                        space,
+                        preserve_ordinal,
+                    );
+                } else {
+                    self.reconcile_window_membership(changes, wid, None);
+                }
+            }
+        }
+        self.reconcile_windows_in_authoritative_active_snapshot(
+            changes,
+            &active_windows,
+            invalidated_spaces,
+        );
     }
 
     fn is_login_window_pid(&self, pid: pid_t) -> bool {
         self.app_manager.apps.get(&pid).and_then(|a| a.info.bundle_id.as_deref())
             == Some("com.apple.loginwindow")
     }
-
-    // fn store_txid(&self, wsid: Option<WindowServerId>, txid: TransactionId, target: CGRect) {
-    //     self.transaction_manager.store_txid(wsid, txid, target);
-    // }
-    //
-    // fn update_txid_entries<I>(&self, entries: I)
-    // where
-    //     I: IntoIterator<Item = (WindowServerId, TransactionId, CGRect)>,
-    // {
-    //     self.transaction_manager.update_entries(entries);
-    // }
-    //
-    // fn remove_txid_for_window(&self, wsid: Option<WindowServerId>) {
-    //     self.transaction_manager.remove_for_window(wsid);
-    // }
 
     fn clear_pending_hidden_window_targets(&self) {
         for (wid, window) in self.state.windows.iter_windows() {
@@ -1369,53 +1061,71 @@ impl Reactor {
         }
     }
 
-    /// A write that moves a window to another desktop is done when the window
-    /// server confirms it there. A write on the window's own desktop is not:
-    /// every visibility refresh "confirms" the desktop it was always on, and
-    /// clearing then took a resize still in flight off the books -- its reply,
-    /// when it came, had nothing to be checked against, so a window answering
-    /// with its minimum instead of the size asked (Safari, 574 against 460)
-    /// was accepted as it was and left across the edge of its display.
-    pub(super) fn clear_pending_target_if_confirmed_space(
-        &self,
-        wsid: WindowServerId,
-        confirmed_space: SpaceId,
+    fn is_in_drag(&self) -> bool { self.drag_manager.actor.is_active() }
+
+    fn is_dragging_window(&self, window: WindowId) -> bool {
+        self.drag_manager.actor.source().is_some_and(|source| source.window == window)
+    }
+
+    fn can_start_drag(&self, window: WindowId) -> bool {
+        !self.is_in_drag()
+            && !self.is_mission_control_active()
+            && !self.refreshes_blocked()
+            && self.state.windows.is_admitted(window)
+            && self.state.windows.can_place_window(window)
+    }
+
+    fn can_start_native_drag(&self, window: WindowId, frame: CGRect) -> bool {
+        self.can_start_drag(window)
+            && (self.communication_manager.events_tx.is_none()
+                || (crate::sys::event::get_mouse_state() == Some(MouseState::Down)
+                    && window_server::current_cursor_location()
+                        .is_ok_and(|point| super::drag::contains(frame, point, 12.0))))
+    }
+
+    fn take_drag_authority(&mut self, window: WindowId, frame: CGRect) {
+        self.cancel_window_presentations(vec![window]);
+        self.layout_manager
+            .layout_engine
+            .forget_native_layout_for_window(&self.state.windows, window);
+        self.state.windows.cancel_transfer(window);
+        if let Some(window) = self.state.windows.window_mut(window) {
+            window.frame_monotonic = frame;
+            if let Some(server) = window.info.sys_id {
+                self.transaction_manager.invalidate_for_window(server);
+            }
+        }
+    }
+
+    fn begin_native_drag(
+        &mut self,
+        window: WindowId,
+        origin_frame: CGRect,
+        last_frame: CGRect,
+        origin_space: Option<SpaceId>,
+        current_space: Option<SpaceId>,
     ) {
-        if self.pending_target_space_for_window_server_id(wsid) != Some(confirmed_space) {
-            return;
-        }
-        // Still in flight: the window is on that desktop already and has not
-        // reached the frame asked for. A write whose frame has landed is done
-        // whichever desktop it was for.
-        let in_flight_here = self
-            .state
-            .windows
-            .tracked_window_id(wsid)
-            .and_then(|wid| self.state.windows.window(wid))
-            .zip(self.transaction_manager.get_target_frame(wsid))
-            .is_some_and(|(window, target)| {
-                !window.frame_monotonic.same_as(target)
-                    && self.best_space_for_frame(&window.frame_monotonic) == Some(confirmed_space)
-            });
-        if in_flight_here {
-            return;
-        }
-        self.transaction_manager.clear_target_for_window(wsid);
-    }
-
-    /// Rift has sent the window to another space itself (scripting
-    /// addition). A frame write still pending for it was for the tree it is
-    /// leaving; it must not be taken, when the window server reports the
-    /// move, as a write still in flight to be believed over the report.
-    fn note_window_sent_to_space(&self, wsid: WindowServerId) {
-        self.transaction_manager.clear_target_for_window(wsid);
-    }
-
-    fn is_in_drag(&self) -> bool {
-        matches!(
-            self.drag_manager.drag_state,
-            DragState::Active { .. } | DragState::PendingSwap { .. }
-        )
+        self.take_drag_authority(window, origin_frame);
+        let tiled = !self.layout_manager.layout_engine.is_window_floating(window);
+        let scene = if tiled
+            && self.drag_manager.actor.drop_enabled()
+            && origin_frame.size.same_as(last_frame.size)
+        {
+            origin_space.map(|space| self.drag_scene(window, space)).unwrap_or_default()
+        } else {
+            Default::default()
+        };
+        self.drag_manager.actor.begin_native(
+            crate::actor::drag::DragSource {
+                window,
+                origin_frame,
+                last_frame,
+                origin_space,
+                current_space,
+                tiled,
+            },
+            scene,
+        );
     }
 
     fn is_mission_control_active(&self) -> bool {
@@ -1425,157 +1135,9 @@ impl Reactor {
         )
     }
 
-    fn get_pending_drag_swap(&self) -> Option<(WindowId, WindowId)> {
-        if let DragState::PendingSwap { session, target } = &self.drag_manager.drag_state {
-            Some((session.window, *target))
-        } else {
-            None
-        }
-    }
-
-    /// The window the user is dragging, while the drag lasts. Its layout
-    /// membership is frozen: the window server hands a dragged window to the
-    /// other display the moment its centre crosses the border, and an
-    /// active-display change follows as the pointer crosses — both while the
-    /// button is still down. Acting on either re-tiled the window on the
-    /// destination under the cursor. The drop (`MouseUp`) resolves where it
-    /// belongs, once.
-    /// Flight-recorder note for a frame report the user may be dragging:
-    /// which branch handled it and what the reactor believed about the
-    /// window's spaces at the time. Drags that silently produce no drop are
-    /// invisible in the ring otherwise.
-    fn note_frame_change_for_flight_recorder(
-        &self,
-        wid: WindowId,
-        mouse_state: Option<crate::sys::event::MouseState>,
-        branch: &str,
-        spaces: Option<(Option<SpaceId>, Option<SpaceId>, bool, bool)>,
-    ) {
-        if !crate::sys::trace::is_recording()
-            || (mouse_state != Some(crate::sys::event::MouseState::Down)
-                && self.window_in_drag().is_none())
-        {
-            return;
-        }
-        let wsid = self.state.windows.window(wid).and_then(|window| window.info.sys_id);
-        crate::sys::trace::act(
-            "frame_change",
-            &serde_json::json!({
-                "wid": wid.idx.get(),
-                "branch": branch,
-                "mouse": mouse_state,
-                "spaces": spaces,
-                "assigned": self.assigned_space_for_window_id(wid),
-                "fullscreen_suspended": wsid.is_some_and(|wsid| self.is_known_fullscreen_window(wsid)),
-                "mission_control": self.is_mission_control_active(),
-                "modifier_drag": self.modifier_drag.is_some(),
-                "in_drag": self.window_in_drag().map(|w| w.idx.get()),
-                "held": self.drag_manager.held_window.map(|w| w.idx.get()),
-            }),
-        );
-    }
-
-    pub(crate) fn window_in_drag(&self) -> Option<WindowId> {
-        match &self.drag_manager.drag_state {
-            DragState::Active { session } | DragState::PendingSwap { session, .. } => {
-                Some(session.window)
-            }
-            DragState::Inactive => self.drag_manager.held_window,
-        }
-    }
-
-    /// The window server hands a dragged window to the display under the
-    /// pointer before the app reports the first frame with the button down
-    /// — the space change is the first rift hears of the drag. A window
-    /// that changes space while the button is down is, for that reason,
-    /// taken to be in the user's hand: re-tiling it on the new display now
-    /// yanks it out from under the cursor, and the drop would then start
-    /// from the wrong tree. Hold it instead; the drop decides where it
-    /// belongs (`settle_held_window` when the app never reports the drag).
-    fn hold_if_dragged_across_spaces(&mut self, window: WindowId, target_space: SpaceId) {
-        if self.window_in_drag().is_some() {
-            return;
-        }
-        if crate::sys::event::get_mouse_state() != Some(crate::sys::event::MouseState::Down) {
-            return;
-        }
-        let Some(assigned) = self.assigned_space_for_window_id(window) else {
-            return;
-        };
-        if assigned == target_space || !self.is_space_active(assigned) {
-            return;
-        }
-        debug!(
-            ?window,
-            ?assigned,
-            ?target_space,
-            "window changed space with the button down; holding it until the drop"
-        );
-        self.drag_manager.held_window = Some(window);
-    }
-
-    /// A held window whose drag the app never reported has no session to
-    /// resolve the drop; the button is up, so where the window server has
-    /// it now is where it belongs.
-    fn settle_held_window(&mut self, window: WindowId) -> EventOutcome {
-        let outcome = EventOutcome::default();
-        let Some(wsid) = self.state.windows.window(window).and_then(|state| state.info.sys_id)
-        else {
-            return outcome;
-        };
-        let Some(space) = self.resolve_native_space(wsid, None) else {
-            return outcome;
-        };
-        if self.assigned_space_for_window_id(window) == Some(space) || !self.is_space_active(space)
-        {
-            return outcome;
-        }
-        debug!(
-            ?window,
-            ?space,
-            "settling a held window where the window server has it"
-        );
-        self.state.windows.set_window_server_space(wsid, Some(space));
-        self.state.windows.mark_window_visible(wsid);
-        if self.reassign_window_to_authoritative_space(window, space) {
-            outcome.with_arrange_passes(1)
-        } else {
-            outcome
-        }
-    }
-
-    fn get_active_drag_session(&self) -> Option<&DragSession> {
-        if let DragState::Active { session } = &self.drag_manager.drag_state {
-            Some(session)
-        } else {
-            None
-        }
-    }
-
-    /// The drag session in whichever state carries one. `Active` and
-    /// `PendingSwap` alternate on every evaluation during a drag over a
-    /// target, so anything consulted per pointer move has to see the session
-    /// in both — reading it through `get_active_drag_session` made the
-    /// origin hint vanish on exactly every other sample, and the overlay
-    /// blinked at report rate.
-    fn current_drag_session(&self) -> Option<&DragSession> {
-        match &self.drag_manager.drag_state {
-            DragState::Active { session } | DragState::PendingSwap { session, .. } => Some(session),
-            DragState::Inactive => None,
-        }
-    }
-
-    fn take_active_drag_session(&mut self) -> Option<DragSession> {
-        match std::mem::replace(&mut self.drag_manager.drag_state, DragState::Inactive) {
-            DragState::Active { session } => Some(session),
-            DragState::PendingSwap { session, .. } => Some(session),
-            _ => None,
-        }
-    }
-
     async fn run(reactor: Reactor, events: Receiver, events_tx: Sender) {
         let (raise_manager_tx, raise_manager_rx) = actor::channel();
-        let (animation_tx, animation_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (animation_tx, animation_rx) = AnimationSender::channel();
         let reactor = Rc::new(RefCell::new(reactor));
         let input_tx = {
             let mut reactor = reactor.borrow_mut();
@@ -1585,60 +1147,44 @@ impl Reactor {
         };
         let reactor_task = Self::run_reactor_loop(reactor, events);
         let raise_manager_task = RaiseManager::run(raise_manager_rx, events_tx, input_tx);
-        let animation_task = animation::AnimationManager::run(animation_rx);
-        let _ = tokio::join!(reactor_task, raise_manager_task, animation_task);
+        let presenter = std::thread::Builder::new()
+            .name("rift-presenter".into())
+            .spawn(move || animation::AnimationManager::run(animation_rx))
+            .expect("presentation thread");
+        let _ = tokio::join!(reactor_task, raise_manager_task);
+        let _ = presenter.join();
     }
 
     async fn run_reactor_loop(reactor: Rc<RefCell<Reactor>>, mut events: Receiver) {
         const MAX_EVENT_BATCH: usize = 64;
 
         while let Some((span, event)) = events.recv().await {
-            let mut pending = Some((span, event));
-            // Drain a bounded batch to reduce recv/select overhead.
+            let _guard = span.enter();
+            Self::handle_thread_event(&reactor, event);
             for _ in 1..MAX_EVENT_BATCH {
-                let Ok(next) = events.try_recv() else { break };
-                // Collapse a run of drag updates into its last sample. The tap
-                // reports dx/dy measured from where the press started, not from
-                // the previous sample, so the newest one already carries every
-                // earlier one -- handling the intermediates costs a full arrange
-                // each and changes nothing on screen.
-                //
-                // This is what lets the gesture be self-clocking. Without it the
-                // tap's fixed interval has to be slow enough for the reactor to
-                // keep up, because the channel is unbounded: too fast and the
-                // queue grows until the window trails the cursor and keeps
-                // moving after the button comes up.
-                //
-                // Only strictly adjacent drags collapse, so nothing is reordered
-                // across a mouse-up or a frame change.
-                let collapsible = matches!(
-                    (pending.as_ref().map(|(_, e)| e), &next.1),
-                    (
-                        Some(Event::MouseModifierDrag { last: false, .. }),
-                        Event::MouseModifierDrag { last: false, .. }
-                    )
-                );
-                if collapsible {
-                    pending = Some(next);
-                    continue;
-                }
-                if let Some((span, event)) = pending.take() {
-                    let _guard = span.enter();
-                    Self::handle_thread_event(&reactor, event);
-                }
-                pending = Some(next);
-            }
-            if let Some((span, event)) = pending {
+                let Ok((span, event)) = events.try_recv() else {
+                    break;
+                };
                 let _guard = span.enter();
                 Self::handle_thread_event(&reactor, event);
             }
         }
+        reactor.borrow_mut().gesture_event(crate::actor::gesture::Lifecycle::Reset);
     }
 
     fn handle_thread_event(reactor: &Rc<RefCell<Reactor>>, event: Event) {
         match event {
             Event::InstallIpc(request) => crate::ipc::install_mach_server(reactor.clone(), request),
+            Event::ReleaseClaims(release) => release.apply(&mut reactor.borrow_mut()),
             Event::MouseFocusPending(publisher) => {
+                if reactor.borrow().transient_blocks_mouse_focus() {
+                    publisher.take_latest();
+                    return;
+                }
+                if reactor.borrow().viewport_gesture.as_ref().is_some_and(|s| !s.released) {
+                    publisher.take_latest();
+                    return;
+                }
                 if let Some(point) = publisher.take_latest() {
                     // Resolve against WindowServer when processing the latest position,
                     // rather than preserving an ID from an earlier input callback.
@@ -1649,62 +1195,96 @@ impl Reactor {
                     }
                 }
             }
+            Event::DragMotionPending(publisher) => {
+                let motion = publisher.take_latest();
+                let mut reactor = reactor.borrow_mut();
+                if reactor.drag_manager.actor.is_active()
+                    && let Some(motion) = motion
+                {
+                    reactor.handle_loop_event(Event::DragMotion(motion));
+                }
+            }
             event => reactor.borrow_mut().handle_loop_event(event),
         }
     }
 
     fn handle_loop_event(&mut self, event: Event) {
-        if let Event::Query(req) = event {
-            self.handle_query_request(req);
+        Self::note_windowserver_activity(&event);
+        // Check before fast paths (mouse, gestures, queries that commit a
+        // presentation) and before queued invalidation reaches this thread.
+        if self.should_quarantine_unstable_topology(&event) {
+            self.observe_transient_lifecycle(&event);
+            trace!(?event, "quarantined while native topology is unstable");
             return;
         }
-        if let Event::MouseMoved(wsid) = &event {
-            self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input = false;
-            if let Some(window) = self.state.windows.tracked_window_id(*wsid)
-                && self.main_window() == Some(window)
-                && self.layout_manager.layout_engine.focused_window() == Some(window)
-            {
-                // Keep hit testing live, but avoid native space/stack queries and
-                // outcome processing when actual focus already matches the hit.
+        let event = match event {
+            Event::Gesture(event) => {
+                self.gesture_event(event);
                 return;
             }
-        }
-        if self.should_quarantine_space_lifecycle_event(&event) {
-            trace!(?event, state = ?self.refresh_quarantine_manager.state(), "quarantined space lifecycle event");
-            return;
-        }
-        if self.should_quarantine_during_display_churn(&event) {
-            trace!(?event, "quarantined during display churn");
-            return;
-        }
-        Self::note_windowserver_activity(&event);
+            Event::BindingModeChanged { mode } => {
+                if self.binding_mode != mode {
+                    let previous_mode = std::mem::replace(&mut self.binding_mode, mode.clone());
+                    if let Some(tx) = &self.menu_manager.menu_tx {
+                        tx.send(menu_bar::Event::BindingModeChanged(mode.clone()));
+                    }
+                    let _ = self
+                        .communication_manager
+                        .event_broadcaster
+                        .send(BroadcastEvent::BindingModeChanged { previous_mode, mode });
+                }
+                return;
+            }
+            Event::CameraFinished => {
+                self.commit_presentations();
+                return;
+            }
+            Event::Query(req) => {
+                if matches!(
+                    req,
+                    query::QueryRequest::Workspaces { .. }
+                        | query::QueryRequest::Windows { .. }
+                        | query::QueryRequest::WindowInfo { .. }
+                        | query::QueryRequest::LayoutState { .. }
+                ) {
+                    self.commit_presentations();
+                }
+                self.handle_query_request(req);
+                return;
+            }
+            Event::MouseMoved(wsid) => {
+                self.suppress_auto_workspace_switch_until_input = false;
+                if let Some(window) = self.state.windows.tracked_window_id(wsid)
+                    && (self.main_window() == Some(window)
+                        || crate::sys::app::is_own_window_focused(window))
+                    && self.layout_manager.layout_engine.focused_window() == Some(window)
+                {
+                    if let Some(space) = self.assigned_space_for_window_id(window)
+                        && self.is_space_active(space)
+                        && self.space_state.screen_by_space(space).is_some()
+                    {
+                        self.space_state.command_space = Some(space);
+                    }
+                    self.mouse_inventory_hit = None;
+                    // Refresh the command display without native queries or
+                    // reconciliation when focus already matches the hit.
+                    return;
+                }
+                Event::MouseMoved(wsid)
+            }
+            event => event,
+        };
+        #[cfg(any(test, debug_assertions))]
+        let high_frequency = matches!(&event, Event::DragMotion(..));
         self.handle_event(event);
         #[cfg(any(test, debug_assertions))]
-        self.state.windows.debug_assert_invariants();
-    }
-
-    /// Runs one command from the CLI, reporting why it did nothing if it did.
-    ///
-    /// Most commands cannot fail in a way the caller can act on. The ones that
-    /// can are the three that need the scripting addition: without it there is
-    /// no way to move a window between spaces or to create or destroy one, and
-    /// a CLI that answers "Command executed successfully" to a command that
-    /// did nothing is the worst of the failure modes -- it sends you looking
-    /// anywhere but at the addition.
-    pub(crate) fn handle_ipc_command(&mut self, command: Command) -> Result<(), String> {
-        self.command_error = None;
-        self.handle_loop_event(Event::Command(command));
-        match self.command_error.take() {
-            Some(error) => Err(error),
-            None => Ok(()),
+        if !high_frequency {
+            self.state.windows.debug_assert_invariants();
         }
     }
 
-    /// Records why the command in flight could not be carried out.
-    fn fail_command(&mut self, message: impl Into<String>) {
-        let message = message.into();
-        warn!("{message}");
-        self.command_error = Some(message);
+    pub(crate) fn handle_ipc_command(&mut self, command: Command) {
+        self.handle_loop_event(Event::Command(command));
     }
 
     fn note_windowserver_activity(event: &Event) {
@@ -1716,6 +1296,9 @@ impl Reactor {
             Event::WindowDeminiaturized(wid) => Some(wid.idx.get()),
             Event::MouseMoved(..) => None,
             Event::WindowClosed(wsid) => Some(wsid.as_u32()),
+            Event::WindowServerHidden(wsid) | Event::WindowServerUnhidden(wsid) => {
+                Some(wsid.as_u32())
+            }
             Event::WindowServerDestroyed(wsid, ..) => Some(wsid.as_u32()),
             Event::WindowServerAppeared(wsid, ..) => Some(wsid.as_u32()),
             _ => None,
@@ -1727,10 +1310,8 @@ impl Reactor {
 
     fn log_event(&self, event: &Event) {
         match event {
-            Event::WindowFrameChanged(..)
-            | Event::MouseUp
-            | Event::MouseMoved(..)
-            | Event::MouseDragged { .. } => {
+            Event::DragMotion(..) => {}
+            Event::WindowFrameChanged(..) | Event::MouseUp(_) | Event::MouseMoved(..) => {
                 trace!(?event, "Event")
             }
             _ => debug!(?event, "Event"),
@@ -1754,8 +1335,8 @@ impl Reactor {
         )
     }
 
-    fn should_quarantine_during_display_churn(&self, event: &Event) -> bool {
-        if !crate::sys::display_churn::is_active() {
+    fn should_quarantine_unstable_topology(&self, event: &Event) -> bool {
+        if !self.refreshes_blocked() {
             return false;
         }
 
@@ -1770,300 +1351,177 @@ impl Reactor {
                 | Event::WindowMinimized(..)
                 | Event::WindowDeminiaturized(..)
                 | Event::WindowTitleChanged(..)
-                | Event::WindowsDiscovered { .. }
-                | Event::SpaceCreated(..)
-                | Event::SpaceDestroyed(..)
+                | Event::WindowClosed(..)
+                | Event::WindowServerHidden(..)
+                | Event::WindowServerUnhidden(..)
+                | Event::WindowServerFocusChanged(..)
+                | Event::MouseMoved(..)
+                | Event::DragMotion(..)
+                | Event::ModifierMouseDown { .. }
+                | Event::Gesture(..)
+                | Event::Command(Command::Layout(..))
+                | Event::Command(Command::Reactor(
+                    ReactorCommand::MoveWindowToDisplay { .. }
+                        | ReactorCommand::MoveWorkspaceToDisplay { .. }
+                ))
         )
     }
 
-    fn should_quarantine_space_lifecycle_event(&self, event: &Event) -> bool {
-        self.refreshes_blocked()
-            && matches!(event, Event::SpaceCreated(..) | Event::SpaceDestroyed(..))
+    fn refreshes_blocked(&self) -> bool {
+        !self.space_state.authoritative
+            || self.topology_guard.invalidated_revision() > self.space_state.revision
     }
 
-    fn refreshes_blocked(&self) -> bool { self.refresh_quarantine_manager.blocks_refreshes() }
-
-    /// Tear down `window` if its app destroyed it and the window server has
-    /// stopped drawing it, whatever the window server still lists. See
-    /// `ax_destroyed_windows`. Not while a display change or wake is settling,
-    /// when elements are replaced wholesale and windows ordered out and back.
-    fn retire_ax_destroyed_window_if_hidden(&mut self, window: WindowId) -> Option<EventOutcome> {
-        if !self.ax_destroyed_windows.contains(&window) || self.refreshes_blocked() {
-            return None;
-        }
-        let wsid = self.state.windows.window(window)?.info.sys_id?;
-        if window_server::window_ordered_in(wsid) != Some(false) {
-            return None;
-        }
-        self.ax_destroyed_windows.remove(&window);
-        debug!(
-            ?window,
-            ?wsid,
-            "Destroyed window left ordered out by its app; retiring it"
-        );
-        crate::sys::trace::act("ax_destroyed_retired", &window.idx.get());
-        window_workflow::handle_window_destroyed(
-            &mut self.state,
-            &self.transaction_manager,
-            &mut self.drag_manager,
-            window_workflow::WindowDestroyedPayload { window },
-        )
-        .ok()
+    /// A sample older than the accepted model, a topology invalidation, or a held newer
+    /// sample can no longer be committed.
+    fn space_revision_superseded(&self, revision: u64) -> bool {
+        let held = self
+            .pending_space_change_manager
+            .pending_space_change
+            .as_ref()
+            .map_or(0, |pending| pending.revision);
+        revision
+            < self
+                .space_state
+                .revision
+                .max(self.topology_guard.invalidated_revision())
+                .max(held)
     }
 
-    /// Tiled windows on a desktop a display is showing that the window
-    /// server is not drawing. There is nothing in the tile, so it is a ghost
-    /// -- an empty slot beside the real windows.
-    ///
-    /// How a window gets into that state is not asked, on purpose, and nor is
-    /// where the window server lists it. Spotify closes a window by ordering it
-    /// out and keeping it; Preview keeps a closed one listed for a minute;
-    /// Calendar's popovers come back from a display change re-announced on
-    /// their desktop; DaVinci Resolve left a hidden window on its native
-    /// fullscreen desktop that a display arriving gave a tile elsewhere. Each
-    /// was once fixed on its own route in, and the next came in by another --
-    /// this rule's first version among them, which asked only about windows
-    /// hidden on the tile's own desktop. Ordered out means no tile.
-    ///
-    /// Taken out the way native fullscreen takes a window out (see
-    /// `untile_ghost_tiles`), so a window that is ordered in again goes back
-    /// to its slot, a window coming out of native fullscreen included. Left
-    /// alone: a minimized window, a native tab being switched, and a desktop
-    /// that is not a user desktop. The desktops shown are asked of the window
-    /// server, not taken from rift's own view: switching desktops orders the
-    /// old one's windows out before rift hears of the switch.
-    fn ghost_tiles(
-        &self,
-        only: impl Fn(WindowId) -> bool,
-    ) -> Vec<(WindowId, WindowServerId, SpaceId)> {
-        if !self.may_untile_ghosts() {
-            return Vec::new();
-        }
-        let mut shown: Option<Vec<SpaceId>> = None;
-        let mut ghosts = Vec::new();
-        for (wid, window) in self.state.windows.iter_windows() {
-            if !only(wid) || window.info.is_minimized || window.info.sys_id.is_none() {
-                continue;
+    /// Remaps, resizes and refresh flags are deltas against the producer's own history, so a
+    /// sample dropped before commit would orphan the workspaces keyed by its old Space ids.
+    /// Geometry and membership are not carried: the next admitted sample owns them.
+    fn carry_superseded_space_deltas(&mut self, stale: ForwardedSpaceState) {
+        let slot = &mut self.pending_space_change_manager.pending_space_change;
+        *slot = Some(match slot.take() {
+            None => stale,
+            Some(held) if held.revision < stale.revision => {
+                topology_workflow::merge_space_deltas(held, stale)
             }
-            let Some(space) = self.space_of_tiled_window(wid) else {
-                continue;
-            };
-            let Some(wsid) = self.ghost_server_id(wid) else {
-                continue;
-            };
-            if !window_server::space_is_user(space.get()) {
-                continue;
-            }
-            if shown.get_or_insert_with(window_server::visible_spaces).contains(&space) {
-                ghosts.push((wid, wsid, space));
-            }
-        }
-        ghosts
-    }
-
-    fn may_untile_ghosts(&self) -> bool {
-        !(self.is_mission_control_active() || self.is_in_drag() || self.refreshes_blocked())
-    }
-
-    /// The window server id of `window` if it is the stuff of a ghost: not
-    /// minimized, no native tab switch pending, and ordered out.
-    fn ghost_server_id(&self, window: WindowId) -> Option<WindowServerId> {
-        let state = self.state.windows.window(window)?;
-        let wsid = state.info.sys_id?;
-        if state.info.is_minimized
-            || self.native_tab_switch_pending(window)
-            || window_server::window_ordered_in(wsid) != Some(false)
-        {
-            return None;
-        }
-        Some(wsid)
-    }
-
-    /// Takes every ghost `ghost_tiles` finds out of its tree. Marked hidden
-    /// first, or the layout events put it straight back.
-    fn untile_ghost_tiles(&mut self, only: impl Fn(WindowId) -> bool) -> EventOutcome {
-        let mut outcome = EventOutcome::default();
-        for (window, wsid, space) in self.ghost_tiles(only) {
-            self.note_ghost_untiled(window, wsid, space);
-            outcome = outcome
-                .with_layout_event(LayoutEvent::WindowRemovedPreserveFloating(window))
-                .with_arrange_passes(1);
-        }
-        outcome
-    }
-
-    fn note_ghost_untiled(&mut self, window: WindowId, wsid: WindowServerId, space: SpaceId) {
-        debug!(
-            ?window,
-            ?wsid,
-            space = space.get(),
-            "Tiled window the window server is not drawing; untiling it"
-        );
-        crate::sys::trace::act("hidden_tile_untiled", &(window.idx.get(), space.get()));
-        self.state.windows.mark_window_hidden(wsid);
-    }
-
-    /// The same rule, kept where every route into a tree ends: the arrange
-    /// that would give a desktop on screen its frames. Running it after a
-    /// desktop switch and after an app's inventory only covered the routes
-    /// someone had thought of, and a month of ghosts came in by others --
-    /// the last a bsp/stack toggle that rebuilt the tree from the
-    /// workspace's assignments, untiled ghosts included (2026-10-15).
-    /// Whatever put a ghost into a tree, it does not get a slot on screen.
-    ///
-    /// The removals go straight to the engine, each arranging on its way
-    /// through, so the pass that called this finds the trees already clear.
-    pub(super) fn untile_ghosts_before_arrange(&mut self, scope: Option<SpaceId>) {
-        if !self.may_untile_ghosts() {
-            return;
-        }
-        let mut shown: Option<Vec<SpaceId>> = None;
-        let mut ghosts = Vec::new();
-        let on_screen: Vec<SpaceId> = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| screen.space)
-            .filter(|space| scope.is_none_or(|scope| scope == *space))
-            .collect();
-        for space in on_screen {
-            let tiled = self.layout_manager.layout_engine.tiled_windows_at(space);
-            if tiled.is_empty()
-                || !shown.get_or_insert_with(window_server::visible_spaces).contains(&space)
-                || !window_server::space_is_user(space.get())
-            {
-                continue;
-            }
-            for window in tiled {
-                if let Some(wsid) = self.ghost_server_id(window) {
-                    ghosts.push((window, wsid, space));
-                }
-            }
-        }
-        for (window, wsid, space) in ghosts {
-            self.note_ghost_untiled(window, wsid, space);
-            self.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(window));
-        }
+            Some(held) => topology_workflow::merge_space_deltas(stale, held),
+        });
     }
 
     fn defer_window_inventory_refresh(&mut self) {
-        self.refresh_quarantine_manager.pending_inventory_refresh = true;
+        self.window_inventory_manager
+            .pending
+            .extend(self.app_manager.apps.keys().copied());
     }
 
     fn flush_deferred_window_inventory_refresh(&mut self) {
         if self.refreshes_blocked() {
             return;
         }
-
-        if self.refresh_quarantine_manager.pending_inventory_refresh {
-            self.refresh_quarantine_manager.pending_inventory_refresh = false;
-            self.request_window_inventories();
+        let pending: Vec<_> = self.window_inventory_manager.pending.iter().copied().collect();
+        for pid in pending {
+            if !self.window_inventory_manager.in_flight.contains_key(&pid) {
+                self.request_window_inventory(pid);
+            }
         }
     }
 
-    // All lifecycle churn is upstreamed through the spaces actor. The reactor
-    // only remembers that one visibility refresh is owed, then flushes it once
-    // every upstream gate is open again.
-    fn request_refresh_when_spaces_actor_stabilizes(&mut self) {
-        self.defer_window_inventory_refresh();
-        self.flush_deferred_window_inventory_refresh();
-    }
-
-    fn release_post_instability_quarantine_after_authoritative_snapshot(&mut self) {
-        let released_wake = self.refresh_quarantine_manager.awaiting_post_wake_snapshot;
-        let released_session = self.refresh_quarantine_manager.awaiting_post_session_snapshot;
-
-        if !released_wake && !released_session {
+    fn handle_event(&mut self, event: Event) {
+        // This signal only releases the lifecycle guard. Ordinary typing must
+        // not commit camera presentations or trigger layout/focus side effects.
+        if matches!(event, Event::KeyboardInput) {
+            self.suppress_auto_workspace_switch_until_input = false;
+            self.recording_manager.record.on_event(&event);
             return;
         }
-
-        self.refresh_quarantine_manager.awaiting_post_wake_snapshot = false;
-        self.refresh_quarantine_manager.awaiting_post_session_snapshot = false;
-        if released_wake {
-            self.refresh_quarantine_manager.sleeping = false;
+        if matches!(event, Event::DragMotion(..)) {
+            self.handle_event_inner(event);
+        } else {
+            self.handle_event_traced(event);
         }
-        if released_session {
-            self.refresh_quarantine_manager.session_inactive = false;
-        }
-        self.flush_deferred_window_inventory_refresh();
     }
 
     #[instrument(name = "reactor::handle_event", skip(self), fields(event=?event))]
-    fn handle_event(&mut self, event: Event) {
-        let was_dragging = !matches!(self.drag_manager.drag_state, DragState::Inactive);
-        let previously_focused_window = self.main_window();
-        let focused_window_was_known = previously_focused_window
-            .is_some_and(|window| self.state.windows.window(window).is_some());
-        let was_mouse_up = matches!(event, Event::MouseUp);
-        match self.dispatch_workflow(event) {
-            Ok(mut outcome) => {
-                let focused_window = self.main_window();
-                if focused_window != previously_focused_window {
-                    match focused_window {
-                        Some(focused_window) => {
-                            outcome = outcome.with_focused_window_broadcast(focused_window);
-                            self.focus_history.retain(|window| *window != focused_window);
-                            self.focus_history.insert(0, focused_window);
-                            self.focus_history.truncate(Self::FOCUS_HISTORY_LEN);
-                            let returning = previously_focused_window.is_none()
-                                && self.focus_left_from == Some(focused_window);
-                            self.focus_left_from = None;
-                            if !returning {
-                                self.follow_focus_with_mouse(focused_window, &mut outcome);
-                            }
-                            // A window the user brings to the front that rift
-                            // turned away is looked at again: what disqualified
-                            // it may have been the state it opened in.
-                            self.readmit_rejected_window(focused_window);
-                        }
-                        None => self.focus_left_from = previously_focused_window,
-                    }
-                } else if was_mouse_up && let Some(focused_window) = focused_window {
-                    self.follow_dock_click_with_mouse(focused_window, &mut outcome);
-                }
-                self.pay_pending_focus_warp(focused_window, &mut outcome);
-                if focused_window_was_known
-                    && let Some(closed) = previously_focused_window
-                    && self.state.windows.window(closed).is_none()
-                {
-                    self.hand_focus_back_after_last_window(closed, &mut outcome);
-                }
-                if let Some(homing) = self.advance_display_homing() {
-                    outcome.absorb(homing);
-                }
-                self.release_drop_pin_if_landed();
-                self.assert_seam_finish();
-                self.apply_event_outcome(outcome);
-            }
-            Err(error) => warn!(%error, "reactor workflow failed"),
-        }
-        // The overlay is a statement about a pending drop, so it lives exactly
-        // as long as one does. Every way a drag can end other than a drop —
-        // a participant destroyed, Mission Control opening, the window
-        // crossing to another space, a lost session — resets the drag state
-        // somewhere in a workflow, and none of them know about the overlay.
-        // Reconciling here means none of them can strand it on screen.
-        if self.drag_manager.drop_overlay_shown
-            && !matches!(self.drag_manager.drag_state, DragState::PendingSwap { .. })
-        {
-            self.hide_drop_region();
-        }
+    fn handle_event_traced(&mut self, event: Event) { self.handle_event_inner(event) }
 
-        let dragging = !matches!(self.drag_manager.drag_state, DragState::Inactive);
-        if dragging != was_dragging
-            && let Some(tx) = &self.communication_manager.input_tx
-        {
-            tx.send(input::Request::SetDragActive(dragging));
+    fn handle_event_inner(&mut self, event: Event) {
+        // Answers the system gives the reactor thread are what a trace replays.
+        crate::sys::trace::mark_reactor_thread();
+        let transient_count = self.transient_focus.windows.len();
+        self.observe_transient_lifecycle(&event);
+        let may_make_ready = matches!(&event, Event::SpaceStateChanged(_));
+        let previously_focused_window = self.main_window();
+        let claim_suppressed_ffm =
+            self.state.windows.suppresses_focus_follows_mouse(previously_focused_window);
+        let mut changes = Changes::default();
+        let error = self.dispatch(event, &mut changes).err();
+        changes.refresh_notifications |= transient_count != self.transient_focus.windows.len();
+        let focused_window = self.main_window();
+        changes.refresh_ffm |= claim_suppressed_ffm
+            != self.state.windows.suppresses_focus_follows_mouse(focused_window);
+        let ready_space = if error.is_none() && may_make_ready && self.startup_ready.is_some() {
+            self.default_query_space()
+                .filter(|space| self.space_state.screen_by_space(*space).is_some())
+        } else {
+            None
+        };
+        if let Some(space) = ready_space {
+            self.expose_space_if_known(space);
         }
+        self.finish(
+            changes,
+            focused_window.filter(|_| focused_window != previously_focused_window),
+            error,
+        );
+        if ready_space.is_some()
+            && let Some(tx) = self.startup_ready.take()
+        {
+            let _ = tx.send(());
+        }
+        self.drag_manager.sync_motion_gate();
     }
 
-    fn dispatch_workflow(&mut self, mut event: Event) -> anyhow::Result<EventOutcome> {
-        crate::sys::trace::mark_reactor_thread();
+    fn dispatch(&mut self, mut event: Event, changes: &mut Changes) -> anyhow::Result<()> {
         if let Event::AppActorExited(pid, handle) = &event {
             if !self.app_manager.apps.get(pid).is_some_and(|app| app.handle.same_actor(handle)) {
-                return Ok(EventOutcome::no_change());
+                return Ok(());
             }
             event = Event::ApplicationThreadTerminated(*pid);
+        }
+        match &event {
+            Event::ApplicationTerminated(pid) => {
+                let windows = self.state.windows.window_ids_for_pid(*pid).collect();
+                self.cancel_window_presentations(windows);
+            }
+            Event::SpaceStateChanged(snapshot)
+                if !snapshot.authoritative
+                    || self.space_revision_superseded(snapshot.revision)
+                    || (!snapshot.presentation_changed(&self.space_state)
+                        && !self.refreshes_blocked()) =>
+            {
+                // Restated membership is not a topology transition. Cancelling here
+                // can strand a window midway through an otherwise valid animation.
+            }
+            Event::MissionControlNativeEntered
+            | Event::TopologyInvalidated(_)
+            | Event::SpaceStateChanged(_)
+            | Event::SystemWoke => {
+                let windows = self.state.windows.iter_windows().map(|(wid, _)| wid).collect();
+                self.cancel_window_presentations(windows);
+            }
+            _ => {}
+        }
+        // These notifications neither inspect camera position nor edit geometry.
+        if !matches!(
+            event,
+            Event::WindowFrameChanged(_, _, _, Requested(true), _)
+                | Event::WindowFrameWriteFailed(..)
+                | Event::WindowTitleChanged(..)
+                | Event::MenuOpened(_)
+                | Event::MenuClosed(_)
+                | Event::WindowInventoryRefreshRequested(_)
+                | Event::RaiseCompleted { .. }
+                | Event::RaiseTimeout { .. }
+                | Event::ApplicationDeactivated(_)
+                | Event::ApplicationGloballyDeactivated(_)
+                | Event::SessionDidBecomeActive
+                | Event::ActiveDisplayChanged { .. }
+        ) {
+            self.commit_presentations();
         }
         self.log_event(&event);
         self.recording_manager.record.on_event(&event);
@@ -2072,82 +1530,30 @@ impl Reactor {
         // yields focus back to the pre-sleep application. Only real input makes
         // a subsequent activation a trustworthy request to follow an app to a
         // different virtual workspace.
-        if matches!(event, Event::MouseUp | Event::MouseMoved(_) | Event::Command(_)) {
-            self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input = false;
-        }
-        if matches!(event, Event::MouseUp | Event::Command(_)) {
-            self.last_user_input = Some(crate::sys::trace::now());
+        if matches!(
+            event,
+            Event::MouseUp(_) | Event::MouseMoved(_) | Event::Command(_)
+        ) {
+            self.suppress_auto_workspace_switch_until_input = false;
         }
 
         match event {
-            Event::SystemWillSleep => {
-                self.refresh_quarantine_manager.sleeping = true;
-                self.refresh_quarantine_manager.awaiting_post_wake_snapshot = false;
-                return Ok(EventOutcome::default());
+            Event::TopologyInvalidated(revision) => {
+                self.invalidate_native_topology(revision);
+                return Ok(());
             }
             Event::SystemWoke => {
-                self.refresh_quarantine_manager.sleeping = true;
-                self.refresh_quarantine_manager.awaiting_post_wake_snapshot = true;
-                self.display_archive.recheck_after_wake = true;
-                self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input = true;
-                let outcome = system_workflow::handle_system_woke()?;
-                self.defer_window_inventory_refresh();
-                return Ok(outcome);
-            }
-            Event::SessionDidResignActive => {
-                self.refresh_quarantine_manager.session_inactive = true;
-                self.refresh_quarantine_manager.awaiting_post_session_snapshot = false;
-                return Ok(EventOutcome::default());
+                self.drag_manager.reset();
+                self.suppress_auto_workspace_switch_until_input = true;
+                changes.refresh_notifications = true;
+                return Ok(());
             }
             Event::SessionDidBecomeActive => {
-                self.refresh_quarantine_manager.session_inactive = true;
-                self.refresh_quarantine_manager.awaiting_post_session_snapshot = true;
-                self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input = true;
-                self.defer_window_inventory_refresh();
-                return Ok(EventOutcome::default());
-            }
-            Event::DisplayChurnBegin => {
-                self.refresh_quarantine_manager.display_churn_active = true;
-                return Ok(EventOutcome::default());
-            }
-            Event::DisplayChurnEnd => {
-                self.refresh_quarantine_manager.display_churn_active = false;
-                self.request_refresh_when_spaces_actor_stabilizes();
-                return Ok(EventOutcome::default());
-            }
-            Event::DisplayHomingDeadline(uuid) => {
-                return Ok(self.handle_display_homing_deadline(&uuid));
-            }
-            Event::ArrangeAfterDisplayMoved => {
-                self.rearrange_scheduled = false;
-                let _ = LayoutManager::update_layout(self, false, false, None);
-                self.rescue_floats_left_off_screen();
-                return Ok(EventOutcome::default());
+                self.suppress_auto_workspace_switch_until_input = true;
+                return Ok(());
             }
             _ => {}
         }
-        self.note_explicit_window_intent(&event);
-        self.sync_drag_notification_silence();
-        self.sync_float_drag_strips();
-        self.sync_tile_frames();
-        // Focus reported on a window that is not admitted — an app's child
-        // window, such as Lightroom's filmstrip, which the window server and
-        // AX both happily report as focused — is focus on the top-level
-        // window around it, as far as anything downstream is concerned:
-        // layout focus, the main-window tracker, commands, the pointer.
-        let event = match event {
-            Event::WindowServerFocusChanged(window, space) => {
-                Event::WindowServerFocusChanged(self.admitted_root_for(window), space)
-            }
-            Event::ApplicationMainWindowChanged(pid, Some(window), quiet) => {
-                Event::ApplicationMainWindowChanged(
-                    pid,
-                    Some(self.admitted_root_for(window)),
-                    quiet,
-                )
-            }
-            other => other,
-        };
 
         let should_update_notifications = Self::should_update_notifications(&event);
         let duplicate_global_activation = matches!(
@@ -2160,9 +1566,10 @@ impl Reactor {
         if let Event::ApplicationLaunched { pid, handle, .. } = &event
             && self.app_manager.reject_duplicate(*pid, handle)
         {
-            return Ok(EventOutcome::no_change());
+            return Ok(());
         }
 
+        let previous_native_focus = self.main_window_tracker.window_server_focus();
         let raised_window = self.main_window_tracker.handle_event(&event);
         match event {
             Event::ApplicationLaunched {
@@ -2175,121 +1582,159 @@ impl Reactor {
                 main_window,
             } => {
                 let _ = (is_frontmost, main_window);
-                // An app launched since rift started brings windows the user
-                // has just opened; one that was already running only has its
-                // windows found.
-                if self.app_launched_since_start(pid) {
-                    let opened: Vec<WindowId> = visible_windows
-                        .iter()
-                        .map(|(wid, _)| *wid)
-                        .filter(|wid| !self.state.windows.contains_window(*wid))
-                        .collect();
-                    for wid in opened {
-                        self.note_window_opened(wid);
-                    }
-                }
                 self.forget_window_inventory(pid);
-                let mut outcome = application_workflow::handle_application_launched(
-                    &mut self.app_manager,
-                    application_workflow::ApplicationLaunchedPayload {
-                        pid,
-                        info,
-                        handle,
-                        visible_windows,
-                        window_server_info,
-                    },
-                )?;
-                if self.main_window_tracker.is_globally_frontmost(pid) {
-                    outcome.app_requests.push((pid, Request::ApplicationGloballyActivated(pid)));
+                self.app_manager.apps.insert(pid, AppState { info, handle });
+                if self.spaces_tx.is_some()
+                    && let Some(app) = self.app_manager.apps.get_mut(&pid)
+                {
+                    app.handle.set_topology_authority(
+                        &self.topology_guard,
+                        self.space_state
+                            .revision
+                            .saturating_sub(u64::from(!self.space_state.authoritative)),
+                    );
                 }
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                self.update_partial_window_server_info(changes, window_server_info);
+                self.on_windows_discovered_with_app_info(
+                    changes,
+                    pid,
+                    visible_windows,
+                    Vec::new(),
+                    None,
+                );
+                if self.main_window_tracker.is_globally_frontmost(pid) {
+                    self.send_app_request(pid, Request::ApplicationGloballyActivated(pid));
+                }
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
             Event::ApplicationTerminated(pid) => {
-                return application_workflow::handle_application_terminated(pid);
+                self.send_app_request(pid, Request::Terminate);
+                return Ok(());
             }
             Event::ApplicationThreadTerminated(pid) => {
                 self.forget_window_inventory(pid);
                 self.clear_menu_state_for_pid(pid);
-                return application_workflow::handle_application_thread_terminated(
-                    &mut self.app_manager,
-                    pid,
-                );
+                self.retire_app_windows(changes, pid);
+                changes.refresh_menu |= self.app_manager.apps.remove(&pid).is_some();
+                return Ok(());
             }
             Event::ApplicationActivated(pid, quiet) => {
                 self.clear_menu_state_for_non_owner(pid);
-                let mut outcome = application_workflow::handle_application_activated(
-                    application_workflow::ApplicationActivatedPayload { pid, quiet },
-                )?;
-                if quiet == Quiet::No {
-                    outcome.absorb(self.handle_app_activation_workspace_switch(pid));
+                if quiet == Quiet::No && self.main_window_tracker.is_globally_frontmost(pid) {
+                    // Prefer the app thread's resolved main window; pending
+                    // AX admission can leave the previous main window cached.
+                    // Some apps leave AXMainWindow unset, so a sole admitted
+                    // window is the only target Rift can follow.
+                    let activation_window = if self.state.windows.has_pending_window_for_pid(pid) {
+                        None
+                    } else {
+                        self.main_window_tracker
+                            .app_main_window(pid)
+                            .or_else(|| self.sole_admitted_window(pid))
+                    };
+                    self.auto_switch_to_window_workspace(changes, activation_window);
+                    self.reconcile_observed_focus(changes, activation_window);
+                } else {
+                    self.reconcile_observed_focus(changes, raised_window);
                 }
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                return Ok(());
             }
-            Event::ApplicationDeactivated(pid) => {
-                self.clear_menu_state_for_pid(pid);
-            }
-            Event::ApplicationGloballyDeactivated(pid) => {
+            Event::ApplicationDeactivated(pid) | Event::ApplicationGloballyDeactivated(pid) => {
                 self.clear_menu_state_for_pid(pid);
             }
             Event::ApplicationGloballyActivated(pid) => {
                 if duplicate_global_activation {
                     trace!(pid, "Ignoring duplicate global application activation");
-                    return Ok(EventOutcome::focus_changed(None, should_update_notifications));
+                    changes.refresh_notifications |= should_update_notifications;
+                    return Ok(());
                 }
                 self.clear_menu_state_for_non_owner(pid);
                 if !self.is_login_window_pid(pid) {
                     if let Some(app) = self.app_manager.apps.get(&pid) {
                         let _ = app.handle.send(Request::ApplicationGloballyActivated(pid));
                     }
+                    // Recover missing/stale inventory, but leave apps with only
+                    // intentionally excluded windows alone.
+                    if self.app_needs_window_inventory(pid) {
+                        self.request_window_inventory(pid);
+                    }
                 }
-                self.retake_focus_for_sent_window(pid);
                 // The app thread will resolve the current AX main window and
                 // emit ApplicationActivated. Do not replay cached focus here.
-                return Ok(EventOutcome::focus_changed(None, should_update_notifications));
+                changes.refresh_notifications |= should_update_notifications;
+                return Ok(());
             }
             Event::WindowServerFocusChanged(window, reported_space) => {
+                if self.window_needs_inventory(window) {
+                    // Recover stale admission before the cached-layout-focus
+                    // fast path as well, without rescanning excluded windows.
+                    self.request_window_inventory(window.pid);
+                }
+                if self.state.windows.contains_window(window)
+                    && self.is_space_active(reported_space)
+                    && self.space_state.screen_by_space(reported_space).is_some()
+                {
+                    self.space_state.command_space = Some(reported_space);
+                    // Same-app focus changes have no activation edge. Cross-app
+                    // changes still wait for the app thread's resolved activation.
+                    if previous_native_focus
+                        .is_some_and(|previous| previous.pid == window.pid && previous != window)
+                    {
+                        if self.auto_switch_to_window_workspace(changes, Some(window)) {
+                            return Ok(());
+                        }
+                    }
+                }
                 if self.layout_manager.layout_engine.focused_window() == Some(window) {
+                    changes.space(reported_space).tabs_changed = true;
                     if let Some(input_tx) = &self.communication_manager.input_tx {
                         _ = input_tx.send(crate::actor::input::Request::EnforceHidden);
                     }
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
                 if !self.state.windows.contains_window(window) {
-                    self.request_window_inventory(window.pid);
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
-                return Ok(if self.is_space_active(reported_space) {
-                    EventOutcome::default()
-                        .with_layout_event(LayoutEvent::WindowFocused(reported_space, window))
-                } else {
-                    EventOutcome::default()
-                });
+                if self.is_space_active(reported_space) {
+                    self.reconcile_layout_event(
+                        changes,
+                        LayoutEvent::WindowFocused(reported_space, window),
+                    );
+                }
+                return Ok(());
             }
-            Event::RegisterWmSender(sender) => {
-                return Ok(system_workflow::handle_register_wm_sender(
-                    &mut self.communication_manager,
-                    sender,
-                )?);
+            Event::RegisterSenders { wm, spaces, topology_guard } => {
+                self.spaces_tx = Some(spaces);
+                self.topology_guard = topology_guard;
+                for app in self.app_manager.apps.values_mut() {
+                    app.handle.set_topology_authority(
+                        &self.topology_guard,
+                        self.space_state
+                            .revision
+                            .saturating_sub(u64::from(!self.space_state.authoritative)),
+                    );
+                }
+                self.communication_manager.wm_sender = Some(wm);
+                return Ok(());
             }
             Event::WindowInventoryRefreshRequested(pid) => {
                 self.request_window_inventory(pid);
-                return Ok(EventOutcome::default());
+                return Ok(());
             }
             Event::RaiseTargetsMissing { windows, sequence_id } => {
                 let Some(first) = windows.first() else {
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 };
                 self.window_inventory_manager.refocus_after_refresh.insert(first.pid, *first);
                 self.request_window_inventory(first.pid);
-                let mut outcome = EventOutcome::default();
                 for window_id in windows {
-                    outcome
-                        .raise_requests
-                        .push(raise_manager::Event::RaiseCompleted { window_id, sequence_id });
+                    self.submit_raise(raise_manager::Event::RaiseCompleted {
+                        window_id,
+                        sequence_id,
+                    });
                 }
-                return Ok(outcome);
+                return Ok(());
             }
             Event::WindowsDiscovered {
                 pid,
@@ -2300,45 +1745,27 @@ impl Reactor {
             } => {
                 if !self.finish_window_inventory(pid, token, successful) {
                     debug!(pid, ?token, successful, "Discarding stale AX window inventory");
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
                 let refocus = self
                     .window_inventory_manager
                     .refocus_after_refresh
                     .remove(&pid)
-                    .is_some_and(|target| new.iter().any(|(wid, _)| *wid == target));
-                let mut outcome = application_workflow::handle_windows_discovered(
-                    application_workflow::WindowsDiscoveredPayload { pid, new, known_visible },
-                )?;
-                if refocus {
-                    outcome = outcome.with_arrange_passes(1);
+                    .filter(|target| new.iter().any(|(wid, _)| wid == target));
+                self.on_windows_discovered_with_app_info(changes, pid, new, known_visible, None);
+                if let Some(space) =
+                    refocus.and_then(|window| self.assigned_space_for_window_id(window))
+                {
+                    changes.arrange(Some(space), Presentation::Animated);
                 }
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
-            Event::WindowCreated(wid, window, ws_info, mouse_state) => {
-                let _ = mouse_state;
-                // A window-server id rift already follows is a window macOS
-                // has handed a fresh accessibility element, which display
-                // churn does, not one the user opened.
-                let opened = !self.state.windows.contains_window(wid)
-                    && window
-                        .sys_id
-                        .is_none_or(|wsid| self.state.windows.tracked_window_id(wsid).is_none());
-                if opened {
-                    self.note_window_opened(wid);
-                }
-                let mut outcome = window_workflow::handle_window_created(
-                    &mut self.state,
-                    &self.transaction_manager,
-                    window_workflow::WindowCreatedPayload {
-                        window_id: wid,
-                        window,
-                        window_server_info: ws_info,
-                    },
-                )?;
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+            Event::WindowCreated(wid, mut window, ws_info, _) => {
+                self.replace_native_tab(wid, &mut window);
+                self.observe_created_window(changes, wid, window, ws_info);
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
             Event::WindowDestroyed(wid) => {
                 // macOS can replace AXUIElements during lifecycle/display churn while the
@@ -2346,393 +1773,177 @@ impl Reactor {
                 // so preserve topology until then. Outside churn, retain the original AX
                 // destruction behavior and remove the window immediately.
                 if self.refreshes_blocked() {
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
 
-                let mut outcome = window_workflow::handle_window_destroyed(
-                    &mut self.state,
-                    &self.transaction_manager,
-                    &mut self.drag_manager,
-                    window_workflow::WindowDestroyedPayload { window: wid },
-                )?;
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                if self.retain_native_tab_slot_on_departure(wid) {
+                    return Ok(());
+                }
+
+                if self.state.windows.suspend_fullscreen_ax_identity(wid) {
+                    self.reconcile_window_membership(changes, wid, None);
+                } else {
+                    self.retire_window(changes, wid);
+                }
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
             Event::WindowClosed(wsid) => {
                 let Some(wid) = self.state.windows.tracked_window_id(wsid) else {
-                    return Ok(EventOutcome::default());
+                    self.state.windows.remove_window_server_state(wsid);
+                    return Ok(());
                 };
-                let mut outcome = window_workflow::handle_window_destroyed(
-                    &mut self.state,
-                    &self.transaction_manager,
-                    &mut self.drag_manager,
-                    window_workflow::WindowDestroyedPayload { window: wid },
-                )?;
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                if self.retain_native_tab_slot_on_departure(wid) {
+                    return Ok(());
+                }
+                self.retire_window(changes, wid);
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
+            }
+            Event::WindowServerHidden(wsid) | Event::WindowServerUnhidden(wsid) => {
+                let visible = matches!(event, Event::WindowServerUnhidden(_));
+                // WindowServer hidden/unhidden means ordered out/in, not AX
+                // minimization or application hiding. Keep lifecycle suspension
+                // independent of this native visibility evidence.
+                if let Some(pid) = self.state.windows.observe_native_visibility(wsid, visible) {
+                    self.request_window_inventory(pid);
+                }
+                return Ok(());
             }
             Event::WindowInvalidated(wid, source) => {
-                // AX elements are routinely invalidated while the display/session is
-                // transitioning, and the notification establishing that transition can
-                // arrive later. Keep the logical window, workspace assignment, and layout
-                // node until WindowServer destruction or an authoritative inventory proves
-                // that the native window is gone. A later inventory can then rebind the new
-                // AX element to this stable WindowServer-backed identity in place.
-                trace!(
-                    ?wid,
-                    ?source,
-                    "Preserving logical window after AX element invalidation"
-                );
-                if matches!(source, WindowInvalidationSource::AxDestroyedNotification) {
-                    self.ax_destroyed_windows.insert(wid);
-                    // Already not drawn: nothing is left to wait for.
-                    if let Some(outcome) = self.retire_ax_destroyed_window_if_hidden(wid) {
-                        return Ok(outcome);
-                    }
-                }
-                return Ok(EventOutcome::focus_changed(None, should_update_notifications)
-                    .with_window_inventory_request(wid.pid));
+                trace!(?wid, ?source, "AX identity invalidated");
+                self.invalidate_window_identity(changes, wid);
+                return Ok(());
             }
             Event::WindowServerDestroyed(wsid, sid, kind) => {
-                if matches!(kind, SpaceEventKind::User) && self.keep_held_native_tab(wsid, sid) {
-                    return Ok(EventOutcome::no_change());
+                let resolved = matches!(kind, SpaceEventKind::User)
+                    .then(|| self.resolve_native_space(wsid, None))
+                    .flatten();
+                self.transient_focus.depart(wsid, sid, resolved);
+                if matches!(kind, SpaceEventKind::User)
+                    && let Some(space) = resolved.filter(|space| *space != sid)
+                    && self.defer_native_space_move(wsid, space)
+                {
+                    return Ok(());
                 }
                 let tracked_window = self.state.windows.tracked_window_id(wsid);
-                let assigned_space =
-                    tracked_window.and_then(|window| self.assigned_space_for_window_id(window));
-                let last_known_user_space = topology_workflow::resolve_last_known_user_space(
-                    tracked_window.and_then(|window| self.best_space_for_window_id(window)),
-                    self.space_state.iter_known_spaces().next(),
-                );
+                if matches!(kind, SpaceEventKind::User)
+                    && tracked_window
+                        .is_some_and(|wid| self.retain_native_tab_slot_on_departure(wid))
+                {
+                    return Ok(());
+                }
+                let ordered_in = matches!(kind, SpaceEventKind::User)
+                    .then(|| window_server::window_ordered_in(wsid))
+                    .flatten();
                 let observations = topology_workflow::WindowServerDestroyedObservations {
-                    resolved_space: self.resolve_native_space(wsid, None),
-                    active_spaces: self.active_spaces.clone(),
-                    mission_control_active: self.is_mission_control_active(),
-                    ordered_in: window_server::window_ordered_in(wsid),
-                    still_known: window_server::get_window(wsid).is_some(),
-                    assigned_space,
-                    last_known_user_space,
+                    resolved_space: resolved,
+                    ordered_in,
+                    suitable: (ordered_in == Some(false))
+                        .then(|| window_server::app_window_suitability(wsid))
+                        .flatten(),
                 };
-                return topology_workflow::handle_window_server_destroyed(
-                    &mut self.state,
-                    &self.transaction_manager,
-                    &mut self.drag_manager,
-                    topology_workflow::WindowServerLifecyclePayload {
-                        window_server_id: wsid,
-                        space: sid,
-                        kind,
-                    },
-                    observations,
-                );
+                self.reconcile_native_departure(changes, wsid, sid, kind, observations);
+                return Ok(());
             }
             Event::WindowServerAppeared(wsid, sid, kind) => {
+                let resolved = self.resolve_native_space(wsid, Some(sid));
                 let tracked_window = self.state.windows.tracked_window_id(wsid);
-                let assigned_space =
-                    tracked_window.and_then(|window| self.assigned_space_for_window_id(window));
-                let last_known_user_space = topology_workflow::resolve_last_known_user_space(
-                    tracked_window.and_then(|window| self.best_space_for_window_id(window)),
-                    self.space_state.iter_known_spaces().next(),
-                );
-                let window_server_info = window_server::get_window(wsid);
-                let owner_pid = window_server_info.as_ref().map(|info| info.pid);
-                let app_known =
-                    owner_pid.is_some_and(|pid| self.app_manager.apps.contains_key(&pid));
-                let running_app_info = owner_pid.filter(|_| !app_known).and_then(|pid| {
-                    objc2_app_kit::NSRunningApplication::runningApplicationWithProcessIdentifier(
-                        pid,
-                    )
-                    .map(|app| AppInfo::from(&*app))
+                let queried = window_server::get_window_with_transient(wsid)
+                    .filter(|(info, _)| tracked_window.is_none_or(|wid| wid.pid == info.pid));
+                if let Some((info, native)) = queried {
+                    let space = resolved.unwrap_or(sid);
+                    if tracked_window.is_some() {
+                        self.state.windows.track_window_server_info(info);
+                    }
+                    let windows = &self.state.windows;
+                    self.transient_focus.native(info.id, info.pid, space, native);
+                    if !native
+                        && let Some(wid) = tracked_window
+                        && let Some(window) = windows.window(wid)
+                    {
+                        self.transient_focus.ax(wsid, info.pid, &window.info, space);
+                    }
+                    self.transient_focus.visibility(wsid, true);
+                }
+                let readmitted = tracked_window.is_some_and(|wid| {
+                    self.reconcile_native_admission(changes, wid, queried.is_some(), None)
                 });
+                if matches!(kind, SpaceEventKind::User)
+                    && let Some(space) = resolved
+                    && self.defer_native_space_move(wsid, space)
+                {
+                    if let Some(wid) = tracked_window.filter(|_| readmitted) {
+                        self.reconcile_native_presence(changes, wsid, space, wid);
+                    }
+                    return Ok(());
+                }
+                let last_known_user_space = tracked_window
+                    .and_then(|window| self.best_space_for_window_id(window))
+                    .or_else(|| self.space_state.iter_known_spaces().next());
                 let observations = topology_workflow::WindowServerAppearedObservations {
-                    resolved_space: self.resolve_native_space(wsid, Some(sid)),
-                    active_spaces: self.active_spaces.clone(),
-                    mission_control_active: self.is_mission_control_active(),
-                    assigned_space,
+                    resolved_space: resolved,
                     last_known_user_space,
-                    window_server_info,
-                    app_known,
-                    running_app_info,
+                    window_server_info: queried.map(|(info, _)| info),
                 };
-                if matches!(kind, SpaceEventKind::User)
-                    && let Some(wid) = tracked_window
-                {
-                    self.correct_straggler_after_return(wid, sid);
-                    self.keep_record_window_off_an_unknown_display(wid, sid);
-                    self.note_window_appeared_while_away(wid, sid);
+                self.reconcile_native_appearance(changes, wsid, sid, kind, observations);
+                return Ok(());
+            }
+            Event::WindowMinimized(wid) | Event::WindowDeminiaturized(wid) => {
+                self.observe_window_minimization(
+                    changes,
+                    wid,
+                    matches!(event, Event::WindowMinimized(_)),
+                );
+                return Ok(());
+            }
+            Event::WindowFrameWriteFailed(wid, txid) => {
+                if let Some(server) = self.state.windows.window(wid).and_then(|w| w.info.sys_id) {
+                    self.transaction_manager.store.fail(server, txid);
                 }
-                if matches!(kind, SpaceEventKind::User)
-                    && tracked_window.is_none()
-                    && !self.is_mission_control_active()
-                {
-                    self.note_untracked_native_tab(
-                        wsid,
-                        sid,
-                        observations.window_server_info.as_ref(),
-                    );
-                }
-                return topology_workflow::handle_window_server_appeared(
-                    &mut self.state,
-                    topology_workflow::WindowServerLifecyclePayload {
-                        window_server_id: wsid,
-                        space: sid,
-                        kind,
-                    },
-                    observations,
-                );
-            }
-            Event::SpaceCreated(space) => {
-                return topology_workflow::handle_space_lifecycle(
-                    &mut self.space_activation_policy,
-                    topology_workflow::SpaceLifecyclePayload { space, created: true },
-                );
-            }
-            Event::SpaceDestroyed(space) => {
-                return topology_workflow::handle_space_lifecycle(
-                    &mut self.space_activation_policy,
-                    topology_workflow::SpaceLifecyclePayload { space, created: false },
-                );
-            }
-            Event::WindowMinimized(wid) => {
-                let floating = self.layout_manager.layout_engine.is_window_floating(wid);
-                return window_workflow::handle_window_minimized(&mut self.state, wid, floating);
-            }
-            Event::WindowDeminiaturized(wid) => {
-                let active_space = self.state.windows.window(wid).and_then(|window| {
-                    self.best_space_for_window(&window.frame_monotonic, window.info.sys_id)
-                        .filter(|space| self.is_space_active(*space))
-                        .or_else(|| {
-                            window
-                                .info
-                                .sys_id
-                                .is_none()
-                                .then(|| self.workspace_command_space())
-                                .flatten()
-                        })
-                });
-                return window_workflow::handle_window_deminiaturized(
-                    &mut self.state,
-                    window_workflow::WindowDeminiaturizedPayload { window: wid, active_space },
-                );
+                // Retry on the next arrange pass. A busy app must not drive its own retry loop.
+                return Ok(());
             }
             Event::WindowFrameChanged(wid, new_frame, last_seen, requested, mouse_state) => {
-                let mission_control_active = self.is_mission_control_active();
+                if self.is_mission_control_active() {
+                    return Ok(());
+                }
                 let mut effective_mouse_state = mouse_state;
-                // A modifier drag is rift resizing a window from the pointer:
-                // the button is down, but every report — the window's and
-                // its neighbours', which the same arranges write — is the
-                // echo of rift's own write, not the user moving a window.
-                // Read as a drag it held the reporting window, and a held
-                // window is not laid out: the neighbour stopped following
-                // while the resized window went on, leaving a gap.
-                if self.modifier_drag.is_some() {
-                    effective_mouse_state = Some(crate::sys::event::MouseState::Up);
-                }
-                // macOS moves the windows of a desktop that changed display a
-                // beat after the snapshot that says so; look again once it
-                // has, rather than trusting the frames the snapshot saw.
-                if effective_mouse_state != Some(crate::sys::event::MouseState::Down)
-                    && self.layout_manager.layout_engine.is_window_floating(wid)
-                    && self
-                        .best_space_for_window_id(wid)
-                        .is_some_and(|space| self.desktops_moved.contains_key(&space))
+                // A delayed move from an app can invalidate a parked frame even when
+                // WindowServer reports Rift's transaction id. Drop the stale hide
+                // target so the next layout can re-park the window.
+                if !requested.0
+                    && mouse_state != Some(MouseState::Down)
+                    && let Some(window) = self.state.windows.window(wid)
+                    && let Some(wsid) = window.info.sys_id
+                    && let Some(write) = self.transaction_manager.store.get(&wsid)
+                    && last_seen == Some(write.txid)
+                    && write.target().is_some_and(|target| !new_frame.same_as(target))
+                    && self.hidden_assigned_space_for_window_id(wid).is_some()
                 {
-                    self.schedule_rearrange(Duration::from_millis(300));
+                    self.transaction_manager.clear_target_for_window(wsid);
                 }
-                // Noted before the transaction gate below can discard the
-                // report: the button is down and this window is moving.
-                if effective_mouse_state == Some(crate::sys::event::MouseState::Down)
-                    && self.state.windows.contains_window(wid)
-                {
-                    self.drag_manager.held_window = Some(wid);
-                }
-                // Whatever else this report means, the window is this size
-                // now, so no recorded minimum may claim it cannot be.
-                self.layout_manager.layout_engine.relax_observed_min_size(wid, new_frame.size);
-                // Including the one the app declared: kept as it was, letting
-                // go of a learnt minimum at a press rebuilt the constraint from
-                // it and put the stale figure straight back.
-                if let Some(window) = self.state.windows.window_mut(wid)
-                    && let Some(declared) = window.info.min_size.as_mut()
-                    && new_frame.size.width > 0.0
-                    && new_frame.size.height > 0.0
-                {
-                    declared.width = declared.width.min(new_frame.size.width);
-                    declared.height = declared.height.min(new_frame.size.height);
-                }
-                // And by the same token: a window that has changed size is not
-                // the fixed-size window it was observed to be, whatever the
-                // accessibility API said while it was still starting up.
-                if self.layout_manager.layout_engine.note_window_resized(wid, new_frame.size) {
-                    debug!(
-                        ?wid,
-                        size = ?new_frame.size,
-                        "Window observed as fixed-size has resized; it is not fixed"
-                    );
-                }
-                let disposition = window_workflow::classify_window_frame_change(
+                let needs_layout = window_workflow::frame_change_needs_layout(
                     &mut self.state,
                     &self.transaction_manager,
-                    &mut self.drag_manager,
                     wid,
                     new_frame,
                     last_seen,
                     requested.0,
                     &mut effective_mouse_state,
-                    mission_control_active,
                 );
-                if !matches!(
-                    disposition,
-                    window_workflow::FrameChangeDisposition::NeedsGeometryAnalysis
-                ) {
-                    let mut outcome = EventOutcome::no_change();
-                    // A window that would not shrink to its slot is sitting
-                    // over its neighbour. Remember the size it insisted on
-                    // and lay out again, so the slot grows to fit it and the
-                    // neighbour gives way instead.
-                    // A "refusal" larger than the display the window is on
-                    // is not a minimum the app insists on: it is the frame
-                    // the window still had when the app reported halfway
-                    // through applying a move (origin first, size after —
-                    // a window just sent from a larger display). Recording
-                    // it squeezed the neighbour to nothing.
-                    let fits_display = |observed: CGSize| {
-                        self.best_space_for_window_id(wid)
-                            .and_then(|space| self.space_state.screen_by_space(space))
-                            .is_none_or(|screen| {
-                                observed.width <= screen.frame.size.width
-                                    && observed.height <= screen.frame.size.height
-                            })
-                    };
-                    // What became of a refusal, whichever way it went. One
-                    // reply from Safari that should have widened its slot
-                    // produced no arrange and no act at all, and nothing
-                    // recorded could say which guard had eaten it.
-                    if let window_workflow::FrameChangeDisposition::HandledRefusedSize {
-                        requested,
-                        observed,
-                    } = disposition
-                    {
-                        crate::sys::trace::act(
-                            "refusal",
-                            &serde_json::json!({
-                                "wid": wid.idx.get(),
-                                "asked": [requested.width, requested.height],
-                                "got": [observed.width, observed.height],
-                                "fits_display": fits_display(observed),
-                                "drag_settling": self.modifier_drag_is_settling(),
-                            }),
-                        );
+                // Modifier drags get their real release from the input tap.
+                let infer_release = self.is_dragging_window(wid)
+                    && self.drag_manager.actor.kind()
+                        != Some(crate::actor::drag::DragKind::ModifierMove)
+                    && effective_mouse_state.or_else(crate::sys::event::get_mouse_state)
+                        == Some(MouseState::Up);
+                if !needs_layout {
+                    if infer_release {
+                        self.infer_left_mouse_up(changes);
                     }
-                    if let window_workflow::FrameChangeDisposition::HandledRefusedSize {
-                        requested,
-                        observed,
-                    } = disposition
-                        && fits_display(observed)
-                        // Not while the user is dragging an edge. rift writes
-                        // a new frame every few milliseconds during a resize
-                        // and an app that has not caught up reports the size
-                        // it still has -- which is larger than what was asked
-                        // for, and so indistinguishable from a refusal. Learnt
-                        // then, the minimum is whatever size the window
-                        // happened to be when the drag began, and because a
-                        // learnt minimum stops the layout ever asking for less,
-                        // nothing afterwards can bring it back down. That is
-                        // how a window ends up with a few pixels of travel in
-                        // it. An app's real minimum still arrives through AX,
-                        // and a real refusal is still learnt once the drag is
-                        // over -- once it is really over, and not the instant
-                        // the button comes up. The app's notifications trail
-                        // rift's writes, so the last of them are generated
-                        // before the release and delivered after it: in the
-                        // trace this was found from, eight of ChatGPT's
-                        // reached the reactor four milliseconds past the drop.
-                        // An app slow enough to have applied none of the
-                        // writes -- Electron, where they pile up and supersede
-                        // each other -- answers with the frame it had before
-                        // the drag, which against the frame rift last asked
-                        // for is a refusal to shrink. The minimum learnt from
-                        // it is exactly the size the user was dragging away
-                        // from, and the arrange it asks for pins the tile
-                        // back at it: the whole resize disappeared a few
-                        // milliseconds after the release. Wait out the same
-                        // settling window the echo check below uses.
-                        && !self.modifier_drag_is_settling()
-                        // Nor while the window server is moving windows for a
-                        // display change. macOS resizes a window it carries to
-                        // another display, and the reply to rift's write then
-                        // carries macOS's size: a TextEdit asked for 536 wide
-                        // mid-unplug answered the 673 it had on the other
-                        // display, and that became its minimum.
-                        && !crate::sys::display_churn::since_windows_last_moved()
-                            .is_some_and(|since| since < REFUSAL_AFTER_CHURN)
-                    {
-                        match self.confirm_refusal(wid, requested, observed, last_seen) {
-                            Refusal::Learnt => {
-                                debug!(
-                                    ?wid,
-                                    ?requested,
-                                    ?observed,
-                                    "window refused its size twice; treating it as a minimum"
-                                );
-                                outcome = outcome.with_arrange_passes(1);
-                            }
-                            // Ask again: the next arrange's write is the
-                            // second asking the candidate waits for.
-                            Refusal::Pending => outcome = outcome.with_arrange_passes(1),
-                            Refusal::Nothing => {}
-                        }
-                    } else if matches!(
-                        disposition,
-                        window_workflow::FrameChangeDisposition::Handled
-                    ) && requested.0
-                    {
-                        // The app did what it was asked: whatever it answered
-                        // last time was it catching up.
-                        self.refusal_candidates.remove(&wid);
-                    }
-                    outcome.dispatch_mouse_up = effective_mouse_state
-                        == Some(crate::sys::event::MouseState::Up)
-                        && matches!(
-                            self.drag_manager.drag_state,
-                            DragState::Active { .. } | DragState::PendingSwap { .. }
-                        );
-                    outcome.focused_window = raised_window;
-                    self.note_frame_change_for_flight_recorder(
-                        wid,
-                        effective_mouse_state,
-                        "gate",
-                        None,
-                    );
-                    return Ok(outcome);
-                }
-                // While rift is resizing a window from the pointer, every
-                // report that escapes the transaction gate is the tail of
-                // one of rift's own arranges: the app's move/resize
-                // notification arrives a beat late, carrying the frame the
-                // window had *before* the write, unrequested and with the
-                // button down. Read as the user resizing the window, it
-                // rolled the split ratio back one step — the dragged window
-                // was written to the pointer again on the next update while
-                // its neighbour stayed a step behind, so the boundary
-                // between them opened a gap that the release made permanent,
-                // and a drag short enough to end on a rollback did nothing
-                // at all. Only rift moves tiles during a modifier drag, so
-                // there is nothing else such a report can be — and only
-                // tiles: a float's own geometry path is what stores where a
-                // modifier-drag move left it.
-                if self.modifier_drag_is_settling()
-                    && !self.layout_manager.layout_engine.is_window_floating(wid)
-                {
-                    if let Some(window) = self.state.windows.window_mut(wid) {
-                        window.frame_monotonic = new_frame;
-                    }
-                    self.note_frame_change_for_flight_recorder(
-                        wid,
-                        effective_mouse_state,
-                        "modifier_drag_echo",
-                        None,
-                    );
-                    return Ok(EventOutcome::no_change());
+                    self.reconcile_observed_focus(changes, raised_window);
+                    return Ok(());
                 }
                 let (server_id, old_frame) = self
                     .state
@@ -2740,79 +1951,70 @@ impl Reactor {
                     .window(wid)
                     .map(|window| (window.info.sys_id, window.frame_monotonic))
                     .unwrap_or((None, new_frame));
-                let mut old_space = self.geometry_space_for_window(&old_frame, server_id);
-                let mut new_space = self.geometry_space_for_window(&new_frame, server_id);
-                // A window the window server has on a desktop that is not
-                // being shown has not changed desktops by moving: nothing on
-                // a hidden desktop is dragged, and a change of desktop is
-                // reported by the server, not by a frame. Its frame only
-                // says which display it will be on when shown, and after a
-                // display change that can differ from where the frame was
-                // before; read as a cross-space move, that pulled the window
-                // into the visible tree of the display it landed on, beside
-                // the windows really there, until discovery put it back.
-                let hidden_desktop = server_id
-                    .and_then(window_server::window_space)
-                    .filter(|space| !self.is_space_active(*space))
-                    .filter(|space| {
-                        self.space_state.display_space_ids.values().flatten().any(|s| s == space)
-                    });
-                if let Some(space) = hidden_desktop {
-                    old_space = Some(space);
-                    new_space = Some(space);
-                }
-                // Nor has one the window server still has on the desktop it was
-                // on, unless the user is dragging it. macOS relocates windows
-                // ahead of a display change -- Safari to x=2600, past the edge
-                // of the display rift still knew, the report that the display
-                // had changed arriving twenty milliseconds later -- and the
-                // guard above could not help: which desktops were shown was
-                // still the answer from before. Read by geometry, the move took
-                // Safari out of its tree, and nothing ever put it back.
-                if effective_mouse_state != Some(crate::sys::event::MouseState::Down)
-                    && new_space != old_space
-                    && old_space.is_some()
-                    && server_id.and_then(window_server::window_space) == old_space
-                {
-                    new_space = old_space;
-                }
-                let old_space_active = old_space.is_some_and(|space| self.is_space_active(space));
-                let new_space_active = new_space.is_some_and(|space| self.is_space_active(space));
-                let best_resize_space = self.best_space_for_window(&new_frame, server_id);
-                let active_resize_space =
-                    best_resize_space.filter(|space| self.is_space_active(*space)).or_else(|| {
-                        server_id.is_none().then(|| self.workspace_command_space()).flatten()
-                    });
-                let pending_target_space = server_id
-                    .and_then(|server| self.pending_target_space_for_window_server_id(server));
+                let old_space = self.geometry_space_for_window(&old_frame, server_id);
+                let new_space = self.geometry_space_for_window(&new_frame, server_id);
                 let assigned_space = self.assigned_space_for_window_id(wid);
-                let keep_assigned_for_scrolling = old_space.is_some_and(|space| {
-                    self.layout_manager.layout_engine.active_layout_mode_at(space)
-                        == crate::common::config::LayoutMode::Scrolling
-                        && !self.layout_manager.layout_engine.is_window_floating(wid)
-                        && self
-                            .layout_manager
-                            .layout_engine
-                            .virtual_workspace_manager()
-                            .workspace_for_window(&self.state.windows, space, wid)
-                            .is_some()
-                });
-                let screens = self
-                    .space_state
-                    .screens
-                    .iter()
-                    .filter_map(|screen| {
-                        Some((screen.space?, screen.frame, screen.display_uuid_owned()))
-                    })
-                    .collect();
-                let mut outcome = window_workflow::handle_window_frame_changed(
-                    &mut self.state,
-                    &mut self.layout_manager,
-                    &mut self.drag_manager,
+                let active =
+                    |space: Option<SpaceId>| space.is_some_and(|s| self.is_space_active(s));
+                if effective_mouse_state == Some(MouseState::Down)
+                    && (active(old_space) || active(new_space))
+                    && self.can_start_native_drag(wid, new_frame)
+                {
+                    self.begin_native_drag(
+                        wid,
+                        old_frame,
+                        new_frame,
+                        assigned_space.or(old_space),
+                        new_space,
+                    );
+                }
+                let dragging = self.is_dragging_window(wid);
+                let (old_space, new_space) =
+                    if !dragging && assigned_space.is_some() && new_space != assigned_space {
+                        self.request_space_snapshot();
+                        (assigned_space, assigned_space)
+                    } else {
+                        (old_space, new_space)
+                    };
+                let crossing = !dragging && old_space != new_space;
+                let old_space_active = old_space.is_some_and(|s| self.is_space_active(s));
+                let new_space_active = new_space.is_some_and(|s| self.is_space_active(s));
+                let pending_target_space = server_id
+                    .filter(|_| crossing)
+                    .and_then(|server| self.pending_target_space_for_window_server_id(server));
+                let keep_assigned_for_scrolling = crossing
+                    && old_space.is_some_and(|space| {
+                        self.layout_manager.layout_engine.active_layout_mode_at(space)
+                            == crate::common::config::LayoutMode::Scrolling
+                            && !self.layout_manager.layout_engine.is_window_floating(wid)
+                            && assigned_space == Some(space)
+                    });
+                let active_resize_space = if dragging && !old_frame.size.same_as(new_frame.size) {
+                    assigned_space
+                        .or_else(|| self.best_space_for_window(&new_frame, server_id))
+                        .filter(|space| self.is_space_active(*space))
+                        .or_else(|| {
+                            server_id.is_none().then(|| self.workspace_command_space()).flatten()
+                        })
+                } else {
+                    None
+                };
+                let screens = if active_resize_space.is_some() {
+                    self.space_state
+                        .screens
+                        .iter()
+                        .filter_map(|screen| {
+                            Some((screen.space?, screen.frame, screen.display_uuid_owned()))
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                self.handle_window_frame_changed(
+                    changes,
                     window_workflow::WindowFrameChangedPayload {
                         window: wid,
                         new_frame,
-                        mouse_state: effective_mouse_state,
                         old_space,
                         new_space,
                         old_space_active,
@@ -2823,397 +2025,283 @@ impl Reactor {
                         keep_assigned_for_scrolling,
                         screens,
                     },
-                )?;
-                // Frame acknowledgements and no-op geometry changes can return
-                // early from the reducer. Mouse release still has to terminate
-                // an existing drag session in those cases.
-                if effective_mouse_state == Some(crate::sys::event::MouseState::Up)
-                    && matches!(
-                        self.drag_manager.drag_state,
-                        DragState::Active { .. } | DragState::PendingSwap { .. }
-                    )
-                {
-                    outcome.dispatch_mouse_up = true;
-                }
-                outcome.focused_window = raised_window;
-                self.note_frame_change_for_flight_recorder(
-                    wid,
-                    effective_mouse_state,
-                    "geometry",
-                    Some((old_space, new_space, old_space_active, new_space_active)),
                 );
-                return Ok(outcome);
+                if infer_release {
+                    self.infer_left_mouse_up(changes);
+                }
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
             Event::WindowTitleChanged(wid, new_title) => {
-                let mut outcome = window_workflow::handle_window_title_changed(
-                    &mut self.state,
-                    window_workflow::WindowTitleChangedPayload { window: wid, title: new_title },
-                )?;
-                outcome.focused_window = raised_window;
-                return Ok(outcome);
+                if self.config.settings.ui.stack_line.enabled
+                    && let Some(tx) = &self.communication_manager.stack_line_tx
+                {
+                    tx.send(stack_line::Event::TitleChanged(wid, new_title.clone()));
+                }
+                if let Some(window) = self.state.windows.window_mut(wid)
+                    && window.info.title != new_title
+                {
+                    let old_title = std::mem::replace(&mut window.info.title, new_title.clone());
+                    self.maybe_reapply_app_rules_for_window(changes, wid);
+                    changes.title_changed = Some((wid, old_title, new_title));
+                }
+                self.reconcile_observed_focus(changes, raised_window);
+                return Ok(());
             }
-            Event::SpaceStateChanged(space_state) => {
-                self.advance_window_inventory_revision_if_needed(&space_state);
-                let releases_lifecycle_refresh_quarantine =
-                    space_state.releases_lifecycle_refresh_quarantine;
-                // The spaces actor marks every coherent snapshot as an
-                // acknowledgement of the display-churn gate, so releasing it is an
-                // edge and not a level: act only while the gate is actually held,
-                // or the deferred all-app refresh fires on every snapshot.
-                let display_churn_active = self.refresh_quarantine_manager.display_churn_active;
-                let releases_display_churn_refresh_quarantine =
-                    space_state.releases_display_churn_refresh_quarantine && display_churn_active;
-                let releases_instability = (releases_lifecycle_refresh_quarantine
-                    && (self.refresh_quarantine_manager.awaiting_post_wake_snapshot
-                        || self.refresh_quarantine_manager.awaiting_post_session_snapshot))
-                    || releases_display_churn_refresh_quarantine;
-                if releases_instability {
-                    self.abandon_window_inventories_from_instability();
-                }
-                let mut outcome = self.handle_authoritative_space_snapshot(space_state)?;
-                self.rescue_floats_left_off_screen();
-                if releases_lifecycle_refresh_quarantine {
-                    self.release_post_instability_quarantine_after_authoritative_snapshot();
-                }
-                if releases_display_churn_refresh_quarantine {
-                    self.refresh_quarantine_manager.display_churn_active = false;
-                    self.request_refresh_when_spaces_actor_stabilizes();
-                }
-                if releases_instability {
-                    // Releasing either recovery gate already flushes the deferred
-                    // all-app refresh. A topology-changing snapshot requests the
-                    // same refresh through its outcome; leave only one request per
-                    // app instead of immediately scheduling a redundant follow-up.
-                    outcome.refresh_window_inventories = false;
-                }
-                return Ok(outcome);
+            Event::SpaceStateChanged(snapshot) => {
+                self.reconcile_space_snapshot(changes, snapshot);
+                return Ok(());
             }
             Event::ActiveDisplayChanged { menu_bar_space, command_space } => {
                 self.space_state.menu_bar_space = menu_bar_space;
                 self.space_state.command_space = command_space;
-                return Ok(EventOutcome::default());
+                return Ok(());
             }
-            Event::MouseUp => {
-                // A modifier drag ends with the button. Left set, it kept
-                // reading the window's later reports as echoes and kept
-                // mouse-follows-focus off for good.
-                let ended_modifier_drag = self.modifier_drag.take();
-                if let Some(drag) = ended_modifier_drag {
-                    self.modifier_drag_ended = Some(crate::sys::trace::now());
-                    // Where the window was actually *sent*, which is not where
-                    // the drag aimed whenever a limit came between the two: a
-                    // gesture asking for 370 against a 480 floor is written as
-                    // 480. Recording the aim meant the next press in a fast
-                    // run measured from 370 -- a width the window never had --
-                    // and the difference showed up as a jump. The transaction
-                    // manager holds the frame rift last wrote, which is the
-                    // arranged one, clamps and all.
-                    // With nothing pending the app has caught up and its own
-                    // frame is the truth; the aim is the last resort and is
-                    // only right when neither of the other two exists.
-                    let window = self.state.windows.window(drag.window);
-                    let pending = window
-                        .and_then(|w| w.info.sys_id)
-                        .and_then(|wsid| self.transaction_manager.get_target_frame(wsid));
-                    let left_at = pending
-                        .or_else(|| window.map(|w| w.frame_monotonic))
-                        .unwrap_or(drag.last_target);
-                    self.modifier_drag_left_at = Some((drag.window, left_at));
-                    // What the gesture asked for against what the window is
-                    // actually left at. A drag that ends somewhere other than
-                    // where it was aimed is the complaint that is hardest to
-                    // catch in a trace full of hundreds of drags and animation
-                    // frames -- twice now I have paired the wrong events
-                    // reading it back. One line per release, carrying both
-                    // numbers and the direction the gesture travelled, makes
-                    // the question answerable from any dump instead of
-                    // needing the moment to be captured deliberately.
-                    let now = self.state.windows.window(drag.window).map(|w| w.frame_monotonic);
-                    crate::sys::trace::act(
-                        "modifier_drag_end",
-                        &serde_json::json!({
-                            "wid": drag.window.idx.get(),
-                            "action": format!("{:?}", drag.action),
-                            "edges": [drag.edges.horizontal, drag.edges.vertical],
-                            "from": [drag.origin_frame.origin.x, drag.origin_frame.size.width],
-                            "aimed": [drag.last_target.origin.x, drag.last_target.size.width],
-                            "left_at": now.map(|f| [f.origin.x, f.size.width]),
-                        }),
+            Event::DragMotion(motion) => {
+                let mut intent_changed = self.drag_manager.actor.motion(motion);
+                if self.drag_manager.actor.kind()
+                    == Some(crate::actor::drag::DragKind::ModifierMove)
+                {
+                    let current_space =
+                        self.screen_for_point(motion.point)
+                            .and_then(|screen| screen.space)
+                            .or_else(|| {
+                                self.drag_manager.actor.source().and_then(|source| {
+                                    self.best_space_for_frame(&source.last_frame)
+                                })
+                            });
+                    if self.drag_manager.actor.update_current_space(current_space) {
+                        intent_changed |= self.drag_manager.actor.motion(motion);
+                    }
+                }
+                if intent_changed {
+                    self.resolve_drag_preview();
+                }
+                let Some((window, new_frame)) = self.drag_manager.actor.interactive_update() else {
+                    return Ok(());
+                };
+                self.write_window_frame(window, new_frame, true, None);
+                return Ok(());
+            }
+            Event::DragCancel => {
+                self.cancel_drag(changes);
+                return Ok(());
+            }
+            Event::ModifierMouseDown { button, point, action } => {
+                if action == crate::common::config::MouseAction::None
+                    || !self.drag_manager.actor.drop_enabled()
+                {
+                    return Ok(());
+                }
+                let source = self.window_id_under_cursor().and_then(|window| {
+                    let state = self.state.windows.window(window)?;
+                    self.can_start_drag(window).then_some((
+                        window,
+                        state.frame_monotonic,
+                        state.info.sys_id,
+                    ))
+                });
+                let Some((window, frame, server_id)) = source else {
+                    return Ok(());
+                };
+                let assigned_space = self.assigned_space_for_window_id(window);
+                self.take_drag_authority(window, frame);
+                let space =
+                    assigned_space.or_else(|| self.best_space_for_window(&frame, server_id));
+                let tiled = !self.layout_manager.layout_engine.is_window_floating(window);
+                let scene = if tiled {
+                    space.map(|space| self.drag_scene(window, space)).unwrap_or_default()
+                } else {
+                    Default::default()
+                };
+                self.drag_manager.actor.begin_modifier(
+                    crate::actor::drag::DragSource {
+                        window,
+                        origin_frame: frame,
+                        last_frame: frame,
+                        origin_space: space,
+                        current_space: space,
+                        tiled,
+                    },
+                    button,
+                    point,
+                    action,
+                    scene,
+                );
+                self.drag_manager.sync_preview();
+                return Ok(());
+            }
+            Event::OverviewSelectWorkspace {
+                display,
+                workspace,
+                window,
+                transition,
+            } => {
+                let Some(space) = self
+                    .layout_manager
+                    .layout_engine
+                    .workspaces()
+                    .workspaces
+                    .get(workspace)
+                    .map(|workspace| workspace.space)
+                else {
+                    return Ok(());
+                };
+                if !self.is_space_active(space) {
+                    return Ok(());
+                }
+                let changed =
+                    self.layout_manager.layout_engine.workspaces().active_workspace(space)
+                        != Some(workspace);
+                if let Some(stamp) = transition {
+                    self.overview_focus = window.map(|window| (space, window, stamp));
+                }
+                if transition.is_some() || self.overview_focus.is_some() {
+                    self.stop_camera(space);
+                }
+                self.store_current_floating_positions(space);
+                let mut response = self.layout_manager.layout_engine.activate_workspace(
+                    &mut self.state.windows,
+                    space,
+                    workspace,
+                    window,
+                );
+                if window.is_some() {
+                    self.layout_manager.layout_engine.commit_workspace_focus(
+                        &mut self.state.windows,
+                        space,
+                        response.focus_window,
                     );
                 }
-                // A rift-driven float move (a takeover, or an alt-drag) that
-                // ends straddling the display seam needs the same finish a
-                // reported drag's drop gets: the system relocates straddling
-                // programmatic placements to a display of its own choosing.
-                if let Some(drag) = ended_modifier_drag
-                    && matches!(drag.action, crate::common::config::MouseAction::Move)
-                    && self.layout_manager.layout_engine.is_window_floating(drag.window)
-                    && let Some(state) = self.state.windows.window(drag.window)
-                {
-                    let screens: Vec<CGRect> =
-                        self.space_state.screens.iter().map(|screen| screen.frame).collect();
-                    let pointer = window_server::current_cursor_location().ok();
-                    let dropped_at = state.frame_monotonic;
-                    if crate::actor::reactor::events::drag::seam_fitted(
-                        &screens, pointer, dropped_at,
-                    )
-                    .is_some()
-                    {
-                        self.drag_manager.seam_finish = Some(managers::SeamFinish {
-                            window: drag.window,
-                            dropped_at,
-                            pointer,
-                            fitted: None,
-                            at: crate::sys::trace::now(),
-                            attempts: 0,
-                        });
-                    }
+                response.changed = changed || window.is_some();
+                if changed {
+                    changes.workspace_changed(space);
+                    self.workspace_switch_manager
+                        .start_workspace_switch(space, WorkspaceSwitchOrigin::Manual);
                 }
-                self.last_mouse_up = Some(crate::sys::trace::now());
-                let held = self.drag_manager.held_window.take();
-                let pending_swap = self.get_pending_drag_swap();
-                let (visible_spaces, visible_space_centers) = self.visible_spaces_for_layout(true);
-                // A drop on a target is a statement about that target's
-                // space, whatever the dragged window's own frame says. Near
-                // the edge of a display the frame hangs over onto the next
-                // one, and the window server may already have handed the
-                // window to that display's space; resolving the drop from
-                // the dragged window then tried the insert in a tree the
-                // target is not in, fell back to a no-op swap, and moved the
-                // window to the other display — while the arrange for the
-                // display it was dropped on pulled it back. That is the
-                // flicker between displays that ended with the window tiled
-                // on the wrong one.
-                // The target's space is the desktop whose tree drew the slot
-                // the pointer is over, which is where the drag took its
-                // candidates from, and not wherever the window server lists
-                // the target. The two part ways for a window macOS moved
-                // behind rift's back, as at a display plug, or one it has
-                // stopped drawing: on 2026-10-15 a ghost tile in desktop
-                // 101's tree was listed on desktop 5, and Zen, dropped onto
-                // it, was filed in 5's tree while it stayed on 101. That
-                // left Zen in neither layout, out of reach of the float and
-                // tile keys. The window server answers only for a target
-                // that no tree holds.
-                let target_space = pending_swap.and_then(|(_, target)| {
-                    self.space_of_tiled_window(target)
-                        .or_else(|| self.best_space_for_window_id(target))
-                });
-                // And that statement has to outlive the drop by a beat: the
-                // window server's own report that the window moved to the
-                // display it hung over arrives after this, while the arrange
-                // is still moving it back. See `managers::DropPin`.
-                if let (Some((dragged, _)), Some(space)) = (pending_swap, target_space)
-                    && let Some(wsid) =
-                        self.state.windows.window(dragged).and_then(|window| window.info.sys_id)
-                {
-                    let now = crate::sys::trace::now();
-                    self.drag_manager.drop_pin = Some(managers::DropPin {
-                        window: wsid,
-                        space,
-                        until: now + managers::DropPin::HOLD,
-                        next_probe: now + managers::DropPin::PROBE_EVERY,
-                    });
+                if response.changed {
+                    let policy = if transition.is_some() || self.overview_focus.is_some() {
+                        Presentation::Instant
+                    } else if changed {
+                        Presentation::WorkspaceSwitch
+                    } else {
+                        Presentation::Animated
+                    };
+                    changes.arrange(Some(space), policy);
                 }
-                let swap_space = target_space
-                    .or_else(|| {
-                        pending_swap.and_then(|(dragged, _)| {
-                            self.state.windows.window(dragged).and_then(|window| {
-                                self.best_space_for_window(
-                                    &window.frame_monotonic,
-                                    window.info.sys_id,
-                                )
-                            })
-                        })
+                changes.overview_activation = transition.map(|stamp| (workspace, window, stamp));
+                // Follow only a workspace that lives on another display.
+                if self
+                    .space_state
+                    .screen_by_space(space)
+                    .is_some_and(|screen| screen.display_uuid != display)
+                {
+                    changes.display_warp = Some(space);
+                }
+                if let Some(window) = window.filter(|&window| response.focus_window == Some(window))
+                {
+                    // An explicit overview pick can select a parked window whose
+                    // native visibility has yet to catch up.
+                    self.focus_window(changes, window, None, Some(space));
+                } else {
+                    self.reconcile_layout_response(changes, response, Some(space));
+                }
+                return Ok(());
+            }
+            Event::OverviewDrop { intent, reply } => {
+                let source = self.state.windows.workspace_for_window(intent.window);
+                let destination = self
+                    .layout_manager
+                    .layout_engine
+                    .workspaces()
+                    .workspaces
+                    .get(intent.workspace)
+                    .map(|ws| ws.space);
+                let valid = self.state.windows.window(intent.window).is_some_and(|window| {
+                    self.state.windows.is_admitted(intent.window)
+                        && window.info.is_standard
+                        && !window.info.is_minimized
+                }) && source.zip(destination).is_some_and(|(source, destination)| {
+                    [
+                        self.layout_manager.layout_engine.workspaces()[source].space,
+                        destination,
+                    ]
+                    .into_iter()
+                    .all(|space| {
+                        self.space_state.screen_by_space(space).is_some()
+                            && !self.is_fullscreen_space(space)
                     })
-                    .or_else(|| {
-                        self.drag_manager
-                            .drag_swap_manager
-                            .origin_frame()
-                            .and_then(|frame| self.best_space_for_frame(&frame))
-                    })
-                    .or_else(|| self.space_state.screens.iter().find_map(|screen| screen.space));
-                let session = match &self.drag_manager.drag_state {
-                    DragState::Active { session } | DragState::PendingSwap { session, .. } => {
-                        Some(session.clone())
-                    }
-                    DragState::Inactive => None,
-                };
-                // A dragged window goes where the pointer lets go of it. The
-                // window's own frame is a poor witness: it is only ever as
-                // far onto the next display as the user got it, and deciding
-                // by its centre sent a window the user had pulled a fifth of
-                // the way onto the other display back to where it came from.
-                let pointer = window_server::current_cursor_location().ok();
-                let pointer_space = session.as_ref().and_then(|_| {
-                    let cursor = pointer?;
-                    self.screen_for_point(cursor).and_then(|screen| screen.space)
                 });
-                let final_space = target_space.or(pointer_space).or_else(|| {
-                    session.as_ref().and_then(|session| {
-                        session
-                            .settled_space
-                            .or_else(|| self.best_space_for_frame(&session.last_frame))
-                            .or_else(|| self.best_space_for_window_id(session.window))
-                    })
-                });
-                // Where the pointer sits inside the target decides whether the
-                // drop swaps or splits, so it has to be read before the drag
-                // state is torn down.
-                // The same resolution the preview used, so the drop does what
-                // the overlay showed.
-                let drop_action = pending_swap.and_then(|(dragged, target)| {
-                    // What the overlay last showed is the promise the drop
-                    // keeps; the cursor is only consulted when there was no
-                    // preview (the overlay disabled, or no region to draw).
-                    if let Some(cached) = self
-                        .drag_manager
-                        .drop_preview_cache
-                        .filter(|cached| cached.dragged == dragged && cached.target == target)
-                    {
-                        return Some(cached.action);
-                    }
-                    let cursor = window_server::current_cursor_location().ok()?;
-                    self.drop_action_for(dragged, target, cursor)
-                });
-                self.hide_drop_region();
-                let focused = self.window_id_under_cursor().and_then(|window| {
-                    self.best_space_for_window_id(window).map(|space| (space, window))
-                });
-                let mut outcome = interaction_workflow::handle_mouse_up(
-                    &mut self.state,
-                    &mut self.layout_manager,
-                    &mut self.drag_manager,
-                    interaction_workflow::MouseUpPayload {
-                        pending_swap,
-                        drop_action,
-                        swap_space,
-                        final_space,
-                        visible_spaces,
-                        visible_space_centers,
-                        screens: self
+                let changed = valid
+                    && self
+                        .layout_manager
+                        .layout_engine
+                        .relocate_window_with_drop(&mut self.state.windows, &intent);
+                let _ = reply.send(changed);
+                if !changed {
+                    return Ok(());
+                }
+                let source_space =
+                    self.layout_manager.layout_engine.workspaces()[source.unwrap()].space;
+                let destination = destination.unwrap();
+                changes.move_between(source_space, destination, Presentation::Animated);
+                if source_space != destination {
+                    let frame = intent.frame.unwrap_or_else(|| {
+                        let destination = self
                             .space_state
                             .screens
                             .iter()
-                            .map(|screen| screen.frame)
-                            .collect(),
-                        pointer,
-                    },
-                )?;
-                if let Some(window) = held
-                    && session.as_ref().map(|session| session.window) != Some(window)
-                {
-                    outcome.absorb(self.settle_held_window(window));
+                            .find(|s| s.space == Some(destination))
+                            .unwrap()
+                            .frame;
+                        let source = self
+                            .space_state
+                            .screens
+                            .iter()
+                            .find(|s| s.space == Some(source_space))
+                            .map(|s| s.frame)
+                            .unwrap_or(destination);
+                        let mut frame =
+                            self.state.windows.window(intent.window).unwrap().frame_monotonic;
+                        frame.origin.x += destination.origin.x - source.origin.x;
+                        frame.origin.y += destination.origin.y - source.origin.y;
+                        frame
+                    });
+                    self.send_transfer_frame(intent.window, destination, Some(frame), true, None);
                 }
-                if let Some((space, window)) = focused {
-                    outcome = outcome.with_layout_event(LayoutEvent::WindowFocused(space, window));
-                }
-                if crate::sys::trace::is_recording() {
-                    crate::sys::trace::act(
-                        "drop",
-                        &serde_json::json!({
-                            "held": held.map(|w| w.idx.get()),
-                            "session": session.as_ref().map(|s| (s.window.idx.get(), s.origin_space, s.settled_space, s.layout_dirty)),
-                            "pending_swap": pending_swap.map(|(a, b)| (a.idx.get(), b.idx.get())),
-                            "final_space": final_space,
-                            "passes": outcome.arrange.passes,
-                        }),
-                    );
-                }
-                // The drag is over; a refresh sweep deferred while it ran is
-                // due now, as one census instead of one per space flip.
-                self.flush_deferred_window_inventory_refresh();
-                return Ok(outcome);
+                return Ok(());
+            }
+            Event::MouseUp(button) => {
+                self.reconcile_mouse_up(changes, button);
+                return Ok(());
             }
             Event::MenuOpened(pid) => {
-                return Ok(system_workflow::handle_menu_opened(&mut self.menu_manager, pid)?);
+                system_workflow::handle_menu_opened(&mut self.menu_manager, pid);
+                changes.refresh_ffm = true;
+                return Ok(());
             }
             Event::MenuClosed(pid) => {
-                return Ok(system_workflow::handle_menu_closed(&mut self.menu_manager, pid)?);
-            }
-            Event::WindowServerVisibilityChanged(wsid, visible) => {
-                let mut outcome = EventOutcome::no_change();
-                if let Some(wid) = self.state.windows.tracked_window_id(wsid) {
-                    if visible {
-                        self.state.windows.mark_window_visible(wsid);
-                        // A tab brought forward takes the place of the tab it
-                        // replaces, and has no fullscreen slot left to replay.
-                        if self.note_native_tab_arrival(wid) {
-                            outcome = EventOutcome::layout_changed(false);
-                        } else {
-                            self.restore_ordered_in_window_after_fullscreen(wid);
-                        }
-                    } else {
-                        self.state.windows.mark_window_hidden(wsid);
-                        if self.note_native_tab_departure(wid) {
-                            outcome = EventOutcome::layout_changed(false);
-                        }
-                        if let Some(retired) = self.retire_ax_destroyed_window_if_hidden(wid) {
-                            outcome.absorb(retired);
-                            return Ok(outcome);
-                        }
-                        // Being ordered out is not proof of anything on its own:
-                        // it is also what every window on a space does when you
-                        // switch away from it. Ask the app whether the window's
-                        // accessibility element is still valid, which only a
-                        // genuinely destroyed window fails. If it is gone the
-                        // app emits WindowDestroyed and the ordinary teardown
-                        // runs, so nothing here has to guess.
-                        outcome =
-                            outcome.with_app_request(wid.pid, Request::VerifyWindowAlive(wid));
-                    }
-                }
-                return Ok(outcome);
-            }
-            Event::MouseModifierDragBegin { window, at, action } => {
-                self.begin_mouse_modifier_drag(window, at, action);
-                return Ok(EventOutcome::default());
-            }
-            Event::MouseEdgeDragBegin {
-                window,
-                at: _,
-                horizontal,
-                vertical,
-            } => {
-                self.begin_mouse_edge_drag(window, horizontal, vertical);
-                return Ok(EventOutcome::default());
-            }
-            Event::MouseModifierDrag { dx, dy, last, at_x } => {
-                self.modifier_drag_final = last;
-                self.modifier_drag_at_x = at_x;
-                // Marked as a resize so the arrange skips animation. Animating
-                // here is worse than pointless: each update starts a fresh
-                // animation that the next one replaces a few milliseconds
-                // later, so the window never reaches the frame it was given and
-                // permanently trails the cursor.
-                return Ok(match self.handle_mouse_modifier_drag(dx, dy) {
-                    Some(event) => EventOutcome::layout_changed(true).with_layout_event(event),
-                    None => EventOutcome::default(),
-                });
-            }
-            Event::MouseDragged { x, y } => {
-                self.sync_dragged_float_space();
-                let session = match &self.drag_manager.drag_state {
-                    DragState::Active { session } | DragState::PendingSwap { session, .. } => {
-                        Some((session.window, session.last_frame))
-                    }
-                    DragState::Inactive => None,
-                };
-                if let Some((wid, frame)) = session {
-                    self.evaluate_drop_target(wid, frame, Some(CGPoint::new(x, y)));
-                }
-                return Ok(EventOutcome::no_change());
+                changes.refresh_ffm |=
+                    system_workflow::handle_menu_closed(&mut self.menu_manager, pid);
+                return Ok(());
             }
             Event::MouseMoved(wsid) => {
+                if self.transient_blocks_mouse_focus() {
+                    return Ok(());
+                }
                 let window = self.state.windows.tracked_window_id(wsid);
                 if window.is_some_and(|window| {
                     self.pending_mouse_focus.is_some_and(|(pending, started)| {
                         pending == window && started.elapsed() < Duration::from_secs(1)
                     })
                 }) {
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
                 if window.is_none() {
+                    if self.mouse_inventory_hit == Some(wsid) {
+                        return Ok(());
+                    }
+                    self.mouse_inventory_hit = Some(wsid);
                     trace!(?wsid, "Mouse hit window missing from inventory");
                     if let Some(info) = self
                         .state
@@ -3225,8 +2313,9 @@ impl Reactor {
                     {
                         self.request_window_inventory(info.pid);
                     }
-                    return Ok(EventOutcome::default());
+                    return Ok(());
                 }
+                self.mouse_inventory_hit = None;
                 let active_space = window.and_then(|window| {
                     self.state.windows.window(window).and_then(|state| {
                         self.best_space_for_window(&state.frame_monotonic, state.info.sys_id)
@@ -3241,200 +2330,160 @@ impl Reactor {
                             })
                     })
                 });
-                let needs_layout_sync = window.is_some_and(|window| {
-                    self.layout_manager.layout_engine.focused_window() != Some(window)
-                });
-                let outcome = window_workflow::handle_mouse_moved_over_window(
-                    &self.app_manager,
-                    window_workflow::MouseMovedPayload {
-                        window,
-                        should_sync: window.is_some_and(|window| {
-                            self.should_raise_on_mouse_over(window, active_space)
-                        }),
-                        is_main: window.is_some_and(|window| self.main_window() == Some(window)),
-                        needs_layout_sync,
-                        active_space,
-                    },
-                )?;
-                if !outcome.raise_requests.is_empty() {
-                    self.pending_mouse_focus = window.map(|window| (window, Instant::now()));
+                let window = window.unwrap();
+                if !self.should_raise_on_mouse_over(window, active_space) {
+                    return Ok(());
                 }
-                return Ok(outcome);
+                let is_main = self.main_window() == Some(window)
+                    || crate::sys::app::is_own_window_focused(window);
+                if is_main && self.layout_manager.layout_engine.focused_window() == Some(window) {
+                    return Ok(());
+                }
+                if let Some(space) = active_space {
+                    self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, window));
+                }
+                if !is_main {
+                    if self.mouse_raise_token.is_cancelled() {
+                        self.mouse_raise_token = Default::default();
+                    }
+                    let mut app_handles = HashMap::default();
+                    self.insert_app_handle_for_window(&mut app_handles, window);
+                    changes.focus = Some(raise_manager::Event::MouseRaiseRequest(
+                        RaiseRequest {
+                            raise_windows: vec![vec![window]],
+                            focus_window: Some((window, None)),
+                            app_handles,
+                            focus_quiet: Quiet::Yes,
+                        },
+                        self.mouse_raise_token.clone(),
+                    ));
+                    self.pending_mouse_focus = Some((window, Instant::now()));
+                }
+                return Ok(());
             }
             Event::MissionControlNativeEntered => {
-                return topology_workflow::handle_mission_control_native_entered(
-                    &mut self.mission_control_manager,
-                    &mut self.drag_manager,
-                );
+                self.drag_manager.reset();
+                self.set_mission_control_active(true);
+                return Ok(());
             }
             Event::MissionControlNativeExited => {
-                return topology_workflow::handle_mission_control_native_exited(
-                    &mut self.mission_control_manager,
-                );
+                self.set_mission_control_active(false);
+                self.try_apply_pending_space_change(changes);
+                self.refresh_windows_after_mission_control(changes);
+                return Ok(());
             }
             Event::RaiseCompleted { window_id, sequence_id } => {
                 if self.pending_mouse_focus.is_some_and(|(window, _)| window == window_id) {
                     self.pending_mouse_focus = None;
                 }
-                return Ok(system_workflow::handle_raise_completed(
-                    system_workflow::RaiseCompletedPayload {
-                        window: window_id,
-                        sequence: sequence_id,
-                    },
-                )?);
+                self.submit_raise(raise_manager::Event::RaiseCompleted { window_id, sequence_id });
+                if let Some((space, selected, _)) =
+                    self.overview_focus.filter(|(_, selected, _)| *selected == window_id)
+                {
+                    self.overview_focus = None;
+                    // The native key-focus query can still report the outgoing
+                    // app at raise completion. Keep the explicit overview pick
+                    // authoritative; the cover separately verifies native focus.
+                    self.stop_camera(space);
+                    self.reconcile_layout_event(
+                        changes,
+                        LayoutEvent::WindowFocused(space, selected),
+                    );
+                    changes.arrange(Some(space), Presentation::Instant);
+                }
+                return Ok(());
             }
             Event::RaiseTimeout { sequence_id } => {
-                return Ok(system_workflow::handle_raise_timeout(sequence_id)?);
+                self.submit_raise(raise_manager::Event::RaiseTimeout { sequence_id });
+                return Ok(());
             }
             Event::ConfigUpdated(new_cfg) => {
-                return command_workflow::handle_config_updated(
-                    &mut self.config,
-                    &mut self.layout_manager,
-                    &self.state,
-                    &mut self.drag_manager,
-                    new_cfg,
-                );
+                if new_cfg.virtual_workspaces.mode == crate::common::config::WorkspaceMode::Global
+                    && !crate::sys::screen::displays_have_separate_spaces()
+                {
+                    warn!(
+                        "Global workspaces require separate native Spaces for displays; retaining current configuration"
+                    );
+                    return Ok(());
+                }
+                // Apply changed pins before balancing their remaining workspaces.
+                let pins = |engine: &LayoutEngine| -> Vec<_> {
+                    let pins = engine.workspaces().rule_displays();
+                    pins.map(|(id, display)| (id, display.to_owned())).collect()
+                };
+                let before = pins(&self.layout_manager.layout_engine);
+                self.apply_config(changes, new_cfg)?;
+                let after = pins(&self.layout_manager.layout_engine);
+                if before != after {
+                    let workspaces = self.layout_manager.layout_engine.workspaces();
+                    let visible_pin_changed = before.iter().chain(&after).any(|pin| {
+                        before.contains(pin) != after.contains(pin)
+                            && workspaces
+                                .workspace_space(pin.0)
+                                .is_some_and(|space| self.active_spaces.contains(&space))
+                    });
+                    let activated: HashSet<_> = after
+                        .into_iter()
+                        .filter(|pin| !before.contains(pin))
+                        .map(|(id, _)| id)
+                        .collect();
+                    let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+                    for &id in &activated {
+                        workspaces[id].rule_overridden = false;
+                        workspaces[id].display_manually_selected = false;
+                    }
+                    self.reconcile_workspace_placements(
+                        changes,
+                        &self.active_spaces.clone(),
+                        &self.space_state.screens.clone(),
+                        false,
+                        Some(&activated),
+                        &[],
+                        &[],
+                    );
+                    if visible_pin_changed && !self.refreshes_blocked() {
+                        self.balance_display_workspaces(changes, &[], &HashSet::default());
+                    }
+                }
+                return Ok(());
             }
             Event::Command(Command::Metrics(cmd)) => {
-                return command_workflow::handle_command_metrics(cmd);
+                crate::common::log::handle_command(cmd);
+                return Ok(());
             }
-            Event::Command(Command::Reactor(ReactorCommand::RecordTrace { path })) => {
-                match path {
-                    Some(path) => {
-                        info!(?path, "Recording a trace");
-                        let mut record = Record::new(Some(&path));
-                        record.start_with_state(
-                            &self.config,
-                            &self.layout_manager.layout_engine,
-                            Some(&self.state.windows),
-                            Some(&self.transaction_manager),
-                        );
-                        // A recording starts mid-session. Everything the
-                        // reactor already knows — the displays and spaces,
-                        // the running apps and their windows — goes in first,
-                        // as the events a restart would deliver, so a replay
-                        // starts from the same state.
-                        record.on_event(&Event::SpaceStateChanged(self.space_state.clone()));
-                        let mut pids: Vec<pid_t> = self.app_manager.apps.keys().copied().collect();
-                        pids.sort_unstable();
-                        for pid in pids {
-                            let Some(app) = self.app_manager.apps.get(&pid) else {
-                                continue;
-                            };
-                            let visible_windows: Vec<(WindowId, WindowInfo)> = self
-                                .state
-                                .windows
-                                .iter_windows()
-                                .filter(|(wid, _)| wid.pid == pid)
-                                .map(|(wid, state)| (wid, state.info.clone()))
-                                .collect();
-                            let window_server_info: Vec<WindowServerInfo> = visible_windows
-                                .iter()
-                                .filter_map(|(_, info)| info.sys_id)
-                                .filter_map(|wsid| self.state.windows.get_window_server_info(wsid))
-                                .collect();
-                            record.on_event(&Event::ApplicationLaunched {
-                                pid,
-                                info: app.info.clone(),
-                                handle: app.handle.clone(),
-                                is_frontmost: self.main_window_tracker.is_globally_frontmost(pid),
-                                main_window: self.main_window().filter(|wid| wid.pid == pid),
-                                visible_windows,
-                                window_server_info,
-                            });
-                        }
-                        // Focus: which app is in front, and which window has
-                        // the window server's focus. Neither is derivable
-                        // from the launches.
-                        if let Some(pid) = self.main_window_tracker.global_frontmost() {
-                            record.on_event(&Event::ApplicationGloballyActivated(pid));
-                        }
-                        if let Some(wid) = self.main_window()
-                            && let Some(space) = self.best_space_for_window_id(wid)
-                        {
-                            record.on_event(&Event::WindowServerFocusChanged(wid, space));
-                        }
-                        self.recording_manager.record = record;
-                        // The replayed launches ask the window server about
-                        // every window and space; the live session did not,
-                        // at this moment. Ask now so the answers are on the
-                        // record (see `sys::trace`).
-                        let wsids: Vec<WindowServerId> = self
-                            .state
-                            .windows
-                            .iter_windows()
-                            .filter_map(|(_, state)| state.info.sys_id)
-                            .collect();
-                        for wsid in wsids {
-                            let _ = window_server::get_window(wsid);
-                            let _ = window_server::window_spaces(wsid);
-                            let _ = window_server::window_ordered_in(wsid);
-                            let _ = window_server::window_parent(wsid);
-                            let _ = window_server::window_is_sticky(wsid);
-                            let _ = window_server::window_level(wsid.0);
-                            let _ = window_server::live_window_frame(wsid);
-                            let _ = window_server::app_window_suitability(wsid);
-                        }
-                        let spaces: Vec<SpaceId> = self.iter_active_spaces().collect();
-                        for space in spaces {
-                            let _ = window_server::space_window_list_for_connection(
-                                &[space.get()],
-                                0,
-                                false,
-                            );
-                            let _ = window_server::key_focused_window(space);
-                            let _ = window_server::space_is_user(space.get());
-                        }
-                        let _ = window_server::active_space();
-                        let _ = window_server::current_cursor_location();
-                        let _ = crate::sys::event::get_mouse_state();
-                    }
-                    None => {
-                        info!("Stopped recording the trace");
-                        self.recording_manager.record = Record::new(None);
-                        crate::sys::trace::stop_recording();
-                    }
+            Event::Command(Command::Reactor(ReactorCommand::OpenSettings)) => {
+                if let Some(tx) = &self.menu_manager.menu_tx {
+                    tx.send(menu_bar::Event::OpenSettings);
                 }
-                return Ok(EventOutcome::no_change());
-            }
-            Event::Command(Command::Reactor(ReactorCommand::DumpTrace { path })) => {
-                match crate::sys::trace::dump_ring(&path) {
-                    Ok(lines) => info!(?path, lines, "Dumped the flight recorder"),
-                    Err(err) => warn!(?path, %err, "Failed to dump the flight recorder"),
-                }
-                return Ok(EventOutcome::no_change());
             }
             Event::Command(Command::Reactor(ReactorCommand::Debug)) => {
-                return command_workflow::handle_command_reactor_debug(
-                    &self.layout_manager,
-                    &self.space_state,
-                );
+                for space in self.space_state.iter_known_spaces() {
+                    self.layout_manager.layout_engine.debug_tree_desc(space, "", true);
+                }
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::SaveAndExit)) => {
-                let active_space = self.active_display_space();
-                return command_workflow::handle_command_reactor_save_and_exit(
-                    &self.state,
-                    &mut self.layout_manager,
-                    active_space,
-                );
+                if let Err(error) = self.layout_manager.layout_engine.save_current_layout(
+                    crate::common::config::restore_file(),
+                    &self.state.windows,
+                    self.active_display_space(),
+                ) {
+                    tracing::error!("Could not save master file: {error}");
+                    // Keep the live layout available for retry if the save fails.
+                    println!("Could not save master file; Rift is still running: {error}");
+                    return Ok(());
+                }
+                std::process::exit(0);
             }
             Event::Command(Command::Reactor(ReactorCommand::SaveLayout { path })) => {
-                let active_space = self.active_display_space();
-                return command_workflow::handle_command_reactor_save_layout(
-                    &self.state,
-                    &mut self.layout_manager,
-                    path,
-                    active_space,
-                );
-            }
-            Event::Command(Command::Reactor(ReactorCommand::AutosaveLayout { path })) => {
-                let active_space = self.active_display_space();
-                return command_workflow::handle_command_reactor_autosave_layout(
-                    &self.state,
-                    &mut self.layout_manager,
-                    path,
-                    active_space,
-                );
+                self.layout_manager.layout_engine.save_current_layout(
+                    path.clone(),
+                    &self.state.windows,
+                    self.active_display_space(),
+                )?;
+                tracing::info!(path = %path.display(), "Saved layout");
+                println!("Saved layout to {}", path.display());
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::RestoreLayout {
                 path,
@@ -3442,107 +2491,92 @@ impl Reactor {
                 source,
             })) => {
                 let Some(active_space) = self.active_display_space() else {
-                    return Ok(EventOutcome::no_change().with_stdout_line(
-                        "Could not restore saved layout: no active macOS space is available".into(),
-                    ));
+                    println!("Could not restore saved layout: no active macOS space is available");
+                    return Ok(());
                 };
-                let request = layout::RestoreRequest {
-                    scope,
-                    active_space,
-                    source,
-                    from_space: None,
-                };
-                let outcome = EventOutcome::window_membership_changed(false, true);
+                let request = layout::RestoreRequest { scope, active_space, source };
+                let visible: Vec<_> = self.iter_active_spaces().collect();
                 let report = self.layout_manager.layout_engine.restore_layout(
                     path,
                     request,
+                    &visible,
                     &mut self.state.windows,
-                    &self.config.virtual_workspaces,
                     &self.config.settings.layout,
                 );
-                return Ok(match report {
-                    Ok(report) => outcome.with_stdout_line(report.summary()),
+                match report {
+                    Ok(report) => {
+                        for &(window, from, to) in &report.moved {
+                            // A restored floating frame is already on the display it returns to.
+                            let floating =
+                                self.layout_manager.layout_engine.is_window_floating(window);
+                            let source = if floating { to } else { from };
+                            if floating {
+                                self.state.windows.clear_floating_display_geometry(window);
+                            }
+                            let source = self.space_state.screen_by_space(source).map(|s| s.frame);
+                            self.request_window_transfer(changes, window, to, source);
+                        }
+                        changes.arrange(None, Presentation::Animated);
+                        changes.membership_for(None);
+                        changes.refresh_notifications = true;
+                        println!("{}", report.summary());
+                    }
                     Err(error) => {
                         tracing::error!(?scope, %error, "Could not restore saved layout");
-                        outcome.with_stdout_line(format!("Could not restore saved layout: {error}"))
+                        println!("Could not restore saved layout: {error}");
                     }
-                });
+                }
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::Serialize)) => {
-                let serialized = self.serialize_state();
-                return command_workflow::handle_command_reactor_serialize(serialized);
+                println!("{}", self.serialize_state()?);
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::SwitchSpace(direction))) => {
-                return command_workflow::handle_switch_native_space(direction);
-            }
-            Event::Command(Command::Reactor(ReactorCommand::SwitchToSpace(index))) => {
-                let switch = unsafe {
-                    crate::sys::space_switch::switch_to_space_index(
-                        index,
-                        self.config.settings.space_switch_method,
-                    )
+                unsafe {
+                    window_server::switch_space(direction, self.config.settings.space_switch_method)
                 };
-                if let crate::sys::space_switch::SpaceSwitch::AlreadyShowing(space) = switch {
-                    return Ok(self.arrive_on_already_shown_space(space, None));
-                }
-                self.note_switch_toward_sent_window(index, &switch);
-                return Ok(EventOutcome::default());
-            }
-            Event::Command(Command::Reactor(ReactorCommand::MoveWindowToSpace {
-                index,
-                follow,
-            })) => {
-                return Ok(self.move_focused_window_to_space(index, follow));
-            }
-            Event::Command(Command::Reactor(ReactorCommand::CreateSpace)) => {
-                let target = self.space_command_target();
-                self.create_space_after(target);
-                return Ok(EventOutcome::default());
-            }
-            Event::Command(Command::Reactor(ReactorCommand::RestoreDepartureLayout)) => {
-                return Ok(self.restore_departure_layout());
-            }
-            Event::Command(Command::Reactor(ReactorCommand::DestroySpace)) => {
-                let target = self.space_command_target();
-                if crate::sys::scripting_addition::destroy_space(target.get()) {
-                    self.destroyed_on_command = Some((target, crate::sys::trace::now()));
-                } else {
-                    self.fail_command(SA_REQUIRED_DESTROY);
-                }
-                return Ok(EventOutcome::default());
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::ToggleSpaceActivated)) => {
-                let space = self.active_display_space();
-                let display_uuid = space.and_then(|space| {
-                    self.space_state
-                        .screen_by_space(space)
-                        .and_then(|screen| screen.display_uuid_owned())
-                });
-                let config = self.activation_cfg();
-                return command_workflow::handle_command_reactor_toggle_space_activated(
-                    &mut self.space_activation_policy,
-                    command_workflow::ToggleSpacePayload { config, space, display_uuid },
-                );
+                self.toggle_space(changes);
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::BindingMode(mode))) => {
+                if let Some(input_tx) = &self.communication_manager.input_tx {
+                    input_tx.send(input::Request::SetBindingMode(mode));
+                }
             }
             Event::Command(Command::Reactor(ReactorCommand::ShowMissionControlAll)) => {
-                return command_workflow::handle_mission_control_command(
+                self.mission_control_command(
                     crate::actor::wm_controller::WmCmd::ShowMissionControlAll,
                 );
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::ShowMissionControlCurrent)) => {
-                return command_workflow::handle_mission_control_command(
+                self.mission_control_command(
                     crate::actor::wm_controller::WmCmd::ShowMissionControlCurrent,
                 );
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::DismissMissionControl)) => {
-                return command_workflow::handle_mission_control_command(
+                self.mission_control_command(
                     crate::actor::wm_controller::WmCmd::DismissMissionControl,
                 );
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::CloseWindow { window_server_id })) => {
-                return command_workflow::handle_close_window(
-                    window_server_id.map(WindowServerId::new),
+                let server = window_server_id.map(WindowServerId::new);
+                let target = server.map_or_else(
+                    || self.main_window(),
+                    |id| self.state.windows.tracked_window_id(id),
                 );
+                if let Some(window) = target {
+                    self.request_close_window(window.pid, server);
+                } else {
+                    warn!(?server, "Close target not found");
+                }
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::FocusWindow {
                 window_id,
@@ -3555,117 +2589,20 @@ impl Reactor {
                         self.best_space_for_window(&window.frame_monotonic, window.info.sys_id)
                     })
                 });
-                return command_workflow::handle_command_reactor_focus_window(
-                    &self.state,
-                    &self.app_manager,
-                    command_workflow::FocusWindowPayload {
-                        window_id,
-                        window_server_id,
-                        resolved_space,
-                        space_is_active: resolved_space
-                            .is_some_and(|space| self.is_space_active(space)),
-                    },
-                );
+                self.focus_window(changes, window_id, window_server_id, resolved_space);
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::MoveMouseToDisplay(selector))) => {
-                let screen = self.screen_for_selector(&selector, None).cloned();
-                let focus_window = screen.as_ref().and_then(|screen| {
-                    let space = screen.space?;
-                    self.last_focused_window_in_space(space).or_else(|| {
-                        self.layout_manager
-                            .layout_engine
-                            .windows_in_active_workspace(&self.state.windows, space)
-                            .into_iter()
-                            .next()
-                    })
-                });
-                let target_is_active = screen
-                    .as_ref()
-                    .and_then(|screen| screen.space)
-                    .is_none_or(|space| self.is_space_active(space));
-                return command_workflow::handle_move_mouse_to_display(
-                    &self.app_manager,
-                    command_workflow::DisplayFocusPayload {
-                        screen,
-                        target_is_active,
-                        focus_window,
-                        focus_window_center: None,
-                        fullscreen_key_window: None,
-                    },
-                );
+                self.focus_display(changes, selector, true);
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::FocusDisplay(selector))) => {
-                let screen = self.screen_for_selector(&selector, None).cloned();
-                let mut fullscreen_key_window = None;
-                let focus_window = screen.as_ref().and_then(|screen| {
-                    let Some(space) = screen.space else {
-                        let (tracked, key_window) = self.fullscreen_window_on_screen(screen)?;
-                        fullscreen_key_window = key_window;
-                        return tracked;
-                    };
-                    self.last_focused_window_in_space(space).or_else(|| {
-                        self.layout_manager
-                            .layout_engine
-                            .windows_in_active_workspace(&self.state.windows, space)
-                            .into_iter()
-                            .next()
-                    })
-                });
-                let target_is_active = screen
-                    .as_ref()
-                    .and_then(|screen| screen.space)
-                    .is_none_or(|space| self.is_space_active(space));
-                let focus_window_center = focus_window
-                    .and_then(|wid| self.state.windows.window(wid))
-                    .map(|window| window.frame_monotonic.mid());
-                return command_workflow::handle_focus_display(
-                    &self.app_manager,
-                    command_workflow::DisplayFocusPayload {
-                        screen,
-                        target_is_active,
-                        focus_window,
-                        focus_window_center,
-                        fullscreen_key_window,
-                    },
-                );
+                self.focus_display(changes, selector, false);
+                return Ok(());
             }
             Event::Command(Command::Layout(command)) => {
-                if self.focused_window_is_unmanaged(&command) {
-                    return Ok(EventOutcome::no_change());
-                }
-                self.sync_layout_focus_for_command(&command);
-                // Moving a window doesn't change focus, so mouse_follows_focus
-                // never fires and the cursor gets left behind on the window's
-                // old position. The command handler warps to the moved window's
-                // post-arrange frame for MoveNode; it goes through the same
-                // per-app check as every other warp, so an app on
-                // mouse_follows_focus_blacklist is not dragged onto by this
-                // path either.
-                let post_arrange_mouse_warp = self
-                    .main_window()
-                    .filter(|wid| self.mouse_follows_focus_permitted_for_app(*wid));
-                let command_space = self.command_context_space();
-                let (visible_spaces, visible_space_centers) = self.visible_spaces_for_layout(false);
-                // Before dispatching: a record standing needs to know the user
-                // edited these desktops, because after the fact their edit and
-                // the window server's are the same thing -- the same windows
-                // in a different order.
-                let commanded: Vec<SpaceId> =
-                    command_space.into_iter().chain(visible_spaces.iter().copied()).collect();
-                self.note_user_layout_command(&commanded);
-                self.last_layout_command = Some(crate::sys::trace::now());
-                return command_workflow::handle_command_layout(
-                    &mut self.state,
-                    &mut self.layout_manager,
-                    &mut self.workspace_switch_manager,
-                    command_workflow::LayoutCommandPayload {
-                        command,
-                        command_space,
-                        visible_spaces,
-                        visible_space_centers,
-                        post_arrange_mouse_warp,
-                    },
-                );
+                self.dispatch_layout_command(changes, command, self.command_context_space(), false);
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::MoveWindowToDisplay {
                 selector,
@@ -3673,52 +2610,26 @@ impl Reactor {
             })) => {
                 if self.is_in_drag() {
                     warn!("Ignoring move-window-to-display while a drag is active");
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 }
                 let command_space = self.workspace_command_space();
-                let resolved_window = {
-                    let workspaces = self.layout_manager.layout_engine.virtual_workspace_manager();
-                    match window_id {
-                        Some(index) => command_space
-                            .and_then(|space| {
-                                workspaces.find_window_by_idx(&self.state.windows, space, index)
-                            })
-                            .or_else(|| {
-                                self.iter_active_spaces().find_map(|space| {
-                                    workspaces.find_window_by_idx(&self.state.windows, space, index)
-                                })
-                            }),
-                        None => self
-                            .main_window()
-                            .or_else(|| self.window_id_under_cursor())
-                            .or_else(|| {
-                                command_space.and_then(|space| {
-                                    workspaces.find_window_by_idx(&self.state.windows, space, 0)
-                                })
-                            }),
-                    }
+                let windows = &self.state.windows;
+                let workspaces = self.layout_manager.layout_engine.workspaces();
+                let resolved_window = match window_id {
+                    Some(index) => workspaces.resolve_window_index(
+                        windows,
+                        command_space,
+                        |space| self.is_space_active(space),
+                        index,
+                    ),
+                    None => self.main_window().or_else(|| self.window_id_under_cursor()),
                 };
-                let Some(window) = resolved_window else {
-                    warn!("Move window to display ignored because no target window was resolved");
-                    return Ok(EventOutcome::no_change());
-                };
-                let Some(window_state) = self.state.windows.window(window) else {
-                    warn!(?window, "Move window to display ignored: unknown window");
-                    return Ok(EventOutcome::no_change());
-                };
-                let window_server_id = window_state.info.sys_id;
-                let window_frame = window_state.frame_monotonic;
-                let source_space = self
-                    .assigned_space_for_window_id(window)
-                    .or_else(|| self.best_space_for_window_id(window))
-                    .or_else(|| self.best_space_for_window(&window_frame, window_server_id));
-                let Some(source_space) = source_space.filter(|space| self.is_space_active(*space))
+                let Some((window, source_space)) = resolved_window
+                    .filter(|&window| windows.can_move_assigned_window(window))
+                    .and_then(|window| Some((window, self.assigned_space_for_window_id(window)?)))
                 else {
-                    warn!(
-                        ?window,
-                        "Move window to display ignored: source space unavailable"
-                    );
-                    return Ok(EventOutcome::no_change());
+                    warn!("Move window to display ignored: no unique eligible assigned window");
+                    return Ok(());
                 };
                 let origin = self
                     .space_state
@@ -3731,7 +2642,7 @@ impl Reactor {
                         ?selector,
                         "Move window to display ignored: target display not found"
                     );
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 };
                 let Some(target_space) =
                     target_screen.space.filter(|space| self.is_space_active(*space))
@@ -3740,24 +2651,17 @@ impl Reactor {
                         ?selector,
                         "Move window to display ignored: target space unavailable"
                     );
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 };
                 if source_space == target_space {
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 }
-                let target_frame = Self::center_frame_on_screen(window_frame, target_screen.frame);
-                return command_workflow::handle_command_reactor_move_window_to_display(
-                    &mut self.state,
-                    &mut self.layout_manager,
-                    command_workflow::MoveWindowToDisplayPayload {
-                        window,
-                        window_server_id,
-                        source_space,
-                        target_space,
-                        target_screen: target_screen.frame,
-                        target_frame,
-                    },
-                );
+                if self.ensure_window_move_destination(changes, target_space).is_some() {
+                    // Fence retained scrolling frames before installing the destination frame.
+                    self.cancel_window_presentations(vec![window]);
+                    self.move_window_to_display(changes, window, source_space, target_space);
+                }
+                return Ok(());
             }
             Event::Command(Command::Reactor(ReactorCommand::MoveWorkspaceToDisplay {
                 selector,
@@ -3765,11 +2669,11 @@ impl Reactor {
             })) => {
                 if self.is_in_drag() {
                     warn!("Ignoring move-workspace-to-display while a drag is active");
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 }
                 let Some(source_space) = self.workspace_command_space() else {
                     warn!("Move workspace to display ignored: source space unavailable");
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 };
                 let origin = self
                     .space_state
@@ -3786,7 +2690,7 @@ impl Reactor {
                         ?selector,
                         "Move workspace to display ignored: target display not found"
                     );
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 };
                 let Some(target_space) =
                     target_screen.space.filter(|space| self.is_space_active(*space))
@@ -3795,330 +2699,373 @@ impl Reactor {
                         ?selector,
                         "Move workspace to display ignored: target space unavailable"
                     );
-                    return Ok(EventOutcome::no_change());
+                    return Ok(());
                 };
+                // An explicit destination overrides the pin even while its display
+                // is unavailable; reconnecting must not undo the user's choice.
+                let workspaces = self.layout_manager.layout_engine.workspaces();
+                let rule_override = workspaces.active_workspace(source_space).and_then(|active| {
+                    let (_, display) = workspaces.rule_displays().find(|(id, _)| *id == active)?;
+                    let preferred = crate::sys::screen::resolve_display_preference(
+                        display,
+                        &self.space_state.screens,
+                        |screen| {
+                            screen.space.is_some_and(|space| self.active_spaces.contains(&space))
+                        },
+                    );
+                    let overridden = preferred
+                        .is_none_or(|screen| screen.display_uuid != target_screen.display_uuid);
+                    Some((active, overridden))
+                });
+
                 if source_space == target_space {
-                    return Ok(EventOutcome::no_change());
+                    if let Some((id, overridden)) = rule_override {
+                        self.layout_manager.layout_engine.workspaces_mut()[id].rule_overridden =
+                            overridden;
+                    }
+                    let response =
+                        self.layout_manager.layout_engine.move_active_workspace_to_space(
+                            &mut self.state.windows,
+                            source_space,
+                            target_space,
+                            target_screen.frame.size,
+                        );
+                    self.reconcile_layout_response(changes, response, None);
+                    return Ok(());
                 }
 
-                let windows = self
-                    .layout_manager
-                    .layout_engine
-                    .windows_in_active_workspace(&self.state.windows, source_space);
-                if !windows.is_empty() {
-                    self.store_current_floating_positions(source_space);
-                }
-
-                let moves = windows
-                    .into_iter()
-                    .filter_map(|window| {
-                        let window_state = self.state.windows.window(window)?;
-                        Some(command_workflow::WorkspaceWindowMove {
-                            window,
-                            window_server_id: window_state.info.sys_id,
-                            target_frame: Self::center_frame_on_screen(
-                                window_state.frame_monotonic,
-                                target_screen.frame,
-                            ),
-                        })
-                    })
-                    .collect::<Vec<_>>();
-                if moves.is_empty() {
-                    return Ok(EventOutcome::no_change());
-                }
-
-                return command_workflow::handle_command_reactor_move_workspace_to_display(
-                    &mut self.state,
-                    &mut self.layout_manager,
-                    &mut self.workspace_switch_manager,
-                    command_workflow::MoveWorkspaceToDisplayPayload {
-                        windows: moves,
-                        source_space,
-                        target_space,
-                        target_screen: target_screen.frame,
-                    },
+                self.store_current_floating_positions(source_space);
+                let response = self.layout_manager.layout_engine.move_active_workspace_to_space(
+                    &mut self.state.windows,
+                    source_space,
+                    target_space,
+                    target_screen.frame.size,
                 );
+                if response.changed {
+                    self.workspace_switch_manager
+                        .start_workspace_switch(target_space, WorkspaceSwitchOrigin::Manual);
+                    changes.move_between(source_space, target_space, Presentation::WorkspaceSwitch);
+                    changes.workspace_changed(source_space);
+                    changes.workspace_changed(target_space);
+                    let source =
+                        self.space_state.screen_by_space(source_space).map(|screen| screen.frame);
+                    for &window in &response.transferred_windows {
+                        self.request_window_transfer(changes, window, target_space, source);
+                    }
+                }
+                self.reconcile_layout_response(changes, response, Some(target_space));
+                if let Some((id, overridden)) = rule_override {
+                    let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+                    if workspaces[id].space == target_space {
+                        workspaces[id].rule_overridden = overridden;
+                    }
+                }
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::DumpTrace { path })) => {
+                match crate::sys::trace::dump_ring(&path) {
+                    Ok(lines) => tracing::info!(?path, lines, "Dumped the flight recorder"),
+                    Err(err) => warn!(?path, %err, "Failed to dump the flight recorder"),
+                }
+                return Ok(());
+            }
+            Event::Command(Command::Reactor(ReactorCommand::AutosaveLayout { path })) => {
+                // The heartbeat save. A failure is logged and forgotten: the
+                // next beat is a minute away, and nobody waits on an answer.
+                match self.layout_manager.layout_engine.save_current_layout(
+                    path.clone(),
+                    &self.state.windows,
+                    self.active_display_space(),
+                ) {
+                    Ok(()) => debug!(path = %path.display(), "Autosaved layout"),
+                    Err(error) => {
+                        warn!(path = %path.display(), %error, "Could not autosave the layout")
+                    }
+                }
+                return Ok(());
+            }
+            // The fork's trace recording, desktop and display-record commands
+            // come back with their ports (docs/upstream-sync-plan.md, (g), (h)
+            // and (b)); until then they say why they did nothing.
+            Event::Command(Command::Reactor(
+                command @ (ReactorCommand::RecordTrace { .. }
+                | ReactorCommand::SwitchToSpace(_)
+                | ReactorCommand::MoveWindowToSpace { .. }
+                | ReactorCommand::CreateSpace
+                | ReactorCommand::DestroySpace
+                | ReactorCommand::RestoreDepartureLayout),
+            )) => {
+                anyhow::bail!("{command:?} is not ported onto the merged reactor yet");
             }
             _ => (),
         }
 
-        Ok(EventOutcome::focus_changed(
-            raised_window,
-            should_update_notifications,
-        ))
+        self.reconcile_observed_focus(changes, raised_window);
+        changes.refresh_notifications |= should_update_notifications;
+        Ok(())
     }
 
-    /// Applies workflow follow-up requests in one stable order.
-    ///
-    /// Explicit transition frames are written before layout calculation so the
-    /// resulting layout remains authoritative. Focus selection follows layout
-    /// writes, then UI/platform presentation state is refreshed. Broadcast and
-    /// discovery requests made directly by a workflow are consequently observed
-    /// only after its model mutation is complete.
-    fn apply_event_outcome(&mut self, mut outcome: EventOutcome) {
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("model");
-        if let Some(message) = outcome.command_error.take() {
-            self.fail_command(message);
-        }
-        if !outcome.window_server_updates.is_empty() {
-            self.update_partial_window_server_info(outcome.window_server_updates);
-        }
-        if outcome.recompute_active_spaces {
-            self.recompute_and_set_active_spaces_from_current_screens();
-        }
-        if outcome.recover_after_mission_control {
-            // Apply any SpaceChanged that arrived while Mission Control was active.
-            self.try_apply_pending_space_change();
-            self.refresh_windows_after_mission_control();
-        }
-        if outcome.refresh_window_inventories {
-            self.request_window_inventories();
-        }
-        // Discovery responses reconcile model state before layout. Requests
-        // which schedule new discovery are deferred to the final phase below.
-        for discovery in outcome.discoveries {
-            self.on_windows_discovered_with_app_info(
-                discovery.pid,
-                discovery.new,
-                discovery.known_visible,
-                discovery.app_info,
-            );
-        }
-        for window in outcome.reapply_app_rules {
-            self.maybe_reapply_app_rules_for_window(window);
-        }
-        for window in outcome.finalize_created_windows {
-            let active_space = self.state.windows.window(window).and_then(|state| {
-                self.best_space_for_window(&state.frame_monotonic, state.info.sys_id)
-                    .filter(|space| self.is_space_active(*space))
-                    .or_else(|| {
-                        state
-                            .info
-                            .sys_id
-                            .is_none()
-                            .then(|| self.workspace_command_space())
-                            .flatten()
-                    })
-            });
-            if let Some(space) = active_space {
-                if let Some(app_info) =
-                    self.app_manager.apps.get(&window.pid).map(|app| app.info.clone())
-                {
-                    self.process_windows_for_app_rules(vec![window], app_info, false);
-                }
-                if self.state.windows.window(window).is_some_and(WindowState::is_admitted) {
-                    self.send_layout_event(LayoutEvent::WindowAdded(space, window));
-                }
-            }
-        }
+    fn infer_left_mouse_up(&mut self, changes: &mut Changes) {
+        let button = crate::actor::drag::MouseButton::Left;
+        let event = Event::MouseUp(button);
+        self.log_event(&event);
+        self.recording_manager.record.on_event(&event);
+        self.suppress_auto_workspace_switch_until_input = false;
+        self.reconcile_mouse_up(changes, button);
+    }
 
-        for (window_server_id, space) in outcome.confirmed_window_spaces {
-            self.clear_pending_target_if_confirmed_space(window_server_id, space);
-        }
-        for (window_server_id, space, window) in outcome.fullscreen_restorations {
-            let mut nested = EventOutcome::default();
-            if self
-                .restore_fullscreen_window_to_user_space(
-                    window_server_id,
-                    space,
-                    window,
-                    &mut nested,
-                )
-                .is_none()
-            {
-                self.reassign_window_to_authoritative_space(window, space);
-            }
-            self.apply_event_outcome(nested);
-        }
-        for reassignment in outcome.topology_reassignments {
-            if reassignment.preserve_workspace_ordinal {
-                self.reassign_window_to_authoritative_space_preserving_workspace_ordinal(
-                    reassignment.window,
-                    reassignment.space,
-                );
-            } else {
-                self.reassign_window_to_authoritative_space(
-                    reassignment.window,
-                    reassignment.space,
-                );
-            }
-        }
-
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("frame-writes");
-        // Some transitions need to place a window on its destination display
-        // before arranging that display. Keep these writes ahead of both layout
-        // responses and the arrange pass so tiling always supplies the final frame.
-        for write in outcome.pre_layout_window_frame_writes {
-            let window_server_id =
-                self.state.windows.window(write.window).and_then(|window| window.info.sys_id);
-            let transaction = if let Some(window_server_id) = window_server_id {
-                let transaction = self.transaction_manager.generate_next_txid(window_server_id);
-                self.transaction_manager.store_txid(window_server_id, transaction, write.frame);
-                transaction
-            } else {
-                TransactionId::default()
-            };
-            if let Some(app) = self.app_manager.apps.get(&write.window.pid)
-                && let Err(error) = app.handle.send(Request::SetWindowFrame(
-                    write.window,
-                    write.frame,
-                    transaction,
-                    write.requested,
-                ))
-            {
-                warn!(window = ?write.window, %error, "failed to write requested window frame");
-            }
-        }
-
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("layout");
-        for event in outcome.layout_events {
-            self.send_layout_event(event);
-        }
-        for (response, workspace_switch_space) in outcome.layout_responses {
-            self.handle_layout_response(response, workspace_switch_space);
-        }
-        for (window, frame) in outcome.drag_swap_evaluations {
-            self.maybe_swap_on_drag(window, frame);
-        }
-        if outcome.dispatch_mouse_up {
-            self.handle_event(Event::MouseUp);
-        }
-
-        let mut layout_changed = false;
-        if outcome.arrange.passes > 0
-            && (!self.is_in_drag() || outcome.arrange.window_was_destroyed)
+    fn reconcile_mouse_up(
+        &mut self,
+        changes: &mut Changes,
+        button: crate::actor::drag::MouseButton,
+    ) {
+        if self.is_mission_control_active()
+            || (self.is_in_drag() && !self.drag_manager.actor.owns_button(button))
         {
-            for _ in 0..outcome.arrange.passes.max(1) {
-                layout_changed |= self.update_layout_or_warn(
-                    outcome.arrange.is_resize,
-                    matches!(
-                        self.workspace_switch_manager.workspace_switch_state,
-                        WorkspaceSwitchState::Active
-                    ),
-                    outcome.arrange.space_scope,
-                );
+            return;
+        }
+        self.finish_drag(changes, button);
+        if let Some(window) = self.window_id_under_cursor()
+            && let Some(space) = self
+                .assigned_space_for_window_id(window)
+                .or_else(|| self.best_space_for_window_id(window))
+        {
+            self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, window));
+        }
+    }
+
+    fn reconcile_space_snapshot(&mut self, changes: &mut Changes, snapshot: ForwardedSpaceState) {
+        if !snapshot.authoritative {
+            return;
+        }
+        if self.space_revision_superseded(snapshot.revision) {
+            // A held older sample contributes deltas only.
+            if self.refreshes_blocked() {
+                self.carry_superseded_space_deltas(snapshot);
             }
-            // Publish the menu state once after all arrange passes have completed.
+            return;
+        }
+        let recovering = self.refreshes_blocked();
+        if recovering {
+            self.abandon_window_inventories_from_instability();
+        } else if snapshot.revision != self.space_state.revision {
+            self.window_inventory_manager
+                .pending
+                .extend(self.window_inventory_manager.in_flight.keys().copied());
+        }
+        self.handle_authoritative_space_snapshot(changes, snapshot);
+        if recovering {
+            changes.flush_inventory = true;
+            changes.inventory_all = false;
+        }
+    }
+
+    fn reconcile_observed_focus(&mut self, changes: &mut Changes, window: Option<WindowId>) {
+        if let Some(window) = window
+            && let Some(space) = self
+                .best_space_for_window_id(window)
+                .filter(|space| self.is_space_active(*space))
+        {
+            self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, window));
+        }
+    }
+
+    fn write_window_frame(
+        &mut self,
+        window: WindowId,
+        frame: CGRect,
+        interactive: bool,
+        bounds: Option<managers::ScrollingDisplayBounds>,
+    ) -> bool {
+        if self.refreshes_blocked()
+            || (interactive && !self.is_in_drag())
+            || (self.is_dragging_window(window) && !interactive)
+            || !self.state.windows.can_place_window(window)
+        {
+            return false;
+        }
+        let Some(app) = self.app_manager.apps.get(&window.pid) else {
+            return false;
+        };
+        if !app.handle.can_write_frames() {
+            return false;
+        }
+        let window_server_id =
+            self.state.windows.window(window).and_then(|window| window.info.sys_id);
+        let transaction = if let Some(window_server_id) = window_server_id {
+            self.transaction_manager.begin(window_server_id, frame)
+        } else {
+            TransactionId::default()
+        };
+        if interactive {
+            app.handle.send_interactive_frame(
+                window,
+                frame,
+                false,
+                transaction,
+                crate::actor::app::FrameSource::Drag,
+            );
+        } else {
+            let bounded;
+            let handle = if bounds.is_some() {
+                bounded = app.handle.with_scrolling_bounds(bounds);
+                &bounded
+            } else {
+                &app.handle
+            };
+            if let Err(error) =
+                handle.send(Request::set_window_frame(window, frame, transaction, true))
+            {
+                warn!(window = ?window, %error, "failed to write requested window frame");
+                return false;
+            }
+        }
+        true
+    }
+
+    fn submit_raise(&self, request: raise_manager::Event) {
+        trace!(?request, "Submitting native raise or focus");
+        if let Err(error) = self.communication_manager.raise_manager_tx.try_send(request) {
+            warn!(%error, "failed to send raise request");
+        }
+    }
+
+    fn send_app_request(&self, pid: pid_t, request: Request) {
+        if let Some(app) = self.app_manager.apps.get(&pid)
+            && let Err(error) = app.handle.send(request)
+        {
+            warn!(pid, %error, "failed to send application request");
+        }
+    }
+
+    fn update_service_config(&mut self) {
+        let config = &self.config;
+        if let Some(tx) = &self.communication_manager.stack_line_tx
+            && let Err(error) = tx.try_send(stack_line::Event::ConfigUpdated(config.clone()))
+        {
+            warn!(%error, "failed to update stack line config");
+        }
+        if let Some(tx) = &self.menu_manager.menu_tx
+            && let Err(error) =
+                tx.try_send(menu_bar::Event::ConfigUpdated(Box::new(config.clone())))
+        {
+            warn!(%error, "failed to update menu bar config");
+        }
+        if let Some(wm) = &self.communication_manager.wm_sender {
+            wm.send(WmEvent::ConfigUpdated(config.clone()));
+        }
+    }
+
+    fn finish(
+        &mut self,
+        mut changes: Changes,
+        focused_window: Option<WindowId>,
+        error: Option<anyhow::Error>,
+    ) {
+        if !self.mouse_raise_token.is_cancelled() && self.transient_blocks_mouse_focus() {
+            self.mouse_raise_token.cancel();
+            let _ = self
+                .communication_manager
+                .raise_manager_tx
+                .try_send(raise_manager::Event::MouseRaisesCancelled);
+        }
+
+        self.retire_presentations();
+        self.resolve_fallback_focus(&mut changes);
+        if changes.focus.is_none()
+            && let Some(space) = changes.desktop_focus
+        {
+            self.focus_desktop_if_active_workspace_empty(space);
+        }
+        let dragging = self.is_in_drag();
+        let layout_modes_may_have_changed = changes.has_layouts();
+        let blocked = self.refreshes_blocked() || self.is_mission_control_active();
+        if dragging {
+            changes.defer_drag_layouts(|space, policy, changed| {
+                self.drag_manager.defer_layout(space, policy, changed)
+            });
+            if !blocked && changes.has_layouts() {
+                // A permitted commit covers earlier work for this space at the same
+                // or a weaker presentation policy. Keep global requests deferred.
+                self.drag_manager.deferred_layouts.retain(|&(scope, policy, changed)| {
+                    let Some(space) = scope else { return true };
+                    if changes.for_space(space).presentation < Some(policy)
+                        || !self.active_spaces.contains(&space)
+                        || self.space_state.screen_by_space(space).is_none()
+                    {
+                        return true;
+                    }
+                    changes.space(space).layout_changed |= changed;
+                    false
+                });
+            }
+        } else if !blocked {
+            for (space, policy, changed) in self.drag_manager.deferred_layouts.drain(..) {
+                changes.arrange(space, policy).layout_changed |= changed;
+            }
+        }
+        let arrange = !blocked && changes.has_layouts();
+        let layout_changed = arrange && LayoutManager::commit(self, &mut changes);
+        if arrange && dragging {
+            self.refresh_active_drag_scene();
+        }
+        for &(space, change) in changes.spaces() {
+            if change.tabs_changed && (!arrange || changes.for_space(space).presentation.is_none())
+            {
+                LayoutManager::refresh_stack_tabs(self, space);
+            }
+        }
+        if arrange || changes.refresh_menu {
             self.maybe_send_menu_update();
         }
+        if layout_changed && changes.drop_haptic && !cfg!(test) {
+            let _ = crate::sys::haptics::perform_haptic(
+                crate::common::config::HapticPattern::LevelChange,
+            );
+        }
         if layout_changed
-            && let Some(window) = outcome.post_arrange_mouse_warp
+            && let Some(window) = changes.post_arrange_mouse_warp
             && let Some(center) = self.window_center_on_known_screen(window)
         {
             self.warp_mouse(center);
         }
-
-        // The target frame, not the window server's: the server is still
-        // showing the window where the app opened it until the write lands.
-        if let Some(window) = outcome.post_arrange_focus_warp
-            && let Some(frame) = self.state.windows.window(window).map(|w| w.frame_monotonic)
-            && self.screen_for_point(frame.mid()).is_some()
-            && !window_server::current_cursor_location().is_ok_and(|cursor| frame.contains(cursor))
-        {
-            self.warp_mouse(frame.mid());
+        if let Some(focus) = changes.focus.take() {
+            self.submit_raise(focus);
         }
-
-        // Deliberately not gated on `layout_changed`, unlike the warp above.
-        // A window that already sat on the frame the layout hands it moves
-        // nothing, so arrange writes nothing and reports no change — and that
-        // is precisely the case the halo exists to speak for.
-        if let Some((window, tiled)) = outcome.post_arrange_halo {
-            self.flash_tile_halo(window, tiled);
-        }
-
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("raising");
-        for request in outcome.raise_requests {
-            if let Err(error) = self.communication_manager.raise_manager_tx.try_send(request) {
-                warn!(%error, "failed to send raise request");
-            }
-        }
-
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("focus");
-        if let Some((space, window)) =
-            focus_service::resolve(outcome.focused_window, |wid| self.best_space_for_window_id(wid))
-        {
-            self.send_layout_event(LayoutEvent::WindowFocused(space, window));
-        }
-
-        if let Some(direction) = outcome.switch_native_space {
-            unsafe {
-                window_server::switch_space(direction, self.config.settings.space_switch_method)
-            };
-        }
-
-        for (pid, window) in outcome.make_key_windows {
-            if let Err(error) = window_server::make_key_window(pid, window) {
-                warn!(?error, "failed to make key window");
-            }
-        }
-        for point in outcome.mouse_warps {
+        if let Some(point) = changes.mouse_warp {
             self.warp_mouse(point);
         }
 
-        for command in outcome.wm_commands {
-            let is_dismiss = matches!(
-                command,
-                crate::actor::wm_controller::WmCmd::DismissMissionControl
-            );
-            if let Some(wm) = self.communication_manager.wm_sender.as_ref() {
-                wm.send(crate::actor::wm_controller::WmEvent::Command(
-                    crate::actor::wm_controller::WmCommand::Wm(command),
-                ));
-            } else if is_dismiss {
-                self.set_mission_control_active(false);
-            }
+        if let Some((workspace, window, stamp)) = changes.overview_activation
+            && let Some(wm) = &self.communication_manager.wm_sender
+        {
+            let frames = self
+                .state
+                .windows
+                .workspace_windows(workspace)
+                .into_iter()
+                .filter_map(|id| {
+                    let state = self.state.windows.window(id)?;
+                    (state.is_admitted() && !state.info.is_minimized && state.info.is_standard)
+                        .then_some((id, state.frame_monotonic))
+                })
+                .collect();
+            wm.send(WmEvent::OverviewActivationTarget(OverviewTarget {
+                workspace,
+                window,
+                stamp,
+                frames,
+            }));
         }
-        for event in outcome.wm_events {
-            if let Some(wm) = self.communication_manager.wm_sender.as_ref() {
-                wm.send(event);
-            }
-        }
-
-        if let Some(request) = outcome.close_window {
-            let (target, window_server_id) = match request {
-                CloseWindowRequest::Window(wsid) => {
-                    (self.state.windows.tracked_window_id(wsid), Some(wsid))
-                }
-                CloseWindowRequest::Focused => (self.main_window(), None),
-            };
-            if let Some(window) = target {
-                self.request_close_window(window.pid, window_server_id);
-            } else {
-                warn!(?window_server_id, "Close target not found");
-            }
-        }
-
-        if let Some(config) = outcome.service_config_update {
-            if let Some(tx) = &self.communication_manager.stack_line_tx
-                && let Err(error) = tx.try_send(stack_line::Event::ConfigUpdated(config.clone()))
-            {
-                warn!(%error, "failed to update stack line config");
-            }
-            if let Some(tx) = &self.communication_manager.drop_overlay_tx {
-                tx.send(crate::actor::drop_overlay::Event::ConfigUpdated(config.clone()));
-            }
-            if let Some(tx) = &self.communication_manager.tile_halo_tx {
-                tx.send(crate::actor::tile_halo::Event::ConfigUpdated(config.clone()));
-            }
-            if let Some(tx) = &self.menu_manager.menu_tx
-                && let Err(error) = tx.try_send(menu_bar::Event::ConfigUpdated(config.clone()))
-            {
-                warn!(%error, "failed to update menu bar config");
-            }
-            crate::sys::scripting_addition::apply_space_switch_animation(
-                &config.settings.space_switch_animation,
-            );
-            if let Some(wm) = &self.communication_manager.wm_sender {
-                wm.send(crate::actor::wm_controller::WmEvent::ConfigUpdated(config));
-            }
-        }
-        for line in outcome.stdout_lines {
-            println!("{line}");
+        if (changes.overview_changed
+            || changes.refresh_notifications
+            || changes.selection_changed.is_some()
+            || focused_window.is_some()
+            || layout_changed)
+            && self.config.settings.ui.mission_control.enabled
+            && let Some(wm) = &self.communication_manager.wm_sender
+        {
+            wm.send(crate::actor::wm_controller::WmEvent::OverviewChanged);
         }
         self.workspace_switch_manager.mark_workspace_switch_inactive();
         if self.workspace_switch_manager.active_workspace_switch.is_some() && !layout_changed {
@@ -4126,23 +3073,39 @@ impl Reactor {
             trace!("Workspace switch stabilized with no further frame changes");
         }
 
-        // Execute deferred mouse warp after workspace switch completes
-        if let Some(wid) = self.workspace_switch_manager.pending_workspace_mouse_warp.take() {
-            if let Some(window_center) = self.window_center_on_known_screen(wid) {
-                self.warp_mouse(window_center);
+        // Resolve focus requests that did not need arrangement, and relative display warps.
+        let focused = changes.focus_warp.take();
+        if let Some(space) = changes.display_warp.take() {
+            // Land at the same spot within the newly focused window that the cursor
+            // held in the old one, or the display itself when the workspace is empty.
+            let to = focused
+                .or_else(|| self.layout_manager.layout_engine.selected_window(space))
+                .and_then(|wid| self.window_frame_on_known_screen(wid))
+                .or_else(|| self.space_state.screen_by_space(space).map(|screen| screen.frame));
+            let from = self
+                .main_window()
+                .and_then(|wid| self.state.windows.window(wid))
+                .map(|window| window.frame_monotonic);
+            if let Some(to) = to
+                && let Some(input_tx) = &self.communication_manager.input_tx
+            {
+                _ = input_tx.send(crate::actor::input::Request::WarpRelative { from, to });
             }
+        } else if let Some(center) = focused.and_then(|wid| self.window_center_on_known_screen(wid))
+        {
+            self.warp_mouse(center);
         }
 
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("ui");
-        if outcome.refresh_window_notifications {
+        if changes.refresh_notifications {
             let mut ids: Vec<u32> = self
                 .state
                 .windows
                 .iter_tracked_window_server_ids()
+                .chain(self.transient_focus.windows.keys().copied())
                 .map(|wsid| wsid.as_u32())
                 .collect();
             ids.sort_unstable();
+            ids.dedup();
 
             if ids != self.notification_manager.last_sls_notification_ids {
                 crate::sys::window_notify::update_window_notifications(&ids);
@@ -4150,53 +3113,62 @@ impl Reactor {
                 self.notification_manager.last_sls_notification_ids = ids;
             }
         }
-        if outcome.refresh_focus_follows_mouse {
+        if changes.refresh_ffm {
             self.update_focus_follows_mouse_state();
         }
-        if outcome.refresh_layout_mode {
+        if layout_modes_may_have_changed || arrange {
             self.update_event_tap_layout_mode();
         }
-        #[cfg(test)]
-        self.event_outcome_phase_trace.push("broadcasts");
-        if outcome.broadcast_layout_changed && layout_changed {
-            self.broadcast_layout_state_changed(
-                outcome.arrange.space_scope.or_else(|| self.workspace_command_space()),
-                rift_protocol::EventKind::LayoutChanged,
-            );
-        }
-        if outcome.broadcast_selection_changed {
-            self.broadcast_layout_state_changed(
-                outcome.arrange.space_scope.or_else(|| self.workspace_command_space()),
-                rift_protocol::EventKind::SelectionChanged,
-            );
-        }
-        for broadcast in outcome.window_title_broadcasts {
-            self.broadcast_window_title_changed(
-                broadcast.window,
-                broadcast.previous_title,
-                broadcast.new_title,
-            );
-        }
-        if let Some(window) = outcome.focused_window_broadcast {
-            self.broadcast_focused_window_changed(window);
-        }
-        // Requests which schedule fresh discovery are last so observers see
-        // the fully reconciled model, layout, UI, and broadcasts.
-        for (pid, request) in outcome.app_requests {
-            if let Some(app) = self.app_manager.apps.get(&pid)
-                && let Err(error) = app.handle.send(request)
-            {
-                warn!(pid, %error, "failed to send deferred application request");
+        if changes.has_publications() && !self.communication_manager.event_broadcaster.is_closed() {
+            for screen in &self.space_state.screens {
+                let Some(space) = screen.space else { continue };
+                let change = changes.for_space(space);
+                if !arrange || !self.is_space_active(space) || change.presentation.is_none() {
+                    self.publish_space_changes(space, change);
+                }
+            }
+            for &(space, change) in changes.spaces() {
+                if (change.workspace_changed || change.windows_changed)
+                    && self.space_state.screen_by_space(space).is_none()
+                {
+                    self.publish_space_changes(space, change);
+                }
             }
         }
-        for pid in outcome.window_inventory_requests {
+        if let Some(space) = changes.selection_changed {
+            self.broadcast_layout_state_changed(
+                space,
+                rift_protocol::EventKind::SelectionChanged,
+                None,
+            );
+        }
+        if let Some((window, old, new)) = changes.title_changed {
+            self.broadcast_window_title_changed(window, old, new);
+        }
+        if let Some(window) = focused_window {
+            self.broadcast_focused_window_changed(window);
+        }
+        if changes.inventory_all {
+            self.request_window_inventories();
+        }
+        if changes.flush_inventory {
+            self.flush_deferred_window_inventory_refresh();
+        }
+        for pid in changes.inventory.into_iter().chain(changes.extra_inventory) {
             self.request_window_inventory(pid);
+        }
+        if let Some(error) = error {
+            warn!(%error, "reactor workflow failed");
         }
     }
 
     fn create_window_data(&self, window_id: WindowId) -> Option<RuntimeWindowData> {
         let window_state = self.state.windows.window(window_id)?;
-        if !window_state.is_admitted() {
+        let externally_managed = self.state.windows.is_claimed(window_id);
+        if (!self.state.windows.is_admitted(window_id)
+            || self.state.windows.is_temporarily_unavailable(window_id))
+            && !externally_managed
+        {
             return None;
         }
         let app = self.app_manager.apps.get(&window_id.pid)?;
@@ -4204,36 +3176,16 @@ impl Reactor {
         let app_name = app.info.localized_name.clone();
         let bundle_id = app.info.bundle_id.clone();
 
-        // Asked of the desktop rift believes the window is on. A window in
-        // native fullscreen, or on a desktop rift has not laid out, is in no
-        // tree -- and is not floating either, so reporting only `is_floating`
-        // for it reads as "tiled" and counts it into a tiling it has no part
-        // in. That reading is what had a fullscreen window judged as
-        // overlapping the windows it had left behind.
-        // A window in native fullscreen keeps its leaf in the tree -- that is
-        // how it gets its slot back on the way out -- so the engine still
-        // calls it tiled while it covers a whole display of its own. To a
-        // client asking what is laid out on a desktop right now, it is not,
-        // and counting it in is what had a fullscreen window judged as
-        // overlapping every window it had left behind.
-        let is_tiled = !self.state.windows.is_window_native_fullscreen_suspended(window_id)
-            && self.best_space_for_window_id(window_id).is_some_and(|space| {
-                self.layout_manager.layout_engine.is_window_tiled(space, window_id)
-            });
-        // The app's own declared minimum where it gives one, and otherwise
-        // the smallest size rift has seen the window accept. Most apps
-        // declare nothing -- TextEdit and Safari both report none -- so
-        // without the inferred figure this field would be empty in practice
-        // and could settle no argument about an overlap.
-        let min_size = window_state
-            .info
-            .min_size
-            .or_else(|| self.layout_manager.layout_engine.observed_min_size(window_id));
         Some(RuntimeWindowData {
+            layout_frame: None,
             id: window_id,
-            min_size,
-            is_tiled,
             is_floating: self.layout_manager.layout_engine.is_window_floating(window_id),
+            is_tiled: self.layout_manager.layout_engine.is_window_tiled(window_id),
+            // The app's declared minimum. The smallest size rift has seen the
+            // window accept joins it with the layout-engine port, which brings
+            // the inferred minimums back (LE-05).
+            min_size: window_state.info.min_size,
+            externally_managed,
             is_focused: self.main_window() == Some(window_id),
             layout_position: None,
             app_name,
@@ -4246,33 +3198,28 @@ impl Reactor {
         })
     }
 
-    fn update_complete_window_server_info(&mut self, ws_info: Vec<WindowServerInfo>) {
+    fn update_complete_window_server_info(
+        &mut self,
+        changes: &mut Changes,
+        ws_info: Vec<WindowServerInfo>,
+    ) {
         self.state.windows.clear_visible_windows();
-        self.update_partial_window_server_info(ws_info);
+        self.update_partial_window_server_info(changes, ws_info);
     }
 
-    fn update_partial_window_server_info(&mut self, ws_info: Vec<WindowServerInfo>) {
-        // Mark visible windows and remove any corresponding observed WSID markers
-        // for ids we now have server info for.
-        self.state.windows.set_visible_windows(ws_info.iter().map(|info| info.id));
-        for info in ws_info.iter() {
-            // If we've been observing this server id from SLS callbacks, clear it.
-            self.state.windows.clear_window_server_observed(info.id);
-            self.state.windows.track_window_server_info(*info);
-
-            if let Some(wid) = self.state.windows.tracked_window_id(info.id) {
-                if let Some(window) = self.state.windows.window_mut(wid) {
-                    if info.layer == 0 {
-                        window.frame_monotonic = info.frame;
-                    }
-                } else {
-                    continue;
-                }
-                if utils::refresh_heuristic(&mut self.state, wid)
-                    .is_some_and(|transition| transition.was_admitted && !transition.is_admitted)
-                {
-                    self.send_layout_event(LayoutEvent::WindowRemoved(wid));
-                }
+    fn update_partial_window_server_info(
+        &mut self,
+        changes: &mut Changes,
+        ws_info: impl IntoIterator<Item = WindowServerInfo>,
+    ) {
+        for info in ws_info {
+            if let Some(wid) = self.state.windows.observe_native_window(info) {
+                let presence = self
+                    .state
+                    .windows
+                    .native_space(wid)
+                    .or_else(|| self.assigned_space_for_window_id(wid));
+                self.reconcile_native_admission(changes, wid, true, presence);
             }
         }
     }
@@ -4281,96 +3228,82 @@ impl Reactor {
         // AX discovery remains the source of truth for enumerating app windows.
         // Native-space membership/visibility is supplied separately by the spaces
         // actor; do not replace this with the global CG on-screen window list.
-        // A drag in flight defers the sweep too: the window server flips the
-        // dragged window between spaces as it crosses a display seam, and
-        // answering every one of those SpaceStateChanged snapshots with a
-        // full every-app AX census (twice over) was ~11 discovery events a
-        // second for the whole drag — with get_window/live_frame queries per
-        // window riding on each. Nothing in the sweep is urgent mid-drag:
-        // the dragged window is frozen in its tree, and the drop flushes the
-        // one refresh that is owed.
-        if self.refreshes_blocked() || self.window_in_drag().is_some() {
+        if self.refreshes_blocked() {
             self.defer_window_inventory_refresh();
             return;
         }
 
         let pids: Vec<_> = self.app_manager.apps.keys().copied().collect();
         for pid in pids {
-            self.request_window_inventory(pid);
+            if !self
+                .window_inventory_manager
+                .in_flight
+                .get(&pid)
+                .is_some_and(|token| token.topology_revision == self.space_state.revision)
+            {
+                self.request_window_inventory(pid);
+            }
         }
     }
 
-    fn restore_windows_after_fullscreen_exit(&mut self, spaces: &[Option<SpaceId>]) {
-        let refresh_spaces: Vec<SpaceId> = spaces
-            .iter()
-            .copied()
-            .flatten()
-            .filter(|space| !self.is_fullscreen_space(*space))
+    /// Recover confirmed exits once, retaining the record while AX is unavailable.
+    fn reconcile_native_fullscreen_exits(&mut self, changes: &mut Changes, query_membership: bool) {
+        let exits: Vec<_> = self
+            .state
+            .windows
+            .iter_native_fullscreen_records()
+            .filter(|record| {
+                matches!(record.transition, NativeFullscreenTransition::ExitObserved(_))
+            })
             .collect();
-
-        for space in refresh_spaces {
-            let records: Vec<_> = self
-                .state
-                .windows
-                .iter_native_fullscreen_records()
-                .filter(|record| {
-                    record.last_known_user_space == Some(space)
-                        || record.workspace.is_some_and(|workspace| workspace.space == space)
-                })
-                .collect();
-
-            if records.is_empty() {
-                continue;
-            }
-
-            for record in records {
-                let _ = self
-                    .state
-                    .windows
-                    .restore_window_from_native_fullscreen(record.current_window_id);
-
-                self.request_window_inventory(record.current_window_id.pid);
-
-                let live_window_id = record
-                    .window_server_id
-                    .and_then(|wsid| self.state.windows.tracked_window_id(wsid))
-                    .or_else(|| {
+        for record in exits {
+            // Destruction alone, or a listing while some fullscreen Space (perhaps
+            // a replacement) exists, is corroborated by one live membership query.
+            // Discovery already queried; it waits for the next accepted topology.
+            if record.transition == NativeFullscreenTransition::ExitObserved(None)
+                || !self.space_state.fullscreen_spaces.is_empty()
+            {
+                if !query_membership {
+                    continue;
+                }
+                if let Some(wsid) = record.window_server_id {
+                    let membership = window_server::window_spaces(wsid);
+                    if let Some(space) =
+                        membership.iter().copied().find(|space| self.is_fullscreen_space(*space))
+                    {
+                        // macOS can replace a fullscreen Space during display churn
+                        // without the window ever returning to normal management.
+                        self.state.windows.observe_native_fullscreen(
+                            wsid,
+                            space,
+                            record.last_known_user_space,
+                            None,
+                        );
+                        continue;
+                    }
+                    if membership.iter().any(|space| {
+                        *space == record.fullscreen_space
+                            || !self
+                                .space_state
+                                .display_space_ids
+                                .values()
+                                .any(|spaces| spaces.contains(space))
+                    }) {
+                        continue;
+                    }
+                    if membership.len() == 1 {
                         self.state
                             .windows
-                            .contains_window(record.current_window_id)
-                            .then_some(record.current_window_id)
-                    });
-
-                let target_space = record
-                    .workspace
-                    .map(|workspace| workspace.space)
-                    .or(record.last_known_user_space);
-
-                if let (Some(window_id), Some(target_space)) = (live_window_id, target_space)
-                    && let Some(source_space) =
-                        self.best_space_for_window_id(window_id).or(Some(target_space))
-                    && source_space != target_space
-                {
-                    let target_screen_size = self
-                        .space_state
-                        .screen_by_space(target_space)
-                        .map(|screen| screen.frame.size)
-                        .unwrap_or_else(|| CGSize::new(0.0, 0.0));
-
-                    let response = self.layout_manager.layout_engine.move_window_to_space(
-                        &mut self.state.windows,
-                        source_space,
-                        target_space,
-                        target_screen_size,
-                        window_id,
-                    );
-                    self.handle_layout_response(response, None);
+                            .note_fullscreen_exit(record.current_window_id, membership[0]);
+                    }
                 }
             }
-
-            self.refocus_manager.refocus_state = RefocusState::Pending(space);
-            self.update_layout_or_warn(false, false, None);
-            self.update_focus_follows_mouse_state();
+            self.restore_native_fullscreen(
+                changes,
+                record.window_server_id,
+                record.current_window_id,
+                None,
+            );
         }
     }
 
@@ -4380,48 +3313,87 @@ impl Reactor {
 
     fn finalize_space_change(
         &mut self,
+        changes: &mut Changes,
         spaces: &[Option<SpaceId>],
         active_windows: Vec<(WindowServerId, Option<SpaceId>)>,
         preserve_missing_assignments: bool,
+        invalidated_spaces: &[SpaceId],
     ) {
         self.refocus_manager.stale_cleanup_state = if spaces.iter().all(|space| space.is_none()) {
             StaleCleanupState::Suppressed
         } else {
             StaleCleanupState::Enabled
         };
-        self.expose_all_spaces();
         if let Some(main_window) = self.main_window() {
             if let Some(space) = self.main_window_space() {
-                self.send_layout_event(LayoutEvent::WindowFocused(space, main_window));
+                self.reconcile_layout_event(
+                    changes,
+                    LayoutEvent::WindowFocused(space, main_window),
+                );
             }
         }
         self.reconcile_authoritative_active_window_snapshot(
+            changes,
             active_windows,
             preserve_missing_assignments,
+            invalidated_spaces,
         );
-        self.request_window_inventories();
+        changes.inventory_all = true;
 
         if let Some(space) = self.workspace_command_space() {
-            self.focus_desktop_if_active_workspace_empty(space);
+            changes.desktop_focus = Some(space);
         }
-
         if let Some(space) = self
             .workspace_command_space()
             .or_else(|| spaces.iter().copied().flatten().find(|space| self.is_space_active(*space)))
         {
-            if let Some((workspace_id, workspace_name)) =
-                self.layout_manager.layout_engine.ensure_active_workspace_info(space)
-            {
-                let display_uuid = self.display_uuid_for_space(space);
-                let broadcast_event = BroadcastEvent::WorkspaceChanged {
-                    workspace_id: protocol_workspace_id(workspace_id),
-                    workspace_name,
-                    space_id: space.get(),
-                    display_uuid,
-                };
-                _ = self.communication_manager.event_broadcaster.send(broadcast_event);
-            }
+            changes.space(space).workspace_changed = true;
         }
+    }
+
+    fn publish_space_changes(&self, space: SpaceId, change: SpaceChange) {
+        if (!change.workspace_changed && !change.windows_changed)
+            || self.communication_manager.event_broadcaster.is_closed()
+        {
+            return;
+        }
+        let engine = &self.layout_manager.layout_engine;
+        let Some(workspace) = engine.workspaces().active_workspace(space) else {
+            return;
+        };
+        let workspace_name = &engine.workspaces()[workspace].name;
+        let workspace_id = protocol_workspace_id(workspace);
+        let display_uuid = self
+            .display_uuid_for_space(space)
+            .or_else(|| engine.display_uuid_for_space(space).map(str::to_owned));
+        if change.workspace_changed {
+            self.publish(BroadcastEvent::WorkspaceChanged {
+                workspace_id,
+                workspace_name: workspace_name.clone(),
+                space_id: space.get(),
+                display_uuid: display_uuid.clone(),
+            });
+        }
+        if change.windows_changed {
+            let windows = engine
+                .workspaces()
+                .windows_in_active_workspace(&self.state.windows, space)
+                .iter()
+                .map(WindowId::to_debug_string)
+                .collect();
+            self.publish(BroadcastEvent::WindowsChanged {
+                workspace_id,
+                workspace_name: workspace_name.clone(),
+                windows,
+                space_id: space.get(),
+                display_uuid,
+            });
+        }
+    }
+
+    fn publish(&self, event: BroadcastEvent) {
+        trace!(kind = ?event.kind(), "Publishing reactor state");
+        self.communication_manager.event_broadcaster.send(event);
     }
 
     fn broadcast_window_title_changed(
@@ -4433,9 +3405,11 @@ impl Reactor {
         if previous_title != new_title
             && let Some(space) = self.best_space_for_window_id(window_id)
             && self.is_space_active(space)
-            && let Some(workspace_id) = self.layout_manager.layout_engine.active_workspace(space)
+            && let Some(workspace_id) =
+                self.layout_manager.layout_engine.workspaces().active_workspace(space)
         {
-            let workspace_index = self.layout_manager.layout_engine.active_workspace_idx(space);
+            let workspace_index =
+                self.layout_manager.layout_engine.workspaces().active_workspace_idx(space);
 
             let workspace_name = self
                 .layout_manager
@@ -4455,16 +3429,18 @@ impl Reactor {
                 space_id: space.get(),
                 display_uuid,
             };
-            let _ = self.communication_manager.event_broadcaster.send(event);
+            self.publish(event);
         }
     }
 
     fn broadcast_focused_window_changed(&self, window_id: WindowId) {
         if let Some(space) = self.best_space_for_window_id(window_id)
             && self.is_space_active(space)
-            && let Some(workspace_id) = self.layout_manager.layout_engine.active_workspace(space)
+            && let Some(workspace_id) =
+                self.layout_manager.layout_engine.workspaces().active_workspace(space)
         {
-            let workspace_index = self.layout_manager.layout_engine.active_workspace_idx(space);
+            let workspace_index =
+                self.layout_manager.layout_engine.workspaces().active_workspace_idx(space);
             let workspace_name = self
                 .layout_manager
                 .layout_engine
@@ -4480,21 +3456,25 @@ impl Reactor {
                 space_id: space.get(),
                 display_uuid,
             };
-            let _ = self.communication_manager.event_broadcaster.send(event);
+            self.publish(event);
         }
     }
 
     fn broadcast_layout_state_changed(
         &self,
-        space: Option<SpaceId>,
+        space: SpaceId,
         kind: rift_protocol::EventKind,
+        frames: Option<&[(WindowId, CGRect)]>,
     ) {
-        if let Some(space) = space
+        if !self.communication_manager.event_broadcaster.is_closed()
             && self.is_space_active(space)
-            && let Some(workspace_id) = self.layout_manager.layout_engine.active_workspace(space)
-            && let Some(layout) = self.query_layout_state(Some(space.get()), None)
+            && let Some(workspace_id) =
+                self.layout_manager.layout_engine.workspaces().active_workspace(space)
+            && let Some(layout) =
+                self.query_layout_state_with_frames(Some(space.get()), None, frames)
         {
-            let workspace_index = self.layout_manager.layout_engine.active_workspace_idx(space);
+            let workspace_index =
+                self.layout_manager.layout_engine.workspaces().active_workspace_idx(space);
             let workspace_name = self
                 .layout_manager
                 .layout_engine
@@ -4522,28 +3502,12 @@ impl Reactor {
                 },
                 _ => return,
             };
-            let _ = self.communication_manager.event_broadcaster.send(event);
+            self.publish(event);
         }
     }
 
-    fn maybe_reapply_app_rules_for_window(&mut self, window_id: WindowId) {
+    fn maybe_reapply_app_rules_for_window(&mut self, changes: &mut Changes, window_id: WindowId) {
         if !self.config.virtual_workspaces.reapply_app_rules_on_title_change {
-            return;
-        }
-
-        let Some(space) = self.best_space_for_window_id(window_id) else {
-            return;
-        };
-        if !self.is_space_active(space) {
-            return;
-        }
-
-        let is_rule_candidate = match self.state.windows.window(window_id) {
-            Some(window_state) => window_state.can_reconcile_admission(),
-            None => return,
-        };
-
-        if !is_rule_candidate {
             return;
         }
 
@@ -4552,14 +3516,24 @@ impl Reactor {
             None => return,
         };
 
-        self.process_windows_for_app_rules(vec![window_id], app_info, true);
+        self.process_windows_for_app_rules(changes, [window_id], app_info, true);
     }
 
     fn handle_authoritative_space_snapshot(
         &mut self,
-        space_state: ForwardedSpaceState,
-    ) -> anyhow::Result<EventOutcome> {
-        let mut outcome = EventOutcome::window_membership_changed(false, true);
+        changes: &mut Changes,
+        mut space_state: ForwardedSpaceState,
+    ) {
+        if let Some(pending) = self.pending_space_change_manager.pending_space_change.take() {
+            // Keep accepted display continuity while the virtual model is deferred.
+            // Geometry and membership always come from the newest revision.
+            space_state = topology_workflow::merge_space_deltas(pending, space_state);
+        }
+        if self.is_mission_control_active() {
+            self.space_state.authoritative = false;
+            self.pending_space_change_manager.pending_space_change = Some(space_state);
+            return;
+        }
         let analysis = topology_workflow::analyze_space_snapshot(
             &self.space_state,
             &self.active_spaces,
@@ -4567,27 +3541,71 @@ impl Reactor {
             self.activation_cfg(),
             &space_state,
         );
-        let pending_space_state = space_state.clone();
-        let spaces_by_display_before = self.spaces_by_display();
+        // Compare all native Spaces, including inactive ones. A current-Space
+        // switch alone does not invalidate ownership.
+        let sole_display = match (
+            self.space_state.screens.as_slice(),
+            space_state.screens.as_slice(),
+        ) {
+            ([previous], [current]) if previous.display_uuid == current.display_uuid => {
+                current.display_uuid_opt()
+            }
+            _ => None,
+        };
+        let mut invalidated_spaces = Vec::new();
+        let mut lost_local_desktops = Vec::new();
+        if space_state.display_set_changed || space_state.should_force_refresh_layout {
+            for (display, spaces) in &self.space_state.display_space_ids {
+                let current = space_state.display_space_ids.get(display);
+                for &space in spaces {
+                    if current.is_some_and(|ids| ids.contains(&space))
+                        || space_state.space_remaps.iter().any(|(old, _)| *old == space)
+                    {
+                        continue;
+                    }
+                    invalidated_spaces.push(space);
+                    // The native inventory also knows the owners of unvisited desktops.
+                    if sole_display == Some(display.as_str())
+                        && !space_state.display_space_ids.values().any(|ids| ids.contains(&space))
+                    {
+                        lost_local_desktops.push(space);
+                    }
+                }
+            }
+        }
+        if !space_state.membership_complete && !invalidated_spaces.is_empty() {
+            // Retry exhaustion is not evidence of ownership. SpacesActor owns paced
+            // resampling; retain the logical model until membership is observable.
+            self.space_state.authoritative = false;
+            self.pending_space_change_manager.pending_space_change = Some(space_state);
+            return;
+        }
+        self.space_state.revision = space_state.revision;
+        self.state.windows.accept_topology_revision(space_state.revision);
+        self.space_state.authoritative = true;
+        if self.spaces_tx.is_some() {
+            for app in self.app_manager.apps.values_mut() {
+                app.handle.set_topology_authority(&self.topology_guard, space_state.revision);
+            }
+        }
         let ForwardedSpaceState {
             screens,
             fullscreen_spaces,
-            has_seen_display_set,
+            destroyed_spaces,
             active_spaces,
             menu_bar_space,
             command_space,
             display_space_ids,
-            last_user_space_by_display,
             space_remaps,
             display_set_changed,
             should_force_refresh_layout,
-            releases_lifecycle_refresh_quarantine,
+            membership_complete,
             resized_spaces,
-            topology_window_delta,
             active_window_spaces,
             ..
         } = space_state;
         self.space_state.active_window_spaces = active_window_spaces;
+        self.space_state.membership_complete = membership_complete;
         let activation_config = self.activation_cfg();
         let topology_workflow::SpaceSnapshotAnalysis {
             spaces,
@@ -4598,52 +3616,51 @@ impl Reactor {
 
         let current_display_spaces = screens
             .iter()
-            .filter_map(|screen| screen.space.map(|space| (space, screen.display_uuid.clone())))
+            .filter_map(|screen| {
+                screen
+                    .space
+                    .map(|space| (space, screen.display_uuid.clone(), screen.frame.size))
+            })
             .collect::<Vec<_>>();
-        self.layout_manager.layout_engine.reconcile_startup_spaces(
+        self.layout_manager.layout_engine.resolve_saved_spaces(
             &mut self.state.windows,
             &current_display_spaces,
             screens.len(),
+            &display_space_ids,
         );
 
-        self.space_state.has_seen_display_set = has_seen_display_set;
+        let empty = HashMap::default();
+        self.state.windows.note_fullscreen_exits(
+            &fullscreen_spaces,
+            &destroyed_spaces,
+            if membership_complete {
+                &self.space_state.active_window_spaces
+            } else {
+                &empty
+            },
+        );
         self.space_state.fullscreen_spaces = fullscreen_spaces;
         self.space_state.active_spaces = active_spaces;
-        if display_set_changed {
-            let active_displays: Vec<String> =
-                screens.iter().map(|screen| screen.display_uuid.clone()).collect();
-            // An arrival is recorded against the display set from before it,
-            // and from the pre-churn snapshot -- which the departure handling
-            // below consumes on every change of display set, whether or not
-            // anything departed. So first. It only acts when nothing departed,
-            // so it never competes with a departure's record.
-            if self.display_archive_enabled()
-                && self.config.settings.displaced_windows
-                    == crate::common::config::DisplacedWindows::Spaces
-            {
-                self.record_arrival(&active_displays);
-            }
-            outcome.absorb(self.archive_departed_displays(
-                &active_displays,
-                &screens,
-                &display_space_ids,
-            ));
-            self.layout_manager.layout_engine.prune_display_state(&active_displays);
-        }
-        // Before the short-cut below: the first report after a wake can be
-        // one that changes nothing, and it is still the one that re-checks
-        // a settle the sleep may have cut short.
-        outcome.absorb(self.note_display_set(&screens, &display_space_ids));
         if command_space_only_update {
             self.space_state.menu_bar_space = menu_bar_space;
             self.space_state.command_space = command_space;
-            return Ok(outcome);
+            self.advance_workspace_transfers(changes);
+            changes.refresh_menu = true;
+            return;
+        }
+        if self.config.settings.ui.mission_control.enabled {
+            changes.overview_changed = true;
+        }
+        if display_set_changed {
+            if let Some(tx) = &self.animation_tx {
+                let _ = tx.send(animation::Message::Displays(
+                    screens.iter().map(|s| s.id.as_u32()).collect(),
+                ));
+            }
         }
         self.space_state.menu_bar_space = menu_bar_space;
         self.space_state.command_space = command_space;
-        self.note_desktops_moved(&display_space_ids);
         self.space_state.display_space_ids = display_space_ids;
-        self.space_state.last_user_space_by_display = last_user_space_by_display;
 
         if screens.is_empty() {
             self.refocus_manager.stale_cleanup_state = StaleCleanupState::Suppressed;
@@ -4651,44 +3668,72 @@ impl Reactor {
                 self.space_state.screens.clear();
                 self.expose_all_spaces();
             }
-            self.recompute_and_set_active_spaces(&[]);
-            self.update_complete_window_server_info(Vec::new());
-            self.try_apply_pending_space_change();
-            return Ok(outcome);
+            self.recompute_and_set_active_spaces(changes, &[]);
+            self.update_complete_window_server_info(changes, Vec::new());
+            self.try_apply_pending_space_change(changes);
+            return;
         }
 
         self.refocus_manager.stale_cleanup_state = StaleCleanupState::Enabled;
-        self.space_state.screens = screens;
+        let previous_screens = std::mem::replace(&mut self.space_state.screens, screens);
+        // macOS may resize windows without AX notifications during display changes.
+        // Reapply the complete layout even when cached frames still match.
+        let force_frames = display_set_changed
+            || previous_screens.iter().map(|s| (&s.display_uuid, s.frame)).ne(self
+                .space_state
+                .screens
+                .iter()
+                .map(|s| (&s.display_uuid, s.frame)));
         if invalidates_pending_targets {
             self.clear_pending_hidden_window_targets();
         }
-        if self.is_mission_control_active() {
-            self.pending_space_change_manager.pending_space_change = Some(pending_space_state);
-            return Ok(outcome);
+        if display_set_changed || !space_remaps.is_empty() {
+            self.state.windows.resume_deferred_transfers();
+        }
+        // Without structural change only a display whose Space changed is arranged,
+        // and nothing for one now showing a fullscreen Space.
+        changes.refresh_notifications = true;
+        if force_frames {
+            changes.arrange(None, Presentation::Force);
+        } else if should_force_refresh_layout || invalidates_pending_targets {
+            changes.arrange(None, Presentation::Animated);
+        } else {
+            for screen in &self.space_state.screens {
+                if let Some(space) = screen.space
+                    && !previous_screens.iter().any(|previous| {
+                        previous.display_uuid == screen.display_uuid
+                            && previous.space == screen.space
+                    })
+                {
+                    changes.arrange(Some(space), Presentation::Animated);
+                }
+            }
+        }
+        let display_count = self.space_state.screens.len();
+        // Preserve the shared catalog through remaps on either side of a display change.
+        // A remap can replace a destination catalog only if both topologies are local.
+        if display_count > 1 {
+            self.layout_manager
+                .layout_engine
+                .workspaces_mut()
+                .update_display_count(display_count);
         }
         for (previous_space, space) in space_remaps {
-            // Not a replacement: rift destroyed this desktop itself, and the
-            // display simply landed on one it already had. A guard on what the
-            // snapshot lists could not make this distinction -- during a churn
-            // macOS lists a real replacement a snapshot before it shows it --
-            // and it cost the battery genuine remaps in three scenarios.
-            if self.destroyed_on_command.is_some_and(|(destroyed, at)| {
-                destroyed == previous_space
-                    && crate::sys::trace::now().saturating_duration_since(at)
-                        < std::time::Duration::from_secs(10)
-            }) {
-                info!(
-                    destroyed = previous_space.get(),
-                    landed = space.get(),
-                    "Not remapping a desktop rift destroyed onto the one the display landed on"
-                );
-                crate::sys::trace::act(
-                    "remap_skipped_destroyed",
-                    &(previous_space.get(), space.get()),
-                );
-                continue;
+            if let Some(frame) = self.last_screen_frames.remove(&previous_space) {
+                self.last_screen_frames.insert(space, frame);
             }
-            self.remap_space_state(previous_space, space);
+            self.space_activation_policy.on_space_remapped(previous_space, space);
+            self.layout_manager.layout_engine.remap_space(
+                &mut self.state.windows,
+                previous_space,
+                space,
+            );
+        }
+        if display_count == 1 {
+            self.layout_manager
+                .layout_engine
+                .workspaces_mut()
+                .update_display_count(display_count);
         }
         for screen in &self.space_state.screens {
             let (Some(space), Some(display_uuid)) = (screen.space, screen.display_uuid_opt())
@@ -4697,475 +3742,722 @@ impl Reactor {
             };
             self.layout_manager
                 .layout_engine
-                .update_space_display(space, Some(display_uuid.to_string()));
+                .update_space_display(space, Some(display_uuid));
         }
-        outcome.absorb(self.begin_display_homing());
-        let current_screens = self.screens_for_current_spaces();
         self.space_activation_policy
-            .on_spaces_updated(activation_config, &current_screens);
-        self.recompute_and_set_active_spaces(&authoritative_spaces);
-        self.restore_windows_after_fullscreen_exit(&spaces);
-
-        for (space, size) in resized_spaces {
-            if !self.is_space_active(space) {
+            .on_spaces_updated(activation_config, &self.space_state.screens);
+        let previously_active = self.set_active_spaces_from_snapshot(&authoritative_spaces);
+        let engine = &self.layout_manager.layout_engine;
+        let mut refits = Vec::new();
+        for screen in &self.space_state.screens {
+            let Some(space) = screen.space.filter(|space| self.active_spaces.contains(space))
+            else {
+                continue;
+            };
+            if let Some(&source) =
+                self.last_screen_frames.get(&space).filter(|&&frame| frame != screen.frame)
+            {
+                refits.extend(
+                    engine
+                        .workspaces()
+                        .workspaces_on(space)
+                        .map(|workspace| (workspace, space, source, screen.frame)),
+                );
+            }
+        }
+        if display_set_changed
+            || invalidates_pending_targets
+            || previous_screens
+                .iter()
+                .map(|s| (s.display_uuid_opt(), s.space, s.frame))
+                .ne(self
+                    .space_state
+                    .screens
+                    .iter()
+                    .map(|s| (s.display_uuid_opt(), s.space, s.frame)))
+        {
+            self.reconcile_workspace_placements(
+                changes,
+                &previously_active,
+                &previous_screens,
+                invalidates_pending_targets,
+                None,
+                &invalidated_spaces,
+                &lost_local_desktops,
+            );
+        }
+        // Transfers already fitted their frames; refit only workspaces whose native
+        // desktop stayed put while its display geometry changed.
+        for (workspace, space, source, target) in refits {
+            let engine = &mut self.layout_manager.layout_engine;
+            if engine.workspaces().workspace_space(workspace) != Some(space) {
                 continue;
             }
-            self.layout_manager
-                .layout_engine
-                .virtual_workspace_manager_mut()
-                .list_workspaces(space);
-            outcome = outcome.with_layout_event(LayoutEvent::SpaceExposed(space, size));
+            for window in self.state.windows.workspace_windows(workspace) {
+                if !engine.is_window_floating(window)
+                    || self.state.windows.native_fullscreen_record_for_window(window).is_some()
+                {
+                    continue;
+                }
+                if let Some(frame) = engine.get_floating_position(workspace, window).or_else(|| {
+                    self.state
+                        .windows
+                        .can_place_window(window)
+                        .then(|| self.state.windows.record(window)?.frame())
+                        .flatten()
+                }) {
+                    let projected = self.state.windows.project_floating_frame(
+                        window,
+                        frame,
+                        Some(source),
+                        target,
+                    );
+                    if projected != frame {
+                        engine.store_floating_position(workspace, window, projected);
+                        changes.arrange(Some(space), Presentation::Animated);
+                    }
+                }
+            }
         }
-        // A shown space with no layout is exposed too, whatever its size did.
-        // The resize list only covers spaces whose geometry changed; a space
-        // that comes back the same size after its workspaces were moved to
-        // another id (a display's other desktop, after a remap) would
-        // otherwise never get a tree again.
-        let unexposed: Vec<(SpaceId, CGSize)> = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| Some((screen.space?, screen.frame.size)))
-            .filter(|(space, _)| {
-                self.is_space_active(*space)
-                    && !self.layout_manager.layout_engine.has_active_layout(*space)
-            })
-            .collect();
-        for (space, size) in unexposed {
-            debug!(space = space.get(), "Shown space has no layout; exposing it");
-            self.layout_manager
-                .layout_engine
-                .virtual_workspace_manager_mut()
-                .list_workspaces(space);
-            outcome = outcome.with_layout_event(LayoutEvent::SpaceExposed(space, size));
-        }
-        if let Some(delta) = topology_window_delta {
-            outcome.absorb(self.apply_topology_window_delta(delta));
+        // Initialize the shared catalog before any individual Space can initialize it.
+        self.expose_all_spaces();
+        self.advance_workspace_transfers(changes);
+        self.reconcile_native_fullscreen_exits(changes, true);
+
+        for (space, _) in resized_spaces {
+            if self.is_space_active(space) {
+                changes.arrange(Some(space), Presentation::Force);
+            }
         }
         let active_windows = self.authoritative_active_space_windows();
-        self.finalize_space_change(&spaces, active_windows, releases_lifecycle_refresh_quarantine);
-        self.settle_displaced_windows();
-        if !releases_lifecycle_refresh_quarantine {
-            self.follow_space_switch_across_displays(&spaces_by_display_before, &mut outcome);
-            self.focus_window_sent_to_arrived_space(&spaces_by_display_before);
-        }
-        self.try_apply_pending_space_change();
-        // A desktop coming into view is when a ghost tile on it shows.
-        outcome.absorb(self.untile_ghost_tiles(|_| true));
-        if should_force_refresh_layout {
-            outcome.refresh_window_inventories = true;
-            outcome = outcome.with_arrange_passes(1);
-        }
-        Ok(outcome)
+        self.finalize_space_change(
+            changes,
+            &spaces,
+            active_windows,
+            !membership_complete,
+            &invalidated_spaces,
+        );
+        self.handle_active_space_change(changes, &previously_active);
+        self.try_apply_pending_space_change(changes);
+        self.last_screen_frames.extend(
+            self.space_state
+                .screens
+                .iter()
+                .filter_map(|screen| Some((screen.space?, screen.frame))),
+        );
     }
 
-    /// The space each display currently shows, keyed by display uuid.
-    fn spaces_by_display(&self) -> HashMap<String, SpaceId> {
-        self.space_state
-            .screens
-            .iter()
-            .filter_map(|screen| Some((screen.display_uuid_owned()?, screen.space?)))
-            .collect()
-    }
-
-    /// A space switch that lands on another display moves nothing the
-    /// pointer could follow. macOS activates a window on the new space only
-    /// when the switch is on the active display, and that activation is what
-    /// `mouse_follows_focus` follows. `switch-to-space` aimed at a space of
-    /// the other display, or `move-window-to-space --follow`, switches a
-    /// display the pointer is not on, so nothing was activated and the
-    /// pointer stayed behind. Finish the switch the way one on the active
-    /// display ends: focus the window last used on the new space, which pulls
-    /// the pointer to it like any focus does, or, when the space has nothing
-    /// rift knows of, focus its desktop and put the pointer in the middle of
-    /// the display.
-    ///
-    /// Only for a switch, as opposed to a display coming or going or a wake
-    /// replaying the topology: exactly one display changed its space and the
-    /// rest kept theirs. And only when neither the pointer nor the key window
-    /// is on that display — otherwise the pointer is there already, or
-    /// macOS's own activation is on its way and will be followed as usual.
-    fn follow_space_switch_across_displays(
+    /// Global-mode visibility is derived here from the accepted snapshot and activation policy.
+    /// A connected display on a different desktop is dormant, never a display departure.
+    fn reconcile_workspace_placements(
         &mut self,
-        before: &HashMap<String, SpaceId>,
-        outcome: &mut EventOutcome,
+        changes: &mut Changes,
+        previously_active: &HashSet<SpaceId>,
+        previous_screens: &[ScreenInfo],
+        preserve_membership: bool,
+        pins_only: Option<&HashSet<crate::model::VirtualWorkspaceId>>,
+        invalidated_spaces: &[SpaceId],
+        lost_local_desktops: &[SpaceId],
     ) {
-        if !self.config.settings.mouse_follows_focus
-            || self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input
-            || self.is_mission_control_active()
-            || self.is_in_drag()
-            || self.modifier_drag.is_some()
+        use crate::model::virtual_workspace::WorkspaceTransferReason;
+        if self.refreshes_blocked() {
+            return;
+        }
+        if self.layout_manager.layout_engine.workspaces().settings.mode
+            != crate::common::config::WorkspaceMode::Global
         {
             return;
         }
-        let mut switched = self.space_state.screens.iter().filter_map(|screen| {
-            let space = screen.space?;
-            let previous = *before.get(screen.display_uuid_opt()?)?;
-            (previous != space).then_some((previous, space, screen.frame))
-        });
-        let (Some((previous, space, frame)), None) = (switched.next(), switched.next()) else {
-            return;
+        let screens = &self.space_state.screens;
+        let live = |screen: &ScreenInfo| {
+            screen.space.is_some_and(|space| self.active_spaces.contains(&space))
         };
-        if window_server::current_cursor_location().is_ok_and(|point| frame.contains(point)) {
-            return;
-        }
-        // A key window rift cannot place yet is not the same as no key window
-        // at all, and collapsing the two is what let this carry the user away
-        // from an app they had just activated. The window server reports focus
-        // the moment an app comes forward; the window's own record arrives with
-        // the next inventory, tens of milliseconds later. In that gap
-        // `best_space_for_window_id` has no answer — which is precisely the
-        // "macOS's own activation is on its way" case above, not a licence to
-        // go somewhere else. Clicking a Dock tile for an app whose window lives
-        // on another desktop hits this every time macOS wins that race: the
-        // pointer is on the Dock, outside the arriving display's frame, so the
-        // check before this one does not hold it back either.
-        if let Some(key_window) = self.main_window() {
-            let Some(key_window_space) = self.best_space_for_window_id(key_window) else {
-                return;
-            };
-            if key_window_space == space || key_window_space == previous {
-                return;
-            }
-        }
-
-        self.arrive_on_space(space, frame, None, outcome);
-    }
-
-    /// Focuses the window sent to a desktop that has just come into view. The
-    /// report of a switch comes after macOS has already activated its own
-    /// pick, so focusing here is the last word rather than a race with it.
-    ///
-    /// Only the window as it was sent: if it has since been moved on, closed,
-    /// or taken off the layout, macOS's choice stands. And a desktop that
-    /// comes into view is done with either way, so a later visit, after the
-    /// user has been working there, is left alone.
-    fn focus_window_sent_to_arrived_space(&mut self, before: &HashMap<String, SpaceId>) {
-        if self.sent_to_space.is_empty()
-            || self.is_mission_control_active()
-            || self.is_in_drag()
-            || self.modifier_drag.is_some()
-        {
-            return;
-        }
-        let arrived: Vec<SpaceId> = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| {
-                let space = screen.space?;
-                (!before.values().any(|&shown| shown == space)).then_some(space)
-            })
-            .collect();
-        for space in arrived {
-            if self.arriving_with_sent_window.is_some_and(|(arriving, ..)| arriving == space) {
-                self.arriving_with_sent_window = None;
-            }
-            let Some(wid) = self.sent_to_space.remove(&space) else {
-                continue;
-            };
-            if self.visible_focus_candidate_in_active_workspace(space, Some(wid)) != Some(wid) {
-                continue;
-            }
-            debug!(
-                ?wid,
-                space = space.get(),
-                "Focusing the window sent to this desktop"
-            );
-            crate::sys::trace::act("focus_sent_window", &(space.get(), wid));
-            self.handle_layout_response(
-                layout::EventResponse {
-                    focus_window: Some(wid),
-                    ..Default::default()
-                },
-                None,
-            );
-        }
-    }
-
-    /// Remembers a switch rift has just made toward a desktop holding a sent
-    /// window, so macOS's activation on arrival can be answered at once.
-    fn note_switch_toward_sent_window(
-        &mut self,
-        index: usize,
-        switch: &crate::sys::space_switch::SpaceSwitch,
-    ) {
-        if !matches!(switch, crate::sys::space_switch::SpaceSwitch::Issued) {
-            return;
-        }
-        let Some(space) = crate::sys::space_switch::space_at_index(index) else {
-            return;
+        // Native desktop switches (including entering fullscreen) do not change
+        // physical ownership. Retry deferred pins when a user desktop returns.
+        let resolve_pins = pins_only.is_some()
+            || preserve_membership
+            || screens.len() != previous_screens.len()
+            || screens.iter().any(|screen| {
+                previous_screens
+                    .iter()
+                    .find(|old| old.display_uuid == screen.display_uuid)
+                    .is_none_or(|old| {
+                        old.frame != screen.frame || (old.space.is_none() && screen.space.is_some())
+                    })
+            });
+        // Plan only from the accepted topology. Switching away from a desktop
+        // still in the native inventory is dormancy; losing it is departure,
+        // even when its display stays connected and borrows another desktop.
+        let placements: Vec<_> = {
+            let engine = &self.layout_manager.layout_engine;
+            // Resolve each configured display once, rather than scanning all pins
+            // and displays again for every workspace.
+            let mut rule_targets = HashMap::default();
+            engine
+                .workspaces()
+                .catalog()
+                .enumerate()
+                .filter(|(_, id)| pins_only.is_none_or(|ids| ids.contains(id)))
+                .filter_map(|(index, id)| {
+                    let workspace = &engine.workspaces()[id];
+                    if lost_local_desktops.contains(&workspace.space) {
+                        return None;
+                    }
+                    let owner = engine.display_uuid_for_space(workspace.space);
+                    let home = workspace
+                        .home_space
+                        .zip(workspace.preferred_display.as_deref())
+                        .filter(|_| pins_only.is_none());
+                    let native_owner =
+                        self.space_state.display_space_ids.iter().find_map(|(display, spaces)| {
+                            spaces.contains(&workspace.space).then_some(display.as_str())
+                        });
+                    let desktop_lost =
+                        invalidated_spaces.contains(&workspace.space) && native_owner.is_none();
+                    let home_target = home.and_then(|(space, display)| {
+                        let target = screens.iter().position(|screen| {
+                            live(screen) && screen.display_uuid_opt() == Some(display)
+                        })?;
+                        let returned = !previous_screens
+                            .iter()
+                            .any(|screen| screen.display_uuid_opt() == Some(display))
+                            && self
+                                .space_state
+                                .display_space_ids
+                                .get(display)
+                                .is_some_and(|spaces| !spaces.contains(&space));
+                        (screens[target].space == Some(space) || returned).then_some(target)
+                    });
+                    let rehome =
+                        home_target.filter(|&target| screens[target].space != workspace.home_space);
+                    let ruled = engine
+                        .workspaces()
+                        .matching_rules(index, &workspace.name)
+                        .find_map(|rule| rule.display.as_deref())
+                        .filter(|_| !workspace.rule_overridden && screens.len() > 1)
+                        .and_then(|rule_display| {
+                            *rule_targets.entry(rule_display).or_insert_with(|| {
+                                crate::sys::screen::resolve_display_preference(
+                                    rule_display,
+                                    screens,
+                                    live,
+                                )
+                                .and_then(|target| {
+                                    screens.iter().position(|screen| std::ptr::eq(screen, target))
+                                })
+                            })
+                        });
+                    let placement = if let Some(target) = ruled {
+                        ((resolve_pins || desktop_lost)
+                            && (native_owner.or(owner) != screens[target].display_uuid_opt()
+                                || desktop_lost))
+                            .then_some((
+                                target,
+                                if desktop_lost {
+                                    WorkspaceTransferReason::DisplayDeparture
+                                } else {
+                                    WorkspaceTransferReason::Restoration
+                                },
+                            ))
+                    } else if let Some(target) =
+                        home_target.filter(|&target| screens[target].space != Some(workspace.space))
+                    {
+                        Some((target, WorkspaceTransferReason::Restoration))
+                    } else if pins_only.is_none()
+                        && (desktop_lost
+                            || (home.is_some()
+                                && owner.is_some_and(|display| {
+                                    !screens
+                                        .iter()
+                                        .any(|screen| screen.display_uuid_opt() == Some(display))
+                                        && (previously_active.contains(&workspace.space)
+                                            || engine.last_space_for_display_uuid(display)
+                                                == Some(workspace.space))
+                                })))
+                    {
+                        screens
+                            .iter()
+                            .position(|screen| live(screen) && screen.display_uuid_opt() == owner)
+                            .or_else(|| screens.iter().position(live))
+                            .map(|target| (target, WorkspaceTransferReason::DisplayDeparture))
+                    } else {
+                        None
+                    };
+                    (rehome.is_some() || placement.is_some()).then_some((id, rehome, placement))
+                })
+                .collect()
         };
-        if let Some(&wid) = self.sent_to_space.get(&space) {
-            self.arriving_with_sent_window = Some((space, wid, crate::sys::trace::now()));
-        }
-    }
-
-    /// macOS has brought another app forward just after rift switched to a
-    /// desktop with a window sent to it: raise that window straight away.
-    ///
-    /// Straight to the raise manager, past `handle_layout_response`. That
-    /// path only focuses a window it has seen become visible on a desktop it
-    /// knows is shown, and neither is reported yet -- asking earlier, at the
-    /// switch itself, was dropped for exactly that and left the other app in
-    /// front. Nor does the switch alone do: macOS's activation comes after it
-    /// and would win. The report's own focus still follows, as the fallback
-    /// if this raise does not take.
-    fn retake_focus_for_sent_window(&mut self, activated: pid_t) {
-        let Some((space, wid, at)) = self.arriving_with_sent_window else {
-            return;
-        };
-        if crate::sys::trace::now().saturating_duration_since(at)
-            > std::time::Duration::from_millis(500)
-        {
-            self.arriving_with_sent_window = None;
-            return;
-        }
-        if activated == wid.pid
-            || self.is_mission_control_active()
-            || self.is_in_drag()
-            || self.modifier_drag.is_some()
-            || self.best_space_for_window_id(wid) != Some(space)
-        {
-            return;
-        }
-        let mut app_handles = HashMap::default();
-        self.insert_app_handle_for_window(&mut app_handles, wid);
-        if app_handles.is_empty() {
-            return;
-        }
-        crate::sys::trace::act("retake_focus_for_sent_window", &(space.get(), wid, activated));
-        let msg = raise_manager::Event::RaiseRequest(RaiseRequest {
-            raise_windows: Vec::new(),
-            focus_window: Some((wid, None)),
-            app_handles,
-            focus_quiet: Quiet::No,
-        });
-        if let Err(e) = self.communication_manager.raise_manager_tx.try_send(msg) {
-            warn!("Failed to send raise request to raise manager: {}", e);
-        }
-    }
-
-    /// Land on the display showing `space`, the way a space switch on the
-    /// active display leaves you: focused on the window last used there,
-    /// which pulls the pointer with it like any focus does. When the space
-    /// has nothing rift knows of there is no window to focus, so focus its
-    /// desktop and put the pointer in the middle of the display instead —
-    /// but only when `mouse_follows_focus` is on and the pointer is not on
-    /// that display already, the two things a focus-driven warp checks for
-    /// itself.
-    fn arrive_on_space(
-        &mut self,
-        space: SpaceId,
-        frame: CGRect,
-        preferred: Option<WindowId>,
-        outcome: &mut EventOutcome,
-    ) {
-        if let Some(wid) = self.visible_focus_candidate_in_active_workspace(space, preferred) {
-            debug!(?wid, space = space.get(), "Arriving on another display");
-            self.handle_layout_response(
-                layout::EventResponse {
-                    focus_window: Some(wid),
-                    ..Default::default()
-                },
-                None,
-            );
-            return;
-        }
-        debug!(space = space.get(), "Arriving on another display's empty space");
-        self.focus_desktop_if_active_workspace_empty(space);
-        if self.config.settings.mouse_follows_focus
-            && !window_server::current_cursor_location().is_ok_and(|point| frame.contains(point))
-        {
-            *outcome = std::mem::take(outcome).with_mouse_warp(frame.mid());
-        }
-    }
-
-    /// Finishes a `switch-to-space` whose display was already showing the
-    /// space asked for. macOS switched nothing, so focus and the pointer
-    /// stayed on whatever display they were on — and with one desktop on the
-    /// laptop and the rest on the external, that made the command that names
-    /// the laptop's desktop do nothing at all. yabai's `space --focus` puts
-    /// you on the space it names, so arrive there.
-    fn arrive_on_already_shown_space(
-        &mut self,
-        space: SpaceId,
-        preferred: Option<WindowId>,
-    ) -> EventOutcome {
-        let mut outcome = EventOutcome::default();
-        if self.active_display_space() == Some(space)
-            || self.is_mission_control_active()
-            || self.is_in_drag()
-            || self.modifier_drag.is_some()
-        {
-            return outcome;
-        }
-        let Some(frame) = self.space_state.screen_by_space(space).map(|screen| screen.frame) else {
-            return outcome;
-        };
-        self.arrive_on_space(space, frame, preferred, &mut outcome);
-        outcome
-    }
-
-    fn try_apply_pending_space_change(&mut self) {
-        if let Some(pending) = self.pending_space_change_manager.pending_space_change.take() {
-            if pending.screens.len() == self.space_state.screens.len() {
-                // During native Mission Control we must preserve the full forwarded snapshot,
-                // not just the raw spaces vector, otherwise command-space and per-display space
-                // metadata can remain stale after exit.
-                if let Ok(outcome) = self.handle_authoritative_space_snapshot(pending) {
-                    self.apply_event_outcome(outcome);
+        // A native desktop switch on a connected display keeps its own catalog.
+        let display_available =
+            self.space_state.screens.iter().filter(|screen| live(screen)).any(|screen| {
+                !previous_screens.iter().any(|old| {
+                    old.display_uuid == screen.display_uuid
+                        && (old.space.is_some()
+                            || screen
+                                .space
+                                .is_some_and(|space| self.last_screen_frames.contains_key(&space)))
+                })
+            });
+        // Commit ownership and remembered presentation together, then dispatch
+        // native effects through the same boundary as commands and app rules.
+        let mut restored = HashSet::default();
+        for (id, rehome, placement) in placements {
+            if let Some(target) = rehome {
+                let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+                let old = workspaces[id].home_space.unwrap();
+                let target = self.space_state.screens[target].space.unwrap();
+                workspaces[id].home_space = Some(target);
+                if let Some(activation) = workspaces.active_workspace_per_space.get_mut(&old)
+                    && activation.remembered.or(activation.current) == Some(id)
+                {
+                    activation.remembered = None;
+                    if workspaces[id].space == target {
+                        workspaces.set_active_workspace(target, id);
+                    } else {
+                        workspaces
+                            .active_workspace_per_space
+                            .entry(target)
+                            .or_default()
+                            .remembered = Some(id);
+                    }
                 }
-            } else {
-                self.pending_space_change_manager.pending_space_change = Some(pending);
             }
+            let Some((target, reason)) = placement else { continue };
+            if reason == WorkspaceTransferReason::Restoration {
+                restored.insert(id);
+            }
+            let target = self.space_state.screens[target].space.unwrap();
+            self.place_workspace(changes, id, target, previous_screens, reason);
+        }
+        if pins_only.is_none() && display_available {
+            self.balance_display_workspaces(changes, previous_screens, &restored);
+        }
+        // The topology handler exposes displays after restoration.
+        // A config-only pin change has no topology finalization, so expose it here.
+        if pins_only.is_some() {
+            self.expose_all_spaces();
+        }
+        if preserve_membership {
+            let engine = &self.layout_manager.layout_engine;
+            let intents: Vec<_> = self
+                .state
+                .windows
+                .iter_workspace_assignments()
+                .filter_map(|(window, assignment)| {
+                    let record = self.state.windows.record(window)?;
+                    let target = engine.workspaces().workspaces.get(assignment)?.space;
+                    // Native membership will reassign windows from a lost local desktop.
+                    if self.is_dragging_window(window) || lost_local_desktops.contains(&target) {
+                        return None;
+                    }
+                    if record
+                        .pending_transfer()
+                        .is_some_and(|operation| operation.requested_space == target)
+                    {
+                        return None;
+                    }
+                    let observed = record
+                        .window_server_id()
+                        .and_then(|id| self.space_state.active_window_spaces.get(&id).copied());
+                    if observed == Some(target) && self.space_state.membership_complete {
+                        return None;
+                    }
+                    let frame =
+                        engine.get_floating_position(assignment, window).or_else(|| record.frame());
+                    Some((window, target, frame))
+                })
+                .collect();
+            for (window, target, frame) in intents {
+                // Unknown membership preserves intent without issuing a speculative write.
+                self.state.windows.request_transfer(window, frame, target, false);
+            }
+        }
+    }
+
+    fn balance_display_workspaces(
+        &mut self,
+        changes: &mut Changes,
+        previous_screens: &[ScreenInfo],
+        restored: &HashSet<crate::model::VirtualWorkspaceId>,
+    ) {
+        let displays: Vec<_> = self
+            .screens_in_physical_order()
+            .into_iter()
+            .filter_map(|screen| screen.space.filter(|space| self.active_spaces.contains(space)))
+            .collect();
+        let workspaces = self.layout_manager.layout_engine.workspaces();
+        for (id, target) in workspaces.plan_display_balance(&displays, restored) {
+            self.place_workspace(
+                changes,
+                id,
+                target,
+                previous_screens,
+                crate::model::virtual_workspace::WorkspaceTransferReason::DisplayArrival,
+            );
+        }
+    }
+
+    fn place_workspace(
+        &mut self,
+        changes: &mut Changes,
+        id: crate::model::VirtualWorkspaceId,
+        target: SpaceId,
+        previous_screens: &[ScreenInfo],
+        reason: crate::model::virtual_workspace::WorkspaceTransferReason,
+    ) {
+        let Some(screen) = self.space_state.screen_by_space(target) else {
+            return;
+        };
+        let source = self.layout_manager.layout_engine.workspaces()[id].space;
+        let source_frame = previous_screens
+            .iter()
+            .chain(&self.space_state.screens)
+            .find(|screen| screen.space == Some(source))
+            .map(|screen| screen.frame)
+            .or_else(|| self.last_screen_frames.get(&source).copied());
+        let response = self.layout_manager.layout_engine.transfer_workspace(
+            &mut self.state.windows,
+            id,
+            target,
+            screen.frame.size,
+            screen.display_uuid_opt(),
+            reason,
+        );
+        for window in response.transferred_windows {
+            self.request_window_transfer(changes, window, target, source_frame);
+        }
+        if response.changed {
+            changes.move_between(source, target, Presentation::Animated);
+            changes.workspace_changed(source);
+            changes.workspace_changed(target);
+        }
+    }
+
+    /// Prepare physical intent from accepted geometry. An unavailable destination
+    /// keeps the original frame until a later accepted topology can place it.
+    fn request_window_transfer(
+        &mut self,
+        changes: &mut Changes,
+        window: WindowId,
+        target: SpaceId,
+        source_frame: Option<CGRect>,
+    ) {
+        if self.is_dragging_window(window) {
+            return;
+        }
+        let screen = self
+            .space_state
+            .screen_by_space(target)
+            .filter(|_| self.is_space_active(target))
+            .map(|screen| screen.frame);
+        let engine = &self.layout_manager.layout_engine;
+        let frame = self
+            .state
+            .windows
+            .workspace_for_window(window)
+            .filter(|_| engine.is_window_floating(window))
+            .and_then(|workspace| engine.get_floating_position(workspace, window))
+            .or_else(|| self.state.windows.record(window)?.frame())
+            .map(|frame| {
+                screen.map_or(frame, |screen| {
+                    self.frame_on_display(window, frame, source_frame, screen)
+                })
+            });
+        let available = screen.is_some()
+            && self.state.windows.can_place_window(window)
+            && !self.refreshes_blocked()
+            && !self.is_mission_control_active();
+        if available
+            && !self.is_in_drag()
+            && self.layout_manager.layout_engine.workspaces().is_window_in_active_workspace(
+                &self.state.windows,
+                target,
+                window,
+            )
+            && !self.layout_manager.layout_engine.is_window_floating(window)
+            && self.layout_manager.layout_engine.active_layout_mode_at(target)
+                != crate::common::config::LayoutMode::Floating
+        {
+            // The destination tile is calculated once from the fully reconciled model.
+            self.state.windows.request_transfer(window, None, target, true);
+            changes.arrange(Some(target), Presentation::Animated);
+            changes.transfer_tile(window, target, frame);
+        } else {
+            self.send_transfer_frame(window, target, frame, available, None);
+        }
+    }
+
+    fn send_transfer_frame(
+        &mut self,
+        window: WindowId,
+        target: SpaceId,
+        frame: Option<CGRect>,
+        available: bool,
+        bounds: Option<managers::ScrollingDisplayBounds>,
+    ) -> bool {
+        if self.state.windows.request_transfer(window, frame, target, available)
+            && let Some(frame) = frame
+        {
+            self.cancel_window_presentations(vec![window]);
+            self.layout_manager.layout_engine.prepare_window_placement(
+                &mut self.state.windows,
+                window,
+                frame,
+            );
+            return self.write_window_frame(window, frame, false, bounds);
+        }
+        false
+    }
+
+    fn advance_workspace_transfers(&mut self, changes: &mut Changes) {
+        if self.refreshes_blocked() {
+            return;
+        }
+        if self.space_state.membership_complete {
+            let pending: Vec<_> = self
+                .state
+                .windows
+                .iter_windows()
+                .filter_map(|(window, _)| {
+                    let record = self.state.windows.record(window)?;
+                    let operation = record.pending_transfer()?;
+                    let target = operation.requested_space;
+                    Some((window, target, operation))
+                })
+                .collect();
+            for (window, target, operation) in pending {
+                let available = self.is_space_active(target);
+                let observed = self
+                    .state
+                    .windows
+                    .record(window)
+                    .and_then(|record| record.window_server_id())
+                    .and_then(|id| self.space_state.active_window_spaces.get(&id).copied());
+                let was_unavailable =
+                    operation.status == crate::model::window_store::TransferStatus::Unavailable;
+                if observed == Some(target) {
+                    self.state.windows.confirm_transfer(
+                        window,
+                        operation.generation,
+                        self.space_state.revision,
+                        observed,
+                    );
+                } else if !changes
+                    .tiled_transfers()
+                    .any(|(planned, space, _)| planned == window && space == target)
+                    && let Some(operation) = self.state.windows.advance_transfer(
+                        window,
+                        self.space_state.revision,
+                        available,
+                    )
+                    && let Some(frame) = operation.requested_frame
+                {
+                    if let Some(screen) = self.space_state.screen_by_space(target) {
+                        // Intent recorded while unavailable may describe another display.
+                        let source = self.screen_for_point(frame.mid()).map(|source| source.frame);
+                        let frame = if was_unavailable {
+                            self.frame_on_display(window, frame, source, screen.frame)
+                        } else {
+                            frame
+                        };
+                        self.state.windows.request_transfer(window, Some(frame), target, true);
+                        self.layout_manager.layout_engine.prepare_window_placement(
+                            &mut self.state.windows,
+                            window,
+                            frame,
+                        );
+                        changes.arrange(Some(target), Presentation::Animated);
+                        self.write_window_frame(window, frame, false, None);
+                    }
+                }
+            }
+        }
+    }
+
+    fn try_apply_pending_space_change(&mut self, changes: &mut Changes) {
+        if self.is_mission_control_active() {
+            return;
+        }
+        if let Some(pending) = self.pending_space_change_manager.pending_space_change.take() {
+            // Re-enter the same admission/commit path: valid pending snapshots can
+            // release a hold, while superseded ones stay pending for their deltas.
+            self.reconcile_space_snapshot(changes, pending);
         }
     }
 
     fn on_windows_discovered_with_app_info(
         &mut self,
+        changes: &mut Changes,
         pid: pid_t,
-        new: Vec<(WindowId, WindowInfo)>,
+        mut new: Vec<(WindowId, WindowInfo)>,
         known_visible: Vec<WindowId>,
         app_info: Option<AppInfo>,
     ) {
+        // Rebind the visible tab before inventory retirement removes its old slot.
+        for (wid, info) in &mut new {
+            self.replace_native_tab(*wid, info);
+        }
         let app_info =
             app_info.or_else(|| self.app_manager.apps.get(&pid).map(|app| app.info.clone()));
-        let inactive_windows = self
+        // AX can observe a native move before the display callback. It may refresh
+        // window metadata, but existing workspace ownership comes from the snapshot.
+        // Resolve each native identity once for this inventory observation.
+        let mut native_spaces = HashMap::default();
+        let mut fullscreen_observations = HashMap::default();
+        for wsid in self
             .state
             .windows
-            .iter_windows()
-            .filter_map(|(wid, _)| {
-                (wid.pid == pid && self.is_window_on_known_inactive_space(wid)).then_some(wid)
-            })
-            .collect();
-        // AX can replace a window's process-local identity while preserving its
-        // WindowServer id. Treat the currently tracked identity as visible for
-        // stale cleanup so the state survives long enough to be rekeyed below.
-        let mut cleanup_visible = known_visible.clone();
-        cleanup_visible.extend(new.iter().filter_map(|(_, info)| {
-            info.sys_id.and_then(|wsid| self.state.windows.tracked_window_id(wsid))
-        }));
-        // Only a window this sweep did not see can be retired, so only those are
-        // worth querying — and for those the live answer is worth the query, both
-        // as the liveness signal and because the cached one may be old.
-        let cleanup_visible_set: HashSet<WindowId> = cleanup_visible.iter().copied().collect();
-        // A window the app lists again was not destroyed after all: its element
-        // was replaced, and the inventory is rebinding it.
-        self.ax_destroyed_windows.retain(|wid| {
-            !cleanup_visible_set.contains(wid) && self.state.windows.contains_window(*wid)
-        });
-        let server_observations = self
-            .state
-            .windows
-            .iter_windows()
-            .filter_map(|(wid, window)| {
-                (wid.pid == pid && !cleanup_visible_set.contains(&wid))
-                    .then_some(window.info.sys_id)
-                    .flatten()
-                    .map(|wsid| (wid, wsid))
-            })
-            .map(|(wid, wsid)| {
-                let live = window_server::get_window(wsid);
-                let still_known = live.is_some();
-                let info = live.or_else(|| self.state.windows.get_window_server_info(wsid));
-                (wsid, window_discovery::StaleWindowObservation {
-                    info,
-                    suitable: window_server::app_window_suitability(wsid),
-                    ordered_in: window_server::window_ordered_in(wsid),
-                    still_known,
-                    ax_destroyed: self.ax_destroyed_windows.contains(&wid),
-                })
-            })
-            .collect();
-        let stale_snapshot = window_discovery::StaleCleanupSnapshot {
-            suppressed: matches!(
-                self.refocus_manager.stale_cleanup_state,
-                StaleCleanupState::Suppressed
-            ),
-            mission_control_active: self.is_mission_control_active(),
-            drag_active: self.is_in_drag(),
-            inactive_windows,
-            server_observations,
-        };
-        let stale_windows = window_discovery::identify_stale_windows(
-            &self.state,
-            pid,
-            &cleanup_visible,
-            &stale_snapshot,
-        );
-        let mut outcome = match window_discovery::cleanup_stale_windows(
-            &mut self.state,
-            &self.transaction_manager,
-            &mut self.drag_manager,
-            stale_windows,
-        ) {
-            Ok(outcome) => outcome,
-            Err(error) => {
-                warn!(%error, pid, "window discovery cleanup failed");
-                return;
-            }
-        };
-        let observed_windows = new
-            .into_iter()
-            .map(|(wid, info)| {
-                let current_native_space =
-                    info.sys_id.and_then(|wsid| self.resolve_native_space(wsid, None));
-                let active_space = self
-                    .best_space_for_window(&info.frame, info.sys_id)
-                    .filter(|space| self.is_space_active(*space))
-                    .or_else(|| {
-                        info.sys_id.is_none().then(|| self.workspace_command_space()).flatten()
-                    });
-                window_discovery::ObservedWindow {
-                    wid,
-                    info,
-                    current_native_space,
-                    active_space,
+            .window_ids_for_pid(pid)
+            .filter_map(|wid| self.state.windows.record(wid)?.window_server_id())
+            .chain(new.iter().filter_map(|(_, info)| info.sys_id))
+        {
+            native_spaces.entry(wsid).or_insert_with(|| {
+                let recovering = self
+                    .state
+                    .windows
+                    .native_fullscreen_record_for_window_server_id(wsid)
+                    .is_some()
+                    || self
+                        .state
+                        .windows
+                        .pending_native_fullscreen_record_for_window_server_id(wsid)
+                        .is_some();
+                if recovering || self.state.windows.tracked_window_id(wsid).is_none() {
+                    // Multiple memberships are transitional, even if one is a
+                    // user Space. Do not let the generic user-Space preference
+                    // turn contradictory evidence into a completed exit.
+                    let spaces = window_server::window_spaces(wsid);
+                    let live = (spaces.len() == 1).then(|| spaces[0]);
+                    if let Some(space) = live.filter(|space| {
+                        self.is_fullscreen_space(*space)
+                            || self
+                                .space_state
+                                .display_space_ids
+                                .values()
+                                .any(|spaces| spaces.contains(space))
+                    }) {
+                        fullscreen_observations.insert(wsid, space);
+                    }
+                    live.or_else(|| {
+                        (!recovering)
+                            .then(|| self.state.windows.window_server_space(wsid))
+                            .flatten()
+                    })
+                } else {
+                    self.resolve_native_space(
+                        wsid,
+                        self.space_state.active_window_spaces.get(&wsid).copied(),
+                    )
                 }
-            })
-            .collect();
-        let (new_windows, process_outcome) = window_discovery::process_window_list(
-            &mut self.state,
-            &mut self.layout_manager,
-            observed_windows,
-        );
-        outcome.absorb(process_outcome);
-        let discovered: Vec<WindowId> = new_windows.iter().map(|(wid, _)| *wid).collect();
-        window_discovery::update_window_states(&mut self.state, new_windows);
-        // A tab rift has never seen can only be recognised here, once it is in
-        // the store; placing it now, before the app rules see it, keeps a
-        // catch-all float from claiming it. See `native_tabs`.
-        let mut tab_handed_off = false;
-        for wid in discovered {
-            if self
+            });
+        }
+        if self.state.windows.window_ids_for_pid(pid).any(|wid| {
+            let assigned = self.assigned_space_for_window_id(wid);
+            let native = self
                 .state
                 .windows
-                .window(wid)
-                .and_then(|window| window.info.sys_id)
-                .is_some_and(|wsid| self.state.windows.is_window_visible(wsid))
+                .record(wid)
+                .and_then(|record| record.window_server_id())
+                .and_then(|wsid| native_spaces[&wsid]);
+            assigned.is_some() && native.is_some() && assigned != native
+        }) {
+            self.request_space_snapshot();
+        }
+        // A returned native identity protects its previous AX key until rekeying.
+        let observed = known_visible.iter().copied().chain(new.iter().flat_map(|(wid, info)| {
+            std::iter::once(*wid)
+                .chain(info.sys_id.and_then(|wsid| self.state.windows.tracked_window_id(wsid)))
+        }));
+        let retired = if matches!(
+            self.refocus_manager.stale_cleanup_state,
+            StaleCleanupState::Suppressed
+        ) || self.is_mission_control_active()
+            || self.is_in_drag()
+        {
+            Vec::new()
+        } else {
+            self.state.windows.inventory_retirements(
+                pid,
+                observed,
+                |wid| {
+                    self.state
+                        .windows
+                        .record(wid)
+                        .and_then(|record| record.window_server_id())
+                        .and_then(|wsid| native_spaces[&wsid])
+                        .or_else(|| self.assigned_space_for_window_id(wid))
+                        .is_some_and(|space| !self.is_space_active(space))
+                        || self.hidden_assigned_space_for_window_id(wid).is_some()
+                },
+                |wsid, cached_info| crate::model::window_store::InventoryWindowObservation {
+                    info: cached_info.or_else(|| window_server::get_window(wsid)),
+                    suitable: window_server::app_window_suitability(wsid),
+                    ordered_in: window_server::window_ordered_in(wsid),
+                },
+            )
+        };
+        for wid in retired {
+            self.retire_window(changes, wid);
+        }
+        let mut new_window_ids = Vec::new();
+        let mut resumed = HashSet::default();
+        for (wid, info) in new {
+            if let Some(id) = info.sys_id
+                && let Some(space) =
+                    native_spaces[&id].or_else(|| self.best_space_for_frame(&info.frame))
             {
-                tab_handed_off |= self.note_native_tab_arrival(wid);
+                self.transient_focus.ax(id, wid.pid, &info, space);
+            }
+            let (new, returned) = self.observe_ax_window(changes, wid, info);
+            if new {
+                new_window_ids.push(wid);
+            }
+            if returned {
+                resumed.insert(wid);
             }
         }
+        for (wsid, space) in fullscreen_observations {
+            if self.is_fullscreen_space(space) {
+                let user = self
+                    .state
+                    .windows
+                    .tracked_window_id(wsid)
+                    .and_then(|window| self.assigned_space_for_window_id(window));
+                if let Some(window) =
+                    self.state.windows.observe_native_fullscreen(wsid, space, user, Some(pid))
+                {
+                    self.reconcile_window_membership(changes, window, None);
+                }
+            } else if let Some(window) = self.state.windows.tracked_window_id(wsid) {
+                self.state
+                    .windows
+                    .observe_native_space(wsid, space, self.is_space_active(space));
+                self.restore_native_fullscreen(changes, Some(wsid), window, Some(space));
+            }
+        }
+        self.reconcile_native_fullscreen_exits(changes, false);
+        let has_admitted_windows = new_window_ids
+            .iter()
+            .any(|wid| self.state.windows.window(*wid).is_some_and(WindowState::is_admitted));
 
-        let candidate_windows: HashSet<WindowId> = self
+        let window_spaces = self
             .state
             .windows
-            .iter_windows()
-            .filter_map(|(wid, _)| (wid.pid == pid).then_some(wid))
-            .chain(known_visible.iter().copied().filter(|wid| wid.pid == pid))
-            .collect();
-        let discovery_spaces = candidate_windows
-            .iter()
-            .filter_map(|wid| self.discovery_space_for_window_id(*wid).map(|space| (*wid, space)))
-            .collect();
-        let authoritative_spaces = candidate_windows
-            .iter()
-            .filter_map(|wid| {
-                self.authoritative_space_for_window_id(*wid).map(|space| (*wid, space))
+            .window_ids_for_pid(pid)
+            .filter(|wid| self.state.windows.contains_window(*wid))
+            .map(|wid| {
+                let native = self
+                    .state
+                    .windows
+                    .record(wid)
+                    .and_then(|record| record.window_server_id())
+                    .and_then(|wsid| native_spaces[&wsid]);
+                (wid, self.discovery_spaces_for_window(wid, native))
             })
             .collect();
+        self.transient_focus.windows.retain(|id, t| {
+            t.native || t.pid != pid || self.state.windows.tracked_window_id(*id).is_some()
+        });
         let active_spaces = self
             .space_state
             .screens
@@ -5173,32 +4465,19 @@ impl Reactor {
             .filter_map(|screen| screen.space)
             .filter(|space| self.is_space_active(*space))
             .collect();
-        let focused_window = self.focused_window_for_discovery(pid);
-        let frozen_window = self.window_in_drag();
-        self.layout_manager.layout_engine.set_frozen_window(frozen_window);
-        outcome.absorb(window_discovery::emit_layout_events(
-            &mut self.state,
-            &mut self.layout_manager,
-            window_discovery::EmitLayoutPayload {
-                frozen_window,
-                pid,
-                known_visible: &known_visible,
-                app_info: &app_info,
-                discovery_spaces,
-                authoritative_spaces,
-                active_spaces,
-                focused_window,
-            },
-        ));
-        if self.after_native_tab_discovery(pid) || tab_handed_off {
-            outcome.absorb(EventOutcome::layout_changed(false));
-        }
-        self.apply_event_outcome(outcome);
-        // Last, after the inventory has added what it lists: an app that
-        // still lists a window it has ordered out would otherwise put the
-        // ghost straight back.
-        let ghosts = self.untile_ghost_tiles(|wid| wid.pid == pid);
-        self.apply_event_outcome(ghosts);
+        let focused_window = self
+            .focused_window_for_discovery(pid, &window_spaces)
+            .filter(|(_, wid)| !has_admitted_windows || new_window_ids.contains(wid));
+        self.reconcile_discovered_windows(changes, window_discovery::EmitLayoutPayload {
+            pid,
+            known_visible: &known_visible,
+            resumed: &resumed,
+            app_info: &app_info,
+            window_spaces,
+            active_spaces,
+            focused_window,
+        });
+        changes.refresh_notifications = true;
     }
 
     fn best_space_for_window(
@@ -5206,23 +4485,23 @@ impl Reactor {
         frame: &CGRect,
         window_server_id: Option<WindowServerId>,
     ) -> Option<SpaceId> {
-        if let Some(wsid) = window_server_id
-            && self.is_known_fullscreen_window(wsid)
-        {
+        self.space_for_window_observation(frame, window_server_id, || {
+            window_server_id.and_then(|wsid| self.resolve_native_space(wsid, None))
+        })
+    }
+
+    fn space_for_window_observation(
+        &self,
+        frame: &CGRect,
+        wsid: Option<WindowServerId>,
+        native: impl FnOnce() -> Option<SpaceId>,
+    ) -> Option<SpaceId> {
+        if wsid.is_some_and(|wsid| self.is_known_fullscreen_window(wsid)) {
             return None;
         }
-
-        if let Some(wsid) = window_server_id {
-            if let Some(space) = self.resolve_native_space(wsid, None) {
-                return Some(space);
-            }
-        }
-
-        if let Some(space) = self.hidden_assigned_space_for_frame(window_server_id, frame) {
-            return Some(space);
-        }
-
-        self.best_space_for_frame(frame)
+        native()
+            .or_else(|| self.hidden_assigned_space_for_frame(wsid, frame))
+            .or_else(|| self.best_space_for_frame(frame))
     }
 
     fn best_space_for_frame(&self, frame: &CGRect) -> Option<SpaceId> {
@@ -5241,903 +4520,86 @@ impl Reactor {
         })
     }
 
-    /// yabai warps the pointer on *every* focus change (`WINDOW_FOCUSED`),
-    /// however it came about — a hotkey, cmd-tab, a click in another app, the
-    /// app raising a window of its own — and whatever the window's state.
-    /// Rift only did so for the focus changes it caused itself. This is the
-    /// rest: whenever the main window changes hands, warp to it, unless the
-    /// pointer is already in it (a click), a drag or workspace switch is in
-    /// progress, Mission Control is up, or the change is loginwindow replaying
-    /// activations after a wake.
-    fn follow_focus_with_mouse(&mut self, window: WindowId, outcome: &mut EventOutcome) {
-        // The window server can report focus on a child window — Lightroom's
-        // filmstrip, a sheet — which is not what the user sees as "the
-        // window". Aim at the app's admitted top-level window around it.
-        let window = self.admitted_root_for(window);
-        // A window rift has not discovered yet did not exist when the last
-        // click landed, so that click cannot have been aimed at it: the click
-        // grace is for clicks into a window, onto a menu bar, off a popover,
-        // all of which focus something already there. Double-clicking a PDF
-        // in Finder opens Preview's window elsewhere, often inside the grace --
-        // it warped only when Preview took longer than half a second. The
-        // button still being down is another matter (a file dragged onto an
-        // app), and a pointer already inside the window is checked once it is
-        // placed.
-        let unknown = self.state.windows.window(window).is_none();
-        let allowed = if unknown {
-            self.mouse_follows_focus_permitted_for_app(window)
-                && crate::sys::event::get_mouse_state() != Some(crate::sys::event::MouseState::Down)
-        } else {
-            self.mouse_follows_focus_allowed_for(window)
-        };
-        if !allowed
-            || self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input
-            || self.is_mission_control_active()
-            || !matches!(self.drag_manager.drag_state, DragState::Inactive)
-            || self.modifier_drag.is_some()
-        {
-            return;
-        }
-        if self.workspace_switch_manager.workspace_switch_state == WorkspaceSwitchState::Active {
-            self.workspace_switch_manager.pending_workspace_mouse_warp = Some(window);
-            return;
-        }
-        if unknown {
-            self.pending_focus_warp = Some((window, crate::sys::trace::now()));
-            return;
-        }
-        self.pending_focus_warp = None;
-        if let Some(center) = self.window_center_on_known_screen(window)
-            && !outcome.mouse_warps.contains(&center)
-        {
-            *outcome = std::mem::take(outcome).with_mouse_warp(center);
-        }
+    fn drag_scene(&self, source: WindowId, space: SpaceId) -> crate::actor::drag::DragScene {
+        interaction_workflow::build_drag_scene(&self.state, &self.layout_manager, source, space)
     }
 
-    /// Closing an app's last window leaves the app in front with nothing to
-    /// show -- Preview after its PDF is closed -- and macOS moves focus
-    /// nowhere, so the keyboard talks to an empty app and the pointer stays
-    /// put. Focus goes back to the window used before instead, as if the app
-    /// had quit. Only for a window that is gone: hiding, minimising and
-    /// leaving fullscreen keep the window, and an app with a window left is
-    /// given focus on it by macOS.
-    fn hand_focus_back_after_last_window(&mut self, closed: WindowId, outcome: &mut EventOutcome) {
-        self.focus_history.retain(|window| *window != closed);
-        if self.main_window_tracker.global_frontmost() != Some(closed.pid)
-            || self.is_mission_control_active()
-            || !matches!(self.drag_manager.drag_state, DragState::Inactive)
-            || self.modifier_drag.is_some()
-        {
-            return;
-        }
-        let app_has_a_window_left = self.state.windows.iter_windows().any(|(window, state)| {
-            window.pid == closed.pid && state.is_admitted() && !state.info.is_minimized
-        });
-        if app_has_a_window_left {
-            return;
-        }
-        let Some((target, space)) = self.focus_history.iter().find_map(|&window| {
-            let state = self.state.windows.window(window)?;
-            if window.pid == closed.pid || !state.is_admitted() || state.info.is_minimized {
-                return None;
-            }
-            let wsid = state.info.sys_id?;
-            if !self.state.windows.is_window_visible(wsid) {
-                return None;
-            }
-            let space = self.best_space_for_window_id(window)?;
-            self.is_space_active(space).then_some((window, space))
-        }) else {
+    fn resolve_drag_preview(&mut self) {
+        let Some(source) = self.drag_manager.actor.source() else {
             return;
         };
-        info!(
-            ?closed,
-            ?target,
-            "last window closed; focus goes back to the one before"
-        );
-        outcome.layout_events.push(LayoutEvent::WindowFocused(space, target));
-        outcome.raise_requests.push(command_workflow::focus_window_raise_request(
-            &self.app_manager,
-            target,
-        ));
-        // Rift moved focus, not the pointer, so the click that closed the
-        // window does not hold the pointer back the way a click that focused
-        // something would. Aimed after arrange: the closed window's tile is
-        // given back to its neighbours.
-        if self.mouse_follows_focus_permitted_for_app(target) {
-            outcome.post_arrange_focus_warp = Some(target);
-        }
-    }
-
-    /// See `pending_focus_warp`. Whether the pointer may move was decided when
-    /// focus arrived -- deciding it now would count the time discovery took
-    /// against the click grace -- so only what can have changed since is
-    /// asked again.
-    fn pay_pending_focus_warp(&mut self, focused: Option<WindowId>, outcome: &mut EventOutcome) {
-        let Some((window, since)) = self.pending_focus_warp else {
-            return;
-        };
-        if focused != Some(window)
-            || crate::sys::trace::now().saturating_duration_since(since)
-                > Self::PENDING_FOCUS_WARP_TTL
-        {
-            self.pending_focus_warp = None;
-            return;
-        }
-        let Some(state) = self.state.windows.window(window) else {
-            return;
-        };
-        self.pending_focus_warp = None;
-        // Only a window rift took on: an app's helper and transient windows
-        // are discovered the same way, and are nowhere to put the pointer.
-        if !state.is_admitted()
-            || self.is_mission_control_active()
-            || !matches!(self.drag_manager.drag_state, DragState::Inactive)
-            || self.modifier_drag.is_some()
-        {
-            return;
-        }
-        // A window this new is still where the app opened it; arrange is about
-        // to place it.
-        outcome.post_arrange_focus_warp = Some(window);
-    }
-
-    /// A click on the Dock tile of the app that is already in front changes
-    /// no focus, so nothing above moves the pointer — but it is the same
-    /// request every other Dock click makes: take me to that window.
-    ///
-    /// Only the left button, and only an application's tile. The right button
-    /// opens a menu, a stack or the Trash opens a fan, and both are places the
-    /// pointer has to stay.
-    fn follow_dock_click_with_mouse(&mut self, window: WindowId, outcome: &mut EventOutcome) {
-        if !crate::sys::event::last_mouse_up_was_left() {
-            return;
-        }
-        let Ok(cursor) = window_server::current_cursor_location() else {
-            return;
-        };
-        // The cheap question first: the Dock is asked about a tile only for a
-        // click that landed on it.
-        if !window_server::point_is_on_dock(cursor) {
-            return;
-        }
-        let Some(tile) = crate::sys::axuielement::dock_application_tile_at(cursor) else {
-            return;
-        };
-        // Any other app's tile is about to activate that app, and the focus
-        // change it makes carries the pointer over on its own.
-        let front = self
-            .app_manager
-            .apps
-            .get(&window.pid)
-            .and_then(|app| app.info.localized_name.as_deref());
-        if front != Some(tile.as_str()) {
-            return;
-        }
-        self.follow_focus_with_mouse(window, outcome);
-    }
-
-    /// A command aimed at the focused window acts on the layout engine's
-    /// focused window, which only ever tracks admitted windows. When the
-    /// window actually in front is one rift does not manage (Premiere's
-    /// `AXLayoutArea` main window, a panel rejected by the heuristic), the
-    /// engine's record is stale — the last managed window — and the command
-    /// would hit that instead. Such a command does nothing.
-    ///
-    /// Focus reported on an admitted window's child (Lightroom's filmstrip)
-    /// still stands for the real window, as elsewhere.
-    /// A tracked window rift turned away is judged again as it is now. If
-    /// it passes, it enters the layout as a window just created would.
-    /// Returns whether it was admitted here.
-    fn readmit_rejected_window(&mut self, wid: WindowId) -> bool {
-        if self.state.windows.window(wid).is_none_or(WindowState::is_admitted) {
-            return false;
-        }
-        if !utils::refresh_heuristic(&mut self.state, wid)
-            .is_some_and(|transition| !transition.was_admitted && transition.is_admitted)
-        {
-            return false;
-        }
-        info!(?wid, "window previously turned away now qualifies; admitting it");
-        let outcome = EventOutcome::window_membership_changed(false, true)
-            .with_created_window_finalization(wid);
-        self.apply_event_outcome(outcome);
-        true
-    }
-
-    fn focused_window_is_unmanaged(&mut self, command: &layout::LayoutCommand) -> bool {
-        if !targets_focused_window(command) {
-            return false;
-        }
-        // A command aimed at a window rift turned away is the moment to
-        // look at it again. Admitted now, it takes its place in the layout
-        // and the command has done what the user wanted of it.
-        let front = self.main_window().map(|front| self.admitted_root_for(front));
-        let candidates: Vec<WindowId> = match front {
-            Some(front) => vec![front],
-            None => self
-                .main_window_tracker
-                .global_frontmost()
-                .map(|pid| {
-                    self.state
-                        .windows
-                        .iter_windows()
-                        .filter(|(wid, state)| wid.pid == pid && !state.is_admitted())
-                        .map(|(wid, _)| wid)
-                        .collect()
-                })
-                .unwrap_or_default(),
-        };
-        for candidate in candidates {
-            if self.readmit_rejected_window(candidate) {
-                return true;
-            }
-        }
-        let engine_focus = self.layout_manager.layout_engine.focused_window();
-        let unmanaged = match self.main_window() {
-            Some(front) => {
-                let target = self.admitted_root_for(front);
-                !self.state.windows.window(target).is_some_and(WindowState::is_admitted)
-            }
-            // No window in front rift can name: only block when the frontmost
-            // app is not the one the engine's focus belongs to, so a cold-start
-            // fallback for the same app keeps working.
-            None => match self.main_window_tracker.global_frontmost() {
-                Some(pid) => engine_focus.is_none_or(|wid| wid.pid != pid),
-                None => false,
-            },
-        };
-        if unmanaged {
-            // The same silence as an unmanaged space, from the other
-            // direction: the command is dropped and a CLI caller would
-            // otherwise be told it succeeded. The window in front is worth
-            // naming, because the usual cause is one rift is holding in
-            // neither the tiling tree nor the floating set.
-            let front_window = self.main_window();
-            info!(?command, front = ?front_window, ?engine_focus, "Ignoring layout command");
-            // An app with no actor at all was never taken on, and the app
-            // owning the window in front is the one being commanded. Ask for
-            // it now rather than wait for it to be activated again: once its
-            // windows are discovered the app rules place them, and the next
-            // press finds something to act on.
-            if let Some(pid) = self.main_window_tracker.global_frontmost()
-                && !self.app_manager.apps.contains_key(&pid)
-                && let Some(wm) = self.communication_manager.wm_sender.as_ref()
+        while let Some(mut intent) = self.drag_manager.actor.intent() {
+            if intent.window == source.window
+                && !matches!(intent.action, crate::layout_engine::WindowDropAction::Move(_))
             {
-                wm.send(crate::actor::wm_controller::WmEvent::AdoptApp(pid));
+                self.drag_manager.actor.set_preview(intent, Some(source.origin_frame));
+                break;
             }
-            self.fail_command(format!(
-                "the focused window is not managed, so the command did nothing (front={front_window:?}, engine focus={engine_focus:?})"
-            ));
-        }
-        unmanaged
-    }
-
-    /// The layout engine keeps its own idea of the focused window, fed only
-    /// by `WindowFocused` events. A Dock activation of an app whose window
-    /// the window server never names (Premiere) leaves that record on the
-    /// previously focused window even though the tracker has moved on, and a
-    /// focused-window command then acts on the wrong window. Before such a
-    /// command runs, bring the engine's focus in line with the admitted
-    /// window that is actually in front.
-    fn sync_layout_focus_for_command(&mut self, command: &layout::LayoutCommand) {
-        if !targets_focused_window(command) {
-            return;
-        }
-        let Some(front) = self.main_window() else {
-            return;
-        };
-        let target = self.admitted_root_for(front);
-        if !self.state.windows.window(target).is_some_and(WindowState::is_admitted) {
-            return;
-        }
-        let engine_focus = self.layout_manager.layout_engine.focused_window();
-        if engine_focus == Some(target) {
-            return;
-        }
-        let Some(space) = self.best_space_for_window_id(target) else {
-            return;
-        };
-        if !self.is_space_active(space) {
-            return;
-        }
-        info!(
-            ?command,
-            ?target,
-            ?engine_focus,
-            "Focused-window command: aligning layout focus with the window in front"
-        );
-        self.send_layout_event(LayoutEvent::WindowFocused(space, target));
-    }
-
-    /// Commands and drops that are unambiguously about a particular window.
-    /// See `display_archive::adopt_displaced_window`.
-    fn note_explicit_window_intent(&mut self, event: &Event) {
-        let mut windows: Vec<WindowId> = Vec::new();
-        match event {
-            Event::Command(Command::Layout(command)) => {
-                if targets_focused_window(command)
-                    && let Some(wid) = self.main_window()
-                {
-                    windows.push(wid);
-                }
-                if let layout::LayoutCommand::SwapWindows(a, b) = command {
-                    windows.push(WindowId::new(a.pid, a.idx));
-                    windows.push(WindowId::new(b.pid, b.idx));
-                }
-            }
-            Event::MouseUp => {
-                if let Some((dragged, _)) = self.get_pending_drag_swap() {
-                    windows.push(dragged);
-                }
-            }
-            Event::MouseModifierDragBegin { window, .. }
-            | Event::MouseEdgeDragBegin { window, .. } => {
-                if let Some(wid) = self.state.windows.tracked_window_id(*window) {
-                    windows.push(wid);
-                }
-            }
-            _ => {}
-        }
-        for wid in windows {
-            self.adopt_displaced_window(wid);
-        }
-    }
-
-    /// While the user drags a floating window, the window's own move/resize
-    /// notifications are silenced at the source. An app that animates the
-    /// drag itself (Warp's tab-bar drag) posts one per animation frame, and
-    /// running its accessibility bridge mid-gesture glitched the drag — the
-    /// window snapped back to where the drag began. Evaluated on every
-    /// event, so however the drag ends, the next event restores them.
-    fn sync_drag_notification_silence(&mut self) {
-        let target = self
-            .window_in_drag()
-            .filter(|wid| self.layout_manager.layout_engine.is_window_floating(*wid));
-        let current = self.drag_manager.notifications_silenced;
-        if target == current {
-            return;
-        }
-        if let Some(prev) = current
-            && let Some(app) = self.app_manager.apps.get(&prev.pid)
-        {
-            _ = app.handle.send(Request::SetDragNotificationSilence(prev, false));
-        }
-        if let Some(wid) = target
-            && let Some(app) = self.app_manager.apps.get(&wid.pid)
-        {
-            _ = app.handle.send(Request::SetDragNotificationSilence(wid, true));
-        }
-        self.drag_manager.notifications_silenced = target;
-    }
-
-    /// Keeps the event tap's picture of the floating windows' grab strips
-    /// (title/tab bars) current, for the plain-drag takeover. Pushed only
-    /// when it changes.
-    fn sync_float_drag_strips(&mut self) {
-        const STRIP_HEIGHT: f64 = 44.0;
-        let strips: Vec<(u32, i32, CGRect)> = if self.config.settings.mouse.takeover_float_drags {
-            self.state
-                .windows
-                .iter_windows()
-                .filter(|(wid, _)| self.layout_manager.layout_engine.is_window_floating(*wid))
-                .filter_map(|(wid, state)| {
-                    let wsid = state.info.sys_id?;
-                    let frame = state.frame_monotonic;
-                    Some((
-                        wsid.as_u32(),
-                        wid.pid,
-                        CGRect::new(
-                            frame.origin,
-                            CGSize::new(frame.size.width, STRIP_HEIGHT.min(frame.size.height)),
-                        ),
-                    ))
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
-        if strips == self.last_float_strips {
-            return;
-        }
-        if let Some(input_tx) = &self.communication_manager.input_tx {
-            _ = input_tx.send(crate::actor::input::Request::SetFloatDragStrips(strips.clone()));
-        }
-        self.last_float_strips = strips;
-    }
-
-    /// Keeps the event tap's picture of where the tiled windows are, so a
-    /// press can be hit-tested against their edges without asking the reactor
-    /// and waiting for an answer. Pushed only when it changes.
-    ///
-    /// The tap needs the whole set rather than just the window under the
-    /// pointer: with inner gaps the press that grabs a boundary usually lands
-    /// in the gutter between two tiles, which is inside neither of them.
-    fn sync_tile_frames(&mut self) {
-        let frames: Vec<(u32, i32, CGRect)> = if self.config.settings.mouse.edge_resize {
-            self.state
-                .windows
-                .iter_windows()
-                .filter(|(wid, _)| !self.layout_manager.layout_engine.is_window_floating(*wid))
-                .filter_map(|(wid, state)| {
-                    Some((state.info.sys_id?.as_u32(), wid.pid, state.frame_monotonic))
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
-        if frames == self.last_tile_frames {
-            return;
-        }
-        if let Some(input_tx) = &self.communication_manager.input_tx {
-            _ = input_tx.send(crate::actor::input::Request::SetTileFrames(frames.clone()));
-        }
-        self.last_tile_frames = frames;
-    }
-
-    /// While the user drags a floating window across the display seam, keep
-    /// its space membership matched to the display actually holding it.
-    /// macOS relocates a window whose position has left its space's display;
-    /// for an app that animates its own drag (Warp's tab bar) that is the
-    /// vibrating fight over the seam — position bounced, app re-asserts,
-    /// repeat. A bare space-membership move has no position component, so
-    /// matching membership as the window crosses removes the trigger without
-    /// touching the drag itself.
-    fn sync_dragged_float_space(&mut self) {
-        const EVERY: std::time::Duration = std::time::Duration::from_millis(100);
-        let Some(wid) = self.window_in_drag() else {
-            return;
-        };
-        if !self.layout_manager.layout_engine.is_window_floating(wid) {
-            return;
-        }
-        let now = crate::sys::trace::now();
-        if self
-            .drag_manager
-            .space_sync_at
-            .is_some_and(|at| now.saturating_duration_since(at) < EVERY)
-        {
-            return;
-        }
-        self.drag_manager.space_sync_at = Some(now);
-        let Some(wsid) = self.state.windows.window(wid).and_then(|window| window.info.sys_id)
-        else {
-            return;
-        };
-        let Some(live) = window_server::live_window_frame(wsid) else {
-            return;
-        };
-        let majority_space = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| {
-                let space = screen.space?;
-                let i = screen.frame.intersection(&live);
-                (i.size.width > 1.0 && i.size.height > 1.0)
-                    .then_some((space, i.size.width * i.size.height))
-            })
-            .max_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(space, _)| space);
-        let Some(space) = majority_space.filter(|space| self.is_space_active(*space)) else {
-            return;
-        };
-        if window_server::window_space(wsid) == Some(space) {
-            return;
-        }
-        if crate::sys::scripting_addition::move_window_to_space(wsid.as_u32(), space.get()) {
-            debug!(
-                ?wid,
-                ?space,
-                "syncing dragged float's space to the display under it"
-            );
-            self.note_window_sent_to_space(wsid);
-            crate::sys::trace::act("drag_space_sync", &(wsid.as_u32(), space.get()));
-        }
-    }
-
-    /// A seam-straddling drop's finish write races the system's relocation
-    /// of the straddling window; the loser of the race is overwritten. Once
-    /// the dust has settled, re-assert the finish — a frame fully on one
-    /// display is never relocated, so the second write is final.
-    fn assert_seam_finish(&mut self) {
-        let Some(finish) = self.drag_manager.seam_finish else {
-            return;
-        };
-        // A finish belongs to a float. Toggled back into the tree
-        // mid-settle, the arrange owns the window's frame; a surviving
-        // watch would read the tile write as the system relocating the
-        // drop and re-assert the drop frame over the tiling.
-        if !self.layout_manager.layout_engine.is_window_floating(finish.window) {
-            self.drag_manager.seam_finish = None;
-            return;
-        }
-        // A new drag supersedes the finish outright: re-asserting an old
-        // drop's frame while the user is dragging yanked the window a
-        // thousand pixels out of their hand.
-        if self.window_in_drag().is_some()
-            || crate::sys::event::get_mouse_state() == Some(crate::sys::event::MouseState::Down)
-        {
-            self.drag_manager.seam_finish = None;
-            return;
-        }
-        let now = crate::sys::trace::now();
-        if now.saturating_duration_since(finish.at) < managers::SeamFinish::SETTLE {
-            return;
-        }
-        let Some(window) = self.state.windows.window(finish.window) else {
-            self.drag_manager.seam_finish = None;
-            return;
-        };
-        // The server, not rift's own record: the system's relocation report
-        // trails rift's last write's transaction and the gate discards it,
-        // so `frame_monotonic` still shows the write that lost the race.
-        let observed = window
-            .info
-            .sys_id
-            .and_then(window_server::live_window_frame)
-            .unwrap_or(window.frame_monotonic);
-        let target = match finish.fitted {
-            None => {
-                // The watch: if the drop was left where the user put it —
-                // overhanging the seam, clipped — macOS allowed it, and
-                // there is nothing to do. Only a relocation asks for the
-                // deterministic placement.
-                let moved = (observed.origin.x - finish.dropped_at.origin.x).abs()
-                    + (observed.origin.y - finish.dropped_at.origin.y).abs()
-                    > managers::SeamFinish::TOLERANCE;
-                if !moved {
-                    self.drag_manager.seam_finish = None;
-                    return;
-                }
-                let screens: Vec<CGRect> =
-                    self.space_state.screens.iter().map(|screen| screen.frame).collect();
-                let Some(fitted) = crate::actor::reactor::events::drag::seam_fitted(
-                    &screens,
-                    finish.pointer,
-                    finish.dropped_at,
-                ) else {
-                    self.drag_manager.seam_finish = None;
-                    return;
-                };
-                debug!(
-                    window = ?finish.window,
-                    dropped_at = ?finish.dropped_at,
-                    ?observed,
-                    ?fitted,
-                    "seam drop was relocated; placing it deterministically"
-                );
-                fitted
-            }
-            Some(fitted) => {
-                // Landed means: resting on the landing display and no other
-                // — not pixel equality; the system likes to adjust a
-                // placement by a pixel or two, and chasing that would burn
-                // the attempts for nothing.
-                let display_of = |point: CGPoint| {
-                    self.space_state.screens.iter().position(|screen| screen.frame.contains(point))
-                };
-                let foreign_overlap = self.space_state.screens.iter().any(|screen| {
-                    if screen.frame.contains(fitted.mid()) {
-                        return false;
-                    }
-                    let i = screen.frame.intersection(&observed);
-                    i.size.width > 1.0 && i.size.height > 1.0
+            let preview = loop {
+                let preview = self.space_state.screen_by_space(intent.space).and_then(|screen| {
+                    self.layout_manager.layout_engine.drop_preview_frame(
+                        intent.space,
+                        source.window,
+                        intent.window,
+                        intent.action,
+                        screen.frame,
+                        screen.display_uuid_opt(),
+                        &self.config.settings.ui.stack_line,
+                    )
                 });
-                let landed =
-                    !foreign_overlap && display_of(observed.mid()) == display_of(fitted.mid());
-                if landed || finish.attempts >= 2 {
-                    self.drag_manager.seam_finish = None;
-                    return;
+                let Some(result) = preview else { break None };
+                let action =
+                    result.action(intent.action, self.config.settings.drag_drop.drop_action);
+                if action == intent.action {
+                    break Some(result);
                 }
-                debug!(
-                    window = ?finish.window,
-                    ?fitted,
-                    ?observed,
-                    "re-asserting a seam-finish the system relocated over"
-                );
-                fitted
-            }
-        };
-        // The relocation may have handed the window to the other display's
-        // space (even an inactive one); a frame write alone cannot carry it
-        // back across. Put it on the landing display's space first.
-        let landing_space = self
-            .screen_for_point(target.mid())
-            .and_then(|screen| screen.space)
-            .filter(|space| self.is_space_active(*space));
-        if let (Some(wsid), Some(space)) = (window.info.sys_id, landing_space)
-            && window_server::window_space(wsid) != Some(space)
-            && crate::sys::scripting_addition::move_window_to_space(wsid.as_u32(), space.get())
-        {
-            self.note_window_sent_to_space(wsid);
-        }
-        let transaction = match window.info.sys_id {
-            Some(wsid) => {
-                let transaction = self.transaction_manager.generate_next_txid(wsid);
-                self.transaction_manager.store_txid(wsid, transaction, target);
-                transaction
-            }
-            None => TransactionId::default(),
-        };
-        if let Some(app) = self.app_manager.apps.get(&finish.window.pid) {
-            _ = app
-                .handle
-                .send(Request::SetWindowFrame(finish.window, target, transaction, true));
-        }
-        self.drag_manager.seam_finish = Some(managers::SeamFinish {
-            fitted: Some(target),
-            at: now,
-            attempts: finish.attempts + 1,
-            ..finish
-        });
-    }
-
-    /// Arrange again after `after`, once: one retry on its way covers every
-    /// caller that wants one.
-    pub(super) fn schedule_rearrange(&mut self, after: Duration) {
-        if self.rearrange_scheduled {
-            return;
-        }
-        let Some(sender) = self.communication_manager.events_tx.clone() else {
-            // Tests have no event loop; the flag is what they can see.
-            #[cfg(test)]
-            {
-                self.rearrange_scheduled = true;
-            }
-            return;
-        };
-        use crate::sys::dispatch::DispatchExt;
-        self.rearrange_scheduled = true;
-        dispatchr::queue::main().after_f_s(
-            dispatchr::time::Time::new_after(dispatchr::time::Time::NOW, after.as_nanos() as i64),
-            sender,
-            |sender| sender.send(Event::ArrangeAfterDisplayMoved),
-        );
-    }
-
-    /// Desktops the window server now lists on a different display than it
-    /// did, noted for `rescue_floats_left_off_screen`. Whatever carried one
-    /// there -- a monitor plugged in or unplugged, or the user dragging it
-    /// between displays in Mission Control -- macOS moved every window on it,
-    /// so none of them is where anyone put it.
-    fn note_desktops_moved(&mut self, now: &HashMap<String, Vec<SpaceId>>) {
-        let before: HashMap<SpaceId, &String> = self
-            .space_state
-            .display_space_ids
-            .iter()
-            .flat_map(|(uuid, spaces)| spaces.iter().map(move |space| (*space, uuid)))
-            .collect();
-        let at = std::time::Instant::now();
-        let mut shown_moved = false;
-        for (uuid, spaces) in now {
-            for space in spaces {
-                if before.get(space).is_none_or(|was| *was == uuid) {
-                    continue;
-                }
-                debug!(desktop = space.get(), display = %uuid, "A desktop changed display");
-                self.desktops_moved.insert(*space, (at, None));
-                shown_moved |= self.space_state.screens.iter().any(|s| s.space == Some(*space));
-            }
-        }
-        // The windows follow the snapshot, and an app may not report the
-        // move at all; look again once they have landed.
-        if shown_moved {
-            self.schedule_rearrange(Duration::from_millis(600));
-        }
-    }
-
-    /// Floating windows a display change left off screen, brought back onto
-    /// the display showing their desktop.
-    ///
-    /// rift lays out tiled windows itself; floating ones it leaves where they
-    /// are, so nothing else puts these right. Two cases:
-    ///
-    /// - After a display change, a float almost entirely off screen. macOS
-    ///   moves the windows that were on a display when it goes, but not one
-    ///   that still has a sliver on a display that stayed: a float that
-    ///   straddled onto a monitor, or sat at its edge, is left where it was
-    ///   with a few pixels showing. Only in the seconds after the window
-    ///   server has moved windows for the change: at any other time a window
-    ///   parked off screen is where someone put it.
-    /// - On a desktop that changed display, any float not wholly on screen.
-    ///   Moving a desktop to another display, macOS places its windows where
-    ///   it likes, often hanging off the far edge (2026-09-29: a desktop
-    ///   dragged onto the LG in Mission Control put Obsidian at x=2520 of
-    ///   2560). None of those frames was chosen by anyone, so a partial
-    ///   overhang is as wrong as a total one. Judged when a display shows the
-    ///   desktop -- a hidden desktop is not written to -- and for a few
-    ///   seconds after, while macOS may still be moving them.
-    fn rescue_floats_left_off_screen(&mut self) {
-        const MOSTLY_GONE: f64 = 0.25;
-        const AFTER_CHURN: Duration = Duration::from_secs(10);
-        // Shown this long, a moved desktop's windows are where they will stay
-        // unless someone moves them, and from then on that someone is the user.
-        const MOVED_SETTLE: Duration = Duration::from_secs(3);
-        // A desktop moved while hidden keeps its claim until it is shown, but
-        // not indefinitely.
-        const MOVED_FORGET: Duration = Duration::from_secs(30 * 60);
-        // Frames are whole points; a window flush with an edge can read a
-        // fraction past it.
-        const EDGE_SLACK: f64 = 2.0;
-
-        self.desktops_moved.retain(|_, (at, shown)| {
-            at.elapsed() < MOVED_FORGET && shown.is_none_or(|since| since.elapsed() < MOVED_SETTLE)
-        });
-        // Mid-change the geometry is about to be wrong, and inside Mission
-        // Control windows are not where they will be; a write in either
-        // lands somewhere nobody asked for.
-        if crate::sys::display_churn::is_active() || self.is_mission_control_active() {
-            return;
-        }
-        let after_churn = crate::sys::display_churn::since_windows_last_moved()
-            .is_some_and(|since| since < AFTER_CHURN);
-        if !after_churn && self.desktops_moved.is_empty() {
-            return;
-        }
-        if crate::sys::event::get_mouse_state() == Some(crate::sys::event::MouseState::Down) {
-            // Whatever the pointer is doing, it is not asking rift to move a
-            // window; the next look comes with the release.
-            return;
-        }
-        let screens: Vec<(CGRect, SpaceId)> = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| Some((screen.frame, screen.space?)))
-            .collect();
-        if screens.is_empty() {
-            return;
-        }
-        let now = std::time::Instant::now();
-        let mut moves: Vec<(WindowId, WindowServerId, CGRect)> = Vec::new();
-        for (_, space) in &screens {
-            let moved = match self.desktops_moved.get_mut(space) {
-                Some((_, shown)) => {
-                    shown.get_or_insert(now);
-                    true
-                }
-                None => false,
+                intent.action = action;
             };
-            if !moved && !after_churn {
-                continue;
-            }
-            for wid in self
-                .layout_manager
-                .layout_engine
-                .active_floating_windows_in_workspace(&self.state.windows, *space)
-            {
-                let Some(wsid) = self.state.windows.window(wid).and_then(|w| w.info.sys_id) else {
-                    continue;
-                };
-                let Some(frame) = window_server::live_window_frame(wsid) else {
-                    continue;
-                };
-                let area = frame.size.width * frame.size.height;
-                if area <= 1.0 {
-                    continue;
-                }
-                // Judged against, and brought back onto, the screen showing
-                // the window's own desktop. Onto whichever display it shared
-                // most with, a frame on the other display carried the window
-                // to that display's desktop, away from the windows it belonged
-                // with (`commute`: a floating TextEdit moved to the home
-                // monitor's desktop).
-                let Some(target_screen) = screens.iter().find(|(_, s)| s == space).map(|(f, _)| *f)
-                else {
-                    continue;
-                };
-                let overlap = frame.intersection(&target_screen);
-                let share = overlap.size.width * overlap.size.height / area;
-                let overhangs = frame.origin.x < target_screen.origin.x - EDGE_SLACK
-                    || frame.origin.y < target_screen.origin.y - EDGE_SLACK
-                    || frame.max().x > target_screen.max().x + EDGE_SLACK
-                    || frame.max().y > target_screen.max().y + EDGE_SLACK;
-                let rescue = if moved {
-                    overhangs
-                } else {
-                    share < MOSTLY_GONE
-                };
-                if !rescue {
-                    continue;
-                }
-                let width = frame.size.width.min(target_screen.size.width);
-                let height = frame.size.height.min(target_screen.size.height);
-                let x = frame.origin.x.clamp(target_screen.origin.x, target_screen.max().x - width);
-                let y =
-                    frame.origin.y.clamp(target_screen.origin.y, target_screen.max().y - height);
-                moves.push((
-                    wid,
-                    wsid,
-                    CGRect::new(CGPoint::new(x, y), CGSize::new(width, height)),
-                ));
+            if !self.drag_manager.actor.set_preview(intent, preview.map(|result| result.frame)) {
+                break;
             }
         }
-        for (wid, wsid, target) in moves {
-            crate::sys::trace::act(
-                "float_rescued",
-                &serde_json::json!({
-                    "window": wid.idx.get(),
-                    "to": [target.origin.x, target.origin.y, target.size.width, target.size.height],
-                    "desktop_moved": self
-                        .best_space_for_window_id(wid)
-                        .is_some_and(|space| self.desktops_moved.contains_key(&space)),
-                }),
-            );
-            info!(
-                ?wid,
-                ?target,
-                "A display change left a floating window off screen; brought it back"
-            );
-            if let Some(space) = self.best_space_for_window_id(wid)
-                && let Some(workspace) = self
-                    .layout_manager
-                    .layout_engine
-                    .virtual_workspace_manager()
-                    .workspace_for_window(&self.state.windows, space, wid)
-            {
-                self.layout_manager
-                    .layout_engine
-                    .follow_floating_position(space, workspace, wid, target);
-            }
-            let transaction = self.transaction_manager.generate_next_txid(wsid);
-            self.transaction_manager.store_txid(wsid, transaction, target);
-            if let Some(app) = self.app_manager.apps.get(&wid.pid) {
-                _ = app.handle.send(Request::SetWindowFrame(wid, target, transaction, true));
-            }
-        }
+        self.drag_manager.sync_preview();
     }
 
-    /// The pin is released as soon as the window server agrees with it, or
-    /// when the hold runs out — whichever comes first — so it never outlives
-    /// the frame write it was covering.
-    fn release_drop_pin_if_landed(&mut self) {
-        let Some(pin) = self.drag_manager.drop_pin else {
+    fn refresh_active_drag_scene(&mut self) {
+        let Some(source) = self.drag_manager.actor.source() else {
             return;
         };
-        let now = crate::sys::trace::now();
-        if now >= pin.until {
-            self.drag_manager.drop_pin = None;
+        if !source.tiled
+            || !matches!(
+                self.drag_manager.actor.kind(),
+                Some(
+                    crate::actor::drag::DragKind::NativeMove
+                        | crate::actor::drag::DragKind::ModifierMove
+                )
+            )
+        {
             return;
         }
-        // A server report that already reached the store is proof enough —
-        // no live query needed to notice the landing.
-        if self.state.windows.window_server_space(pin.window) == Some(pin.space) {
-            self.drag_manager.drop_pin = None;
-            return;
-        }
-        // Live probes are throttled: this runs after every event, and asking
-        // on each of the ~40 pointer moves a second kept a query storm
-        // running for the whole hold after every drop.
-        if now < pin.next_probe {
-            return;
-        }
-        if let Some(pin) = self.drag_manager.drop_pin.as_mut() {
-            pin.next_probe = now + managers::DropPin::PROBE_EVERY;
-        }
-        if window_server::window_space(pin.window) == Some(pin.space) {
-            self.drag_manager.drop_pin = None;
-        }
+        let Some(space) = source.current_space else { return };
+        let scene = self.drag_scene(source.window, space);
+        self.drag_manager.actor.replace_scene(scene);
+        self.resolve_drag_preview();
     }
 
     #[cfg(test)]
     fn ensure_active_drag(&mut self, wid: WindowId, frame: &CGRect) {
-        let needs_new_session =
-            self.get_active_drag_session().is_none_or(|session| session.window != wid);
-        if needs_new_session {
+        if self.drag_manager.actor.source().is_none_or(|source| source.window != wid) {
             let server_id = self.state.windows.window(wid).and_then(|window| window.info.sys_id);
             let origin_space = self.best_space_for_window(frame, server_id);
-            self.drag_manager.drag_state = DragState::Active {
-                session: DragSession {
+            self.drag_manager.actor.begin_native(
+                crate::actor::drag::DragSource {
                     window: wid,
+                    origin_frame: *frame,
                     last_frame: *frame,
                     origin_space,
-                    settled_space: origin_space,
-                    layout_dirty: false,
+                    current_space: origin_space,
+                    tiled: true,
                 },
-            };
+                crate::actor::drag::DragScene::default(),
+            );
         }
-        self.drag_manager.skip_layout_for_window = Some(wid);
     }
 
     fn best_space_for_window_state(&self, window: &WindowState) -> Option<SpaceId> {
@@ -6169,13 +4631,21 @@ impl Reactor {
     fn assigned_space_for_window_id(&self, wid: WindowId) -> Option<SpaceId> {
         self.layout_manager
             .layout_engine
-            .virtual_workspace_manager()
-            .workspace_info_for_window_any(&self.state.windows, wid)
-            .map(|info| info.space)
+            .workspaces()
+            .workspace_space(self.state.windows.workspace_for_window(wid)?)
     }
 
     fn pending_target_space_for_window_server_id(&self, wsid: WindowServerId) -> Option<SpaceId> {
         let wid = self.state.windows.tracked_window_id(wsid)?;
+        if let Some(space) = self
+            .state
+            .windows
+            .record(wid)
+            .and_then(|record| record.pending_transfer())
+            .map(|operation| operation.requested_space)
+        {
+            return Some(space);
+        }
         let target_frame = self.transaction_manager.get_target_frame(wsid)?;
         let assigned_space = self.assigned_space_for_window_id(wid)?;
         let target_space = self
@@ -6184,274 +4654,55 @@ impl Reactor {
         (target_space == assigned_space).then_some(target_space)
     }
 
-    fn reassign_window_to_authoritative_space(
-        &mut self,
-        wid: WindowId,
-        authoritative_space: SpaceId,
-    ) -> bool {
-        self.reassign_window_to_authoritative_space_with_workspace_preservation(
-            wid,
-            authoritative_space,
-            false,
-        )
-    }
-
-    fn apply_topology_window_delta(&mut self, delta: TopologyWindowDelta) -> EventOutcome {
-        let appeared: HashMap<WindowServerId, SpaceId> = delta.appeared.into_iter().collect();
-        let disappeared: HashMap<WindowServerId, SpaceId> = delta.disappeared.into_iter().collect();
-        let window_server_ids: HashSet<WindowServerId> =
-            appeared.keys().chain(disappeared.keys()).copied().collect();
-        let mut outcome = EventOutcome::default();
-
-        for window_server_id in window_server_ids {
-            let appeared_space = appeared.get(&window_server_id).copied();
-            let disappeared_space = disappeared.get(&window_server_id).copied();
-            let authoritative_space = self.resolve_native_space(window_server_id, appeared_space);
-            if let Some(target_space) = authoritative_space {
-                self.state.windows.set_window_server_space(window_server_id, Some(target_space));
-                if appeared_space == Some(target_space) {
-                    self.clear_pending_target_if_confirmed_space(window_server_id, target_space);
-                }
-                if self.is_space_active(target_space) {
-                    self.state.windows.mark_window_visible(window_server_id);
-                } else {
-                    self.state.windows.mark_window_hidden(window_server_id);
-                }
-                if let Some(window) = self.state.windows.tracked_window_id(window_server_id) {
-                    let restored = self.restore_fullscreen_window_to_user_space(
-                        window_server_id,
-                        target_space,
-                        window,
-                        &mut outcome,
-                    );
-                    if restored.is_none() {
-                        self.reassign_window_to_authoritative_space_preserving_workspace_ordinal(
-                            window,
-                            target_space,
-                        );
-                    }
-                }
-            } else if let Some(previous_space) = disappeared_space {
-                self.state
-                    .windows
-                    .set_window_server_space(window_server_id, Some(previous_space));
-                self.state.windows.mark_window_hidden(window_server_id);
-                if let Some(window) = self.state.windows.tracked_window_id(window_server_id)
-                    && self.window_in_drag() != Some(window)
-                    && self.assigned_space_for_window_id(window) == Some(previous_space)
-                    && self.is_space_active(previous_space)
-                {
-                    outcome = outcome
-                        .with_layout_event(LayoutEvent::WindowRemovedPreserveFloating(window));
-                }
-            }
-        }
-        outcome
-    }
-
-    fn restore_fullscreen_window_to_user_space(
-        &mut self,
-        window_server_id: WindowServerId,
-        space: SpaceId,
-        original_window: WindowId,
-        outcome: &mut EventOutcome,
-    ) -> Option<bool> {
-        let restored = self
-            .state
-            .windows
-            .restore_window_from_native_fullscreen_by_window_server_id(window_server_id)
-            .or_else(|| {
-                self.state.windows.restore_window_from_native_fullscreen(original_window)
-            })?;
-        let owner = self
-            .state
-            .windows
-            .contains_window(restored.current_window_id)
-            .then_some(restored.current_window_id)
-            .or_else(|| {
-                restored
-                    .window_server_id
-                    .and_then(|id| self.state.windows.tracked_window_id(id))
-            })
-            .or_else(|| self.state.windows.tracked_window_id(window_server_id))
-            .or_else(|| {
-                self.state.windows.contains_window(original_window).then_some(original_window)
-            })?;
-        if owner != original_window && self.assigned_space_for_window_id(original_window).is_some()
-        {
-            *outcome = std::mem::take(outcome)
-                .with_layout_event(LayoutEvent::WindowRemoved(original_window));
-        }
-        *outcome = std::mem::take(outcome).with_window_inventory_request(owner.pid);
-        Some(if self.assigned_space_for_window_id(owner) == Some(space) {
-            self.is_space_active(space)
-                && self.restore_window_to_layout_after_fullscreen(owner, space)
-        } else {
-            // The window's workspace assignment still says the fullscreen
-            // space it is leaving, so this is the ordinary exit, not a window
-            // that went somewhere else — dropping the slot here is what used
-            // to lose the position. Reassigning puts it back in the tree, and
-            // the addition reinstates the slot.
-            self.reassign_window_to_authoritative_space(owner, space)
-        })
-    }
-
-    pub(crate) fn reassign_window_to_authoritative_space_preserving_workspace_ordinal(
-        &mut self,
-        wid: WindowId,
-        authoritative_space: SpaceId,
-    ) -> bool {
-        self.reassign_window_to_authoritative_space_with_workspace_preservation(
-            wid,
-            authoritative_space,
-            true,
-        )
-    }
-
-    fn reassign_window_to_authoritative_space_with_workspace_preservation(
-        &mut self,
-        wid: WindowId,
-        authoritative_space: SpaceId,
-        preserve_workspace_ordinal: bool,
-    ) -> bool {
-        self.hold_if_dragged_across_spaces(wid, authoritative_space);
-        if self.window_in_drag() == Some(wid) {
-            debug!(
-                ?wid,
-                ?authoritative_space,
-                "window is being dragged; not reassigned"
-            );
-            return false;
-        }
-        // Native WindowServer visibility is not enough to participate in Rift's
-        // layout. Fullscreen exit can surface transient AppKit/Electron windows
-        // that are visible and space-owned but are filtered out of query output.
-        // Treat this as the single gate for authoritative-space reconciliation:
-        // if a window is not query-manageable, remove any stale layout/workspace
-        // membership instead of re-assigning it from the WindowServer snapshot.
-        if !self.state.windows.window(wid).is_some_and(WindowState::is_admitted) {
-            let changed_space = self.assigned_space_for_window_id(wid);
-            self.send_layout_event(LayoutEvent::WindowRemoved(wid));
-            return changed_space.is_some_and(|space| self.is_space_active(space));
-        }
-
-        let assigned_space = self.assigned_space_for_window_id(wid);
-        if assigned_space == Some(authoritative_space) {
-            return self.restore_window_to_active_layout_if_visible(wid, authoritative_space);
-        }
-
-        self.send_layout_event(LayoutEvent::WindowRemovedPreserveFloating(wid));
-
-        let _ = self
-            .layout_manager
-            .layout_engine
-            .virtual_workspace_manager_mut()
-            .list_workspaces(authoritative_space);
-
-        let assigned = if preserve_workspace_ordinal {
-            self.layout_manager
-                .layout_engine
-                .virtual_workspace_manager_mut()
-                .assign_window_to_workspace_preserving_ordinal(
-                    &mut self.state.windows,
-                    authoritative_space,
-                    wid,
-                )
-                .is_some()
-        } else {
-            let Some(target_workspace) = self
-                .layout_manager
-                .layout_engine
-                .ensure_active_workspace_info(authoritative_space)
-                .map(|(workspace_id, _)| workspace_id)
-                .or_else(|| {
-                    self.layout_manager.layout_engine.active_workspace(authoritative_space)
-                })
-            else {
-                return assigned_space.is_some_and(|space| self.is_space_active(space));
-            };
-
-            self.layout_manager
-                .layout_engine
-                .virtual_workspace_manager_mut()
-                .assign_window_to_workspace(
-                    &mut self.state.windows,
-                    authoritative_space,
-                    wid,
-                    target_workspace,
-                )
-        };
-        if !assigned {
-            return assigned_space.is_some_and(|space| self.is_space_active(space));
-        }
-
-        let target_active = self.is_space_active(authoritative_space);
-        let _ = self.restore_window_to_active_layout_if_visible(wid, authoritative_space);
-
-        assigned_space.is_some_and(|space| self.is_space_active(space)) || target_active
-    }
-
-    fn restore_window_to_active_layout_if_visible(
-        &mut self,
-        wid: WindowId,
-        authoritative_space: SpaceId,
-    ) -> bool {
-        if !self.is_space_active(authoritative_space) {
-            return false;
-        }
-
-        let Some(window) = self.state.windows.window(wid) else {
-            return false;
-        };
-        // Same invariant as `reassign_window_to_authoritative_space`: a visible
-        // WindowServer id may be a transient fullscreen projection. Do not let
-        // visibility alone add it back to the active layout.
-        if !window.is_admitted() {
-            self.send_layout_event(LayoutEvent::WindowRemoved(wid));
-            return false;
-        }
-
-        let Some(wsid) = window.info.sys_id else {
-            return false;
-        };
-        if !self.state.windows.is_window_visible(wsid) {
-            return false;
-        }
-
-        let was_on_active_space = self.is_window_on_active_space(wid);
-        self.send_layout_event(LayoutEvent::WindowAdded(authoritative_space, wid));
-        !was_on_active_space && self.is_window_on_active_space(wid)
-    }
-
     fn reconcile_windows_in_authoritative_active_snapshot(
         &mut self,
+        changes: &mut Changes,
         active_windows: &[(WindowServerId, Option<SpaceId>)],
-    ) -> bool {
+        invalidated_spaces: &[SpaceId],
+    ) {
         if self.refreshes_blocked() {
             self.defer_window_inventory_refresh();
-            return false;
+            return;
         }
 
         let windows: Vec<_> = active_windows
             .iter()
             .filter_map(|&(wsid, observed_space)| {
                 let wid = self.state.windows.tracked_window_id(wsid)?;
+                if self.state.windows.native_fullscreen_record_for_window(wid).is_some()
+                    || self
+                        .state
+                        .windows
+                        .record(wid)
+                        .and_then(|record| record.pending_transfer())
+                        .is_some()
+                {
+                    return None;
+                }
                 let authoritative_space =
                     self.state.windows.window_server_space(wsid).or(observed_space)?;
                 Some((wid, authoritative_space))
             })
             .collect();
-        let mut layout_changed = false;
-
+        self.layout_manager
+            .layout_engine
+            .begin_native_reconcile(&self.state.windows, &windows);
         for (wid, authoritative_space) in windows {
-            layout_changed |= self.reassign_window_to_authoritative_space(wid, authoritative_space);
+            let preserve_ordinal = self
+                .assigned_space_for_window_id(wid)
+                .is_some_and(|space| invalidated_spaces.contains(&space));
+            self.reassign_window_to_authoritative_space(
+                changes,
+                wid,
+                authoritative_space,
+                preserve_ordinal,
+            );
         }
-
-        layout_changed
+        self.layout_manager.layout_engine.finish_native_reconcile(&self.state.windows);
     }
 
     #[cfg(test)]
-    fn reconcile_windows_with_authoritative_spaces(&mut self) -> bool {
+    fn reconcile_windows_with_authoritative_spaces(&mut self) {
         let active_windows: Vec<_> = self
             .state
             .windows
@@ -6461,7 +4712,9 @@ impl Reactor {
                 Some((wsid, self.authoritative_space_for_window_id(wid)))
             })
             .collect();
-        self.reconcile_windows_in_authoritative_active_snapshot(&active_windows)
+        let mut changes = Changes::default();
+        self.reconcile_windows_in_authoritative_active_snapshot(&mut changes, &active_windows, &[]);
+        self.finish(changes, None, None);
     }
 
     fn current_reported_space_for_window_id(&self, wid: WindowId) -> Option<SpaceId> {
@@ -6473,176 +4726,42 @@ impl Reactor {
     }
 
     fn authoritative_space_for_window_id(&self, wid: WindowId) -> Option<SpaceId> {
-        let reported_space = self.current_reported_space_for_window_id(wid);
-        if let Some(hidden_assigned_space) = self.hidden_assigned_space_for_window_id(wid) {
-            return match reported_space {
-                Some(space) if space != hidden_assigned_space => Some(space),
-                _ => Some(hidden_assigned_space),
-            };
-        }
-
-        reported_space.or_else(|| self.assigned_space_for_window_id(wid))
+        self.current_reported_space_for_window_id(wid)
+            .or_else(|| self.assigned_space_for_window_id(wid))
     }
 
-    /// Resolve native space ownership from the strongest available source.
-    ///
-    /// `observation` is a direct per-space membership observation. A pending
-    /// Rift move wins over an observation that is not backed by the live
-    /// WindowServer state, while a live conflict is treated as a newer external
-    /// move. With no direct observation, the live WindowServer query wins over
-    /// the accepted prior observation and the pending target wins over stale
-    /// cached state.
     pub(crate) fn resolve_native_space(
         &self,
         wsid: WindowServerId,
         observation: Option<SpaceId>,
     ) -> Option<SpaceId> {
-        if let Some(pin) = self.drag_manager.drop_pin
-            && pin.window == wsid
-            && crate::sys::trace::now() < pin.until
-        {
-            return Some(pin.space);
-        }
-        // A window rift itself sent home to a returned display: the report
-        // that it arrived is the move landing, whatever frame write is
-        // pending for it in the tree it left.
-        if let Some(observed) = observation
-            && self
-                .state
-                .windows
-                .tracked_window_id(wsid)
-                .and_then(|wid| self.display_archive.homing_destination(wid))
-                == Some(observed)
-        {
-            return Some(observed);
+        let transferring = self
+            .state
+            .windows
+            .tracked_window_id(wsid)
+            .and_then(|wid| self.state.windows.record(wid))
+            .and_then(|record| record.pending_transfer())
+            .is_some();
+        if transferring {
+            return observation.or_else(|| self.state.windows.window_server_space(wsid));
         }
         let pending = self.pending_target_space_for_window_server_id(wsid);
-        let prior = self.state.windows.window_server_space(wsid);
-
-        let (resolved, live) = match (observation, pending) {
-            (Some(observed), Some(target)) if observed != target => {
-                // A write is in flight to `target`'s display. The server
-                // reports where the window still is, not where it is going,
-                // and asking it again gets the same stale answer — acting on
-                // it re-tiled the window back on the display it was leaving,
-                // and that write moved it again once the first landed: the
-                // flicker between displays after a cross-display drop. A
-                // fresh write stands; only one the app has had every chance
-                // to apply yields to a server that still disagrees.
-                let in_flight =
-                    self.transaction_manager.target_sent_within(wsid, managers::DropPin::HOLD);
-                let live = window_server::window_space(wsid);
-                let resolved = if !in_flight && live == Some(observed) {
-                    Some(observed)
-                } else {
-                    Some(target)
-                };
-                (resolved, Some(live))
-            }
-            // While the window server moves windows for a display change its
-            // notices flicker: as the external became main, one said Safari
-            // had appeared on the old main's new desktop while every direct
-            // answer before and after said it had not moved, and taken at its
-            // word it filed Safari there for good. Then the direct answer
-            // stands.
-            (Some(observed), _)
-                if crate::sys::display_churn::since_windows_last_moved()
-                    .is_some_and(|since| since < REFUSAL_AFTER_CHURN) =>
-            {
-                let live = window_server::window_space(wsid);
-                (
-                    live.filter(|live| *live != observed).or(Some(observed)),
-                    Some(live),
-                )
-            }
-            (Some(observed), _) => (Some(observed), None),
-            (None, _) => {
-                let live = window_server::window_space(wsid);
-                (live.or(pending).or(prior), Some(live))
-            }
-        };
-        match live {
-            Some(live) => trace!(
-                ?wsid,
-                ?observation,
-                ?pending,
-                ?prior,
-                ?live,
-                ?resolved,
-                "Resolved native space"
-            ),
-            None => trace!(
-                ?wsid,
-                ?observation,
-                ?pending,
-                ?prior,
-                live = "not queried",
-                ?resolved,
-                "Resolved native space"
-            ),
-        }
-        resolved
-    }
-
-    fn screens_for_current_spaces(&self) -> Vec<ScreenInfo> { self.space_state.screens.clone() }
-
-    /// Whether a reply larger than asked is the app's minimum, or the app not
-    /// having got round to the resize yet. Both answer the write with the old
-    /// size, and learnt from a single reply the second became a minimum: a
-    /// TextEdit asked for 651 tall answered the 1306 it still had, and its
-    /// neighbours were laid out 80px tall. So the first refusal only makes a
-    /// candidate and asks again -- clearing the write's target, or the next
-    /// arrange skips the same write as already requested -- and a refusal of
-    /// a later write confirms it. The same transaction reported twice is one
-    /// asking, not two.
-    fn confirm_refusal(
-        &mut self,
-        wid: WindowId,
-        requested: CGSize,
-        observed: CGSize,
-        txid: Option<TransactionId>,
-    ) -> Refusal {
-        let Some(txid) = txid else {
-            return if self
-                .layout_manager
-                .layout_engine
-                .note_observed_min_size(wid, requested, observed)
-            {
-                Refusal::Learnt
+        let live =
+            if observation.is_none() || pending.is_some_and(|target| observation != Some(target)) {
+                window_server::window_space(wsid)
             } else {
-                Refusal::Nothing
+                None
             };
-        };
-        match self.refusal_candidates.get(&wid).copied() {
-            Some(first) if first != txid => {
-                self.refusal_candidates.remove(&wid);
-                if self
-                    .layout_manager
-                    .layout_engine
-                    .note_observed_min_size(wid, requested, observed)
-                {
-                    Refusal::Learnt
-                } else {
-                    Refusal::Nothing
-                }
-            }
-            Some(_) => Refusal::Nothing,
-            None => {
-                self.refusal_candidates.insert(wid, txid);
-                if let Some(wsid) = self.state.windows.window(wid).and_then(|w| w.info.sys_id) {
-                    self.transaction_manager.clear_target_for_window(wsid);
-                }
-                crate::sys::trace::act(
-                    "refusal_pending",
-                    &serde_json::json!({
-                        "wid": wid.idx.get(),
-                        "asked": [requested.width, requested.height],
-                        "got": [observed.width, observed.height],
-                    }),
-                );
-                Refusal::Pending
-            }
-        }
+        let resolved = self.state.windows.resolve_native_space(wsid, observation, pending, live);
+        trace!(
+            ?wsid,
+            ?observation,
+            ?pending,
+            ?live,
+            ?resolved,
+            "Resolved native space"
+        );
+        resolved
     }
 
     fn best_space_for_window_id(&self, wid: WindowId) -> Option<SpaceId> {
@@ -6654,25 +4773,27 @@ impl Reactor {
         })
     }
 
-    fn is_window_on_known_inactive_space(&self, wid: WindowId) -> bool {
-        self.authoritative_space_for_window_id(wid)
-            .is_some_and(|space| !self.is_space_active(space))
-    }
-
-    fn discovery_space_for_window_id(&self, wid: WindowId) -> Option<SpaceId> {
-        let window = self.state.windows.window(wid)?;
-        let authoritative = self.authoritative_space_for_window_id(wid);
-        if let Some(space) = authoritative {
-            return Some(space);
+    fn discovery_spaces_for_window(
+        &self,
+        wid: WindowId,
+        native: Option<SpaceId>,
+    ) -> (Option<SpaceId>, Option<SpaceId>) {
+        let authoritative = native.or_else(|| self.assigned_space_for_window_id(wid));
+        if self.state.windows.native_fullscreen_record_for_window(wid).is_some() {
+            return (authoritative, None);
         }
-
-        if let Some(space) = self.best_space_for_frame(&window.frame_monotonic)
-            && self.is_space_active(space)
-        {
-            return Some(space);
-        }
-
-        self.best_space_for_window_id(wid)
+        let discovery = self.assigned_space_for_window_id(wid).or(authoritative).or_else(|| {
+            let window = self.state.windows.window(wid)?;
+            self.best_space_for_frame(&window.frame_monotonic).filter(|space| {
+                self.is_space_active(*space)
+                    || !window.info.sys_id.is_some_and(|wsid| self.is_known_fullscreen_window(wsid))
+            })
+        });
+        // A placeholder assignment supplies ownership but cannot admit an AX window.
+        (
+            authoritative,
+            discovery.filter(|_| self.state.windows.contains_window(wid)),
+        )
     }
 
     pub(crate) fn geometry_space_for_window(
@@ -6697,802 +4818,20 @@ impl Reactor {
         self.state.windows.is_window_server_id_native_fullscreen_suspended(wsid)
     }
 
-    /// The window `wid` stands for: itself when it is an admitted top-level
-    /// window, otherwise the same app's admitted root window whose frame
-    /// contains it (or, failing that, the largest one).
-    fn admitted_root_for(&self, wid: WindowId) -> WindowId {
-        if self.state.windows.window(wid).is_some_and(|window| window.is_admitted()) {
-            return wid;
-        }
-        // The child→root remap is only for windows that can actually BE a
-        // child: tracked, and not themselves a root standard window
-        // (Lightroom's filmstrip panel). Everything else passes through
-        // unmapped — a window rift has never seen, and a top-level window
-        // that merely is not admitted yet (Preview's second document,
-        // rejected at birth on a transient layer). Remapping those glued
-        // focus, and every focused-window command, onto an arbitrary
-        // admitted sibling — sa+T on the fresh document toggled the
-        // previous one — and poisoned the readmission path's candidate,
-        // so the real window was never judged again either.
-        let is_possible_child = self
-            .state
-            .windows
-            .window(wid)
-            .is_some_and(|window| !(window.info.is_root && window.info.is_standard));
-        if !is_possible_child {
-            return wid;
-        }
-        // The window server knows the parent outright; frames only guess. A
-        // child sits inside every window stacked on the same frame, and a stack
-        // of one app's documents is exactly that: focus in one Excel
-        // workbook's Find panel was credited to whichever sibling iterated
-        // first, so returning to the display raised the wrong workbook.
-        let mut ancestor = wid;
-        for _ in 0..4 {
-            let Some(parent) = self
-                .state
-                .windows
-                .window(ancestor)
-                .and_then(|window| window.info.sys_id)
-                .and_then(window_server::window_parent)
-                .and_then(|parent| self.state.windows.tracked_window_id(parent))
-                .filter(|parent| parent.pid == wid.pid)
-            else {
-                break;
-            };
-            if self.state.windows.window(parent).is_some_and(|window| window.is_admitted()) {
-                return parent;
-            }
-            ancestor = parent;
-        }
-        let child = self.live_frame_for(wid);
-        let mut candidates: Vec<(WindowId, CGRect)> = self
-            .state
-            .windows
-            .iter_windows()
-            .filter(|(other, state)| other.pid == wid.pid && *other != wid && state.is_admitted())
-            .filter_map(|(other, _)| self.live_frame_for(other).map(|frame| (other, frame)))
-            .collect();
-        if let Some(child) = child
-            && let Some((parent, _)) =
-                candidates.iter().find(|(_, frame)| frame.contains(child.mid()))
-        {
-            return *parent;
-        }
-        candidates.sort_by(|(_, a), (_, b)| {
-            (b.size.width * b.size.height).total_cmp(&(a.size.width * a.size.height))
-        });
-        candidates.first().map(|(parent, _)| *parent).unwrap_or(wid)
-    }
-
-    /// Bring rift's frame record for every floating window in line with the
-    /// window server before a layout pass. See the arrange in `managers.rs`.
-    pub(crate) fn refresh_floating_frames_from_window_server(&mut self) {
-        let floats: Vec<(WindowId, WindowServerId)> = self
-            .state
-            .windows
-            .iter_windows()
-            .filter(|(wid, _)| self.layout_manager.layout_engine.is_window_floating(*wid))
-            .filter_map(|(wid, state)| state.info.sys_id.map(|wsid| (wid, wsid)))
-            .collect();
-        for (wid, wsid) in floats {
-            // A window the server has not laid out yet (a panel being
-            // created, a window ordered out) reports an empty frame. That is
-            // the absence of a frame, not a frame; adopting it made the next
-            // layout pass write a 0x0 window to the middle of the screen.
-            if let Some(frame) = window_server::live_window_frame(wsid)
-                && frame.size.width > 0.0
-                && frame.size.height > 0.0
-                && let Some(window) = self.state.windows.window_mut(wid)
-                && !window.frame_monotonic.same_as(frame)
-            {
-                window.frame_monotonic = frame;
-            }
-        }
-    }
-
-    /// The window's frame as the window server has it, falling back to
-    /// rift's own record. Some apps (Lightroom) never report their main
-    /// window moving over accessibility, so the record goes stale; anything
-    /// aimed at the window — the pointer, above all — must use the truth.
-    fn live_frame_for(&self, wid: WindowId) -> Option<CGRect> {
-        let window = self.state.windows.window(wid)?;
-        Some(
-            window
-                .info
-                .sys_id
-                .and_then(window_server::live_window_frame)
-                .unwrap_or(window.frame_monotonic),
-        )
+    fn window_frame_on_known_screen(&self, wid: WindowId) -> Option<CGRect> {
+        let frame = self.state.windows.window(wid)?.frame_monotonic;
+        self.screen_for_point(frame.mid()).map(|_| frame)
     }
 
     fn window_center_on_known_screen(&self, wid: WindowId) -> Option<CGPoint> {
-        let window_center = self.live_frame_for(wid)?.mid();
-        self.screen_for_point(window_center).map(|_| window_center)
-    }
-
-    /// Records that the user has just opened `wid`, so its first landing in
-    /// the tree flashes the halo. Not while rift is asleep, its session is
-    /// away or a display change is settling: windows turning up then are
-    /// macOS reporting what it already had.
-    fn note_window_opened(&mut self, wid: WindowId) {
-        if !matches!(
-            self.refresh_quarantine_manager.state(),
-            managers::RefreshQuarantineState::Ready
-        ) {
-            return;
-        }
-        let now = std::time::Instant::now();
-        self.opened_windows
-            .retain(|_, at| now.duration_since(*at) < Self::OPENED_WINDOW_TTL);
-        self.opened_windows.insert(wid, now);
-    }
-
-    /// Whether `pid` was launched after this reactor started. A process the
-    /// kernel cannot date counts as already running, so a doubt never
-    /// flashes.
-    fn app_launched_since_start(&self, pid: pid_t) -> bool {
-        crate::sys::process::start_time(pid).is_some_and(|started| started > self.started_at)
-    }
-
-    /// The window a layout event may be putting into the tree for the first
-    /// time since it was opened, and the desktop it is going to. Read before
-    /// the engine sees the event; `flash_opened_window_if_tiled` reads the
-    /// answer after.
-    fn window_opening_into_tree(&mut self, event: &LayoutEvent) -> Option<(SpaceId, WindowId)> {
-        let (space, window) = match event {
-            LayoutEvent::WindowAdded(space, window) => (*space, *window),
-            LayoutEvent::WindowObserved(space, resolved) => (*space, resolved.info.window_id),
-            _ => return None,
-        };
-        let opened_at = *self.opened_windows.get(&window)?;
-        if opened_at.elapsed() >= Self::OPENED_WINDOW_TTL {
-            self.opened_windows.remove(&window);
-            return None;
-        }
-        if self.layout_manager.layout_engine.is_window_tiled(space, window) {
-            return None;
-        }
-        Some((space, window))
-    }
-
-    /// Flashes the halo over a just-opened window the event landed in the
-    /// tree. Called after the arrange that gave it its frame, which is where
-    /// the ring has to be drawn.
-    ///
-    /// Only on a desktop a display is showing: the arrange has no reason to
-    /// visit any other, so the frame there is wherever the app opened the
-    /// window, and the ring would outline another desktop's windows. A
-    /// floating layout has no tree to join, so nothing there flashes either.
-    fn flash_opened_window_if_tiled(&mut self, space: SpaceId, window: WindowId) {
-        let engine = &self.layout_manager.layout_engine;
-        if !engine.is_window_tiled(space, window)
-            || matches!(
-                engine.active_layout_mode_at(space),
-                crate::common::config::LayoutMode::Floating
-            )
-        {
-            return;
-        }
-        self.opened_windows.remove(&window);
-        if !self.config.settings.ui.tile_halo.on_open
-            || self.space_state.screens.iter().all(|screen| screen.space != Some(space))
-        {
-            return;
-        }
-        self.flash_tile_halo(window, true);
-    }
-
-    /// Flashes the halo over a window that has just moved into or out of the
-    /// tiling tree: by the float toggle, or by opening into it.
-    fn flash_tile_halo(&mut self, wid: WindowId, tiled: bool) {
-        if !self.config.settings.ui.tile_halo.enabled {
-            return;
-        }
-        // `frame_monotonic`, not the live window server frame: arrange sets it
-        // to the target, while the server is still showing wherever an
-        // animation has got to. The ring has to land on the frame the window
-        // is going to have, or it outlines empty desktop.
-        let Some(frame) = self.state.windows.window(wid).map(|window| window.frame_monotonic)
-        else {
-            return;
-        };
-        let Some(screen) = self.screen_for_point(frame.mid()).map(|screen| screen.frame) else {
-            debug!(?wid, ?frame, "tile halo skipped: no screen holds the window");
-            return;
-        };
-        let kind = if tiled {
-            crate::ui::tile_halo::HaloKind::Tiled {
-                stack_members: self.stack_members_of(wid),
-            }
-        } else {
-            crate::ui::tile_halo::HaloKind::Floated
-        };
-        if let Some(tx) = &self.communication_manager.tile_halo_tx {
-            tx.send(crate::actor::tile_halo::Event::Flash { screen, frame, kind });
-        }
-    }
-
-    /// How many windows share `wid`'s stack, itself included. 0 when it is not
-    /// in one.
-    ///
-    /// Counted against the workspace's other windows rather than read off the
-    /// tree, because the engine exposes stack membership only as a question
-    /// about a pair. A workspace holds few enough windows that the difference
-    /// does not show, and this borrows nothing mutably.
-    fn stack_members_of(&self, wid: WindowId) -> usize {
-        let Some(space) = self.best_space_for_window_id(wid) else {
-            return 0;
-        };
-        let engine = &self.layout_manager.layout_engine;
-        let peers = engine
-            .windows_in_active_workspace(&self.state.windows, space)
-            .into_iter()
-            .filter(|other| *other != wid)
-            .filter(|other| engine.windows_share_a_stack(space, wid, *other))
-            .count();
-        if peers == 0 { 0 } else { peers + 1 }
+        self.window_frame_on_known_screen(wid).map(|frame| frame.mid())
     }
 
     pub fn warp_mouse(&mut self, point: CGPoint) {
-        #[cfg(test)]
-        self.test_mouse_warps.push(point);
         let Some(input_tx) = self.communication_manager.input_tx.clone() else {
             return;
         };
         _ = input_tx.send(crate::actor::input::Request::Warp(point));
-    }
-
-    fn warp_mouse_to_space_center(&mut self, space: SpaceId) -> bool {
-        let Some(screen) = self.space_state.screen_by_space(space) else {
-            return false;
-        };
-        self.warp_mouse(screen.frame.mid());
-        true
-    }
-
-    fn try_focus_or_warp_without_raise(
-        &mut self,
-        warp_space: Option<SpaceId>,
-        focus_window: &mut Option<WindowId>,
-    ) -> bool {
-        if let Some(wid) = self.window_id_under_cursor() {
-            *focus_window = Some(wid);
-            return false;
-        }
-        if self.focus_untracked_window_under_cursor() {
-            return true;
-        }
-        self.config.settings.mouse_follows_focus
-            && warp_space.is_some_and(|space| self.warp_mouse_to_space_center(space))
-    }
-
-    /// Whether rift is resizing or moving a window from the pointer, or has
-    /// just stopped. The apps' move/resize notifications trail rift's writes
-    /// by a few milliseconds, so the tail of a drag arrives after the button
-    /// is up; read as the user's own resize it undid the drag.
-    fn modifier_drag_is_settling(&self) -> bool {
-        /// Generous next to the few milliseconds the notifications actually
-        /// lag by, and far short of the time it takes to reach for a
-        /// window's edge after letting go of one.
-        const SETTLE: std::time::Duration = std::time::Duration::from_millis(250);
-        self.modifier_drag.is_some()
-            || self
-                .modifier_drag_ended
-                .is_some_and(|at| crate::sys::trace::now().saturating_duration_since(at) < SETTLE)
-    }
-
-    /// Whether `mouse_follows_focus` should warp the cursor onto this window.
-    ///
-    /// Global setting first, then the per-app opt-out. The window keeps focus
-    /// either way; only the cursor warp is suppressed.
-    /// Records what a modifier drag started on.
-    ///
-    /// Which edges a resize moves is decided here, from where in the window the
-    /// press landed, exactly as dragging a corner would: press in the left half
-    /// and the left edge follows the cursor, press in the bottom-right and both
-    /// the right and bottom edges do. Deciding this per movement instead is
-    /// what made the window travel the wrong way — growing from the origin
-    /// always moves the right and bottom edges, whichever way the cursor went.
-    fn begin_mouse_modifier_drag(
-        &mut self,
-        window_server_id: WindowServerId,
-        at: CGPoint,
-        action: crate::common::config::MouseAction,
-    ) {
-        self.modifier_drag = None;
-        let Some(wid) = self.window_for_press(window_server_id, at) else {
-            info!(
-                ?window_server_id,
-                ?at,
-                "Modifier drag: pressed on a window rift does not track, and no \
-                 tracked window contains the point; the gesture is swallowed"
-            );
-            return;
-        };
-        let Some(window) = self.state.windows.window(wid) else {
-            return;
-        };
-        let frame = self.origin_frame_for_drag(wid, window.frame_monotonic);
-        // Reaching for a window's edge is a request for a size, and a minimum
-        // rift merely inferred should not stand in the way of one. Anything
-        // the app genuinely will not do it will refuse again, and the refusal
-        // is learnt again once the drag is over.
-        self.forget_inferred_minimums_for_resize(wid);
-        self.modifier_drag = Some(ModifierDragState {
-            window: wid,
-            action,
-            origin_frame: frame,
-            last_target: frame,
-            edges: self.movable_edges(wid, frame, ResizeEdges::from_press(frame, at)),
-        });
-    }
-
-    /// The edges a press chose, turned round where the chosen one cannot move.
-    ///
-    /// A tiled window's edge against the screen has nothing to trade width
-    /// with, so the layout takes a change to it out of the opposite edge --
-    /// in the opposite direction. Pressing in the right half of the rightmost
-    /// window and dragging left moved its left edge right by as much as the
-    /// pointer went left: every other press of a fast run landed there, which
-    /// is "it resizes the opposite way from my drag". Where the other side
-    /// has a neighbour, that edge is the one the gesture moves, so it follows
-    /// the pointer. A window with neighbours on neither side, or on both, keeps
-    /// what the press chose; a floating one moves any edge it likes.
-    fn movable_edges(&mut self, wid: WindowId, frame: CGRect, edges: ResizeEdges) -> ResizeEdges {
-        let Some(space) = self.best_space_for_window_id(wid) else {
-            return edges;
-        };
-        if !self.layout_manager.layout_engine.is_window_tiled(space, wid) {
-            return edges;
-        }
-        let Some(others) = LayoutManager::calculate_layout(self, Some(space))
-            .into_iter()
-            .find(|(s, _)| *s == space)
-            .map(|(_, frames)| {
-                frames
-                    .into_iter()
-                    .filter(|(w, _)| *w != wid)
-                    .map(|(_, f)| f)
-                    .collect::<Vec<_>>()
-            })
-        else {
-            return edges;
-        };
-        // Beside the window on that side, overlapping it along the edge. Gaps
-        // separate neighbours, so "beside" is anything past the edge at all.
-        let overlaps_y = |f: &CGRect| f.min().y < frame.max().y && f.max().y > frame.min().y;
-        let overlaps_x = |f: &CGRect| f.min().x < frame.max().x && f.max().x > frame.min().x;
-        let left = others.iter().any(|f| overlaps_y(f) && f.max().x <= frame.min().x + 1.0);
-        let right = others.iter().any(|f| overlaps_y(f) && f.min().x >= frame.max().x - 1.0);
-        let above = others.iter().any(|f| overlaps_x(f) && f.max().y <= frame.min().y + 1.0);
-        let below = others.iter().any(|f| overlaps_x(f) && f.min().y >= frame.max().y - 1.0);
-        let turn = |chosen: Option<bool>, before: bool, after: bool| match chosen {
-            Some(true) if !before && after => Some(false),
-            Some(false) if !after && before => Some(true),
-            other => other,
-        };
-        ResizeEdges {
-            horizontal: turn(edges.horizontal, left, right),
-            vertical: turn(edges.vertical, above, below),
-        }
-    }
-
-    /// The window a press belongs to.
-    ///
-    /// Usually the window server id under the pointer is one rift tracks and
-    /// this is a lookup. It is not always: an app drawing with several
-    /// surfaces -- Electron ones routinely do, and ChatGPT and Zen are both
-    /// Electron -- can have a child surface under the pointer that rift never
-    /// tracked, because it is not a window in the sense the window manager
-    /// cares about. Failing there meant the press did nothing at all, with no
-    /// hint as to why, and only on some windows and not others: exactly the
-    /// "sometimes the modifier drag does not register" it looked like from
-    /// outside.
-    ///
-    /// So fall back to the tracked window the press actually landed in,
-    /// preferring the smallest such frame — windows overlap, and the smallest
-    /// one containing a point is the one in front of the others at that point
-    /// far more often than not.
-    fn window_for_press(&self, window_server_id: WindowServerId, at: CGPoint) -> Option<WindowId> {
-        if let Some(wid) = self.state.windows.tracked_window_id(window_server_id) {
-            return Some(wid);
-        }
-        let mut best: Option<(WindowId, f64)> = None;
-        for (wid, window) in self.state.windows.iter_windows() {
-            let frame = window.frame_monotonic;
-            if !frame.contains(at) {
-                continue;
-            }
-            let area = frame.size.width * frame.size.height;
-            if best.is_none_or(|(_, smallest)| area < smallest) {
-                best = Some((wid, area));
-            }
-        }
-        if let Some((wid, _)) = best {
-            info!(
-                ?window_server_id,
-                ?wid,
-                "Modifier drag: press landed on an untracked surface; attributed \
-                 to the tracked window it is inside"
-            );
-        }
-        best.map(|(wid, _)| wid)
-    }
-
-    /// Let go of every inferred minimum on the desktop a resize is starting on.
-    ///
-    /// Not just the grabbed window's. A tiled resize moves the boundary
-    /// *between* windows, so the window being dragged can only grow if its
-    /// neighbour shrinks: a minimum wrongly inferred for the neighbour limits
-    /// the grabbed window's travel just as surely as one inferred for it, and
-    /// nothing about the grabbed window explains why. Eric found this from the
-    /// outside -- ChatGPT would not resize until Zen was resized first, after
-    /// which it moved freely -- which is what letting go of the neighbour's
-    /// minimum does, by hand.
-    ///
-    /// The app's own minimum, which comes through AX and is not in doubt, is
-    /// kept for every window. A real refusal is inferred again after the drag.
-    fn forget_inferred_minimums_for_resize(&mut self, wid: WindowId) {
-        let Some(space) = self.best_space_for_window_id(wid) else {
-            let ax_min = self.state.windows.window(wid).and_then(|w| w.info.min_size);
-            self.layout_manager.layout_engine.forget_observed_min_size(wid, ax_min);
-            return;
-        };
-        let windows = self.layout_manager.layout_engine.windows_on_space_in_layout_order(space);
-        for other in windows.into_iter().chain(std::iter::once(wid)) {
-            let ax_min = self.state.windows.window(other).and_then(|w| w.info.min_size);
-            self.layout_manager.layout_engine.forget_observed_min_size(other, ax_min);
-        }
-    }
-
-    /// Where a drag starting now should measure from.
-    ///
-    /// Normally the window's last reported frame, which is where it is. Not
-    /// while the previous drag's writes are still in flight: an app reports a
-    /// frame or two behind, so a press landing inside that window measures
-    /// from a stale frame, and the gesture is applied to a base that is
-    /// already out of date.
-    ///
-    /// At a hand's speed this never comes up, because the app catches up
-    /// between gestures. At eight or nine presses a second it comes up on
-    /// every one, and the error does not cancel: reproduced in the guest,
-    /// sixteen cycles alternating equally left and right -- which should end
-    /// exactly where they began -- walked a window from 617px to 460px, and a
-    /// later burst took it to 260px. Each press measured from a base the
-    /// previous press had already moved, so the window ratcheted one way
-    /// regardless of which way the pointer went, which is what "it resizes in
-    /// the opposite direction" looks like from the outside.
-    ///
-    /// rift knows where it drove the window, so while the echoes are still
-    /// arriving that is the truer answer than what the app has got round to
-    /// reporting.
-    fn origin_frame_for_drag(&mut self, wid: WindowId, reported: CGRect) -> CGRect {
-        // The layout's own answer, for a tiled window, in preference to the
-        // app's. A press captures the base that every update of the gesture is
-        // measured from, and the app's report is a frame or two behind while a
-        // drag is in flight -- so at a spasm's rate the base is stale and
-        // usually *smaller* than the window really is. `target = base + dx`
-        // then comes out below the current width for a drag that is moving
-        // right, and the window shrinks while the pointer grows it: not a jump
-        // at the end but a steady pull the wrong way, for as long as the
-        // gesture lasts.
-        //
-        // Only a floating window's frame is its own; there the report is the
-        // truth and there is nothing else to ask.
-        if let Some(space) = self.best_space_for_window_id(wid)
-            && self.layout_manager.layout_engine.is_window_tiled(space, wid)
-            && let Some(frame) = LayoutManager::calculate_layout(self, Some(space))
-                .into_iter()
-                .find(|(s, _)| *s == space)
-                .and_then(|(_, frames)| frames.into_iter().find(|(w, _)| *w == wid).map(|(_, f)| f))
-        {
-            return frame;
-        }
-        if !self.modifier_drag_is_settling() {
-            return reported;
-        }
-        match self.modifier_drag_left_at {
-            Some((last, frame)) if last == wid => frame,
-            _ => reported,
-        }
-    }
-
-    /// Records what an edge drag started on.
-    ///
-    /// Same state as a modifier drag -- from here the two are the same gesture
-    /// -- except that the edges come from the hit test rather than from which
-    /// quadrant the press landed in, and the action is always a resize.
-    fn begin_mouse_edge_drag(
-        &mut self,
-        window_server_id: WindowServerId,
-        horizontal: Option<bool>,
-        vertical: Option<bool>,
-    ) {
-        self.modifier_drag = None;
-        let Some(wid) = self.state.windows.tracked_window_id(window_server_id) else {
-            return;
-        };
-        let Some(window) = self.state.windows.window(wid) else {
-            return;
-        };
-        let frame = self.origin_frame_for_drag(wid, window.frame_monotonic);
-        self.forget_inferred_minimums_for_resize(wid);
-        self.modifier_drag = Some(ModifierDragState {
-            window: wid,
-            action: crate::common::config::MouseAction::Resize,
-            origin_frame: frame,
-            last_target: frame,
-            edges: ResizeEdges::from_grabbed(horizontal, vertical),
-        });
-    }
-
-    /// Applies movement during a modifier drag.
-    ///
-    /// `dx`/`dy` are measured from where the drag began and applied to the
-    /// frame captured then, so the window tracks the cursor exactly however
-    /// long the drag runs. Returns a layout event when the change has to go
-    /// through the layout engine, which is the case for tiled windows.
-    fn handle_mouse_modifier_drag(&mut self, dx: f64, dy: f64) -> Option<LayoutEvent> {
-        use crate::common::config::MouseAction;
-
-        let drag = self.modifier_drag?;
-        let wid = drag.window;
-        self.state.windows.window(wid)?;
-        let old_frame = drag.last_target;
-
-        let target = match drag.action {
-            MouseAction::Move => {
-                let mut frame = drag.origin_frame;
-                frame.origin.x += dx;
-                frame.origin.y += dy;
-                frame
-            }
-            MouseAction::Resize => drag.edges.apply(drag.origin_frame, dx, dy),
-            MouseAction::None => return None,
-        };
-        if let Some(drag) = self.modifier_drag.as_mut() {
-            drag.last_target = target;
-        }
-
-        let floating = self.layout_manager.layout_engine.is_window_floating(wid);
-        // The pointer, beside the size it produced. Everything else in this
-        // record is rift talking to itself -- what it decided, from what base,
-        // with which edge -- and all of it can be self-consistent while the
-        // window still moves against the hand. Only the cursor says which way
-        // the user actually went, and without it "it resizes the wrong way"
-        // cannot be confirmed or denied from a dump, which is why this has
-        // taken so many passes.
-        let cursor_x = self.modifier_drag_at_x;
-        crate::sys::trace::act(
-            "modifier_drag",
-            &serde_json::json!({
-                "wid": wid.idx.get(),
-                "cursor_x": cursor_x,
-                "dx": dx,
-                "action": format!("{:?}", drag.action),
-                "floating": floating,
-                "edges": [drag.edges.horizontal, drag.edges.vertical],
-                "origin": [drag.origin_frame.origin.x, drag.origin_frame.size.width],
-                "old": [old_frame.origin.x, old_frame.size.width],
-                "new": [target.origin.x, target.size.width],
-                "space": self.best_space_for_window_id(wid),
-                "in_drag": self.window_in_drag().map(|w| w.idx.get()),
-            }),
-        );
-        if !floating {
-            // A tiled window's frame belongs to its layout, so writing one is
-            // pointless: the next arrange overwrites it. Moving one has no
-            // meaning either — drag-to-swap already covers that — but a resize
-            // does, so report it as the resize it is and let the ordinary
-            // resize path fold it in. That is the path a drag of the window's
-            // own edge takes, and it already knows each container's pixel size
-            // and gaps.
-            if drag.action != MouseAction::Resize {
-                return None;
-            }
-            let screens = self
-                .space_state
-                .screens
-                .iter()
-                .filter_map(|screen| {
-                    Some((screen.space?, screen.frame, screen.display_uuid_owned()))
-                })
-                .collect();
-            return Some(LayoutEvent::WindowResized {
-                wid,
-                old_frame,
-                new_frame: target,
-                screens,
-            });
-        }
-
-        let window_server_id = self.state.windows.window(wid).and_then(|w| w.info.sys_id);
-        let transaction = match window_server_id {
-            Some(window_server_id) => {
-                let transaction = self.transaction_manager.generate_next_txid(window_server_id);
-                self.transaction_manager.store_txid(window_server_id, transaction, target);
-                transaction
-            }
-            None => TransactionId::default(),
-        };
-        if let Some(app) = self.app_manager.apps.get(&wid.pid)
-            && let Err(error) =
-                app.handle.send(Request::SetWindowFrame(wid, target, transaction, true))
-        {
-            warn!(window = ?wid, %error, "failed to apply modifier drag");
-        }
-        // A floating window's frame is written directly; the layout is not
-        // involved.
-        None
-    }
-
-    /// Creates a space immediately to the right of `anchor` and switches to
-    /// it.
-    ///
-    /// The addition can only append a space to the end of its display, so the
-    /// new one is then reordered to sit after the anchor — which is what a
-    /// `space --create` followed by a loop of `space --move prev` was doing,
-    /// in one step rather than one per space in between.
-    fn create_space_after(&mut self, anchor: SpaceId) {
-        use crate::sys::{scripting_addition, space_switch};
-
-        let before = space_switch::spaces_on_display_of(anchor).unwrap_or_default();
-
-        if !scripting_addition::create_space(anchor.get()) {
-            self.fail_command(SA_REQUIRED_CREATE);
-            return;
-        }
-
-        let Some(created) = space_switch::spaces_on_display_of(anchor)
-            .unwrap_or_default()
-            .into_iter()
-            .find(|space| !before.contains(space))
-        else {
-            self.fail_command("created a space but could not find it on the display");
-            return;
-        };
-
-        // Already in the right place when the anchor was the last one.
-        if before.last() == Some(&anchor) {
-            scripting_addition::focus_space(created.get());
-            return;
-        }
-        if !scripting_addition::move_space_after_space(created.get(), anchor.get(), true) {
-            warn!(?created, "Created the space but could not move it into place");
-        }
-    }
-
-    /// Moves the focused window to a macOS space by 1-based index.
-    ///
-    /// Goes through rift's scripting addition, because macOS 26 leaves no
-    /// unprivileged way to do it — see `sys::scripting_addition`. The window
-    /// server tells rift where the window went, so nothing here has to update
-    /// the model by hand.
-    fn move_focused_window_to_space(&mut self, index: usize, follow: bool) -> EventOutcome {
-        let Some(space) = crate::sys::space_switch::space_at_index(index) else {
-            self.fail_command(format!("there is no macOS space {index}"));
-            return EventOutcome::default();
-        };
-        let Some(wid) = self.main_window().or_else(|| self.window_id_under_cursor()) else {
-            self.fail_command("there is no focused window to move");
-            return EventOutcome::default();
-        };
-        let Some(window_server_id) =
-            self.state.windows.window(wid).and_then(|window| window.info.sys_id)
-        else {
-            self.fail_command("that window has no window-server id, so it cannot be moved");
-            return EventOutcome::default();
-        };
-
-        if !crate::sys::scripting_addition::move_window_to_space(
-            window_server_id.as_u32(),
-            space.get(),
-        ) {
-            self.fail_command(SA_REQUIRED_MOVE);
-            return EventOutcome::default();
-        }
-        self.note_window_sent_to_space(window_server_id);
-        if !self.space_state.screens.iter().any(|screen| screen.space == Some(space)) {
-            self.sent_to_space.insert(space, wid);
-        }
-        if follow {
-            let switch = unsafe {
-                crate::sys::space_switch::switch_to_space_index(
-                    index,
-                    self.config.settings.space_switch_method,
-                )
-            };
-            // Following a window onto a display that was already showing the
-            // space it went to switches nothing, so arriving is all there is
-            // to do — and the window just sent there is the one to arrive on.
-            if let crate::sys::space_switch::SpaceSwitch::AlreadyShowing(space) = switch {
-                return self.arrive_on_already_shown_space(space, Some(wid));
-            }
-            self.note_switch_toward_sent_window(index, &switch);
-        }
-        EventOutcome::default()
-    }
-
-    /// Whether the pointer is what changed focus: the button is down, or
-    /// only just came up. Clicking into a window, clicking the menu bar of
-    /// another display (which activates the app shown there), dismissing a
-    /// status-item popover — the pointer is where the user put it, and
-    /// moving it to the centre of whatever became frontmost is never what
-    /// they meant.
-    ///
-    /// Unless a key was pressed after that click. Select a paragraph with a
-    /// triple-click and cmd-tab straight to the other app: the focus change
-    /// lands well inside the grace, but the keyboard made it, and the click
-    /// only happened to be recent. Every pointer interaction above ends with
-    /// a release and no key, so the key is what tells them apart.
-    fn focus_change_is_pointer_driven(&self) -> bool {
-        crate::sys::event::get_mouse_state() == Some(crate::sys::event::MouseState::Down)
-            || (self.last_mouse_up.is_some_and(|at| {
-                crate::sys::trace::now().saturating_duration_since(at) < Self::CLICK_FOCUS_GRACE
-            }) && !crate::sys::event::key_pressed_since_mouse_up())
-    }
-
-    /// yabai skips the warp when the pointer already sits inside the window
-    /// being focused (window_manager_center_mouse). Focusing something you
-    /// are already hovering should not move your hand, and it matters most
-    /// when stepping through a stack: every window there has the same frame,
-    /// so each step would otherwise yank the cursor back to the middle.
-    fn pointer_is_inside(&self, wid: WindowId) -> bool {
-        self.live_frame_for(wid).is_some_and(|frame| {
-            window_server::current_cursor_location().is_ok_and(|cursor| frame.contains(cursor))
-        })
-    }
-
-    /// A click on a Dock tile is the one click that means the opposite of
-    /// both gates above: the pointer is on the Dock, the window it summons is
-    /// somewhere else entirely, and arriving there is the whole of the
-    /// request. So this click, alone among clicks, still warps — and so does
-    /// a Dock click onto a window the auto-hidden Dock happens to sit over.
-    ///
-    /// Only once the button is up. Dragging a file onto a tile activates the
-    /// app too, and yanking the pointer off the Dock mid-drag would drop the
-    /// file somewhere the user never aimed at.
-    fn click_landed_on_the_dock(&self) -> bool {
-        crate::sys::event::get_mouse_state() != Some(crate::sys::event::MouseState::Down)
-            && window_server::pointer_is_over_dock()
-    }
-
-    fn mouse_follows_focus_allowed_for(&self, wid: WindowId) -> bool {
-        if !self.mouse_follows_focus_permitted_for_app(wid) {
-            return false;
-        }
-        // Both of these say the same thing: the pointer is already where the
-        // user put it, so leave it there.
-        !((self.focus_change_is_pointer_driven() || self.pointer_is_inside(wid))
-            && !self.click_landed_on_the_dock())
-    }
-
-    /// The setting and the per-app opt-out alone, without asking where the
-    /// pointer is. For a warp that follows a window the user just moved: the
-    /// pointer was inside it a moment ago by definition, which is no reason
-    /// not to follow it to where it went.
-    fn mouse_follows_focus_permitted_for_app(&self, wid: WindowId) -> bool {
-        if !self.config.settings.mouse_follows_focus {
-            return false;
-        }
-        if self.config.settings.mouse_follows_focus_blacklist.is_empty() {
-            return true;
-        }
-        let Some(bundle_id) = self
-            .app_manager
-            .apps
-            .get(&wid.pid)
-            .and_then(|app| app.info.bundle_id.as_deref())
-        else {
-            return true;
-        };
-        !self
-            .config
-            .settings
-            .mouse_follows_focus_blacklist
-            .iter()
-            .any(|blocked| blocked == bundle_id)
     }
 
     fn insert_app_handle_for_window(
@@ -7501,260 +4840,317 @@ impl Reactor {
         wid: WindowId,
     ) {
         if let Some(app) = self.app_manager.apps.get(&wid.pid) {
-            app_handles.insert(wid.pid, app.handle.clone());
+            app_handles.entry(wid.pid).or_insert_with(|| app.handle.clone());
         }
     }
 
     fn expose_all_spaces(&mut self) {
-        let spaces: Vec<SpaceId> = self
-            .space_state
-            .screens
-            .iter()
+        let spaces: Vec<SpaceId> = (self.screens_in_physical_order().into_iter())
             .filter_map(|screen| screen.space)
             .filter(|space| self.is_space_active(*space))
             .collect();
+        let screens = &self.space_state.screens;
+        let rule_space = |preferences: &[String]| {
+            crate::sys::screen::resolve_display_preference(preferences, screens, |screen| {
+                screen.space.is_some_and(|space| spaces.contains(&space))
+            })
+            .and_then(|screen| screen.space)
+        };
+        self.layout_manager.layout_engine.workspaces_mut().ensure_visible_spaces(
+            &spaces,
+            screens.len(),
+            rule_space,
+        );
         for space in spaces {
             self.expose_space_if_known(space);
         }
     }
 
-    fn window_is_standard(&self, id: WindowId) -> bool {
-        self.state.windows.window(id).is_some_and(WindowState::is_admitted)
+    fn window_is_standard(&self, id: WindowId) -> bool { self.state.windows.is_admitted(id) }
+
+    fn visible_spaces_for_layout(&self) -> (Vec<SpaceId>, HashMap<SpaceId, CGRect>) {
+        let visible = self.space_state.screens.iter().filter_map(|screen| {
+            let space = screen.space.filter(|&space| self.is_space_active(space))?;
+            Some((space, screen.frame))
+        });
+        let spaces = order_visible_spaces_by_position(
+            visible.clone().map(|(space, frame)| (space, frame.mid())),
+        );
+        (spaces, visible.collect())
     }
 
-    pub(crate) fn visible_spaces_for_layout(
-        &self,
-        include_inactive: bool,
-    ) -> (Vec<SpaceId>, HashMap<SpaceId, CGPoint>) {
-        let visible_spaces_input: Vec<(SpaceId, CGPoint)> = self
-            .space_state
-            .screens
-            .iter()
-            .filter_map(|screen| {
-                let space = screen.space?;
-                if !include_inactive && !self.is_space_active(space) {
-                    return None;
-                }
-                Some((space, screen.frame.mid()))
-            })
-            .collect();
-
-        let mut visible_space_centers = HashMap::default();
-        for (space, center) in &visible_spaces_input {
-            visible_space_centers.insert(*space, *center);
-        }
-
-        let visible_spaces = order_visible_spaces_by_position(visible_spaces_input.iter().cloned());
-
-        (visible_spaces, visible_space_centers)
-    }
-
-    /// The desktops a layout event can put a window on. Only the events that
-    /// name one: a window whose desktop rift cannot name is not one this can
-    /// help, and it will be laid out when its desktop next comes forward.
-    fn spaces_a_window_may_have_arrived_on(event: &LayoutEvent) -> Vec<SpaceId> {
-        match event {
-            LayoutEvent::WindowObserved(space, _) | LayoutEvent::WindowAdded(space, _) => {
-                vec![*space]
-            }
-            LayoutEvent::WindowDiscoveryCompleted(_, _, spaces) => spaces.clone(),
-            _ => Vec::new(),
-        }
-    }
-
-    fn send_layout_event(&mut self, event: LayoutEvent) {
-        // Nothing that is not admitted goes into a layout, whichever path asks.
-        // Discovery checks this, but the drag-end and cross-space paths did
-        // not: Lightroom reports a drag of its main window as frame changes
-        // on one of its *panels* (a non-standard AX window), so the panel got
-        // a drag session, was added to the tree on mouse-up, and every
-        // arrange from then on shoved Lightroom's panels around and wrote the
-        // real window's stale frame back.
-        if let LayoutEvent::WindowAdded(space, wid) = &event
-            && self.state.windows.window(*wid).is_some_and(|window| !window.is_admitted())
+    fn reconcile_layout_event(&mut self, changes: &mut Changes, event: LayoutEvent) {
+        if let LayoutEvent::WindowFocused(space, window) = event
+            && (!self.is_space_active(space)
+                || !self.state.windows.is_admitted(window)
+                || self.window_in_non_active_workspace(space, window))
         {
-            debug!(
-                ?wid,
-                space = space.get(),
-                "Refusing to add a window that is not admitted"
-            );
             return;
         }
-        if matches!(event, LayoutEvent::WindowRemovedPreserveFloating(_)) {
-            self.capture_pre_churn_layout();
-        }
-        self.note_fullscreen_slot_lifecycle(&event);
-        // A window coming back from native fullscreen is put into the tree by
-        // whichever path notices it first, and none of them knows where it
-        // used to sit. Note which slots are still waiting before the engine
-        // sees this event; any of them tiled afterwards was inserted by it,
-        // and gets its slot back before this event's arrange writes a frame.
-        let slots_awaiting_insertion = self.fullscreen_slots_awaiting_insertion();
-        let opening = self.window_opening_into_tree(&event);
-        let focus_changed = matches!(
-            &event,
-            LayoutEvent::WindowFocused(_, window)
-                if self.layout_manager.layout_engine.focused_window() != Some(*window)
-        );
-        let event_space = match &event {
-            LayoutEvent::WindowFocused(space, _) => Some(*space),
+        let suspended = match event {
+            LayoutEvent::WindowSuspended(window) => {
+                self.drag_manager.forget_window(window);
+                Some(window)
+            }
             _ => None,
         };
-        let focus_desktop = matches!(
-            event,
-            LayoutEvent::WindowRemoved(wid)
-                if self.layout_manager.layout_engine.focused_window() == Some(wid)
-        );
-        // A window arriving on a desktop no display is showing — an app
-        // reopening the window it saved, a discovery sweep finding one behind
-        // the desktop in front — goes into that desktop's tree and is counted
-        // tiled, but the arrange pass has no reason to visit a desktop nobody
-        // is looking at, so nothing ever gives it a frame. Ask for the visit
-        // here, while the event still says which desktop it landed on.
-        for space in Self::spaces_a_window_may_have_arrived_on(&event) {
-            if self.space_state.screens.iter().all(|screen| screen.space != Some(space)) {
-                self.layout_manager.arrange_pending.insert(space);
-            }
-        }
-        let event_clone = event.clone();
-        let layout_outcome =
-            self.layout_manager.layout_engine.handle_event(&mut self.state.windows, event);
-        let mut response = layout_outcome.response;
-        for (window, space) in slots_awaiting_insertion {
-            if self.layout_manager.layout_engine.is_window_tiled(space, window)
-                && self.reinstate_fullscreen_slot(window, space)
-            {
-                response.changed = true;
-            }
-        }
-        let (placements, resizes, workspace_focus) = layout_outcome.app_rules.into_parts();
-        self.apply_app_rule_placements(placements);
-        self.apply_app_rule_resizes(resizes);
-        let workspace_switch_space = workspace_focus.map(|request| request.space);
-        if let Some(request) = workspace_focus {
-            self.store_current_floating_positions(request.space);
-            self.workspace_switch_manager
-                .start_workspace_switch(WorkspaceSwitchOrigin::Auto);
-            response = self.layout_manager.layout_engine.switch_to_workspace_with_focus(
-                &self.state.windows,
-                request.space,
-                request.workspace_index,
-                request.window,
-            );
-        }
-        if focus_changed && let Some(input_tx) = &self.communication_manager.input_tx {
-            _ = input_tx.send(crate::actor::input::Request::HideOnFocus);
-        }
-        let geometry_changed = response.changed;
-        self.prepare_refocus_after_layout_event(&event_clone);
-        self.handle_layout_response(response, workspace_switch_space);
-        if geometry_changed {
-            self.update_layout_or_warn(
-                false,
-                workspace_switch_space.is_some(),
-                workspace_switch_space.or(event_space),
-            );
-        }
-        if let Some((space, window)) = opening {
-            self.flash_opened_window_if_tiled(space, window);
-        }
-        if focus_desktop && let Some(space) = self.workspace_command_space() {
-            self.focus_desktop_if_active_workspace_empty(space);
-        }
-        for space in self.space_state.iter_known_spaces() {
-            self.layout_manager.layout_engine.debug_tree_desc(space, "after event", false);
-        }
-    }
+        let transfer = if let LayoutEvent::WindowObserved(source, resolved) = &event {
+            let window = resolved.info.window_id;
+            let target =
+                self.layout_manager.layout_engine.workspaces()[resolved.effects.workspace_id].space;
+            let native = self.state.windows.native_space(window).unwrap_or(*source);
+            let pending =
+                self.state.windows.record(window).and_then(|record| record.pending_transfer());
+            pending
+                .map_or(native != target, |operation| operation.requested_space != target)
+                .then_some((window, target))
+        } else {
+            None
+        };
 
-    fn apply_app_rule_placements(
-        &mut self,
-        placements: Vec<crate::model::app_rules::AppRulePlacement>,
-    ) {
-        for placement in placements {
-            let Some(window) = self.state.windows.window(placement.window) else {
-                continue;
-            };
-            let frame = if placement.position.is_some() {
-                let Some(screen) = self.space_state.screen_by_space(placement.space) else {
-                    warn!(
-                        window = ?placement.window,
-                        space = ?placement.space,
-                        "could not apply app-rule position without screen geometry"
-                    );
-                    continue;
-                };
-                placement.resolve_frame(window.frame_monotonic, screen.frame)
-            } else {
-                placement.resolve_frame(window.frame_monotonic, CGRect::default())
-            };
-
-            let window_server_id = window.info.sys_id;
-            if let Some(workspace) = self
+        let previous_focus = matches!(event, LayoutEvent::WindowFocused(..))
+            .then(|| self.layout_manager.layout_engine.focused_window());
+        let event_space = match &event {
+            #[cfg(test)]
+            LayoutEvent::TestWindowsObserved(space, ..) => Some(*space),
+            LayoutEvent::WindowFocused(space, _) => Some(*space),
+            LayoutEvent::WindowAdded(space, window) => {
+                self.assigned_space_for_window_id(*window).or(Some(*space))
+            }
+            LayoutEvent::WindowObserved(_, resolved) => self
                 .layout_manager
                 .layout_engine
-                .virtual_workspace_manager()
-                .workspace_for_window(&self.state.windows, placement.space, placement.window)
-                && self.layout_manager.layout_engine.virtual_workspace_manager().workspaces
-                    [workspace]
-                    .layout_mode()
-                    == crate::common::config::LayoutMode::Floating
-            {
-                self.layout_manager.layout_engine.store_floating_position(
-                    placement.space,
-                    workspace,
-                    placement.window,
-                    frame,
-                );
+                .workspaces()
+                .workspace_space(resolved.effects.workspace_id),
+            LayoutEvent::WindowRemoved(wid)
+            | LayoutEvent::WindowRemovedPreserveFloating(wid)
+            | LayoutEvent::WindowSuspended(wid) => self
+                .assigned_space_for_window_id(*wid)
+                .or_else(|| self.layout_manager.layout_engine.space_with_window(*wid)),
+            _ => None,
+        };
+        let membership_event = matches!(
+            event,
+            LayoutEvent::WindowAdded(..)
+                | LayoutEvent::WindowObserved(..)
+                | LayoutEvent::WindowRemoved(..)
+                | LayoutEvent::WindowRemovedPreserveFloating(..)
+                | LayoutEvent::WindowSuspended(..)
+        );
+        let source = match &event {
+            LayoutEvent::WindowObserved(_, resolved) => resolved
+                .effects
+                .source_workspace
+                .and_then(|id| self.layout_manager.layout_engine.workspaces().workspace_space(id)),
+            _ => None,
+        };
+        let removed = match event {
+            LayoutEvent::WindowRemoved(window) => Some(window),
+            _ => None,
+        };
+        let removes_assignment =
+            removed.is_some_and(|window| self.state.windows.workspace_for_window(window).is_some());
+        let focus_desktop = removed.is_some_and(|window| {
+            self.layout_manager.layout_engine.focused_window() == Some(window)
+        });
+        self.prepare_refocus_before_removal(&event);
+        let admitted = match &event {
+            LayoutEvent::WindowAdded(_, wid) => Some(*wid),
+            LayoutEvent::WindowObserved(_, window) => Some(window.info.window_id),
+            _ => None,
+        };
+        let layout_outcome =
+            self.layout_manager.layout_engine.handle_event(&mut self.state.windows, event);
+        let response = layout_outcome.response;
+        if let Some(window) = suspended.filter(|_| response.changed) {
+            // Preserve the viewport target set by the layout change.
+            self.cancel_window_frame_writes(vec![window]);
+        }
+        let resumed_transfer = admitted.and_then(|window| {
+            let operation = self.state.windows.record(window)?.pending_transfer()?;
+            (operation.status == crate::model::window_store::TransferStatus::Unavailable
+                && self.state.windows.can_place_window(window))
+            .then_some((window, operation.requested_space))
+        });
+        if let Some((window, target)) = transfer.or(resumed_transfer) {
+            self.request_window_transfer(changes, window, target, None);
+        }
+        match layout_outcome.app_rules.frame {
+            Some(AppRuleFrame::Place(placement)) => self.apply_app_rule_placement(placement),
+            Some(AppRuleFrame::Resize(resize)) if self.apply_app_rule_resize(resize) => {
+                changes.arrange(Some(resize.space), Presentation::Resize).layout_changed = true;
             }
-            let transaction = if let Some(window_server_id) = window_server_id {
-                let transaction = self.transaction_manager.generate_next_txid(window_server_id);
-                self.transaction_manager.store_txid(window_server_id, transaction, frame);
-                transaction
+            _ => {}
+        }
+        if previous_focus
+            .is_some_and(|previous| previous != self.layout_manager.layout_engine.focused_window())
+            && let Some(input_tx) = &self.communication_manager.input_tx
+        {
+            _ = input_tx.send(crate::actor::input::Request::HideOnFocus);
+        }
+        if let Some((space, window)) = event_space.zip(admitted) {
+            self.request_refocus_if_hidden(space, window);
+        }
+        if response.changed
+            && let Some(space) = event_space
+        {
+            changes.space(space).layout_changed = true;
+            if membership_event && let Some(source) = source {
+                changes.move_between(source, space, Presentation::Animated);
             } else {
-                TransactionId::default()
-            };
-            if let Some(app) = self.app_manager.apps.get(&placement.window.pid)
-                && let Err(error) = app.handle.send(Request::SetWindowFrame(
-                    placement.window,
-                    frame,
-                    transaction,
-                    true,
-                ))
-            {
-                warn!(window = ?placement.window, %error, "failed to apply app-rule placement");
+                changes.arrange(Some(space), Presentation::Animated);
+                if membership_event {
+                    changes.membership_for(Some(space));
+                }
             }
+            changes.space(space).during_drag |= removed.is_some();
+        } else if !membership_event && let Some(space) = event_space {
+            changes.space(space).tabs_changed = true;
+        }
+        if let Some(window) = removed {
+            self.state.windows.cancel_transfer(window);
+        }
+        if removes_assignment && let Some(space) = event_space {
+            changes.membership_for(Some(space));
+        }
+        changes.refresh_menu |= removes_assignment || (membership_event && response.changed);
+        if response.focus_window.is_some() || !response.raise_windows.is_empty() {
+            self.reconcile_layout_response(changes, response, None);
+        }
+        if let Some(request) = layout_outcome.app_rules.workspace_focus {
+            self.store_current_floating_positions(request.space);
+            self.workspace_switch_manager
+                .start_workspace_switch(request.space, WorkspaceSwitchOrigin::Auto);
+            let response = self.layout_manager.layout_engine.activate_workspace(
+                &mut self.state.windows,
+                request.space,
+                request.workspace,
+                Some(request.window),
+            );
+            if response.changed {
+                changes.workspace_changed(request.space);
+                changes.arrange(Some(request.space), Presentation::WorkspaceSwitch);
+            }
+            self.reconcile_layout_response(changes, response, None);
+        }
+        if focus_desktop {
+            changes.desktop_focus = self.workspace_command_space();
         }
     }
 
-    fn apply_app_rule_resizes(&mut self, resizes: Vec<crate::model::app_rules::AppRuleResize>) {
-        for resize in resizes {
-            let Some(window) = self.state.windows.window(resize.window) else {
-                continue;
+    fn apply_app_rule_placement(&mut self, placement: AppRulePlacement) {
+        if self.is_dragging_window(placement.window)
+            || !self.state.windows.can_place_window(placement.window)
+        {
+            return;
+        }
+        let Some(window) = self.state.windows.window(placement.window) else {
+            return;
+        };
+        let screen = if placement.position.is_some() {
+            let Some(screen) = self.space_state.screen_by_space(placement.space) else {
+                warn!(window = ?placement.window, space = ?placement.space, "App-rule position needs screen geometry");
+                return;
             };
-            let Some(screen) = self.space_state.screen_by_space(resize.space) else {
-                warn!(
-                    window = ?resize.window,
-                    space = ?resize.space,
-                    "could not apply app-rule resize without screen geometry"
-                );
-                continue;
-            };
-            let old_frame = window.frame_monotonic;
-            let mut new_frame = old_frame;
-            if let Some(width) = resize.size.w {
-                new_frame.size.width = width;
-            }
-            if let Some(height) = resize.size.h {
-                new_frame.size.height = height;
-            }
-            self.layout_manager.layout_engine.apply_app_rule_resize(
-                resize,
-                old_frame,
-                new_frame,
-                screen.frame,
-                Some(screen.display_uuid.as_str()),
+            screen.frame
+        } else {
+            CGRect::default()
+        };
+        let frame = placement.resolve_frame(window.frame_monotonic, screen);
+        let current = window
+            .info
+            .sys_id
+            .and_then(|id| self.transaction_manager.get_target_frame(id))
+            .unwrap_or(window.frame_monotonic);
+        if frame.same_as(current) {
+            return;
+        }
+        self.state.windows.clear_floating_display_geometry(placement.window);
+        self.layout_manager.layout_engine.prepare_window_placement(
+            &mut self.state.windows,
+            placement.window,
+            frame,
+        );
+        if let Some(workspace) = self.state.windows.workspace_for_window(placement.window)
+            && self.layout_manager.layout_engine.workspaces()[workspace].layout_mode()
+                == crate::common::config::LayoutMode::Floating
+        {
+            self.layout_manager.layout_engine.store_floating_position(
+                workspace,
+                placement.window,
+                frame,
             );
         }
+        self.write_window_frame(placement.window, frame, false, None);
+    }
+
+    fn apply_app_rule_resize(&mut self, resize: AppRuleResize) -> bool {
+        if self.is_dragging_window(resize.window)
+            || !self.state.windows.can_place_window(resize.window)
+        {
+            return false;
+        }
+        let Some(window) = self.state.windows.window(resize.window) else {
+            return false;
+        };
+        let Some(screen) = self.space_state.screen_by_space(resize.space) else {
+            warn!(window = ?resize.window, space = ?resize.space, "App-rule resize needs screen geometry");
+            return false;
+        };
+        let old_frame = window.frame_monotonic;
+        let mut new_frame = old_frame;
+        new_frame.size.width = resize.size.w.unwrap_or(old_frame.size.width);
+        new_frame.size.height = resize.size.h.unwrap_or(old_frame.size.height);
+        if old_frame.same_as(new_frame) {
+            return false;
+        }
+        self.layout_manager.layout_engine.apply_app_rule_resize(
+            resize,
+            old_frame,
+            new_frame,
+            screen.frame,
+            screen.display_uuid_opt(),
+        );
+        true
+    }
+
+    fn observe_transient_lifecycle(&mut self, event: &Event) {
+        match *event {
+            Event::WindowDestroyed(wid) => {
+                let id = self.state.windows.record(wid).and_then(|w| w.window_server_id());
+                if let Some(id) = id {
+                    self.transient_focus.visibility(id, false);
+                }
+            }
+            Event::WindowClosed(id) => {
+                self.transient_focus.windows.remove(&id);
+            }
+            Event::WindowServerHidden(id) | Event::WindowServerUnhidden(id) => {
+                self.transient_focus
+                    .visibility(id, matches!(event, Event::WindowServerUnhidden(_)));
+            }
+            Event::ApplicationTerminated(pid) => {
+                self.transient_focus.windows.retain(|_, t| t.pid != pid);
+            }
+            _ => {}
+        }
+    }
+
+    fn transient_blocks_mouse_focus(&self) -> bool {
+        self.transient_focus.windows.iter().any(|(id, t)| {
+            t.visible
+                && self.main_window_tracker.is_globally_frontmost(t.pid)
+                && self.active_spaces.contains(&t.space)
+                // A rule-admitted AXDialog window is managed content. Its guard
+                // entry comes from the heuristic the rule overrode, so it must
+                // not disable focus-follows-mouse. Native transients always block.
+                && (t.native
+                    || self
+                        .state
+                        .windows
+                        .tracked_window_id(*id)
+                        .is_none_or(|wid| !self.state.windows.is_admitted(wid)))
+        })
     }
 
     // Returns true if the window should be raised on mouse over considering
@@ -7764,7 +5160,7 @@ impl Reactor {
             return false;
         };
 
-        if !window.is_admitted() && !self.layout_manager.layout_engine.is_window_floating(wid) {
+        if !self.state.windows.is_admitted(wid) || !self.state.windows.can_place_window(wid) {
             trace!(
                 ?wid,
                 "Skipping mouse focus for a window outside admission policy"
@@ -7788,7 +5184,7 @@ impl Reactor {
             return false;
         }
 
-        if !self.layout_manager.layout_engine.is_window_in_active_workspace(
+        if !self.layout_manager.layout_engine.workspaces().is_window_in_active_workspace(
             &self.state.windows,
             space,
             wid,
@@ -7862,140 +5258,98 @@ impl Reactor {
 
     fn process_windows_for_app_rules(
         &mut self,
-        window_ids: Vec<WindowId>,
+        changes: &mut Changes,
+        window_ids: impl IntoIterator<Item = WindowId>,
         app_info: AppInfo,
         reapply_effects: bool,
     ) {
-        if window_ids.is_empty() {
-            return;
-        }
-
-        let mut windows_by_space: BTreeMap<SpaceId, Vec<WindowId>> = BTreeMap::new();
-        for &wid in &window_ids {
-            // A rule pass may move a window between workspaces; not while
-            // the user is holding it.
-            if self.window_in_drag() == Some(wid) {
+        // Per-display rule assignment needs only the current Space, while a
+        // shared workspace rule can resolve across all visible displays.
+        let visible = (self.active_spaces.len() > 1
+            && self.layout_manager.layout_engine.workspaces().settings.mode
+                == crate::common::config::WorkspaceMode::Global)
+            .then(|| self.iter_active_spaces().collect::<Vec<_>>());
+        for wid in window_ids {
+            if !self.state.windows.is_claimed(wid)
+                && !self.state.windows.can_reconcile_admission(wid)
+            {
                 continue;
             }
-            let Some(state) = self.state.windows.window(wid) else {
+            let Some(space) = self
+                .assigned_space_for_window_id(wid)
+                .or_else(|| self.best_space_for_window_id(wid))
+                .filter(|space| self.is_space_active(*space))
+            else {
                 continue;
             };
-            if !state.can_reconcile_admission() {
-                continue;
-            }
-            let Some(space) = self.best_space_for_window_id(wid) else {
-                continue;
-            };
-            windows_by_space.entry(space).or_default().push(wid);
-        }
-
-        for (space, wids) in windows_by_space {
-            if !self.is_space_active(space) {
-                continue;
-            }
-            let mut windows_needing_layout_refresh = Vec::new();
-
-            for wid in &wids {
-                let (previous_workspace, was_floating, was_ignored) = {
-                    let engine = &self.layout_manager.layout_engine;
-                    (
-                        engine.virtual_workspace_manager().workspace_for_window(
-                            &self.state.windows,
-                            space,
-                            *wid,
-                        ),
-                        engine.is_window_floating(*wid),
-                        self.state
-                            .windows
-                            .window(*wid)
-                            .is_some_and(|window| window.manage_override == Some(false)),
-                    )
-                };
-                let assign_result = {
-                    let window_metadata = self.state.windows.window(*wid).map(|window| {
-                        (
-                            window.info.title.clone(),
-                            window.info.ax_role.clone(),
-                            window.info.ax_subrole.clone(),
-                        )
-                    });
-                    let engine = &mut self.layout_manager.layout_engine;
-                    if reapply_effects {
-                        engine.reapply_window_with_app_info(
-                            &mut self.state.windows,
-                            *wid,
-                            space,
-                            app_info.bundle_id.as_deref(),
-                            app_info.localized_name.as_deref(),
-                            window_metadata.as_ref().map(|metadata| metadata.0.as_str()),
-                            window_metadata.as_ref().and_then(|metadata| metadata.1.as_deref()),
-                            window_metadata.as_ref().and_then(|metadata| metadata.2.as_deref()),
-                        )
-                    } else {
-                        engine.assign_window_with_app_info(
-                            &mut self.state.windows,
-                            *wid,
-                            space,
-                            app_info.bundle_id.as_deref(),
-                            app_info.localized_name.as_deref(),
-                            window_metadata.as_ref().map(|metadata| metadata.0.as_str()),
-                            window_metadata.as_ref().and_then(|metadata| metadata.1.as_deref()),
-                            window_metadata.as_ref().and_then(|metadata| metadata.2.as_deref()),
-                        )
-                    }
-                };
-
-                match assign_result {
-                    Ok(AppRuleResult::Managed(assignment)) => {
-                        let effective_floating = assignment.should_float(was_floating);
-                        let needs_layout_refresh = reapply_effects
-                            || previous_workspace != Some(assignment.workspace_id)
-                            || was_floating != effective_floating
-                            || was_ignored;
-                        if needs_layout_refresh {
-                            windows_needing_layout_refresh.push((*wid, assignment));
-                        }
-                    }
-                    Ok(AppRuleResult::Rejected(_)) => {
-                        if utils::rejection_needs_removal(
-                            &self.state,
-                            &self.layout_manager,
-                            *wid,
-                            space,
-                        ) {
-                            self.send_layout_event(LayoutEvent::WindowRemoved(*wid));
-                        }
-                    }
-                    Err(e) => {
-                        warn!("Failed to assign window {:?} to workspace: {:?}", wid, e);
-                        utils::clear_rule_admission(&mut self.state, *wid);
-                    }
-                }
-            }
-
-            if windows_needing_layout_refresh.is_empty() {
-                continue;
-            }
-
-            for (wid, effects) in windows_needing_layout_refresh {
-                let Some(window) = self.state.windows.window(wid) else {
-                    continue;
-                };
-                self.send_layout_event(LayoutEvent::WindowObserved(space, ResolvedWindow {
-                    info: window.layout_info(wid),
-                    effects,
-                }));
+            let engine = &self.layout_manager.layout_engine;
+            let was_floating = engine.is_window_floating(wid);
+            let effects = self.assign_observed_window(
+                changes,
+                wid,
+                crate::model::virtual_workspace::WorkspaceContext {
+                    space,
+                    visible: visible.as_deref().unwrap_or(std::slice::from_ref(&space)),
+                },
+                Some(&app_info),
+                reapply_effects,
+            );
+            if let Some(effects) = effects
+                && (reapply_effects
+                    || effects.source_workspace != Some(effects.workspace_id)
+                    || was_floating != effects.should_float(was_floating)
+                    || self.state.windows.is_temporarily_unavailable(wid))
+            {
+                self.project_observed_window(changes, space, wid, effects);
             }
         }
     }
 
-    fn handle_app_activation_workspace_switch(&mut self, pid: pid_t) -> EventOutcome {
-        if self.refresh_quarantine_manager.suppress_auto_workspace_switch_until_input {
+    fn sole_admitted_window(&self, pid: pid_t) -> Option<WindowId> {
+        let mut windows = self
+            .state
+            .windows
+            .window_ids_for_pid(pid)
+            .filter(|wid| self.state.windows.is_admitted(*wid));
+        let window = windows.next()?;
+        windows.next().is_none().then_some(window)
+    }
+
+    fn auto_switch_to_window_workspace(
+        &mut self,
+        changes: &mut Changes,
+        window: Option<WindowId>,
+    ) -> bool {
+        let Some(window) = window.filter(|wid| self.window_is_standard(*wid)) else {
+            return false;
+        };
+        if self.state.windows.is_temporarily_unavailable(window) {
+            return false;
+        }
+        let pid = window.pid;
+        let Some(space) = self.best_space_for_window_id(window) else {
+            return false;
+        };
+        let workspaces = self.layout_manager.layout_engine.workspaces();
+        let Some(workspace) = workspaces.workspace_for_window(&self.state.windows, space, window)
+        else {
+            return false;
+        };
+        if workspaces.active_workspace(space).is_none_or(|active| active == workspace) {
+            return false;
+        }
+        // A newly appearing native window can leave focus temporarily pointing
+        // at the app's old window until AX admission completes.
+        if self.state.windows.has_pending_window_for_pid(pid) {
+            return false;
+        }
+
+        if self.suppress_auto_workspace_switch_until_input {
             debug!(
                 pid,
                 "Skipping auto workspace switch for lifecycle-restored activation before user input"
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
         if self.workspace_switch_manager.active_workspace_switch.is_some() {
@@ -8003,7 +5357,7 @@ impl Reactor {
                 "Skipping auto workspace switch for pid {} because a workspace switch is in progress",
                 pid
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
         if self.workspace_switch_manager.manual_switch_in_progress() {
@@ -8011,7 +5365,7 @@ impl Reactor {
                 "Skipping auto workspace switch for pid {} because a manual switch is in progress",
                 pid
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
         if let Some(active_space) = self.raw_command_space()
@@ -8021,7 +5375,7 @@ impl Reactor {
                 "Skipping auto workspace switch for pid {} because the active space is fullscreen",
                 pid
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
         if let Some(wsid) = self.activation_from_unmanageable_window(pid) {
@@ -8030,797 +5384,306 @@ impl Reactor {
                 "Skipping auto workspace switch for pid {} because the activated window is not manageable",
                 pid
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
         let Some(bundle_id_str) =
-            self.app_manager.apps.get(&pid).and_then(|app| app.info.bundle_id.clone())
+            self.app_manager.apps.get(&pid).and_then(|app| app.info.bundle_id.as_ref())
         else {
-            return EventOutcome::no_change();
+            return false;
         };
 
-        if self.config.settings.auto_focus_blacklist.contains(&bundle_id_str) {
+        if self.config.settings.auto_focus_blacklist.contains(bundle_id_str) {
             debug!(
                 "App {} is blacklisted for auto-focus workspace switching, ignoring activation",
                 bundle_id_str
             );
-            return EventOutcome::no_change();
+            return false;
         }
 
-        debug!(
-            "App activation detected: {} (pid: {}), checking for workspace switch",
-            bundle_id_str, pid
+        debug!(?workspace, pid, "Auto-switching to focused window's workspace");
+        self.store_current_floating_positions(space);
+        self.workspace_switch_manager
+            .start_workspace_switch(space, WorkspaceSwitchOrigin::Auto);
+        let response = self.layout_manager.layout_engine.activate_workspace(
+            &mut self.state.windows,
+            space,
+            workspace,
+            Some(window),
         );
-
-        // Carbon activation is reconciled by the app thread before this runs,
-        // so a missing main window means there is no authoritative switch
-        // target. Picking an arbitrary window for the process is especially
-        // unsafe for apps whose windows span multiple virtual workspaces.
-        let app_window =
-            self.main_window().filter(|wid| wid.pid == pid && self.window_is_standard(*wid));
-
-        let Some(app_window_id) = app_window else {
-            return EventOutcome::no_change();
-        };
-
-        let Some(window_space) = self.best_space_for_window_id(app_window_id) else {
-            return EventOutcome::no_change();
-        };
-
-        self.maybe_auto_switch_to_window_workspace(pid, app_window_id, window_space)
+        changes.workspace_changed(space);
+        changes.arrange(Some(space), Presentation::WorkspaceSwitch);
+        self.reconcile_layout_response(changes, response, None);
+        true
     }
 
-    fn maybe_auto_switch_to_window_workspace(
+    fn reconcile_layout_response(
         &mut self,
-        pid: pid_t,
-        app_window_id: WindowId,
-        window_space: SpaceId,
-    ) -> EventOutcome {
-        let workspace_state = self.layout_manager.layout_engine.virtual_workspace_manager();
-        let Some(window_workspace) =
-            workspace_state.workspace_for_window(&self.state.windows, window_space, app_window_id)
-        else {
-            return EventOutcome::no_change();
-        };
-
-        let Some(current_workspace) =
-            self.layout_manager.layout_engine.active_workspace(window_space)
-        else {
-            return EventOutcome::no_change();
-        };
-
-        if window_workspace != current_workspace {
-            let workspaces = self
-                .layout_manager
-                .layout_engine
-                .virtual_workspace_manager_mut()
-                .list_workspaces(window_space);
-            if let Some((workspace_index, _)) =
-                workspaces.iter().enumerate().find(|(_, (ws_id, _))| *ws_id == window_workspace)
-            {
-                debug!(
-                    "Auto-switching to workspace {} for activated app (pid: {})",
-                    workspace_index, pid
-                );
-
-                self.store_current_floating_positions(window_space);
-                self.workspace_switch_manager
-                    .start_workspace_switch(WorkspaceSwitchOrigin::Auto);
-
-                let response = self.layout_manager.layout_engine.switch_to_workspace_with_focus(
-                    &self.state.windows,
-                    window_space,
-                    workspace_index,
-                    app_window_id,
-                );
-                return EventOutcome::layout_changed(false)
-                    .with_layout_response(response, Some(window_space));
+        changes: &mut Changes,
+        response: layout::EventResponse,
+        fallback_space: Option<SpaceId>,
+    ) {
+        let workspace_switch_space = response.workspace_space.or(fallback_space);
+        if let Some(dir) = response.boundary_hit
+            && !self.is_in_drag()
+            && self.config.settings.layout.scrolling.gestures.propagate_to_workspace_swipe
+        {
+            let invert = self.config.settings.layout.scrolling.gestures.invert_horizontal;
+            let next = match dir {
+                Direction::Left => Some(invert),
+                Direction::Right => Some(!invert),
+                _ => None,
+            };
+            if let (Some(next), Some(space)) = (
+                next,
+                workspace_switch_space.or_else(|| self.command_context_space()),
+            ) && self.swipe_workspace(
+                changes,
+                space,
+                Some(self.config.settings.gestures.skip_empty),
+                next,
+                self.config
+                    .settings
+                    .gestures
+                    .haptics_enabled
+                    .then_some(self.config.settings.gestures.haptic_pattern),
+            ) {
+                return;
             }
         }
 
-        EventOutcome::no_change()
-    }
-
-    fn handle_layout_response(
-        &mut self,
-        response: layout::EventResponse,
-        workspace_switch_space: Option<SpaceId>,
-    ) {
+        if let Some(space) = response.workspace_space {
+            self.space_state.command_space = Some(space);
+            if let Some(screen) = self.space_state.screen_by_space(space)
+                && crate::sys::screen::set_active_menu_bar_display_uuid(&screen.display_uuid)
+            {
+                self.space_state.menu_bar_space = Some(space);
+            }
+        }
         if self.is_in_drag() {
             self.workspace_switch_manager.mark_workspace_switch_inactive();
             return;
         }
 
-        let mut pending_refocus_space =
-            match std::mem::replace(&mut self.refocus_manager.refocus_state, RefocusState::None) {
-                RefocusState::Pending(space) => Some(space),
-                RefocusState::None => None,
-            };
+        if !response.changed
+            && let Some(window) = response.focus_window
+        {
+            if let Some(space) =
+                workspace_switch_space.or_else(|| self.best_space_for_window_id(window))
+            {
+                changes.space(space).tabs_changed = true;
+            }
+        }
+
         let layout::EventResponse {
             changed: _,
             raise_windows,
-            mut focus_window,
-            boundary_hit,
+            focus_window,
+            ..
         } = response;
 
-        if let Some(space) = workspace_switch_space
-            && matches!(
-                self.workspace_switch_manager.workspace_switch_state,
-                WorkspaceSwitchState::Active
-            )
-        {
-            focus_window = self.visible_focus_candidate_in_active_workspace(space, focus_window);
-        }
-
-        if let Some(dir) = boundary_hit
-            && self.config.settings.layout.scrolling.gestures.propagate_to_workspace_swipe
-        {
-            let skip_empty = self.config.settings.gestures.skip_empty;
-            let invert_horizontal =
-                self.config.settings.layout.scrolling.gestures.invert_horizontal;
-            let cmd = if invert_horizontal {
-                match dir {
-                    Direction::Left => Some(layout::LayoutCommand::NextWorkspace(Some(skip_empty))),
-                    Direction::Right => {
-                        Some(layout::LayoutCommand::PrevWorkspace(Some(skip_empty)))
-                    }
-                    _ => None,
-                }
-            } else {
-                match dir {
-                    Direction::Left => Some(layout::LayoutCommand::PrevWorkspace(Some(skip_empty))),
-                    Direction::Right => {
-                        Some(layout::LayoutCommand::NextWorkspace(Some(skip_empty)))
-                    }
-                    _ => None,
-                }
-            };
-            if let Some(cmd) = cmd {
-                let space = workspace_switch_space.or_else(|| self.command_context_space());
-                if let Some(space) = space {
-                    let resp = self.layout_manager.layout_engine.handle_virtual_workspace_command(
-                        &mut self.state.windows,
-                        space,
-                        &cmd,
-                    );
-
-                    if self.config.settings.gestures.haptics_enabled {
-                        let _ = crate::sys::haptics::perform_haptic(
-                            self.config.settings.gestures.haptic_pattern,
-                        );
-                    }
-
-                    // Recurse to handle the new response (e.g. focus window on the new workspace)
-                    self.handle_layout_response(resp, Some(space));
-                    self.update_event_tap_layout_mode();
-                    return;
-                }
+        if let Some(space) = fallback_space {
+            if focus_window.is_some() || response.changed {
+                changes.fallback_focus = Some((space, focus_window));
             }
+            self.stage_raise(changes, raise_windows, None, Quiet::Yes);
+            return;
         }
-
-        let original_focus = focus_window;
-
-        let focus_quiet = workspace_switch_space.map_or(Quiet::No, |_| Quiet::Yes);
-
-        let handled_without_raise = if raise_windows.is_empty() && focus_window.is_none() {
-            if matches!(
-                self.workspace_switch_manager.workspace_switch_state,
-                WorkspaceSwitchState::Active
-            ) && !self.is_in_drag()
-            {
-                if let Some(wid) = self.window_id_under_cursor() {
-                    // Avoid duplicate focus events for the already focused window.
-                    if self.main_window() != Some(wid) {
-                        focus_window = Some(wid);
-                    }
-                    false
-                } else {
-                    let skip_center_warp = workspace_switch_space
-                        .map(|space| {
-                            self.layout_manager
-                                .layout_engine
-                                .windows_in_active_workspace(&self.state.windows, space)
-                                .is_empty()
-                        })
-                        .unwrap_or(false);
-                    if skip_center_warp {
-                        workspace_switch_space.is_some_and(|space| {
-                            self.focus_desktop_if_active_workspace_empty(space)
-                        })
-                    } else {
-                        let space = workspace_switch_space.or_else(|| self.command_context_space());
-                        self.try_focus_or_warp_without_raise(space, &mut focus_window)
-                    }
-                }
-            } else if let Some(space) = pending_refocus_space.take() {
-                if let Some(wid) = self.last_focused_window_in_space(space) {
-                    focus_window = Some(wid);
-                    false
-                } else if !self.is_in_drag() {
-                    self.try_focus_or_warp_without_raise(Some(space), &mut focus_window)
-                } else {
-                    false
-                }
-            } else {
-                false
-            }
+        let focus_window = if let Some(space) = workspace_switch_space
+            && self.workspace_switch_manager.active_workspace_switch == Some(space)
+            && self.workspace_switch_manager.pending_workspace_switch_origin.is_some()
+        {
+            // The requested window may still be ordered out while the workspace
+            // is being unparked. It must already resolve to the destination Space.
+            focus_window
+                .filter(|&wid| self.is_workspace_focus_candidate(space, wid))
+                .or_else(|| self.visible_focus_candidate_in_active_workspace(space, None))
         } else {
-            false
+            focus_window.filter(|&window| {
+                self.layout_focus_space(window).is_some()
+                    || workspace_switch_space
+                        .is_some_and(|space| self.can_select_window(space, window))
+            })
         };
-
-        if let Some(wid) = focus_window
-            && let Some(state) = self.state.windows.window(wid)
-            && let Some(wsid) = state.info.sys_id
-        {
-            let is_visible = self.state.windows.is_window_visible(wsid);
-            let best_space = self.best_space_for_window_state(state);
-            if !is_visible {
-                focus_window = None;
-                if let Some(space) = workspace_switch_space
-                    && !self.is_in_drag()
-                {
-                    let _ = self.try_focus_or_warp_without_raise(Some(space), &mut focus_window);
-                }
-            } else if !best_space.is_some_and(|space| self.is_space_active(space)) {
-                focus_window = None;
+        if let Some(window) = focus_window {
+            if let Some(space) = workspace_switch_space {
+                self.layout_manager.layout_engine.commit_workspace_focus(
+                    &mut self.state.windows,
+                    space,
+                    Some(window),
+                );
             }
-        }
-
-        if raise_windows.is_empty() && focus_window.is_none() {
-            if handled_without_raise {
-                self.workspace_switch_manager.mark_workspace_switch_inactive();
-            }
-            if handled_without_raise
-                || matches!(
-                    self.workspace_switch_manager.workspace_switch_state,
-                    WorkspaceSwitchState::Inactive
-                )
+            self.stage_layout_focus(
+                changes,
+                raise_windows,
+                window,
+                workspace_switch_space.map_or(Quiet::No, |_| Quiet::Yes),
+            );
+        } else {
+            if let Some(space) = workspace_switch_space
+                && response.changed
             {
+                changes.fallback_focus = Some((space, None));
+            }
+            self.stage_raise(changes, raise_windows, None, Quiet::No);
+        }
+    }
+
+    fn can_select_window(&self, space: SpaceId, window: WindowId) -> bool {
+        self.is_space_active(space)
+            && self.state.windows.is_admitted(window)
+            && !self.state.windows.is_temporarily_unavailable(window)
+            && !self.window_in_non_active_workspace(space, window)
+    }
+
+    fn layout_focus_space(&self, window: WindowId) -> Option<SpaceId> {
+        if !self.state.windows.is_admitted(window) || !self.state.windows.can_place_window(window) {
+            return None;
+        }
+        self.assigned_space_for_window_id(window)
+            .or_else(|| self.best_space_for_window_id(window))
+            .filter(|&space| self.can_select_window(space, window))
+    }
+
+    fn resolve_fallback_focus(&mut self, changes: &mut Changes) {
+        if self.is_in_drag() {
+            return;
+        }
+        if changes.focus.as_ref().is_some_and(|request| match request {
+            raise_manager::Event::RaiseRequest(request) => request.focus_window.is_some(),
+            raise_manager::Event::MouseRaiseRequest(..) => true,
+            _ => false,
+        }) {
+            self.refocus_manager.refocus_state = RefocusState::None;
+            return;
+        }
+        let (space, preferred, workspace_switch) =
+            if let Some((space, window)) = changes.fallback_focus {
+                self.refocus_manager.refocus_state = RefocusState::None;
+                (space, window, true)
+            } else if let RefocusState::Pending(space) = self.refocus_manager.refocus_state {
+                self.refocus_manager.refocus_state = RefocusState::None;
+                (
+                    space,
+                    self.layout_manager.layout_engine.selected_window(space),
+                    false,
+                )
+            } else {
+                return;
+            };
+        if !self.is_space_active(space) {
+            return;
+        }
+        let mut window = self.visible_focus_candidate_in_active_workspace(space, preferred);
+        if window.is_none() {
+            if self.focus_desktop_if_active_workspace_empty(space) {
+                if changes.desktop_focus == Some(space) {
+                    changes.desktop_focus = None;
+                }
                 return;
             }
-        }
-
-        if let Some(space) = pending_refocus_space {
-            // Preserve the pending refocus request if it was not consumed above.
-            if matches!(self.refocus_manager.refocus_state, RefocusState::None) {
-                self.refocus_manager.refocus_state = RefocusState::Pending(space);
+            if let Some(under_cursor) = self.window_id_under_cursor() {
+                window = Some(under_cursor).filter(|&wid| {
+                    self.state.windows.can_place_window(wid)
+                        && self.is_workspace_focus_candidate(space, wid)
+                });
+            } else if !self.focus_untracked_window_under_cursor()
+                && self.config.settings.mouse_follows_focus
+                && let Some(screen) = self.space_state.screen_by_space(space)
+            {
+                self.warp_mouse(screen.frame.mid());
             }
         }
+        if let Some(window) = window {
+            if workspace_switch {
+                self.layout_manager.layout_engine.commit_workspace_focus(
+                    &mut self.state.windows,
+                    space,
+                    Some(window),
+                );
+            }
+            if !workspace_switch || self.main_window() != Some(window) {
+                self.stage_layout_focus(changes, Vec::new(), window, Quiet::Yes);
+            }
+        }
+    }
 
-        let mut app_handles = HashMap::default();
-        for &wid in raise_windows.iter() {
-            self.insert_app_handle_for_window(&mut app_handles, wid);
-        }
-
-        if let Some(wid) = original_focus {
-            self.insert_app_handle_for_window(&mut app_handles, wid);
-        }
-
-        let raise_windows: Vec<WindowId> = raise_windows
-            .into_iter()
-            .filter(|wid| self.is_window_on_active_space(*wid))
-            .collect();
-        let focus_window = focus_window.filter(|wid| self.is_window_on_active_space(*wid));
-        if let Some(space) = workspace_switch_space {
-            self.layout_manager.layout_engine.commit_workspace_focus(
-                &mut self.state.windows,
-                space,
-                focus_window,
-            );
-        }
-        let mut windows_by_app_and_screen = HashMap::default();
-        for &wid in &raise_windows {
-            windows_by_app_and_screen
-                .entry((wid.pid, self.best_space_for_window_id(wid)))
-                .or_insert(vec![])
-                .push(wid);
-        }
-        let focus_window_with_warp = focus_window.map(|wid| {
-            let warp = if self.mouse_follows_focus_allowed_for(wid) {
-                if self.workspace_switch_manager.workspace_switch_state
-                    == WorkspaceSwitchState::Active
-                {
-                    // During workspace switches, defer mouse warping until after layout completes.
-                    self.workspace_switch_manager.pending_workspace_mouse_warp = Some(wid);
-                    None
-                } else {
-                    self.window_center_on_known_screen(wid)
-                }
+    fn stage_layout_focus(
+        &mut self,
+        changes: &mut Changes,
+        windows: Vec<WindowId>,
+        window: WindowId,
+        quiet: Quiet,
+    ) {
+        changes.focus_warp = None;
+        let warp = {
+            if changes.display_warp.is_some()
+                || (self.config.settings.mouse_follows_focus
+                    && (self.workspace_switch_manager.pending_workspace_switch_origin.is_some()
+                        || self.assigned_space_for_window_id(window).is_some_and(|space| {
+                            self.layout_manager.layout_engine.active_layout_mode_at(space)
+                                == crate::common::config::LayoutMode::Scrolling
+                        })))
+            {
+                changes.focus_warp = Some(window);
+                None
+            } else if self.config.settings.mouse_follows_focus {
+                self.window_center_on_known_screen(window)
             } else {
                 None
+            }
+        };
+        self.stage_raise(changes, windows, Some((window, warp)), quiet);
+    }
+
+    fn stage_focus(&mut self, changes: &mut Changes, window: WindowId) {
+        changes.focus_warp = None;
+        self.stage_raise(changes, Vec::new(), Some((window, None)), Quiet::Yes);
+    }
+
+    fn stage_raise(
+        &self,
+        changes: &mut Changes,
+        windows: Vec<WindowId>,
+        focus: Option<(WindowId, Option<CGPoint>)>,
+        quiet: Quiet,
+    ) {
+        if focus.is_none() && windows.is_empty() {
+            return;
+        }
+        let mut request = match changes.focus.take() {
+            Some(raise_manager::Event::RaiseRequest(request)) => request,
+            _ => RaiseRequest {
+                raise_windows: Vec::new(),
+                focus_window: None,
+                app_handles: HashMap::default(),
+                focus_quiet: quiet,
+            },
+        };
+        for window in windows {
+            let Some(space) = self.layout_focus_space(window) else {
+                continue;
             };
-            (wid, warp)
-        });
-
-        let msg = raise_manager::Event::RaiseRequest(RaiseRequest {
-            raise_windows: windows_by_app_and_screen.into_values().collect(),
-            focus_window: focus_window_with_warp,
-            app_handles,
-            focus_quiet,
-        });
-
-        if let Err(e) = self.communication_manager.raise_manager_tx.try_send(msg) {
-            warn!("Failed to send raise request to raise manager: {}", e);
-        }
-    }
-
-    fn collect_drag_swap_candidates(
-        &self,
-        wid: WindowId,
-        space: SpaceId,
-    ) -> Vec<(WindowId, CGRect)> {
-        self.state
-            .windows
-            .iter_windows()
-            .filter_map(|(other_wid, other_state)| {
-                if other_wid == wid {
-                    return None;
+            if let Some(group) = request.raise_windows.iter_mut().find(|group| {
+                group[0].pid == window.pid
+                    && self.assigned_space_for_window_id(group[0]) == Some(space)
+            }) {
+                if !group.contains(&window) {
+                    group.push(window);
                 }
-                // Only a window in the layout can be swapped with or split.
-                // Membership in the space's active tree is the whole test,
-                // not workspace assignment (a window with no assignment
-                // counts as being in the active workspace, which let popups
-                // and minimized windows be offered as targets) and not the
-                // window server's live answer: asking it where every window
-                // is on every pointer move was ~12 queries per MouseDragged
-                // — most of the drag's lag — and under the one-tree law the
-                // tree already says which space a tiled window belongs to.
-                let engine = &self.layout_manager.layout_engine;
-                if !other_state.is_admitted()
-                    || engine.is_window_floating(other_wid)
-                    || !engine.is_window_tiled(space, other_wid)
-                {
-                    return None;
-                }
-                // A window in the same stack is no target. Every member of a
-                // stack is given the container's whole rect, so the pointer
-                // is over all of them at once and a swap trades two identical
-                // places: the overlay drew the tile the dragged window is
-                // already in and promised a move that could not happen. Under
-                // the stack layout that is every other window on the space,
-                // so a drag there now offers nothing rather than a
-                // screen-sized rectangle that means nothing.
-                if engine.windows_share_a_stack(space, wid, other_wid) {
-                    return None;
-                }
-                Some((other_wid, other_state.frame_monotonic))
-            })
-            .collect()
-    }
-
-    /// Shows where the drop would put the dragged window.
-    ///
-    /// The region is the same one the drop itself will use: the whole target
-    /// when the pointer is in its middle, and the half it would occupy after
-    /// the split when the pointer is near an edge — so what is drawn is a
-    /// promise about what will happen, not a hint.
-    fn preview_drop_region(&mut self, dragged: WindowId, target: WindowId, cursor: CGPoint) {
-        // Anything that leaves nothing to promise hides the overlay rather
-        // than merely declining to update it, or a region drawn a moment ago
-        // stays on screen for the rest of the drag.
-        let Some(preview) = self.drop_preview_for(dragged, target, cursor) else {
-            self.hide_drop_region();
-            return;
-        };
-        // Re-aiming at the region already shown is pure churn — the pointer
-        // moves at report rate, the region only when the zone changes.
-        let unchanged = self.drag_manager.drop_overlay_shown
-            && self.drag_manager.drop_preview_cache == Some(preview);
-        self.drag_manager.drop_preview_cache = Some(preview);
-        if unchanged {
-            return;
-        }
-        if let Some(tx) = &self.communication_manager.drop_overlay_tx {
-            tx.send(crate::actor::drop_overlay::Event::Aim {
-                screen: preview.screen,
-                region: preview.region,
-            });
-        }
-        self.drag_manager.drop_overlay_shown = true;
-    }
-
-    /// What dropping `dragged` on `target` will do with the cursor at
-    /// `cursor`, or `None` when the drop would not rearrange anything.
-    ///
-    /// This is the one place that decides, and both the preview and the drop
-    /// itself ask it, so what the overlay draws is what the drop does. Only
-    /// windows in the layout can be swapped or split, and an edge drop only
-    /// splits where the layout can express one: everywhere else it falls back
-    /// to a swap, and the preview shows the swap rather than a half that will
-    /// never happen.
-    fn drop_action_for(
-        &self,
-        dragged: WindowId,
-        target: WindowId,
-        cursor: CGPoint,
-    ) -> Option<crate::actor::drag_swap::DropAction> {
-        use crate::actor::drag_swap::DropAction;
-        let engine = &self.layout_manager.layout_engine;
-        if engine.is_window_floating(dragged) || engine.is_window_floating(target) {
-            return None;
-        }
-        // Membership, not the window server: the target is a tiled window,
-        // and asking the server where it lives on every pointer move was a
-        // query per report for the whole drag.
-        let space = self
-            .assigned_space_for_window_id(target)
-            .or_else(|| self.best_space_for_window_id(target))?;
-        if !engine.is_window_tiled(space, target) {
-            return None;
-        }
-        // A dragged window's membership is frozen for the drag, so during a
-        // cross-display drag it is still tiled on its origin space.
-        let dragged_space = self
-            .assigned_space_for_window_id(dragged)
-            .or_else(|| self.best_space_for_window_id(dragged))?;
-        if !engine.is_window_tiled(dragged_space, dragged) {
-            return None;
-        }
-        let frame = self.state.windows.window(target)?.frame_monotonic;
-        let action = crate::actor::drag_swap::DragManager::drop_action(frame, cursor);
-        if dragged_space == space {
-            return Some(match action {
-                DropAction::Insert(_) if !engine.can_insert_next_to(space) => DropAction::Swap,
-                action => action,
-            });
-        }
-        // Dropped from another display. A swap across two trees is nothing
-        // the layout can express, so the whole target is edge zones: every
-        // point over it means an insert on the side the cursor is nearest.
-        // A dead middle made the overlay blink out and the drop land at the
-        // tree's default slot instead of where the user pointed.
-        if !engine.can_insert_next_to(space) {
-            return None;
-        }
-        Some(DropAction::Insert(match action {
-            DropAction::Insert(direction) => direction,
-            DropAction::Swap => crate::actor::drag_swap::DragManager::edge_direction(frame, cursor),
-        }))
-    }
-
-    /// `drop_action_for` with dwell: a zone change is believed only once the
-    /// pointer has stayed in the new zone for `ZoneCandidate::DWELL`.
-    /// Successive samples near a boundary land on either side of it, and
-    /// following each one flapped the preview at report rate.
-    fn sticky_drop_action(
-        &mut self,
-        dragged: WindowId,
-        target: WindowId,
-        cursor: CGPoint,
-    ) -> Option<crate::actor::drag_swap::DropAction> {
-        let raw = self.drop_action_for(dragged, target, cursor)?;
-        let Some(cached) = self
-            .drag_manager
-            .drop_preview_cache
-            .filter(|cached| cached.dragged == dragged && cached.target == target)
-        else {
-            self.drag_manager.zone_candidate = None;
-            return Some(raw);
-        };
-        if raw == cached.action {
-            self.drag_manager.zone_candidate = None;
-            return Some(raw);
-        }
-        let now = crate::sys::trace::now();
-        match self.drag_manager.zone_candidate {
-            Some(candidate)
-                if candidate.dragged == dragged
-                    && candidate.target == target
-                    && candidate.action == raw =>
-            {
-                if now.duration_since(candidate.since) >= managers::ZoneCandidate::DWELL {
-                    self.drag_manager.zone_candidate = None;
-                    Some(raw)
-                } else {
-                    Some(cached.action)
-                }
-            }
-            _ => {
-                self.drag_manager.zone_candidate = Some(managers::ZoneCandidate {
-                    dragged,
-                    target,
-                    action: raw,
-                    since: now,
-                });
-                Some(cached.action)
-            }
-        }
-    }
-
-    /// The screen and region a drop would land in, or `None` when the drop
-    /// would not rearrange anything.
-    ///
-    /// The insert region is found by laying out a copy of the tree, which is
-    /// far too expensive per pointer move; the region only depends on the
-    /// (dragged, target, action) triple, which changes when the pointer
-    /// crosses a zone, not with every report — so the last answer is kept on
-    /// the drag and reused until the triple changes.
-    fn drop_preview_for(
-        &mut self,
-        dragged: WindowId,
-        target: WindowId,
-        cursor: CGPoint,
-    ) -> Option<managers::DropPreview> {
-        if !self.config.settings.ui.drop_overlay.enabled {
-            return None;
-        }
-        let action = self.sticky_drop_action(dragged, target, cursor)?;
-        if let Some(cached) = self.drag_manager.drop_preview_cache
-            && cached.dragged == dragged
-            && cached.target == target
-            && cached.action == action
-        {
-            return Some(cached);
-        }
-        let frame = self.state.windows.window(target)?.frame_monotonic;
-        // The region belongs to the target's display, not the cursor's. The
-        // two differ whenever the pointer crosses a display edge while the
-        // window it drags still overlaps a target on the first one, and
-        // drawing in the wrong display's window put the region wherever that
-        // display's origin happened to shift it.
-        let screen = self
-            .screen_for_point(frame.mid())
-            .or_else(|| self.screen_for_point(cursor))
-            .map(|screen| screen.frame)?;
-
-        let region = match action {
-            // A swap hands the dragged window exactly the target's place.
-            crate::actor::drag_swap::DropAction::Swap => frame,
-            // A split reshapes the tree, so ask the layout where the window
-            // ends up; the target's half is only a guess for when it cannot
-            // say.
-            crate::actor::drag_swap::DropAction::Insert(direction) => self
-                .preview_insert_frame(target, direction, dragged)
-                .unwrap_or_else(|| half_of(frame, direction)),
-        };
-        Some(managers::DropPreview {
-            dragged,
-            target,
-            action,
-            screen,
-            region,
-        })
-    }
-
-    /// The frame `window` would be given after being inserted on the
-    /// `direction` side of `target`, laid out the way the real arrange pass
-    /// would do it: same screen, gaps and stack-line allowance.
-    fn preview_insert_frame(
-        &self,
-        target: WindowId,
-        direction: Direction,
-        window: WindowId,
-    ) -> Option<CGRect> {
-        let space = self.best_space_for_window_id(target)?;
-        let screen = self.space_state.screen_by_space(space)?;
-        let gaps = self
-            .config
-            .settings
-            .layout
-            .gaps
-            .effective_for_display(screen.display_uuid_owned().as_deref());
-        let stack_line = &self.config.settings.ui.stack_line;
-        self.layout_manager.layout_engine.preview_insert_next_to(
-            space,
-            target,
-            direction,
-            window,
-            screen.frame,
-            &gaps,
-            stack_line.thickness(),
-            stack_line.horiz_placement,
-            stack_line.vert_placement,
-        )
-    }
-
-    fn hide_drop_region(&mut self) {
-        self.drag_manager.drop_preview_cache = None;
-        self.drag_manager.zone_candidate = None;
-        if !std::mem::replace(&mut self.drag_manager.drop_overlay_shown, false) {
-            return;
-        }
-        if let Some(tx) = &self.communication_manager.drop_overlay_tx {
-            tx.send(crate::actor::drop_overlay::Event::Hide);
-        }
-    }
-
-    fn maybe_swap_on_drag(&mut self, wid: WindowId, new_frame: CGRect) {
-        let cursor = window_server::current_cursor_location().ok();
-        self.evaluate_drop_target(wid, new_frame, cursor);
-    }
-
-    /// Decides what a drop of `wid` would do right now and shows it.
-    ///
-    /// The target is the tiled window under the pointer, as in yabai
-    /// (`window_manager_find_window_at_point`). It used to be chosen by how
-    /// much the dragged window's frame overlapped a candidate, while the drop
-    /// zone inside that target was chosen by the pointer — and the two
-    /// disagreed constantly. To reach the left edge of a full-width window the
-    /// pointer, on the title bar, has to carry the dragged window most of the
-    /// way off screen, at which point its overlap fell below the threshold and
-    /// there was no target at all. Which zones were reachable depended on the
-    /// window sizes, which is why the overlay seemed to come and go at random.
-    /// The pointer alone decides both, and the overlap scorer is only a
-    /// fallback for when the pointer cannot be read.
-    fn evaluate_drop_target(&mut self, wid: WindowId, new_frame: CGRect, cursor: Option<CGPoint>) {
-        if !self.is_in_drag() {
-            trace!(?wid, "Skipping swap: not in drag (mouse up received)");
-            return;
-        }
-
-        // A resize is not a drop. Dragging a window's edge or corner changes
-        // its size and leaves the pointer sitting over its neighbours, which
-        // is indistinguishable, to everything below, from carrying the window
-        // there to split with them -- so the overlay came up over the very
-        // window being resized and the drop it promised was one the user had
-        // not asked for. Moving a window keeps its size; resizing it does not,
-        // and that is the whole difference.
-        const RESIZE_SLOP: f64 = 2.0;
-        if let Some(origin) = self.drag_manager.origin_frame() {
-            let resizing = (new_frame.size.width - origin.size.width).abs() > RESIZE_SLOP
-                || (new_frame.size.height - origin.size.height).abs() > RESIZE_SLOP;
-            if resizing {
-                trace!(?wid, "Drag is a resize, not a move; no drop target");
-                self.hide_drop_region();
-                self.drag_manager.drag_swap_manager.set_target(wid, new_frame, None);
-                // And drop any swap already pending. Taking the overlay down
-                // is not enough on its own: a drop the earlier reports queued
-                // would still be performed at MouseUp, so a resize that
-                // wandered over a neighbour on its way ended by rearranging
-                // the tree.
-                if let DragState::PendingSwap { session, .. } = &self.drag_manager.drag_state {
-                    let session = session.clone();
-                    self.drag_manager.drag_state = DragState::Active { session };
-                }
-                return;
-            }
-        }
-
-        let server_id = {
-            let Some(window) = self.state.windows.window(wid) else {
-                return;
-            };
-            window.info.sys_id
-        };
-
-        // The pointer decides which display's tree is being dropped into,
-        // exactly as it decides the drop itself at MouseUp (`pointer_space`
-        // there): the dragged window's frame is only ever as far onto the
-        // next display as the user got it, and choosing by the frame meant
-        // no target — and no overlay — until the window had mostly crossed.
-        let pointer_space = cursor
-            .and_then(|cursor| self.screen_for_point(cursor))
-            .and_then(|screen| screen.space)
-            .filter(|space| self.is_space_active(*space));
-        let Some(space) = pointer_space
-            .or_else(|| self.current_drag_session().and_then(|session| session.settled_space))
-            .or_else(|| self.best_space_for_window(&new_frame, server_id))
-        else {
-            return;
-        };
-
-        let origin_space_hint = self
-            .current_drag_session()
-            .and_then(|session| session.origin_space)
-            .or_else(|| {
-                self.drag_manager
-                    .origin_frame()
-                    .and_then(|frame| self.best_space_for_window(&frame, server_id))
-            });
-
-        // A drag that crosses onto another display keeps its session and its
-        // origin membership — the window's tree is frozen for the drag — but
-        // targets are looked for on the display under the pointer, so a drop
-        // there can preview the split it would make. `membership_space` is
-        // where the dragged window's own layout lives, the origin; for a drag
-        // that has not left its display it equals `space`.
-        let membership_space = origin_space_hint.unwrap_or(space);
-
-        if !self.layout_manager.layout_engine.is_window_in_active_workspace(
-            &self.state.windows,
-            membership_space,
-            wid,
-        ) {
-            return;
-        }
-
-        // A window that is not in the layout has no place to trade or split
-        // from, so nothing is a target for it; an empty candidate list clears
-        // any target it was given earlier.
-        let candidates = if self.layout_manager.layout_engine.is_window_tiled(membership_space, wid)
-        {
-            self.collect_drag_swap_candidates(wid, space)
-        } else {
-            Vec::new()
-        };
-
-        let previous_pending = self.get_pending_drag_swap();
-        let active_target = match cursor {
-            Some(cursor) => {
-                // The gaps between tiles belong to their neighbours: a
-                // pointer crossing one used to drop the target for a few
-                // reports and blink the overlay out and back.
-                const GAP_GRACE: f64 = 24.0;
-                let under_cursor = candidates
-                    .iter()
-                    .find(|(_, frame)| frame.contains(cursor))
-                    .map(|(target, _)| *target)
-                    .or_else(|| {
-                        let (pending_wid, target) = previous_pending?;
-                        if pending_wid != wid {
-                            return None;
-                        }
-                        let (_, frame) = candidates.iter().find(|(other, _)| *other == target)?;
-                        let near = CGRect::new(
-                            CGPoint::new(frame.origin.x - GAP_GRACE, frame.origin.y - GAP_GRACE),
-                            CGSize::new(
-                                frame.size.width + 2.0 * GAP_GRACE,
-                                frame.size.height + 2.0 * GAP_GRACE,
-                            ),
-                        );
-                        near.contains(cursor).then_some(target)
-                    });
-                self.drag_manager.drag_swap_manager.set_target(wid, new_frame, under_cursor);
-                under_cursor
-            }
-            None => {
-                self.drag_manager.drag_swap_manager.on_frame_change(wid, new_frame, &candidates);
-                self.drag_manager.drag_swap_manager.last_target()
-            }
-        };
-        if let Some(target_wid) = active_target {
-            if previous_pending != Some((wid, target_wid)) {
-                trace!(
-                    ?wid,
-                    ?target_wid,
-                    "Detected swap candidate; deferring until MouseUp"
-                );
-            }
-
-            match cursor {
-                Some(cursor) => self.preview_drop_region(wid, target_wid, cursor),
-                None => self.hide_drop_region(),
-            }
-
-            if let Some(session) = self.take_active_drag_session() {
-                self.drag_manager.drag_state =
-                    DragState::PendingSwap { session, target: target_wid };
             } else {
-                trace!(
-                    ?wid,
-                    ?target_wid,
-                    "Skipping pending swap; no active drag session"
-                );
-                self.drag_manager.drag_state = DragState::Inactive;
-                self.drag_manager.skip_layout_for_window = None;
-                return;
-            }
-
-            self.drag_manager.skip_layout_for_window = Some(wid);
-            return;
-        }
-
-        self.hide_drop_region();
-
-        if let Some((pending_wid, pending_target)) = previous_pending
-            && pending_wid == wid
-        {
-            trace!(
-                ?wid,
-                ?pending_target,
-                "Clearing pending drag swap; overlap ended before MouseUp"
-            );
-            if let Some(session) = self.take_active_drag_session() {
-                self.drag_manager.drag_state = DragState::Active { session };
-            } else {
-                self.drag_manager.drag_state = DragState::Inactive;
+                self.insert_app_handle_for_window(&mut request.app_handles, window);
+                request.raise_windows.push(vec![window]);
             }
         }
-
-        if self.drag_manager.skip_layout_for_window == Some(wid) {
-            self.drag_manager.skip_layout_for_window = None;
+        if let Some((window, _)) = focus {
+            self.insert_app_handle_for_window(&mut request.app_handles, window);
+            request.focus_window = focus;
+            request.focus_quiet = quiet;
         }
-        // wait for mouse::up before doing *anything*
+        if request.focus_window.is_some() || !request.raise_windows.is_empty() {
+            changes.focus = Some(raise_manager::Event::RaiseRequest(request));
+        }
     }
 
     pub(crate) fn window_id_under_cursor(&self) -> Option<WindowId> {
@@ -8839,8 +5702,8 @@ impl Reactor {
 
     fn activation_from_unmanageable_window(&self, pid: pid_t) -> Option<WindowServerId> {
         let (wsid, wid) = self.tracked_window_under_cursor()?;
-        let window = self.state.windows.window(wid)?;
-        (wid.pid == pid && !window.is_admitted()).then_some(wsid)
+        self.state.windows.window(wid)?;
+        (wid.pid == pid && !self.state.windows.is_admitted(wid)).then_some(wsid)
     }
 
     fn focus_untracked_window_under_cursor(&mut self) -> bool {
@@ -8878,6 +5741,7 @@ impl Reactor {
             || !self
                 .layout_manager
                 .layout_engine
+                .workspaces()
                 .windows_in_active_workspace(&self.state.windows, space)
                 .is_empty()
         {
@@ -8899,30 +5763,26 @@ impl Reactor {
     }
 
     fn last_focused_window_in_space(&self, space: SpaceId) -> Option<WindowId> {
-        if !self.config.virtual_workspaces.preserve_focus_per_workspace {
+        let active_workspace =
+            self.layout_manager.layout_engine.workspaces().active_workspace(space)?;
+        let wid = self
+            .layout_manager
+            .layout_engine
+            .workspaces()
+            .last_focused_window(space, active_workspace)?;
+        let window = self.state.windows.window(wid)?;
+
+        if self.best_space_for_window_id(wid)? != space {
             return None;
         }
-        let active_workspace = self.layout_manager.layout_engine.active_workspace(space)?;
-        let workspaces = self.layout_manager.layout_engine.virtual_workspace_manager();
-        // Past the last-focused window to the ones before it: when the window in
-        // use leaves (moved to another display or workspace), going back should
-        // land on the one used before it, not on the tree's first.
-        workspaces
-            .last_focused_window(space, active_workspace)
-            .into_iter()
-            .chain(workspaces.focus_history(space, active_workspace).iter().copied())
-            .find(|wid| {
-                let Some(window) = self.state.windows.window(*wid) else {
-                    return false;
-                };
-                self.best_space_for_window_id(*wid) == Some(space)
-                    && workspaces.workspace_for_window(&self.state.windows, space, *wid)
-                        == Some(active_workspace)
-                    && window
-                        .info
-                        .sys_id
-                        .is_none_or(|wsid| self.state.windows.is_window_visible(wsid))
-            })
+        if window
+            .info
+            .sys_id
+            .is_some_and(|wsid| !self.state.windows.is_window_visible(wsid))
+        {
+            return None;
+        }
+        Some(wid)
     }
 
     fn visible_focus_candidate_in_active_workspace(
@@ -8930,20 +5790,9 @@ impl Reactor {
         space: SpaceId,
         preferred: Option<WindowId>,
     ) -> Option<WindowId> {
-        let is_visible_in_space = |wid: WindowId| {
-            let Some(window) = self.state.windows.window(wid) else {
-                return false;
-            };
-            let Some(wsid) = window.info.sys_id else {
-                return false;
-            };
-            self.state.windows.is_window_visible(wsid)
-                && self.best_space_for_window_id(wid) == Some(space)
-                && self.layout_manager.layout_engine.is_window_in_active_workspace(
-                    &self.state.windows,
-                    space,
-                    wid,
-                )
+        let is_visible_in_space = |wid| {
+            self.state.windows.can_place_window(wid)
+                && self.is_workspace_focus_candidate(space, wid)
         };
 
         if let Some(wid) = preferred.filter(|wid| is_visible_in_space(*wid)) {
@@ -8958,40 +5807,105 @@ impl Reactor {
 
         self.layout_manager
             .layout_engine
+            .workspaces()
             .windows_in_active_workspace(&self.state.windows, space)
             .into_iter()
             .find(|wid| is_visible_in_space(*wid))
     }
 
+    fn is_workspace_focus_candidate(&self, space: SpaceId, wid: WindowId) -> bool {
+        let windows = &self.state.windows;
+        windows.window(wid).is_some_and(|window| window.info.sys_id.is_some())
+            && windows.is_admitted(wid)
+            && !windows.is_temporarily_unavailable(wid)
+            && self.is_space_active(space)
+            && self
+                .layout_manager
+                .layout_engine
+                .workspaces()
+                .active_workspace(space)
+                .is_some_and(|workspace| windows.workspace_for_window(wid) == Some(workspace))
+            && self.best_space_for_window_id(wid) == Some(space)
+    }
+
     fn request_refocus_if_hidden(&mut self, space: SpaceId, window_id: WindowId) {
-        if self.window_in_non_active_workspace(space, window_id) {
+        // Membership refreshes also observe unfocused windows on inactive
+        // workspaces. Only hidden focus needs a replacement; otherwise this
+        // would activate that display's selection and warp the cursor back.
+        if (self.main_window() == Some(window_id)
+            || self.layout_manager.layout_engine.focused_window() == Some(window_id))
+            && self.window_in_non_active_workspace(space, window_id)
+        {
             self.refocus_manager.refocus_state = RefocusState::Pending(space);
         }
     }
 
     fn window_in_non_active_workspace(&self, space: SpaceId, window_id: WindowId) -> bool {
-        let Some(active_workspace) = self.layout_manager.layout_engine.active_workspace(space)
+        let Some(active_workspace) =
+            self.layout_manager.layout_engine.workspaces().active_workspace(space)
         else {
             return false;
         };
         self.layout_manager
             .layout_engine
-            .virtual_workspace_manager()
+            .workspaces()
             .workspace_for_window(&self.state.windows, space, window_id)
             .is_some_and(|window_workspace| window_workspace != active_workspace)
     }
 
-    fn prepare_refocus_after_layout_event(&mut self, event: &LayoutEvent) {
-        match event {
-            LayoutEvent::WindowAdded(space, wid) => {
-                self.request_refocus_if_hidden(*space, *wid);
-            }
-            LayoutEvent::WindowObserved(space, window) => {
-                if self.window_in_non_active_workspace(*space, window.info.window_id) {
-                    self.refocus_manager.refocus_state = RefocusState::Pending(*space);
+    fn prepare_refocus_before_removal(&mut self, event: &LayoutEvent) {
+        if !matches!(event, LayoutEvent::AppClosed(_) | LayoutEvent::WindowRemoved(_)) {
+            return;
+        }
+        let focused = self.layout_manager.layout_engine.focused_window().or_else(|| {
+            // AX suspension clears current focus before authoritative removal arrives.
+            // Use workspace history without visibility filtering: the departing window
+            // may already be ordered out or absent from the window store.
+            let space = self.workspace_command_space()?;
+            let workspaces = self.layout_manager.layout_engine.workspaces();
+            workspaces.last_focused_window(space, workspaces.active_workspace(space)?)
+        });
+        let removed_focus = match event {
+            LayoutEvent::AppClosed(pid) => focused.filter(|wid| wid.pid == *pid),
+            LayoutEvent::WindowRemoved(wid) if focused == Some(*wid) => focused,
+            _ => None,
+        };
+        if let Some(wid) = removed_focus
+            && let Some(space) = self
+                .layout_manager
+                .layout_engine
+                .space_with_window(wid)
+                .filter(|space| self.is_space_active(*space))
+                .or_else(|| self.workspace_command_space())
+        {
+            // A native tab departure can arrive before either AX or the debounced
+            // WindowServer focus notification. Sample native focus before raising
+            // a fallback, otherwise that raise can steal focus from the new tab.
+            #[cfg(not(test))]
+            let native_focus = matches!(event, LayoutEvent::WindowRemoved(_))
+                .then(|| window_server::key_focused_window(space))
+                .flatten();
+            #[cfg(test)]
+            let native_focus = self.native_focus_for_removal;
+            if matches!(event, LayoutEvent::WindowRemoved(_))
+                && let Some(native) = native_focus
+                && native.pid == wid.pid
+                && native != wid
+            {
+                let successor = self
+                    .state
+                    .windows
+                    .tracked_window_id(WindowServerId::new(native.idx.get()))
+                    .unwrap_or(native);
+                if successor != wid && !self.window_in_non_active_workspace(space, successor) {
+                    if !self.state.windows.contains_window(successor) {
+                        self.request_window_inventory(successor.pid);
+                    }
+                    debug!(?wid, ?successor, "Preserving native focus during window removal");
+                    return;
                 }
             }
-            _ => {}
+            self.refocus_manager.refocus_state = RefocusState::Pending(space);
         }
     }
 
@@ -9021,7 +5935,8 @@ impl Reactor {
     fn update_focus_follows_mouse_state(&mut self) {
         let should_enable = self.config.settings.focus_follows_mouse
             && matches!(self.menu_manager.menu_state, MenuState::Closed)
-            && !self.is_mission_control_active();
+            && !self.is_mission_control_active()
+            && !self.state.windows.suppresses_focus_follows_mouse(self.main_window());
         self.set_focus_follows_mouse_enabled(should_enable);
     }
 
@@ -9040,19 +5955,35 @@ impl Reactor {
                 continue;
             };
 
+            // Native visibility does not imply Rift management is enabled. Do
+            // not let input claim gestures that the reactor will reject.
+            if !self.is_space_active(space) {
+                continue;
+            }
+
             // Keep first occurrence only if multiple screens briefly report the same space.
             if modes.iter().any(|(existing, _)| *existing == space) {
                 continue;
             }
 
-            let mode = self.layout_manager.layout_engine.active_layout_mode_at(space);
+            let engine = &self.layout_manager.layout_engine;
+            let mut mode = engine.active_layout_mode_at(space);
+            // This cache routes gesture candidates, not public layout mode. An
+            // empty/fullscreen strip must still permit workspace navigation.
+            if mode == crate::common::config::LayoutMode::Scrolling &&
+                !engine.workspaces().active_layout_for_space(space).is_some_and(|(ws, layout)| {
+                    matches!(&engine.workspaces()[ws].layout_system,
+                        crate::layout_engine::LayoutSystemKind::Scrolling(system) if system.viewport_gesture_available(layout))
+                }) {
+                mode = crate::common::config::LayoutMode::Traditional;
+            }
             if last_modes.get(&space).copied() != Some(mode) {
                 changed = true;
             }
             modes.push((space, mode));
         }
 
-        if modes.is_empty() || (!changed && modes.len() == last_modes.len()) {
+        if !changed && modes.len() == last_modes.len() {
             return;
         }
 
@@ -9072,14 +6003,9 @@ impl Reactor {
         }
         self.mission_control_manager.mission_control_state = new_state;
         self.update_focus_follows_mouse_state();
-        // A desktop dragged to another display in Mission Control had its
-        // windows moved while the rescue could not look.
-        if !active && !self.desktops_moved.is_empty() {
-            self.schedule_rearrange(Duration::from_millis(300));
-        }
     }
 
-    fn refresh_windows_after_mission_control(&mut self) {
+    fn refresh_windows_after_mission_control(&mut self, changes: &mut Changes) {
         debug!("Refreshing window state after Mission Control");
         // AX inventories are space-filtered, so only request one when a user Space
         // is active. The inventory coordinator rejects replies from older topology.
@@ -9087,11 +6013,12 @@ impl Reactor {
             return;
         }
         let active_windows = self.authoritative_active_space_windows();
-        self.refresh_windows_after_mission_control_with_active_windows(active_windows);
+        self.refresh_windows_after_mission_control_with_active_windows(changes, active_windows);
     }
 
     fn refresh_windows_after_mission_control_with_active_windows(
         &mut self,
+        changes: &mut Changes,
         active_windows: Vec<(WindowServerId, Option<SpaceId>)>,
     ) {
         if self.refreshes_blocked() {
@@ -9103,10 +6030,14 @@ impl Reactor {
         // matching destroy/appear pair for the origin space. Reconcile the active
         // spaces from the same space-aware WS-id list used everywhere else so we do
         // not depend on the global CG on-screen window list during recovery.
-        self.reconcile_authoritative_active_window_snapshot(active_windows, false);
-        self.request_window_inventories();
-        self.update_layout_or_warn(false, false, None);
-        self.maybe_send_menu_update();
+        self.reconcile_authoritative_active_window_snapshot(
+            changes,
+            active_windows,
+            !self.space_state.membership_complete,
+            &[],
+        );
+        changes.inventory_all = true;
+        changes.arrange(None, Presentation::Animated);
     }
 
     fn has_user_space_context(&self) -> bool {
@@ -9139,9 +6070,19 @@ impl Reactor {
     /// the layout, but it must never replay another application's global main
     /// window. Requiring the command space also prevents a refresh racing an
     /// active-display change from restoring focus on the display being left.
-    fn focused_window_for_discovery(&self, pid: pid_t) -> Option<(SpaceId, WindowId)> {
+    fn focused_window_for_discovery(
+        &self,
+        pid: pid_t,
+        spaces: &HashMap<WindowId, (Option<SpaceId>, Option<SpaceId>)>,
+    ) -> Option<(SpaceId, WindowId)> {
         let window = self.main_window().filter(|window| window.pid == pid)?;
-        let space = self.main_window_space()?;
+        let &(authoritative, discovery) = spaces.get(&window)?;
+        let space = authoritative.or_else(|| {
+            let wsid = self.state.windows.record(window)?.window_server_id();
+            (!wsid.is_some_and(|wsid| self.is_known_fullscreen_window(wsid)))
+                .then_some(discovery)
+                .flatten()
+        })?;
         (self.workspace_command_space() == Some(space)).then_some((space, window))
     }
 
@@ -9180,60 +6121,11 @@ impl Reactor {
         })
     }
 
-    /// The macOS desktop the space commands act on.
-    ///
-    /// `active_space` follows the menu bar, and a desktop on another display
-    /// does not move it: an empty desktop has no window that could take focus.
-    /// The pointer is the signal that survives, so by default the commands go
-    /// by it, and fall back to the focused desktop only when it is over no
-    /// display rift knows. `settings.space_target` turns that off.
-    fn space_command_target(&self) -> SpaceId {
-        if self.config.settings.space_target == SpaceCommandTarget::Pointer
-            && let Ok(point) = window_server::current_cursor_location()
-            && let Some(space) = self.screen_for_point(point).and_then(|screen| screen.space)
-        {
-            return space;
-        }
-        crate::sys::space_switch::active_space()
-    }
-
-    /// The window a display showing a native-fullscreen space has on top:
-    /// the tracked window if rift knows it, otherwise its pid and window
-    /// server id so it can be made key directly. The window server is asked
-    /// rather than rift's own state because one display can hold several
-    /// fullscreen spaces and only the stacking order says which is showing.
-    fn fullscreen_window_on_screen(
-        &self,
-        screen: &ScreenInfo,
-    ) -> Option<(Option<WindowId>, Option<(pid_t, WindowServerId)>)> {
-        let wsid = window_server::get_window_at_point(screen.frame.mid())?;
-        if let Some(window) = self.state.windows.tracked_window_id(wsid) {
-            return Some((Some(window), None));
-        }
-        let info = window_server::get_window(wsid)?;
-        Some((None, Some((info.pid, wsid))))
-    }
-
     fn screen_for_point(&self, point: CGPoint) -> Option<&ScreenInfo> {
         self.space_state.screens.iter().find(|screen| screen.frame.contains(point))
     }
 
     fn current_screen_center(&self) -> Option<CGPoint> {
-        // A display showing a native-fullscreen app has no desktop rift
-        // manages, so the command space cannot name it and lands on some other
-        // display instead: with Resolve fullscreen on the laptop, focus_display
-        // measured "right" from the Sidecar and found nothing there. The menu
-        // bar stays with the display that has keyboard focus, fullscreen or not.
-        if let Some(uuid) = crate::sys::screen::active_menu_bar_display_uuid()
-            && let Some(screen) = self
-                .space_state
-                .screens
-                .iter()
-                .find(|screen| screen.display_uuid == uuid && screen.space.is_none())
-        {
-            return Some(screen.frame.mid());
-        }
-
         if let Some(space) = self.raw_command_space() {
             if let Some(screen) = self.space_state.screen_by_space(space) {
                 return Some(screen.frame.mid());
@@ -9247,6 +6139,7 @@ impl Reactor {
         &self,
         origin: CGPoint,
         direction: Direction,
+        excluded_origin: Option<CGPoint>,
     ) -> Option<&ScreenInfo> {
         fn interval_gap(a_min: f64, a_max: f64, b_min: f64, b_max: f64) -> f64 {
             if a_max < b_min {
@@ -9263,39 +6156,36 @@ impl Reactor {
         for screen in &self.space_state.screens {
             let frame = screen.frame;
 
-            if frame.contains(origin) {
+            if frame.contains(origin) || excluded_origin.is_some_and(|point| frame.contains(point))
+            {
                 continue;
             }
 
             let min = frame.min();
             let max = frame.max();
 
-            let (primary_dist, orth_gap) = match direction {
-                Direction::Left => {
-                    if max.x > origin.x {
-                        continue;
-                    }
-                    (origin.x - max.x, interval_gap(min.y, max.y, origin.y, origin.y))
-                }
-                Direction::Right => {
-                    if min.x < origin.x {
-                        continue;
-                    }
-                    (min.x - origin.x, interval_gap(min.y, max.y, origin.y, origin.y))
-                }
-                Direction::Up => {
-                    // Smaller y means visually "up".
-                    if max.y > origin.y {
-                        continue;
-                    }
-                    (origin.y - max.y, interval_gap(min.x, max.x, origin.x, origin.x))
-                }
-                Direction::Down => {
-                    if min.y < origin.y {
-                        continue;
-                    }
-                    (min.y - origin.y, interval_gap(min.x, max.x, origin.x, origin.x))
-                }
+            let (edge, orth_gap) = match direction {
+                Direction::Left => (
+                    CGPoint::new(max.x, origin.y),
+                    interval_gap(min.y, max.y, origin.y, origin.y),
+                ),
+                Direction::Right => (
+                    CGPoint::new(min.x, origin.y),
+                    interval_gap(min.y, max.y, origin.y, origin.y),
+                ),
+                Direction::Up => (
+                    CGPoint::new(origin.x, max.y),
+                    interval_gap(min.x, max.x, origin.x, origin.x),
+                ),
+                Direction::Down => (
+                    CGPoint::new(origin.x, min.y),
+                    interval_gap(min.x, max.x, origin.x, origin.x),
+                ),
+            };
+            let Some(primary_dist) =
+                (origin.x, origin.y).distance_in_direction((edge.x, edge.y), direction)
+            else {
+                continue;
             };
 
             let should_replace = best.as_ref().map_or(true, |(best_primary, best_orth, _)| {
@@ -9319,7 +6209,7 @@ impl Reactor {
         match selector {
             DisplaySelector::Direction(direction) => {
                 let origin = origin_override.or_else(|| self.current_screen_center())?;
-                self.screen_for_direction_from_point(origin, *direction)
+                self.screen_for_direction_from_point(origin, *direction, None)
             }
             DisplaySelector::Index(index) => self.screens_in_physical_order().get(*index).copied(),
             DisplaySelector::Uuid(uuid) => {
@@ -9375,29 +6265,130 @@ impl Reactor {
                     + 1.0,
             ),
         };
-        self.screen_for_direction_from_point(wrapped_origin, *direction)
+        // The source can be the outermost display on both edges when displays
+        // overlap along this axis (for example, vertically stacked displays).
+        // Wrapping must still choose another display.
+        self.screen_for_direction_from_point(wrapped_origin, *direction, Some(origin))
     }
 
-    fn center_frame_on_screen(frame: CGRect, screen: CGRect) -> CGRect {
-        let min = screen.min();
-        let max = screen.max();
-        let max_x = (max.x - frame.size.width).max(min.x);
-        let max_y = (max.y - frame.size.height).max(min.y);
-        let mut origin = screen.mid();
-        origin.x = (origin.x - frame.size.width / 2.0).clamp(min.x, max_x);
-        origin.y = (origin.y - frame.size.height / 2.0).clamp(min.y, max_y);
-        CGRect::new(origin, frame.size)
+    fn frame_on_display(
+        &mut self,
+        window: WindowId,
+        frame: CGRect,
+        source: Option<CGRect>,
+        target: CGRect,
+    ) -> CGRect {
+        if self.layout_manager.layout_engine.is_window_floating(window) {
+            self.state.windows.project_floating_frame(window, frame, source, target)
+        } else {
+            crate::sys::geometry::frame_on_display(frame, source, target, Default::default())
+        }
+    }
+
+    /// In global mode, open a new window on the pointer's display unless an app rule
+    /// names its workspace: launchers can activate an app on another display.
+    fn place_new_window_on_pointer_display(
+        &mut self,
+        changes: &mut Changes,
+        window: WindowId,
+        space: SpaceId,
+    ) {
+        let engine = &self.layout_manager.layout_engine;
+        if engine.workspaces().settings.mode != crate::common::config::WorkspaceMode::Global {
+            return;
+        }
+        let Some(target_screen) = window_server::current_cursor_location()
+            .ok()
+            .and_then(|point| self.screen_for_point(point))
+            .filter(|screen| screen.space.is_some_and(|s| s != space && self.is_space_active(s)))
+            .cloned()
+        else {
+            return;
+        };
+        if !self.state.windows.window(window).is_some_and(|state| state.info.is_standard) {
+            return;
+        }
+        self.move_window_to_display(changes, window, space, target_screen.space.unwrap());
+    }
+
+    /// A user-initiated transfer may add a workspace to an exposed empty display.
+    fn ensure_window_move_destination(
+        &mut self,
+        changes: &mut Changes,
+        space: SpaceId,
+    ) -> Option<crate::model::VirtualWorkspaceId> {
+        let workspaces = self.layout_manager.layout_engine.workspaces_mut();
+        if let Some(id) = workspaces.active_workspace(space) {
+            return Some(id);
+        }
+        if workspaces.effective_mode() != crate::common::config::WorkspaceMode::Global {
+            return None;
+        }
+        match workspaces.create_workspace(space, None) {
+            Ok(id) => {
+                self.expose_space_if_known(space);
+                changes.workspace_changed(space);
+                Some(id)
+            }
+            Err(error) => {
+                warn!(?space, ?error, "Cannot move window to an empty display");
+                None
+            }
+        }
+    }
+
+    /// Moves one window into the destination's active workspace when available.
+    fn move_window_to_display(
+        &mut self,
+        changes: &mut Changes,
+        window: WindowId,
+        source: SpaceId,
+        target: SpaceId,
+    ) {
+        let Some(screen) = self.space_state.screen_by_space(target) else {
+            return;
+        };
+        let response = self.layout_manager.layout_engine.move_window_to_space(
+            &mut self.state.windows,
+            source,
+            target,
+            screen.frame.size,
+            window,
+        );
+        if !response.changed {
+            return;
+        }
+        let source_frame = self.space_state.screen_by_space(source).map(|screen| screen.frame);
+        changes.move_between(source, target, Presentation::Animated);
+        self.request_window_transfer(changes, window, target, source_frame);
+        self.reconcile_layout_response(changes, response, None);
+    }
+
+    fn follow_focused_window_to_its_display(&mut self, previous_space: Option<SpaceId>) {
+        let Some(space) = self
+            .layout_manager
+            .layout_engine
+            .focused_window()
+            .and_then(|window| self.assigned_space_for_window_id(window))
+            .filter(|space| Some(*space) != previous_space && self.is_space_active(*space))
+        else {
+            return;
+        };
+        let Some(uuid) = self.display_uuid_for_space(space) else {
+            return;
+        };
+        if crate::sys::screen::set_active_menu_bar_display_uuid(&uuid) {
+            self.space_state.menu_bar_space = Some(space);
+        }
+        self.space_state.command_space = Some(space);
     }
 
     fn screens_in_physical_order(&self) -> Vec<&ScreenInfo> {
         let mut screens: Vec<&ScreenInfo> = self.space_state.screens.iter().collect();
         screens.sort_by(|a, b| {
-            let x_order = a.frame.origin.x.total_cmp(&b.frame.origin.x);
-            if x_order == std::cmp::Ordering::Equal {
-                a.frame.origin.y.total_cmp(&b.frame.origin.y)
-            } else {
-                x_order
-            }
+            (a.frame.origin.x.total_cmp(&b.frame.origin.x))
+                .then(a.frame.origin.y.total_cmp(&b.frame.origin.y))
+                .then_with(|| a.display_uuid.cmp(&b.display_uuid))
         });
         screens
     }
@@ -9406,6 +6397,7 @@ impl Reactor {
         let floating_windows_in_workspace = self
             .layout_manager
             .layout_engine
+            .workspaces()
             .windows_in_active_workspace(&self.state.windows, space)
             .into_iter()
             .filter(|&wid| self.layout_manager.layout_engine.is_window_floating(wid))
@@ -9422,33 +6414,5 @@ impl Reactor {
                 .layout_engine
                 .store_floating_window_positions(space, &floating_windows_in_workspace);
         }
-    }
-
-    pub(crate) fn update_layout_or_warn(
-        &mut self,
-        is_resize: bool,
-        is_workspace_switch: bool,
-        space_scope: Option<SpaceId>,
-    ) -> bool {
-        self.update_layout_or_warn_with(
-            is_resize,
-            is_workspace_switch,
-            space_scope,
-            "Layout update failed",
-        )
-    }
-
-    pub(crate) fn update_layout_or_warn_with(
-        &mut self,
-        is_resize: bool,
-        is_workspace_switch: bool,
-        space_scope: Option<SpaceId>,
-        context: &'static str,
-    ) -> bool {
-        LayoutManager::update_layout(self, is_resize, is_workspace_switch, space_scope)
-            .unwrap_or_else(|e| {
-                warn!(error = ?e, "{}", context);
-                false
-            })
     }
 }

@@ -1,36 +1,33 @@
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+//! How recently the displays changed, for the fork's display record.
+//!
+//! Upstream v0.8.6 moved display-churn state into the spaces actor, which
+//! gates everything on stable topology revisions. What the fork still needs
+//! from here is the two clocks: when rift last finished handling a display
+//! change, and when the window server last moved windows for one. The spaces
+//! actor feeds `note_began` and `note_ended` (docs/upstream-sync-plan.md, (b)
+//! step 2); until that port lands nothing calls them, so `is_active` stays
+//! false and `since_display_change` reads the window server's clock alone.
+
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use crate::sys::skylight::DisplayReconfigFlags;
-
 static DISPLAY_CHURN_ACTIVE: AtomicBool = AtomicBool::new(false);
-static DISPLAY_CHURN_EPOCH: AtomicU64 = AtomicU64::new(0);
-static DISPLAY_CHURN_FLAGS: AtomicU64 = AtomicU64::new(0);
 
-pub fn begin(flags: DisplayReconfigFlags) -> u64 {
-    let was_active = DISPLAY_CHURN_ACTIVE.swap(true, Ordering::SeqCst);
-    if !was_active {
-        let epoch = DISPLAY_CHURN_EPOCH.fetch_add(1, Ordering::SeqCst).wrapping_add(1);
-        DISPLAY_CHURN_FLAGS.store(flags.bits() as u64, Ordering::SeqCst);
-        epoch
-    } else {
-        DISPLAY_CHURN_FLAGS.fetch_or(flags.bits() as u64, Ordering::SeqCst);
-        DISPLAY_CHURN_EPOCH.load(Ordering::SeqCst)
-    }
-}
+static LAST_ENDED: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
 
-pub fn end() -> u64 {
+/// A display change has started: the window server announced one, or the
+/// physical display set moved.
+pub fn note_began() { DISPLAY_CHURN_ACTIVE.store(true, Ordering::SeqCst); }
+
+/// The display change rift was handling is over.
+pub fn note_ended() {
     if let Ok(mut ended) = LAST_ENDED.lock() {
         *ended = Some(std::time::Instant::now());
     }
     DISPLAY_CHURN_ACTIVE.store(false, Ordering::SeqCst);
-    DISPLAY_CHURN_FLAGS.store(0, Ordering::SeqCst);
-    DISPLAY_CHURN_EPOCH.fetch_add(1, Ordering::SeqCst).wrapping_add(1)
 }
 
 pub fn is_active() -> bool { DISPLAY_CHURN_ACTIVE.load(Ordering::SeqCst) }
-
-static LAST_ENDED: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
 
 /// How long ago a display change was last in progress: zero while one is,
 /// otherwise the nearer of when rift last finished handling one and when the
@@ -62,12 +59,6 @@ fn nearest_display_change(
     }
 }
 
-pub fn epoch() -> u64 { DISPLAY_CHURN_EPOCH.load(Ordering::SeqCst) }
-
-pub fn flags() -> DisplayReconfigFlags {
-    DisplayReconfigFlags::from_bits_truncate(DISPLAY_CHURN_FLAGS.load(Ordering::SeqCst) as u32)
-}
-
 #[repr(C)]
 struct MachTimebase {
     numer: u32,
@@ -95,11 +86,11 @@ pub fn set_since_windows_last_moved(since: Option<Duration>) {
 /// How long ago the window server last moved windows between desktops for a
 /// display reconfiguration, by its own clock. `None` if it never has.
 ///
-/// The flags and epoch above track the reconfigurations rift is told about;
-/// this is the window server's own account of when it last acted on one. That
+/// The spaces actor tracks the reconfigurations rift is told about; this is
+/// the window server's own account of when it last acted on one. That
 /// distinction matters because the window server keeps reshuffling after the
-/// event that announced the change has been handled and the churn flag
-/// cleared — it reaps desktops seconds later — so this is the only honest
+/// event that announced the change has been handled and the topology has
+/// settled — it reaps desktops seconds later — so this is the only honest
 /// answer to whether something that just happened to the desktops was its
 /// doing or the user's.
 pub fn since_windows_last_moved() -> Option<Duration> {
@@ -144,15 +135,5 @@ mod tests {
         );
         assert_eq!(nearest_display_change(false, Some(s(3)), None), Some(s(3)));
         assert_eq!(nearest_display_change(false, None, None), None);
-    }
-
-    #[test]
-    fn begin_end_toggles_global_state() {
-        let _ = begin(DisplayReconfigFlags::ADD);
-        assert!(is_active());
-        assert!(flags().contains(DisplayReconfigFlags::ADD));
-        let _ = end();
-        assert!(!is_active());
-        assert!(flags().is_empty());
     }
 }

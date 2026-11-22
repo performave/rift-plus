@@ -4,6 +4,7 @@
 
 use std::mem::size_of;
 
+use cgs::compositor::main_connection;
 use dispatchr::queue;
 use dispatchr::time::Time;
 use objc2_core_foundation::{CFData, CFRetained, CGPoint};
@@ -16,9 +17,7 @@ use crate::common::config::SpaceSwitchMethod;
 use crate::layout_engine::Direction;
 use crate::sys::dispatch::DispatchExt;
 use crate::sys::screen::SpaceId;
-use crate::sys::skylight::{
-    CGEventPost, CGEventTapLocation, CGSGetActiveSpace, SLSMainConnectionID,
-};
+use crate::sys::skylight::{CGEventPost, CGEventTapLocation, CGSGetActiveSpace};
 
 const K_CGS_EVENT_TYPE_FIELD: CGEventField = CGEventField(55);
 const K_CGS_EVENT_MARKER: i64 = 29;
@@ -300,7 +299,7 @@ pub fn all_spaces_in_display_order() -> Vec<SpaceId> {
 /// The currently active macOS space.
 pub fn active_space() -> SpaceId {
     SpaceId::new(crate::sys::trace::observe("active_space", (), || unsafe {
-        CGSGetActiveSpace(SLSMainConnectionID())
+        CGSGetActiveSpace(main_connection())
     }))
 }
 

@@ -15,17 +15,26 @@ use crate::sys::window_server::WindowServerId;
 /// `rift_protocol::WorkspaceData` representation.
 #[derive(Debug, Clone)]
 pub struct RuntimeWorkspaceData {
+    pub workspace_id: crate::model::VirtualWorkspaceId,
+    /// Remembered focus within this workspace, including inactive workspaces.
+    pub focused_window: Option<WindowId>,
+    pub display_frame: objc2_core_foundation::CGRect,
+    pub space: SpaceId,
     pub id: String,
     pub index: usize,
     pub name: String,
     pub layout_mode: String,
     pub is_active: bool,
+    pub display_uuid: Option<String>,
+    pub is_focused: bool,
     pub window_count: usize,
     pub windows: Vec<RuntimeWindowData>,
 }
 
 #[derive(Debug, Clone)]
 pub struct RuntimeWindowData {
+    /// Unparked layout geometry for presentation; info.frame keeps its existing native semantics.
+    pub layout_frame: Option<objc2_core_foundation::CGRect>,
     pub id: WindowId,
     pub is_floating: bool,
     /// Whether the window is a leaf in its desktop's layout tree. See the
@@ -34,6 +43,7 @@ pub struct RuntimeWindowData {
     /// The app's declared minimum where it gives one, else the smallest size
     /// rift has seen the window accept. See the serializer.
     pub min_size: Option<objc2_core_foundation::CGSize>,
+    pub externally_managed: bool,
     pub is_focused: bool,
     pub layout_position: Option<protocol::WindowLayoutPosition>,
     pub app_name: Option<String>,
@@ -43,13 +53,15 @@ pub struct RuntimeWindowData {
 #[derive(Debug, Clone)]
 pub struct RuntimeDisplayData {
     pub info: ScreenInfo,
-    /// True if this display's space is active per the activation policy.
+    /// True if macOS reports this display's current space as visible, even when Rift is disabled.
+    pub is_visible_space: bool,
+    /// True if this display's current space is enabled for Rift management.
     pub is_active_space: bool,
     /// True if this display corresponds to the context Rift uses when no space_id is provided
     pub is_active_context: bool,
-    /// Active space ids for this display (empty if none).
+    /// Visible space ids enabled for Rift management on this display (empty if none).
     pub active_space_ids: Vec<u64>,
-    /// Inactive space ids for this display (empty if none).
+    /// Space ids not currently managed: hidden spaces and visible spaces with Rift disabled.
     pub inactive_space_ids: Vec<u64>,
     /// Every space on this display in Mission Control order, shown one
     /// included. The split above loses where the shown space sat, which is
@@ -87,6 +99,7 @@ impl From<RuntimeWindowData> for protocol::WindowData {
             frame: protocol_rect(value.info.frame),
             is_floating: value.is_floating,
             is_tiled: value.is_tiled,
+            externally_managed: value.externally_managed,
             is_focused: value.is_focused,
             bundle_id: value.info.bundle_id,
             app_name: value.app_name,
@@ -104,6 +117,8 @@ impl From<RuntimeWorkspaceData> for protocol::WorkspaceData {
             name: value.name,
             layout_mode: value.layout_mode,
             is_active: value.is_active,
+            display_uuid: value.display_uuid,
+            is_focused: value.is_focused,
             window_count: value.window_count,
             windows: value.windows.into_iter().map(Into::into).collect(),
         }
@@ -117,7 +132,9 @@ impl From<RuntimeDisplayData> for protocol::DisplayData {
             name: value.info.name,
             screen_id: value.info.id.as_u32(),
             frame: protocol_rect(value.info.frame),
+            backing_scale: value.info.backing_scale,
             space: value.info.space.map(|space| space.get()),
+            is_visible_space: value.is_visible_space,
             is_active_space: value.is_active_space,
             is_active_context: value.is_active_context,
             active_space_ids: value.active_space_ids,
@@ -139,6 +156,7 @@ impl Serialize for RuntimeWindowData {
             frame: &'a objc2_core_foundation::CGRect,
             is_floating: bool,
             is_tiled: bool,
+            externally_managed: bool,
             is_focused: bool,
             bundle_id: Option<&'a String>,
             app_name: Option<&'a String>,
@@ -162,6 +180,7 @@ impl Serialize for RuntimeWindowData {
             frame: &self.info.frame,
             is_floating: self.is_floating,
             is_tiled: self.is_tiled,
+            externally_managed: self.externally_managed,
             is_focused: self.is_focused,
             bundle_id: self.info.bundle_id.as_ref(),
             app_name: self.app_name.as_ref(),
@@ -190,6 +209,7 @@ impl<'de> Deserialize<'de> for RuntimeWindowData {
             is_floating: bool,
             #[serde(default)]
             is_tiled: bool,
+            externally_managed: bool,
             is_focused: bool,
             bundle_id: Option<String>,
             app_name: Option<String>,
@@ -201,6 +221,7 @@ impl<'de> Deserialize<'de> for RuntimeWindowData {
 
         let helper = WindowDataDe::deserialize(deserializer)?;
         let info = WindowInfo {
+            has_native_tabs: false,
             is_standard: true,
             is_root: true,
             is_minimized: false,
@@ -217,12 +238,14 @@ impl<'de> Deserialize<'de> for RuntimeWindowData {
         };
 
         Ok(RuntimeWindowData {
+            layout_frame: None,
             id: helper.id,
             min_size: helper
                 .min_size
                 .map(|size| objc2_core_foundation::CGSize::new(size.width, size.height)),
             is_floating: helper.is_floating,
             is_tiled: helper.is_tiled,
+            externally_managed: helper.externally_managed,
             is_focused: helper.is_focused,
             layout_position: helper.layout_position,
             app_name: helper.app_name,
@@ -243,6 +266,7 @@ impl Serialize for RuntimeDisplayData {
             #[serde_as(as = "CGRectDef")]
             frame: &'a objc2_core_foundation::CGRect,
             space: Option<u64>,
+            is_visible_space: bool,
             is_active_space: bool,
             is_active_context: bool,
             active_space_ids: &'a [u64],
@@ -256,6 +280,7 @@ impl Serialize for RuntimeDisplayData {
             screen_id: self.info.id.as_u32(),
             frame: &self.info.frame,
             space: self.info.space.map(|s| s.get()),
+            is_visible_space: self.is_visible_space,
             is_active_space: self.is_active_space,
             is_active_context: self.is_active_context,
             active_space_ids: &self.active_space_ids,
@@ -279,6 +304,8 @@ impl<'de> Deserialize<'de> for RuntimeDisplayData {
             #[serde_as(as = "CGRectDef")]
             frame: objc2_core_foundation::CGRect,
             space: Option<u64>,
+            #[serde(default)]
+            is_visible_space: bool,
             is_active_space: bool,
             is_active_context: bool,
             active_space_ids: Vec<u64>,
@@ -289,6 +316,8 @@ impl<'de> Deserialize<'de> for RuntimeDisplayData {
 
         let helper = DisplayDataDe::deserialize(deserializer)?;
         let info = ScreenInfo {
+            is_builtin: false,
+            backing_scale: 1.0,
             id: ScreenId::new(helper.screen_id),
             frame: helper.frame,
             display_uuid: helper.uuid,
@@ -298,6 +327,7 @@ impl<'de> Deserialize<'de> for RuntimeDisplayData {
 
         Ok(RuntimeDisplayData {
             info,
+            is_visible_space: helper.is_visible_space,
             is_active_space: helper.is_active_space,
             is_active_context: helper.is_active_context,
             active_space_ids: helper.active_space_ids,
@@ -317,6 +347,7 @@ mod tests {
     #[test]
     fn window_data_serializes_with_legacy_shape() {
         let info = WindowInfo {
+            has_native_tabs: false,
             is_standard: true,
             is_root: true,
             is_minimized: false,
@@ -332,10 +363,12 @@ mod tests {
             ax_subrole: None,
         };
         let data = RuntimeWindowData {
+            layout_frame: None,
             id: WindowId::new(123, 7),
             min_size: Some(CGSize::new(400.0, 300.0)),
             is_floating: true,
             is_tiled: false,
+            externally_managed: false,
             is_focused: false,
             layout_position: Some(protocol::WindowLayoutPosition { column: 2, row: 1 }),
             app_name: Some("Test App".to_string()),
@@ -349,6 +382,7 @@ mod tests {
             "frame": { "origin": { "x": 1.0, "y": 2.0 }, "size": { "width": 3.0, "height": 4.0 } },
             "is_floating": true,
             "is_tiled": false,
+            "externally_managed": false,
             "is_focused": false,
             "bundle_id": "com.example.test",
             "app_name": "Test App",
@@ -357,6 +391,13 @@ mod tests {
             "min_size": { "width": 400.0, "height": 300.0 },
         });
         assert_eq!(value, expected);
+        let mut legacy = value.clone();
+        legacy.as_object_mut().unwrap().remove("externally_managed");
+        assert!(
+            !serde_json::from_value::<protocol::WindowData>(legacy)
+                .unwrap()
+                .externally_managed
+        );
 
         // Older clients sent the shape without it; they must still decode,
         // and a window they describe reads as neither floating nor tiled
@@ -378,6 +419,8 @@ mod tests {
     #[test]
     fn display_data_serializes_with_legacy_shape() {
         let info = ScreenInfo {
+            is_builtin: false,
+            backing_scale: 1.0,
             id: ScreenId::new(7),
             frame: CGRect::new(CGPoint::new(10.0, 20.0), CGSize::new(300.0, 400.0)),
             display_uuid: "display-uuid".to_string(),
@@ -386,6 +429,7 @@ mod tests {
         };
         let data = RuntimeDisplayData {
             info,
+            is_visible_space: true,
             is_active_space: true,
             is_active_context: false,
             active_space_ids: vec![42],
@@ -404,6 +448,7 @@ mod tests {
             "screen_id": 7,
             "frame": { "origin": { "x": 10.0, "y": 20.0 }, "size": { "width": 300.0, "height": 400.0 } },
             "space": 42,
+            "is_visible_space": true,
             "is_active_space": true,
             "is_active_context": false,
             "active_space_ids": [42],

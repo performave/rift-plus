@@ -1,4 +1,3 @@
-use objc2_core_foundation::CGRect;
 pub use rift_protocol::{DisplaySelector, ReactorCommand};
 use serde::{Deserialize, Serialize};
 
@@ -32,27 +31,6 @@ pub enum Command {
 }
 
 #[derive(Debug, Clone)]
-pub struct DragSession {
-    pub(crate) window: WindowId,
-    pub(crate) last_frame: CGRect,
-    pub(crate) origin_space: Option<SpaceId>,
-    pub(crate) settled_space: Option<SpaceId>,
-    pub(crate) layout_dirty: bool,
-}
-
-#[derive(Debug, Clone)]
-pub enum DragState {
-    Inactive,
-    Active {
-        session: DragSession,
-    },
-    PendingSwap {
-        session: DragSession,
-        target: WindowId,
-    },
-}
-
-#[derive(Debug, Clone)]
 pub enum MissionControlState {
     Inactive,
     Active,
@@ -63,12 +41,6 @@ pub enum MissionControlState {
 pub enum MenuState {
     Closed,
     Open(pid_t),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum WorkspaceSwitchState {
-    Inactive,
-    Active,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -96,18 +68,18 @@ pub(crate) struct AppState {
     pub(crate) handle: AppThreadHandle,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub(crate) struct WindowState {
     pub(crate) info: WindowInfo,
     /// The last known frame of the window. Always includes the last write.
     ///
     /// This value only updates monotonically with respect to writes; in other
     /// words, we only accept reads when we know they come after the last write.
-    #[serde(with = "crate::sys::geometry::CGRectDef")]
     pub(crate) frame_monotonic: CGRect,
     /// Rift/macOS heuristic result, kept separately from an explicit app-rule
     /// override so every discovered window can remain tracked.
     pub(crate) is_manageable: bool,
+    pub(crate) native_transient: bool,
     pub(crate) manage_override: Option<bool>,
 }
 
@@ -117,6 +89,7 @@ impl From<WindowInfo> for WindowState {
             frame_monotonic: info.frame,
             info,
             is_manageable: false,
+            native_transient: false,
             manage_override: None,
         }
     }
@@ -142,11 +115,22 @@ impl WindowState {
     }
 
     pub(crate) fn is_admitted_with_override(&self, manage_override: Option<bool>) -> bool {
-        !self.info.is_minimized && manage_override.unwrap_or(self.is_manageable)
+        !self.info.is_minimized
+            && self.allows_management(manage_override)
+            && manage_override.unwrap_or(self.is_manageable)
     }
 
-    pub(crate) fn can_reconcile_admission(&self) -> bool {
-        !self.info.is_minimized
+    pub(super) fn allows_management(&self, manage_override: Option<bool>) -> bool {
+        // A rule that explicitly manages a window outranks the AX role
+        // heuristics when the only transient marker is the `AXDialog` subrole,
+        // which some apps use for a real main window. Native transient
+        // attachments and other AX chrome stay vetoed.
+        let overrides_dialog_veto = manage_override == Some(true)
+            && self.info.ax_role.as_deref() == Some("AXWindow")
+            && self.info.ax_subrole.as_deref() == Some("AXDialog");
+        !self.native_transient
+            && (overrides_dialog_veto || !crate::sys::app::is_ax_transient(&self.info))
+            && manage_override != Some(false)
     }
 }
 
@@ -188,13 +172,11 @@ mod tests {
 
         let restored: ReactorCommand = serde_json::from_value(serialized).unwrap();
 
-        assert_eq!(
-            restored,
-            ReactorCommand::RestoreLayout {
-                path: "layout.ron".into(),
-                scope: RestoreScope::Workspace,
-                source: RestoreSource::SavedActiveSpace,
-            }
-        );
+        assert_eq!(restored, ReactorCommand::RestoreLayout {
+            path: "layout.ron".into(),
+            scope: RestoreScope::Workspace,
+            source: RestoreSource::SavedActiveSpace,
+        });
     }
 }
+use objc2_core_foundation::CGRect;

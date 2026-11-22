@@ -695,7 +695,7 @@ fn build_execute_request(execute: ExecuteCommands) -> Result<RiftRequest, String
                     layout::RestoreSource::SavedActiveSpace,
                 )
             };
-            layout::LayoutEngine::load(path.clone()).map_err(|error| {
+            layout::LayoutEngine::validate_file(path.clone()).map_err(|error| {
                 format!("could not load layout file at {}: {error}", path.display())
             })?;
             let scope = match scope {

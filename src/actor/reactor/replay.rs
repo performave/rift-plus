@@ -13,22 +13,34 @@
 
 use std::cell::RefCell;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Write};
+use std::io::Write;
+#[cfg(feature = "pending-port")]
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 
+#[cfg(feature = "pending-port")]
 use objc2_core_foundation::CGRect;
 #[cfg(test)]
 use tempfile::NamedTempFile;
 use tracing::Span;
 
-use super::{Event, Reactor};
-use crate::actor::app::{AppThreadHandle, Request, WindowId, WindowInventoryToken};
+use super::Event;
+#[cfg(feature = "pending-port")]
+use super::Reactor;
+use crate::actor::app::{AppThreadHandle, Request};
+#[cfg(feature = "pending-port")]
+use crate::actor::app::{WindowId, WindowInventoryToken};
+#[cfg(feature = "pending-port")]
 use crate::actor::{self};
 use crate::common::config::Config;
 use crate::layout_engine::LayoutEngine;
+#[cfg(feature = "pending-port")]
 use crate::sys::event::MouseState;
+#[cfg(feature = "pending-port")]
 use crate::sys::geometry::{CGRectExt, SameAs};
-use crate::sys::trace::{self, SysLine};
+use crate::sys::trace;
+#[cfg(feature = "pending-port")]
+use crate::sys::trace::SysLine;
 
 thread_local! {
     static DESERIALIZE_THREAD_HANDLE: RefCell<Option<AppThreadHandle>> = RefCell::new(None);
@@ -85,7 +97,7 @@ impl Record {
         // JSON, not RON: `LayoutSettings` is `#[serde(flatten)]`ed, which RON
         // cannot read back when it holds enum values.
         let config = serde_json::to_string(&config).unwrap();
-        let layout = layout.serialize_to_string();
+        let layout = layout.serialize_to_string(&Default::default());
         // A real recording goes through `sys::trace`, which interleaves the
         // system's answers with the events. The test temp file keeps the
         // old event-only shape.
@@ -93,16 +105,24 @@ impl Record {
             trace::start_recording(file);
             trace::write_line(&config);
             trace::write_line(&layout);
-            if let Some(windows) = windows
-                && let Ok(json) = serde_json::to_string(windows)
+            // The window store and transaction headers (TR-05) come back
+            // with the trace port: upstream's `WindowStore` is not
+            // serializable yet, and its transaction store has no snapshot.
+            #[cfg(feature = "pending-port")]
             {
-                trace::write_line(&format!("Windows {json}"));
+                if let Some(windows) = windows
+                    && let Ok(json) = serde_json::to_string(windows)
+                {
+                    trace::write_line(&format!("Windows {json}"));
+                }
+                if let Some(transactions) = transactions
+                    && let Ok(json) = serde_json::to_string(&transactions.store.snapshot())
+                {
+                    trace::write_line(&format!("Transactions {json}"));
+                }
             }
-            if let Some(transactions) = transactions
-                && let Ok(json) = serde_json::to_string(&transactions.store.snapshot())
-            {
-                trace::write_line(&format!("Transactions {json}"));
-            }
+            #[cfg(not(feature = "pending-port"))]
+            let _ = (windows, transactions);
             return;
         }
         let Some(file) = self.file() else { return };
@@ -124,6 +144,7 @@ impl Record {
     }
 }
 
+#[cfg(feature = "pending-port")]
 /// One line of a trace after its two header lines.
 #[derive(Debug)]
 pub enum TraceLine {
@@ -136,6 +157,7 @@ pub enum TraceLine {
     Out(trace::OutLine),
 }
 
+#[cfg(feature = "pending-port")]
 type ReadTrace = (
     Config,
     LayoutEngine,
@@ -147,6 +169,7 @@ type ReadTrace = (
 /// Reads a trace, giving every app in it `handle` to send its requests to.
 /// The token a `WindowsDiscovered` gets when the trace predates tokens.
 /// Live tokens start at request id 1, so this never collides with one.
+#[cfg(feature = "pending-port")]
 const LEGACY_INVENTORY_TOKEN: WindowInventoryToken = WindowInventoryToken {
     request_id: 0,
     topology_revision: 0,
@@ -156,6 +179,7 @@ const LEGACY_INVENTORY_TOKEN: WindowInventoryToken = WindowInventoryToken {
 /// flag) still replay: the missing fields are filled in here, and the
 /// placeholder token is swapped for the one the replayed reactor has in
 /// flight when the event is fed to it — see `fill_legacy_inventory_token`.
+#[cfg(feature = "pending-port")]
 fn legacy_windows_discovered(json: &str) -> Option<Event> {
     let mut value: serde_json::Value = serde_json::from_str(json).ok()?;
     let fields = value.get_mut("WindowsDiscovered")?.as_object_mut()?;
@@ -173,6 +197,7 @@ fn legacy_windows_discovered(json: &str) -> Option<Event> {
 /// one only accepts the request it has in flight for that app, so answer
 /// that one. With nothing in flight the placeholder stays and the reactor
 /// discards the inventory as unsolicited, as it would live.
+#[cfg(feature = "pending-port")]
 fn fill_legacy_inventory_token(reactor: &Reactor, event: &mut Event) {
     if let Event::WindowsDiscovered { pid, token, .. } = event
         && *token == LEGACY_INVENTORY_TOKEN
@@ -182,6 +207,7 @@ fn fill_legacy_inventory_token(reactor: &Reactor, event: &mut Event) {
     }
 }
 
+#[cfg(feature = "pending-port")]
 fn read_trace_with_handle(path: &Path, handle: AppThreadHandle) -> anyhow::Result<ReadTrace> {
     let file = BufReader::new(File::open(path)?);
     DESERIALIZE_THREAD_HANDLE.with(|h| h.borrow_mut().replace(handle));
@@ -245,6 +271,7 @@ fn read_trace_with_handle(path: &Path, handle: AppThreadHandle) -> anyhow::Resul
     Ok((config, layout, windows, out, transactions))
 }
 
+#[cfg(feature = "pending-port")]
 /// Replays a trace's events through a fresh reactor, handing each request
 /// the reactor makes of an app to `on_request`. The system's recorded
 /// answers are replayed too.
@@ -263,6 +290,18 @@ pub fn replay(
     Ok(())
 }
 
+/// Replaying a trace against the merged reactor waits on the trace port
+/// (docs/upstream-sync-plan.md, (g)), which re-points the harness above at
+/// upstream's events.
+#[cfg(not(feature = "pending-port"))]
+pub fn replay(
+    _path: &Path,
+    _on_request: impl FnMut(Span, Request) + Send + 'static,
+) -> anyhow::Result<()> {
+    anyhow::bail!("replaying a trace waits on the trace-replay port of the upstream v0.8.6 merge")
+}
+
+#[cfg(feature = "pending-port")]
 /// A frame rift wrote to a window during a replay.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReplayWrite {
@@ -273,6 +312,7 @@ pub struct ReplayWrite {
     pub event_index: usize,
 }
 
+#[cfg(feature = "pending-port")]
 /// What a replay did, and where it broke the rules.
 #[derive(Debug, Default)]
 pub struct ReplayReport {
@@ -309,6 +349,7 @@ pub struct ReplayReport {
     pub after_divergence: Vec<String>,
 }
 
+#[cfg(feature = "pending-port")]
 impl ReplayReport {
     #[cfg(test)]
     pub fn is_clean(&self) -> bool {
@@ -329,6 +370,7 @@ impl ReplayReport {
     }
 }
 
+#[cfg(feature = "pending-port")]
 /// Matches the replay's frame writes against the recording's, to find where
 /// the two runs part.
 struct LiveWrites {
@@ -340,6 +382,7 @@ struct LiveWrites {
     reported: std::collections::HashMap<WindowId, CGRect>,
 }
 
+#[cfg(feature = "pending-port")]
 impl LiveWrites {
     /// How far apart a replay write and its live counterpart may be: the
     /// replay writes at the event's time, live when the app thread got to it.
@@ -498,11 +541,13 @@ impl LiveWrites {
 ///    window to different displays within 1.5 seconds, with no button
 ///    release and no command in between, is rift moving it on its own.
 /// 5. A floating window is written a frame only on a command's behalf.
+#[cfg(feature = "pending-port")]
 #[cfg(test)]
 pub fn replay_trace(path: &Path) -> anyhow::Result<ReplayReport> {
     replay_trace_with(path, |_, _| {})
 }
 
+#[cfg(feature = "pending-port")]
 fn replay_trace_with(
     path: &Path,
     mut on_request: impl FnMut(Span, Request),
@@ -699,6 +744,7 @@ fn replay_trace_with(
     Ok(report)
 }
 
+#[cfg(feature = "pending-port")]
 fn frames_in_request(request: &Request) -> Vec<(WindowId, CGRect)> {
     match request {
         Request::SetWindowFrame(wid, frame, _, _) => vec![(*wid, *frame)],
@@ -715,6 +761,7 @@ fn frames_in_request(request: &Request) -> Vec<(WindowId, CGRect)> {
     }
 }
 
+#[cfg(feature = "pending-port")]
 #[derive(Default)]
 struct Checker {
     /// Last seen (floating, tiled-on) per window, to report changes.
@@ -746,6 +793,7 @@ struct Checker {
     recent_drop: Option<(std::collections::HashSet<WindowId>, usize)>,
 }
 
+#[cfg(feature = "pending-port")]
 impl Checker {
     fn before(&mut self, event: &Event, reactor: &Reactor, report: &mut ReplayReport) {
         match event {
@@ -900,6 +948,7 @@ impl Checker {
     }
 }
 
+#[cfg(feature = "pending-port")]
 /// Every trace under `tests/traces` must replay cleanly.
 #[cfg(test)]
 mod trace_tests {
@@ -977,6 +1026,7 @@ mod trace_tests {
     }
 }
 
+#[cfg(feature = "pending-port")]
 /// Golden trajectories over the same replay: `RIFT_TRACE_GOLDEN=record`,
 /// `check` or `selftest` (see `harness/trace-golden/README.md`).
 #[cfg(test)]

@@ -3,8 +3,9 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 use objc2_core_foundation::CGPoint;
 use objc2_core_graphics::{
-    CGDisplayHideCursor, CGDisplayShowCursor, CGError, CGEvent, CGEventField, CGEventFlags,
-    CGEventSourceStateID, kCGNullDirectDisplay,
+    CGAssociateMouseAndMouseCursorPosition, CGDisplayHideCursor, CGDisplayShowCursor, CGError,
+    CGEvent, CGEventField, CGEventFlags, CGEventSource, CGEventSourceStateID, CGMouseButton,
+    kCGNullDirectDisplay,
 };
 use serde::{Deserialize, Serialize};
 
@@ -109,26 +110,40 @@ pub fn key_pressed_since_mouse_up() -> bool {
     })
 }
 
+// Upstream's `Reactor::new_for_test` sets this directly, so simulated reactors
+// never ask the live window server whether a button is down.
 #[cfg(test)]
 thread_local! {
-    static TEST_MOUSE_STATE_OVERRIDE: std::cell::Cell<Option<MouseState>> =
+    pub(crate) static TEST_MOUSE_STATE: std::cell::Cell<Option<MouseState>> =
         const { std::cell::Cell::new(None) };
 }
 
 /// Makes `get_mouse_state` answer `state` on this thread, for tests.
 #[cfg(test)]
 pub fn set_mouse_state_override(state: Option<MouseState>) {
-    TEST_MOUSE_STATE_OVERRIDE.with(|cell| cell.set(state));
+    TEST_MOUSE_STATE.with(|cell| cell.set(state));
 }
 
 pub fn get_mouse_state() -> Option<MouseState> {
     #[cfg(test)]
-    if let Some(state) = TEST_MOUSE_STATE_OVERRIDE.with(|cell| cell.get()) {
+    if let Some(state) = TEST_MOUSE_STATE.with(|cell| cell.get()) {
         return Some(state);
     }
-    crate::sys::trace::observe("mouse_state", (), || MOUSE_STATE.load(Ordering::Relaxed))
-        .try_into()
-        .ok()
+    // MOUSE_STATE is fed by the input tap, and upstream's tap does not feed it
+    // yet: until the input port re-adds the feed together with the DR-24 mask
+    // (docs/upstream-sync-plan.md, (a)), the left button is read from the HID
+    // system the way upstream reads it, so upstream's drag checks keep working.
+    crate::sys::trace::observe("mouse_state", (), || {
+        let down =
+            CGEventSource::button_state(CGEventSourceStateID::HIDSystemState, CGMouseButton::Left);
+        u8::from(if down {
+            MouseState::Down
+        } else {
+            MouseState::Up
+        })
+    })
+    .try_into()
+    .ok()
 }
 
 pub fn warp_mouse(point: CGPoint) -> Result<(), CGError> {
@@ -136,6 +151,10 @@ pub fn warp_mouse(point: CGPoint) -> Result<(), CGError> {
     unsafe { CGEventSourceSetLocalEventsSuppressionInterval(src, 0.0) };
 
     let res = cg_ok(unsafe { CGWarpMouseCursorPosition(point) });
+    if res.is_ok() {
+        // Reassociation is best-effort: the cursor has already moved.
+        let _ = CGAssociateMouseAndMouseCursorPosition(true);
+    }
     unsafe { CFRelease(src) };
     res
 }

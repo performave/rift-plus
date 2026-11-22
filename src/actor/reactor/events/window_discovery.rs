@@ -1,623 +1,129 @@
-use tracing::{debug, trace, warn};
+use tracing::debug;
 
-use super::window;
-use crate::actor::app::{AppInfo, WindowId, WindowInfo, pid_t};
-use crate::actor::reactor::{LayoutEvent, WindowState, utils};
-use crate::common::collections::{BTreeMap, HashMap, HashSet};
-use crate::layout_engine::ResolvedWindow;
-use crate::model::virtual_workspace::WorkspaceError;
-use crate::model::{AppRuleEffects, AppRuleResult};
-use crate::sys::axuielement::AX_WINDOW_ROLE;
+use super::super::{Changes, Presentation, Reactor};
+use crate::actor::app::{AppInfo, WindowId, pid_t};
+use crate::actor::reactor::LayoutEvent;
+use crate::common::collections::{HashMap, HashSet};
 use crate::sys::screen::SpaceId;
-use crate::sys::window_server::WindowServerId;
-
-/// Handler for window discovery events, responsible for processing newly discovered windows
-/// and managing the lifecycle of window state in the reactor.
-fn sync_existing_window_state(
-    state: &mut crate::model::RiftState,
-    wid: WindowId,
-    info: &WindowInfo,
-    active_space: Option<SpaceId>,
-    floating: bool,
-) -> anyhow::Result<crate::actor::reactor::events::EventOutcome> {
-    let was_minimized = state.windows.window(wid).is_some_and(|window| window.info.is_minimized);
-    let was_manageable = state.windows.window(wid).is_some_and(WindowState::is_admitted);
-
-    if let Some(existing) = state.windows.window_mut(wid) {
-        existing.info.title = info.title.clone();
-        if info.frame.size.width != 0.0 || info.frame.size.height != 0.0 {
-            existing.frame_monotonic = info.frame;
-        }
-        existing.info.is_root = info.is_root;
-        existing.info.is_resizable = info.is_resizable;
-        existing.info.min_size = info.min_size;
-        existing.info.max_size = info.max_size;
-        existing.info.sys_id = info.sys_id;
-        // A window rift has already admitted is not turned away again by a
-        // report that still describes a root AXWindow. JetBrains apps
-        // re-report their document window as `AXDialog` for as long as one of
-        // their own modals is up — the same window, same id, still a resizable
-        // root AXWindow, called a dialog because it has a sheet over it. Taken
-        // at face value that retires the IDE from its tree on every Cmd+Shift+K
-        // and reflows every window beside it, and only some later inventory
-        // puts it back. The whole shape half of such a report is dropped, not
-        // just the flag: `WindowInfo` blanks `bundle_id` and `path` for a
-        // window it thinks is not standard, and app rules match on the subrole,
-        // so keeping half of it would leave the window described as something
-        // rift is not treating it as. A promotion is still believed, and a
-        // window that has genuinely changed shape — another role, no longer
-        // root — is still retired.
-        let shadowed_by_a_modal = existing.info.is_standard
-            && !info.is_standard
-            && info.is_root
-            && info.ax_role.as_deref() == Some(AX_WINDOW_ROLE);
-        if shadowed_by_a_modal {
-            trace!(?wid, subrole = ?info.ax_subrole, "Keeping an admitted window a modal re-reports as non-standard");
-        } else {
-            existing.info.is_standard = info.is_standard;
-            existing.info.bundle_id = info.bundle_id.clone();
-            existing.info.path = info.path.clone();
-            existing.info.ax_role = info.ax_role.clone();
-            existing.info.ax_subrole = info.ax_subrole.clone();
-        }
-    } else {
-        return Ok(crate::actor::reactor::events::EventOutcome::default());
-    }
-
-    let outcome = match (was_minimized, info.is_minimized) {
-        (false, true) => window::handle_window_minimized(state, wid, floating)?,
-        (true, false) => {
-            window::handle_window_deminiaturized(state, window::WindowDeminiaturizedPayload {
-                window: wid,
-                active_space,
-            })?
-        }
-        _ => {
-            if let Some(existing) = state.windows.window_mut(wid) {
-                existing.info.is_minimized = info.is_minimized;
-            }
-            let is_admitted = utils::refresh_heuristic(state, wid)
-                .is_some_and(|transition| transition.is_admitted);
-            if was_manageable && !is_admitted {
-                crate::actor::reactor::events::EventOutcome::default()
-                    .with_layout_event(LayoutEvent::WindowRemoved(wid))
-            } else {
-                crate::actor::reactor::events::EventOutcome::default()
-            }
-        }
-    };
-
-    if was_minimized != info.is_minimized {
-        debug!(
-            ?wid,
-            was_minimized,
-            is_minimized = info.is_minimized,
-            "Window minimize state reconciled from discovery"
-        );
-    }
-    Ok(outcome)
-}
-
-fn should_emit_window_for_space(
-    state: &crate::model::RiftState,
-    layout: &crate::actor::reactor::managers::LayoutManager,
-    space: SpaceId,
-    wid: WindowId,
-) -> bool {
-    let engine = &layout.layout_engine;
-    let assigned_workspace =
-        engine
-            .virtual_workspace_manager()
-            .workspace_for_window(&state.windows, space, wid);
-    let active_workspace = engine.active_workspace(space);
-
-    match (assigned_workspace, active_workspace) {
-        (Some(assigned), Some(active)) => assigned == active,
-        _ => true,
-    }
-}
-
-fn sync_window_server_id_mapping(
-    state: &mut crate::model::RiftState,
-    layout: &mut crate::actor::reactor::managers::LayoutManager,
-    wid: WindowId,
-    old_sys_id: Option<WindowServerId>,
-    new_sys_id: Option<WindowServerId>,
-    current_native_space: Option<SpaceId>,
-) -> crate::actor::reactor::events::EventOutcome {
-    let mut outcome = crate::actor::reactor::events::EventOutcome::default();
-    if old_sys_id != new_sys_id
-        && let Some(old_wsid) = old_sys_id
-        && state.windows.tracked_window_id(old_wsid) == Some(wid)
-    {
-        state.windows.remove_window_server_state(old_wsid);
-    }
-
-    if let Some(new_wsid) = new_sys_id {
-        if let Some(previous_wid) = state.windows.track_window_server_id(new_wsid, wid)
-            && previous_wid != wid
-        {
-            let previous_state = state.windows.window(previous_wid).cloned();
-            layout
-                .layout_engine
-                .rekey_window_identity(&mut state.windows, previous_wid, wid);
-            if let Some(previous_state) = previous_state
-                && !state.windows.contains_window(wid)
-            {
-                state.windows.insert_window(wid, previous_state);
-            }
-            outcome =
-                outcome.with_layout_event(LayoutEvent::WindowRemovedPreserveFloating(previous_wid));
-            state.windows.remove_window(previous_wid);
-        }
-        if let (Some(record), Some(current_space)) = (
-            state.windows.native_fullscreen_record_for_window(wid),
-            current_native_space,
-        ) {
-            let target_user_space = record
-                .workspace
-                .map(|workspace| workspace.space)
-                .or(record.last_known_user_space);
-            if current_space != record.fullscreen_space && Some(current_space) == target_user_space
-            {
-                let _ = state.windows.restore_window_from_native_fullscreen(wid);
-            }
-        }
-    }
-    outcome
-}
-
-/// Identify windows that should be removed as stale.
-#[derive(Debug)]
-pub(crate) struct StaleCleanupSnapshot {
-    pub(crate) suppressed: bool,
-    pub(crate) mission_control_active: bool,
-    pub(crate) drag_active: bool,
-    pub(crate) inactive_windows: HashSet<WindowId>,
-    pub(crate) server_observations: HashMap<WindowServerId, StaleWindowObservation>,
-}
-
-#[derive(Debug)]
-pub(crate) struct StaleWindowObservation {
-    pub(crate) info: Option<crate::sys::window_server::WindowServerInfo>,
-    pub(crate) suitable: Option<bool>,
-    pub(crate) ordered_in: Option<bool>,
-    /// Whether the window server still returns a record for this id, asked
-    /// without reference to any space. See `still_known` on
-    /// `WindowServerDestroyedObservations`.
-    pub(crate) still_known: bool,
-    /// Whether the app announced the window's accessibility element
-    /// destroyed. Some apps close a window and leave its window-server
-    /// window behind, ordered out, for a minute: Preview does.
-    pub(crate) ax_destroyed: bool,
-}
-
-fn stale_cleanup_candidates(
-    state: &crate::model::RiftState,
-    pid: pid_t,
-    known_visible: &[WindowId],
-    snapshot: &StaleCleanupSnapshot,
-) -> Vec<(WindowId, WindowServerId)> {
-    let known_visible_set: HashSet<WindowId> = known_visible.iter().cloned().collect();
-    let has_visible_window_server_ids = state
-        .windows
-        .iter_visible_window_server_ids()
-        .any(|wsid| state.windows.tracked_window_id(wsid).is_some_and(|wid| wid.pid == pid));
-    let skip_stale_cleanup = snapshot.suppressed
-        || snapshot.mission_control_active
-        || snapshot.drag_active
-        || (known_visible_set.is_empty() && !has_visible_window_server_ids);
-
-    if skip_stale_cleanup {
-        return Vec::new();
-    }
-
-    state
-        .windows
-        .iter_windows()
-        .filter_map(|(wid, window_state)| {
-            if wid.pid != pid || known_visible_set.contains(&wid) {
-                return None;
-            }
-
-            if window_state.info.is_minimized {
-                return None;
-            }
-
-            let Some(ws_id) = window_state.info.sys_id else {
-                trace!(
-                    ?wid,
-                    "Skipping stale cleanup for window without window server id"
-                );
-                return None;
-            };
-
-            if snapshot.inactive_windows.contains(&wid) {
-                trace!(
-                    ?wid,
-                    ws_id = ?ws_id,
-                    "Skipping stale cleanup; window is on a known inactive space"
-                );
-                return None;
-            }
-
-            Some((wid, ws_id))
-        })
-        .collect()
-}
-
-/// Obtain fresh native observations only for windows eligible for stale cleanup.
-///
-/// Superseded in this fork: `on_windows_discovered_with_app_info` builds the
-/// observations eagerly, because its `StaleWindowObservation` carries
-/// `still_known` and this callback shape has no way to set it. Kept for the
-/// test that covers the eligibility rules themselves.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn observe_stale_windows(
-    state: &crate::model::RiftState,
-    pid: pid_t,
-    known_visible: &[WindowId],
-    snapshot: &mut StaleCleanupSnapshot,
-    mut observe: impl FnMut(WindowServerId) -> StaleWindowObservation,
-) {
-    snapshot.server_observations = stale_cleanup_candidates(state, pid, known_visible, snapshot)
-        .into_iter()
-        .map(|(_, wsid)| (wsid, observe(wsid)))
-        .collect();
-}
-
-pub(crate) fn identify_stale_windows(
-    state: &crate::model::RiftState,
-    pid: pid_t,
-    known_visible: &[WindowId],
-    snapshot: &StaleCleanupSnapshot,
-) -> Vec<WindowId> {
-    const MIN_REAL_WINDOW_DIMENSION: f64 = 2.0;
-
-    let stale_windows = stale_cleanup_candidates(state, pid, known_visible, snapshot)
-        .into_iter()
-        .filter_map(|(wid, ws_id)| {
-            let observation = snapshot.server_observations.get(&ws_id)?;
-            let info = match observation.info.as_ref() {
-                Some(info) => info,
-                None => {
-                    trace!(
-                        ?wid,
-                        ws_id = ?ws_id,
-                        "Skipping stale cleanup for window without server info"
-                    );
-                    return None;
-                }
-            };
-
-            let width = info.frame.size.width.abs();
-            let height = info.frame.size.height.abs();
-
-            // A failed private WindowServer query is not evidence that a window died.
-            // Only explicit negative observations may retire an AX-omitted window. This also
-            // applies to the first tracked recovery refresh: blanket suppression there leaves
-            // genuine closes that occurred during sleep/display churn as layout ghosts.
-            let unsuitable = matches!(observation.suitable, Some(false));
-            let invalid_layer = info.layer != 0;
-            let too_small = width < MIN_REAL_WINDOW_DIMENSION || height < MIN_REAL_WINDOW_DIMENSION;
-            // Ordered out but still known to the window server is what a window
-            // in a native fullscreen space looks like from the space it left.
-            // Retiring it destroys its `WindowRecord`, taking the user's manual
-            // float/tile choice with it, and it returns as a stranger for the
-            // app rules to re-float. Only an id the server has forgotten is dead
-            // -- or one whose app said it destroyed the window: a window going
-            // fullscreen or a hidden tab is ordered out, but never destroyed.
-            let ordered_out = matches!(observation.ordered_in, Some(false));
-            let gone = !observation.still_known || observation.ax_destroyed;
-            if unsuitable || invalid_layer || too_small || (ordered_out && gone) {
-                Some(wid)
-            } else {
-                None
-            }
-        })
-        .collect();
-
-    stale_windows
-}
-
-/// Remove stale windows and send events.
-pub(crate) fn cleanup_stale_windows(
-    state: &mut crate::model::RiftState,
-    transactions: &crate::actor::reactor::transaction_manager::TransactionManager,
-    drag: &mut crate::actor::reactor::managers::DragManager,
-    stale_windows: Vec<WindowId>,
-) -> anyhow::Result<crate::actor::reactor::events::EventOutcome> {
-    let mut outcome = crate::actor::reactor::events::EventOutcome::default();
-    for wid in stale_windows {
-        outcome.absorb(window::handle_window_destroyed(
-            state,
-            transactions,
-            drag,
-            window::WindowDestroyedPayload { window: wid },
-        )?);
-    }
-    Ok(outcome)
-}
-
-/// Process new and updated windows, returning lists of new and updated windows.
-#[derive(Debug)]
-pub(crate) struct ObservedWindow {
-    pub(crate) wid: WindowId,
-    pub(crate) info: WindowInfo,
-    pub(crate) current_native_space: Option<SpaceId>,
-    pub(crate) active_space: Option<SpaceId>,
-}
-
-pub(crate) fn process_window_list(
-    state: &mut crate::model::RiftState,
-    layout: &mut crate::actor::reactor::managers::LayoutManager,
-    observed: Vec<ObservedWindow>,
-) -> (
-    Vec<(WindowId, WindowInfo)>,
-    crate::actor::reactor::events::EventOutcome,
-) {
-    let mut new_windows = Vec::new();
-    let mut outcome = crate::actor::reactor::events::EventOutcome::default();
-
-    for window in observed {
-        let ObservedWindow {
-            wid,
-            info,
-            current_native_space,
-            active_space,
-        } = window;
-        if state.windows.contains_window(wid) {
-            let old_sys_id = state.windows.window(wid).and_then(|window| window.info.sys_id);
-            outcome.absorb(sync_window_server_id_mapping(
-                state,
-                layout,
-                wid,
-                old_sys_id,
-                info.sys_id,
-                current_native_space,
-            ));
-            if let Ok(existing_outcome) = sync_existing_window_state(
-                state,
-                wid,
-                &info,
-                active_space,
-                layout.layout_engine.is_window_floating(wid),
-            ) {
-                outcome.absorb(existing_outcome);
-            }
-        } else {
-            outcome.absorb(sync_window_server_id_mapping(
-                state,
-                layout,
-                wid,
-                None,
-                info.sys_id,
-                current_native_space,
-            ));
-            new_windows.push((wid, info));
-        }
-    }
-
-    (new_windows, outcome)
-}
-
-/// Inserts the newly discovered window snapshots into domain state.
-pub(crate) fn update_window_states(
-    rift_state: &mut crate::model::RiftState,
-    new_windows: Vec<(WindowId, WindowInfo)>,
-) {
-    // Update or insert window states
-    for (wid, info) in new_windows {
-        let state: WindowState = info.into();
-        rift_state.windows.insert_window(wid, state);
-        let _ = utils::refresh_heuristic(rift_state, wid);
-    }
-}
-
-/// Send layout events for discovered windows.
-fn assign_discovered_window_to_space(
-    state: &mut crate::model::RiftState,
-    layout: &mut crate::actor::reactor::managers::LayoutManager,
-    wid: WindowId,
-    space: SpaceId,
-    app_info: &Option<AppInfo>,
-) -> Result<AppRuleResult, WorkspaceError> {
-    let Some(window) = state.windows.window(wid) else {
-        return Err(WorkspaceError::AssignmentFailed);
-    };
-    let title = window.info.title.clone();
-    let ax_role = window.info.ax_role.clone();
-    let ax_subrole = window.info.ax_subrole.clone();
-
-    layout.layout_engine.assign_window_with_app_info(
-        &mut state.windows,
-        wid,
-        space,
-        app_info.as_ref().and_then(|a| a.bundle_id.as_deref()),
-        app_info.as_ref().and_then(|a| a.localized_name.as_deref()),
-        Some(title.as_str()),
-        ax_role.as_deref(),
-        ax_subrole.as_deref(),
-    )
-}
-
-fn apply_assignment_result(
-    state: &mut crate::model::RiftState,
-    layout: &crate::actor::reactor::managers::LayoutManager,
-    wid: WindowId,
-    space: SpaceId,
-    assign_result: Result<AppRuleResult, WorkspaceError>,
-) -> (
-    crate::actor::reactor::events::EventOutcome,
-    Option<AppRuleEffects>,
-) {
-    let mut outcome = crate::actor::reactor::events::EventOutcome::default();
-    let effects = match assign_result {
-        Ok(AppRuleResult::Managed(effects)) => Some(effects),
-        Ok(AppRuleResult::Rejected(_)) => {
-            if utils::rejection_needs_removal(state, layout, wid, space) {
-                outcome = outcome.with_layout_event(LayoutEvent::WindowRemoved(wid));
-            }
-            None
-        }
-        Err(e) => {
-            warn!("Failed to assign window {:?} to workspace: {:?}", wid, e);
-            utils::clear_rule_admission(state, wid);
-            None
-        }
-    };
-    (outcome, effects)
-}
 
 pub(crate) struct EmitLayoutPayload<'a> {
-    /// The window held in a drag; its membership is frozen (see
-    /// `Reactor::window_in_drag`).
-    pub frozen_window: Option<WindowId>,
     pub(crate) pid: pid_t,
     pub(crate) known_visible: &'a [WindowId],
+    pub(crate) resumed: &'a HashSet<WindowId>,
     pub(crate) app_info: &'a Option<AppInfo>,
-    pub(crate) discovery_spaces: HashMap<WindowId, SpaceId>,
-    pub(crate) authoritative_spaces: HashMap<WindowId, SpaceId>,
+    // Authoritative ownership and location allowing geometry fallback, respectively.
+    pub(crate) window_spaces: HashMap<WindowId, (Option<SpaceId>, Option<SpaceId>)>,
     pub(crate) active_spaces: Vec<SpaceId>,
     pub(crate) focused_window: Option<(SpaceId, WindowId)>,
 }
 
-pub(crate) fn emit_layout_events(
-    state: &mut crate::model::RiftState,
-    layout: &mut crate::actor::reactor::managers::LayoutManager,
-    payload: EmitLayoutPayload<'_>,
-) -> crate::actor::reactor::events::EventOutcome {
-    let EmitLayoutPayload {
-        pid,
-        known_visible,
-        app_info,
-        discovery_spaces,
-        authoritative_spaces,
-        active_spaces,
-        focused_window,
-        frozen_window,
-    } = payload;
-    let mut outcome = crate::actor::reactor::events::EventOutcome::default();
-    if !state.windows.iter_windows().any(|(wid, _)| wid.pid == pid) {
-        // An app with no windows at all still completes its discovery. Its
-        // saved windows from the last session are waiting on exactly this to
-        // be let go, and an app that hides its window rather than closing it
-        // — Spotify — keeps a live window-server id that passes the startup
-        // check, so nothing else ever removes it. Skipping this left the
-        // hidden window in its stack, where next/prev_window stepped onto it
-        // and raised nothing: every other press seemed not to register.
-        return outcome.with_layout_event(LayoutEvent::WindowDiscoveryCompleted(
+impl Reactor {
+    pub(in crate::actor::reactor) fn reconcile_discovered_windows(
+        &mut self,
+        changes: &mut Changes,
+        payload: EmitLayoutPayload<'_>,
+    ) {
+        let EmitLayoutPayload {
             pid,
-            app_info.as_ref().and_then(|info| info.bundle_id.clone()),
+            known_visible,
+            resumed,
+            app_info,
+            window_spaces,
             active_spaces,
-        ));
-    }
-
-    let mut app_windows: BTreeMap<SpaceId, Vec<WindowId>> = BTreeMap::new();
-    let mut included: HashSet<WindowId> = HashSet::default();
-    let has_visible_window_server_windows = state
-        .windows
-        .iter_visible_window_server_ids()
-        .filter_map(|wsid| state.windows.tracked_window_id(wsid))
-        .any(|wid| {
-            wid.pid == pid
-                && state.windows.window(wid).is_some_and(WindowState::can_reconcile_admission)
-        });
-
-    // Collect windows from visible window server IDs
-    for wid in state
-        .windows
-        .iter_visible_window_server_ids()
-        .filter_map(|wsid| state.windows.tracked_window_id(wsid))
-        .filter(|wid| wid.pid == pid)
-        .filter(|wid| state.windows.window(*wid).is_some_and(WindowState::can_reconcile_admission))
-    {
-        // The window in the user's hand keeps its tree until the drop: the
-        // window server already has it on the display under the pointer,
-        // and assigning it there from this snapshot re-tiled it mid-drag.
-        if frozen_window == Some(wid) {
-            continue;
+            focused_window,
+        } = payload;
+        if self.state.windows.window_ids_for_pid(pid).next().is_none() {
+            return;
         }
-        let Some(space) = discovery_spaces.get(&wid).copied() else {
-            continue;
+
+        let native_visible = |wid| {
+            self.state
+                .windows
+                .record(wid)
+                .and_then(|record| record.window_server_id())
+                .is_some_and(|id| self.state.windows.is_window_visible(id))
         };
-        if !should_emit_window_for_space(state, layout, space, wid) {
-            continue;
-        }
-        included.insert(wid);
-        app_windows.entry(space).or_default().push(wid);
-    }
-
-    // If we have no visible WSIDs (e.g., SpaceChanged provided empty ws_info),
-    // fall back to the app-reported known_visible list for this pid.
-    for wid in known_visible.iter().copied().filter(|wid| wid.pid == pid) {
-        if included.contains(&wid)
-            || !state.windows.window(wid).is_some_and(WindowState::can_reconcile_admission)
-        {
-            continue;
-        }
-        if has_visible_window_server_windows
-            && authoritative_spaces
-                .get(&wid)
-                .is_none_or(|space| !active_spaces.contains(space))
-        {
-            // Once the active-space snapshot already contains some windows for
-            // this app, do not let AX-only fallback resurrect other windows on
-            // the current desktop via geometry inference alone.
-            continue;
-        }
-        if frozen_window == Some(wid) {
-            continue;
-        }
-        let Some(_state) = state.windows.window(wid) else {
-            continue;
-        };
-        let Some(space) = discovery_spaces.get(&wid).copied() else {
-            continue;
-        };
-        if !should_emit_window_for_space(state, layout, space, wid) {
-            continue;
-        }
-        included.insert(wid);
-        app_windows.entry(space).or_default().push(wid);
-    }
-
-    let discovered_spaces = active_spaces.iter().copied().collect::<Vec<_>>();
-    for (space, mut windows_for_space) in app_windows {
-        windows_for_space.sort_unstable();
-        for wid in windows_for_space {
-            let assignment = assign_discovered_window_to_space(state, layout, wid, space, app_info);
-            let (assignment_outcome, effects) =
-                apply_assignment_result(state, layout, wid, space, assignment);
-            outcome.absorb(assignment_outcome);
-            let Some(effects) = effects else {
+        let has_visible = self
+            .state
+            .windows
+            .window_ids_for_pid(pid)
+            .any(|wid| native_visible(wid) && self.state.windows.can_reconcile_admission(wid));
+        let known_visible: HashSet<_> = known_visible.iter().copied().collect();
+        let mut observations: Vec<_> = self
+            .state
+            .windows
+            .window_ids_for_pid(pid)
+            .filter_map(|wid| {
+                let (native, discovery) = *window_spaces.get(&wid)?;
+                let window = self.state.windows.window(wid)?;
+                // Minimized windows can still claim persisted slots before pruning.
+                if window.info.is_minimized && !self.state.windows.is_claimed(wid) {
+                    return Some((native.or(discovery)?, wid));
+                }
+                if !self.state.windows.can_reconcile_admission(wid) {
+                    return None;
+                }
+                let space = discovery?;
+                if !resumed.contains(&wid)
+                    && (self.window_in_non_active_workspace(space, wid)
+                        || !(native_visible(wid)
+                            || (known_visible.contains(&wid)
+                                && (!has_visible
+                                    || native.is_some_and(|s| active_spaces.contains(&s))))))
+                {
+                    return None;
+                }
+                Some((space, wid))
+            })
+            .collect();
+        observations.sort_unstable();
+        for (space, wid) in observations {
+            let active = active_spaces.contains(&space);
+            if !active
+                && resumed.contains(&wid)
+                && self.assigned_space_for_window_id(wid) == Some(space)
+            {
+                self.reconcile_window_membership(changes, wid, Some(space));
+                continue;
+            }
+            let Some(effects) = self.assign_observed_window(
+                changes,
+                wid,
+                crate::model::virtual_workspace::WorkspaceContext {
+                    space,
+                    visible: &active_spaces,
+                },
+                app_info.as_ref(),
+                false,
+            ) else {
                 continue;
             };
-            let Some(window) = state.windows.window(wid).filter(|window| window.is_admitted())
-            else {
-                continue;
-            };
-            if active_spaces.contains(&space) {
-                outcome =
-                    outcome.with_layout_event(LayoutEvent::WindowObserved(space, ResolvedWindow {
-                        info: window.layout_info(wid),
-                        effects,
-                    }));
+            if active {
+                self.project_observed_window(changes, space, wid, effects);
             }
         }
-    }
 
-    // Matching is allowed to observe every native-space slice for this application before stale
-    // saved identities are discarded. Cleaning after an individual slice would incorrectly drop
-    // windows that are discovered on a later space in the same batch.
-    outcome = outcome.with_layout_event(LayoutEvent::WindowDiscoveryCompleted(
-        pid,
-        app_info.as_ref().and_then(|info| info.bundle_id.clone()),
-        discovered_spaces,
-    ));
+        // Matching is allowed to observe every native-space slice for this application before stale
+        // saved identities are discarded. Cleaning after an individual slice would incorrectly drop
+        // windows that are discovered on a later space in the same batch.
+        let ignored = self.layout_manager.layout_engine.discard_unmatched_candidates_for_app(
+            pid,
+            app_info.as_ref().and_then(|info| info.bundle_id.as_deref()),
+            &active_spaces,
+        );
+        if ignored > 0 {
+            debug!(
+                pid,
+                ignored, "Ignored unmatched persisted windows after application discovery"
+            );
+            for space in active_spaces {
+                changes.membership_for(Some(space));
+                changes.arrange(Some(space), Presentation::Animated);
+            }
+        }
 
-    if let Some((space, main_window)) = focused_window {
-        outcome = outcome.with_layout_event(LayoutEvent::WindowFocused(space, main_window));
+        if let Some((space, main_window)) = focused_window {
+            self.reconcile_layout_event(changes, LayoutEvent::WindowFocused(space, main_window));
+        }
     }
-    outcome
 }

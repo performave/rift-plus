@@ -37,12 +37,6 @@ impl MainWindowTracker {
                 }
                 return None;
             }
-            &Event::WindowDestroyed(wid) => {
-                if self.window_server_focus == Some(wid) {
-                    self.window_server_focus = None;
-                }
-                return None;
-            }
             &Event::ApplicationActivated(pid, quiet) => {
                 let app = self.apps.get_mut(&pid)?;
                 app.is_frontmost = true;
@@ -98,9 +92,16 @@ impl MainWindowTracker {
         None
     }
 
-    /// The app the window server says is in front, whether or not any of
-    /// its windows is known.
-    pub fn global_frontmost(&self) -> Option<pid_t> { self.global_frontmost }
+    pub(super) fn replace_window(&mut self, wid: WindowId, replacement: Option<WindowId>) {
+        if self.window_server_focus == Some(wid) {
+            self.window_server_focus = replacement;
+        }
+        if let Some(app) = self.apps.get_mut(&wid.pid)
+            && app.main_window == Some(wid)
+        {
+            app.main_window = replacement;
+        }
+    }
 
     pub fn main_window(&self) -> Option<WindowId> {
         let Some(pid) = self.global_frontmost else {
@@ -119,18 +120,13 @@ impl MainWindowTracker {
         }
     }
 
-    /// Register an app as `ApplicationLaunched` would, for tests that drive
-    /// activation events directly.
-    #[cfg(test)]
-    pub(crate) fn register_app_for_test(&mut self, pid: pid_t) {
-        self.apps.insert(pid, AppState {
-            is_frontmost: false,
-            frontmost_is_quiet: Quiet::No,
-            main_window: None,
-        });
-    }
+    pub fn window_server_focus(&self) -> Option<WindowId> { self.window_server_focus }
 
     pub fn is_globally_frontmost(&self, pid: pid_t) -> bool { self.global_frontmost == Some(pid) }
+
+    pub fn app_main_window(&self, pid: pid_t) -> Option<WindowId> {
+        self.apps.get(&pid)?.main_window
+    }
 }
 
 #[cfg(test)]
@@ -180,7 +176,7 @@ mod tests {
             Quiet::No,
         ));
 
-        let _ = tracker.handle_event(&Event::WindowDestroyed(server_window));
+        tracker.replace_window(server_window, None);
         assert_eq!(tracker.main_window(), Some(ax_window));
     }
 
@@ -191,7 +187,6 @@ mod tests {
         let mut reactor = Reactor::new_for_test(LayoutEngine::new(
             &crate::common::config::VirtualWorkspaceSettings::default(),
             &crate::common::config::LayoutSettings::default(),
-            None,
         ));
         let space = SpaceId::new(1);
         let screen_frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1920., 1080.));
@@ -263,7 +258,6 @@ mod tests {
         let mut reactor = Reactor::new_for_test(LayoutEngine::new(
             &crate::common::config::VirtualWorkspaceSettings::default(),
             &crate::common::config::LayoutSettings::default(),
-            None,
         ));
         let space = SpaceId::new(1);
         let screen_frame = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1920., 1080.));
@@ -344,7 +338,6 @@ mod tests {
         let mut reactor = Reactor::new_for_test(LayoutEngine::new(
             &crate::common::config::VirtualWorkspaceSettings::default(),
             &crate::common::config::LayoutSettings::default(),
-            None,
         ));
         let pid = 3;
         let windows = make_windows(2);

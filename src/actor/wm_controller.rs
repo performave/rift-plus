@@ -11,7 +11,6 @@ use dispatchr::time::Time;
 use objc2_app_kit::{NSApplicationActivationPolicy, NSRunningApplication};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
-use serde_json;
 use strum::VariantNames;
 use tracing::{debug, error, info, instrument, warn};
 
@@ -19,6 +18,21 @@ use crate::common::config::WorkspaceSelector;
 use crate::sys::app::{NSRunningApplicationExt, pid_t};
 
 pub type Sender = actor::Sender<WmEvent>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppDiscoverySource {
+    Process,
+    WindowServer,
+}
+
+fn should_spawn_app(policy: NSApplicationActivationPolicy, source: AppDiscoverySource) -> bool {
+    match policy {
+        NSApplicationActivationPolicy::Regular => true,
+        NSApplicationActivationPolicy::Accessory => source == AppDiscoverySource::WindowServer,
+        NSApplicationActivationPolicy::Prohibited => false,
+        _ => false,
+    }
+}
 
 type Receiver = actor::Receiver<WmEvent>;
 
@@ -35,10 +49,7 @@ use crate::{layout_engine as layout, sys};
 pub enum WmEvent {
     DiscoverRunningApps,
     AppEventsRegistered,
-    AppLaunch(pid_t, AppInfo),
-    /// Take on `pid` if rift has no actor for it, from the reactor's side: a
-    /// command found the frontmost app unknown. See `adopt_if_unknown`.
-    AdoptApp(pid_t),
+    AppLaunch(pid_t, AppInfo, AppDiscoverySource),
     AppGloballyActivated(pid_t),
     AppGloballyDeactivated(pid_t),
     AppTerminated(pid_t),
@@ -46,6 +57,8 @@ pub enum WmEvent {
     SpaceStateUpdated(ForwardedSpaceState, CoordinateConverter),
     PowerStateChanged(bool),
     KeyboardLayoutChanged,
+    OverviewChanged,
+    OverviewActivationTarget(reactor::OverviewTarget),
     ConfigUpdated(crate::common::config::Config),
     Command(WmCommand),
 }
@@ -56,32 +69,84 @@ pub enum WmCommand {
     Wm(WmCmd),
     ConfiguredLayout(ConfiguredLayoutCommand),
     ReactorCommand(reactor::Command),
+    Sequence(Vec<WmCommand>),
+}
+
+impl WmCommand {
+    pub fn steps(&self) -> Box<dyn Iterator<Item = &WmCommand> + '_> {
+        match self {
+            WmCommand::Sequence(commands) => Box::new(commands.iter().flat_map(WmCommand::steps)),
+            command => Box::new(std::iter::once(command)),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum ConfiguredLayoutCommand {
     ToggleWindowFloating(rift_protocol::ToggleWindowFloatingOptions),
+    SwitchPresetColumnWidth,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, strum_macros::VariantNames)]
+#[derive(
+    Debug,
+    Clone,
+    Serialize,
+    Deserialize,
+    PartialEq,
+    Eq,
+    strum_macros::VariantNames,
+    rift_config_derive::CommandCatalog,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum WmCmd {
+    #[command(group = 2, label = "Toggle tiling", order = 40)]
     ToggleSpaceActivated,
+    #[command(
+        label = "Run command",
+        order = 45,
+        sample = "Self::Exec(ExecCmd::String(String::new()))"
+    )]
     Exec(ExecCmd),
+    #[command(order = 46)]
     ReloadConfig,
+    #[command(
+        label = "Switch to keymap",
+        order = 44,
+        sample = "Self::BindingMode(\"default\".into())"
+    )]
+    BindingMode(String),
 
+    #[command(group = 2, order = 31)]
     NextWorkspace,
+    #[command(group = 2, label = "Previous workspace", order = 32)]
     PrevWorkspace,
+    #[command(
+        group = 2,
+        order = 29,
+        sample = "Self::SwitchToWorkspace(WorkspaceSelector::Index(0))"
+    )]
     SwitchToWorkspace(WorkspaceSelector),
+    #[command(
+        group = 2,
+        order = 30,
+        sample = "Self::MoveWindowToWorkspace(WorkspaceSelector::Index(0))"
+    )]
     MoveWindowToWorkspace(WorkspaceSelector),
+    #[command(group = 2, order = 34)]
     CreateWorkspace,
+    #[command(skip)]
     DestroyWorkspace,
+    #[command(group = 2, label = "Last workspace", order = 33)]
     SwitchToLastWorkspace,
 
+    #[command(group = 5, label = "Show all workspaces", order = 41)]
     ShowMissionControlAll,
+    #[command(group = 5, label = "Show current workspace", order = 42)]
     ShowMissionControlCurrent,
+    #[command(group = 5, label = "Dismiss overview", order = 43)]
     DismissMissionControl,
+    #[command(group = 0, order = 11)]
     CloseWindow,
 }
 
@@ -134,11 +199,7 @@ pub struct WmController {
     external_dock_tx: Option<external_dock::Sender>,
     receiver: Receiver,
     sender: Sender,
-    hotkeys_installed: bool,
     apps: AppLifecycle,
-    /// The startup sweep of running apps has run. Before it, every app is
-    /// unknown for the ordinary reason that nobody has looked yet.
-    running_apps_discovered: bool,
 }
 
 // Reserve before spawning; retain the reservation until AX resources are dropped.
@@ -147,7 +208,7 @@ struct AppLifecycle(HashMap<pid_t, (AppThreadHandle, AppPhase)>);
 
 enum AppPhase {
     Active, // Includes initialization.
-    Stopping(Option<AppInfo>),
+    Stopping(Option<(AppInfo, AppDiscoverySource)>),
 }
 
 impl AppLifecycle {
@@ -155,10 +216,19 @@ impl AppLifecycle {
         &mut self,
         pid: pid_t,
         info: AppInfo,
+        source: AppDiscoverySource,
     ) -> Option<(AppThreadHandle, actor::Receiver<Request>)> {
         if let Some((_, phase)) = self.0.get_mut(&pid) {
             if let AppPhase::Stopping(relaunch) = phase {
-                *relaunch = Some(info);
+                let source = if relaunch
+                    .as_ref()
+                    .is_some_and(|(_, previous)| *previous == AppDiscoverySource::WindowServer)
+                {
+                    AppDiscoverySource::WindowServer
+                } else {
+                    source
+                };
+                *relaunch = Some((info, source));
             }
             return None;
         }
@@ -167,8 +237,6 @@ impl AppLifecycle {
         Some((handle, rx))
     }
 
-    fn contains(&self, pid: pid_t) -> bool { self.0.contains_key(&pid) }
-
     fn terminate(&mut self, pid: pid_t) {
         if let Some((handle, phase)) = self.0.get_mut(&pid) {
             *phase = AppPhase::Stopping(None);
@@ -176,7 +244,11 @@ impl AppLifecycle {
         }
     }
 
-    fn exited(&mut self, pid: pid_t, handle: &AppThreadHandle) -> Option<Option<AppInfo>> {
+    fn exited(
+        &mut self,
+        pid: pid_t,
+        handle: &AppThreadHandle,
+    ) -> Option<Option<(AppInfo, AppDiscoverySource)>> {
         if !self.0.get(&pid)?.0.same_actor(handle) {
             return None;
         }
@@ -194,13 +266,13 @@ impl WmController {
         events_tx: reactor::Sender,
         input_tx: input::Sender,
         stack_line_tx: crate::actor::stack_line::Sender,
-        mission_control_tx: crate::actor::mission_control::Sender,
+        mission_control_tx: Option<crate::actor::mission_control::Sender>,
         window_tx_store: Option<WindowTxStore>,
     ) -> (Self, actor::Sender<WmEvent>) {
         let (sender, receiver) = actor::channel();
         sys::app::set_application_callback({
             let sender = sender.clone();
-            move |pid, info| sender.send(WmEvent::AppLaunch(pid, info))
+            move |pid, info| sender.send(WmEvent::AppLaunch(pid, info, AppDiscoverySource::Process))
         });
         let this = Self {
             config,
@@ -208,14 +280,12 @@ impl WmController {
             events_tx,
             input_tx,
             stack_line_tx: Some(stack_line_tx),
-            mission_control_tx: Some(mission_control_tx),
+            mission_control_tx,
             window_tx_store,
             external_dock_tx: None,
             receiver,
             sender: sender.clone(),
-            hotkeys_installed: false,
             apps: AppLifecycle::default(),
-            running_apps_discovered: false,
         };
         (this, sender)
     }
@@ -241,19 +311,17 @@ impl WmController {
         use self::WmCommand::*;
         use self::WmEvent::*;
 
-        if matches!(
-            event,
-            Command(Wm(crate::actor::wm_controller::WmCmd::NextWorkspace))
-                | Command(Wm(crate::actor::wm_controller::WmCmd::PrevWorkspace))
-                | Command(Wm(crate::actor::wm_controller::WmCmd::SwitchToWorkspace(_)))
-                | Command(Wm(crate::actor::wm_controller::WmCmd::SwitchToLastWorkspace))
-                | SpaceStateUpdated(..)
-        ) && let Some(tx) = &self.mission_control_tx
-        {
-            tx.send(mission_control::Event::RefreshCurrentWorkspace);
-        }
-
         match event {
+            OverviewActivationTarget(target) => {
+                if let Some(tx) = &self.mission_control_tx {
+                    tx.send(mission_control::Event::ActivationTarget(target));
+                }
+            }
+            OverviewChanged => {
+                if let Some(tx) = &self.mission_control_tx {
+                    tx.send(mission_control::Event::RefreshCurrentWorkspace);
+                }
+            }
             SpaceStateUpdated(space_state, converter) => {
                 self.events_tx.send(Event::SpaceStateChanged(space_state.clone()));
                 _ = self
@@ -267,12 +335,8 @@ impl WmController {
                 }
             }
             AppEventsRegistered => {
+                _ = self.input_tx.send(input::Request::EnableHotkeys);
                 _ = self.input_tx.send(input::Request::SetEventProcessing(false));
-
-                if !self.hotkeys_installed {
-                    self.register_hotkeys();
-                    self.hotkeys_installed = true;
-                }
 
                 let sender = self.sender.clone();
                 let input_tx = self.input_tx.clone();
@@ -290,23 +354,19 @@ impl WmController {
             }
             DiscoverRunningApps => {
                 for (pid, info) in sys::app::running_apps(None) {
-                    self.new_app(pid, info);
+                    self.new_app(pid, info, AppDiscoverySource::Process);
                 }
-                self.running_apps_discovered = true;
             }
-            AppLaunch(pid, info) => {
+            AppLaunch(pid, info, source) => {
                 if let Some(tx) = &self.external_dock_tx {
                     tx.send(external_dock::Event::AppLaunched(pid, info.bundle_id.clone()));
                 }
-                self.new_app(pid, info);
+                self.new_app(pid, info, source);
             }
-            AdoptApp(pid) => self.adopt_if_unknown(pid),
             AppGloballyActivated(pid) => {
                 _ = self.input_tx.send(input::Request::EnforceHidden);
-                // Before the reactor hears of it, so the actor it starts is
-                // already on its way when the activation is handled.
-                self.adopt_if_unknown(pid);
                 self.events_tx.send(Event::ApplicationGloballyActivated(pid));
+                self.retry_unattached_app(pid);
             }
             AppGloballyDeactivated(pid) => {
                 self.events_tx.send(Event::ApplicationGloballyDeactivated(pid));
@@ -321,43 +381,30 @@ impl WmController {
             AppExited(pid, handle) => {
                 if let Some(relaunch) = self.apps.exited(pid, &handle) {
                     self.events_tx.send(Event::AppActorExited(pid, handle));
-                    if let Some(info) = relaunch {
-                        self.new_app(pid, info);
+                    if let Some((info, source)) = relaunch {
+                        self.new_app(pid, info, source);
                     }
                 }
             }
             ConfigUpdated(new_cfg) => {
-                let old_keys_ser = serde_json::to_string(&self.config.config.keys).ok();
-
+                if let Some(tx) = &self.mission_control_tx {
+                    tx.send(mission_control::Event::Configure(
+                        new_cfg.settings.ui.mission_control.clone(),
+                        new_cfg.virtual_workspaces.mode
+                            == crate::common::config::WorkspaceMode::Global,
+                    ));
+                }
+                if !new_cfg.settings.ui.mission_control.enabled {
+                    self.mission_control_tx.take();
+                    self.input_tx.send(input::Request::ReleaseMissionControl);
+                }
                 self.config.config = new_cfg;
 
+                _ = self.input_tx.send(input::Request::ConfigUpdated(self.config.config.clone()));
                 if let Some(tx) = &self.external_dock_tx {
                     tx.send(external_dock::Event::ConfigUpdated(
                         self.config.config.settings.layout.external_docks.clone(),
                     ));
-                }
-
-                _ = self.input_tx.send(input::Request::ConfigUpdated(self.config.config.clone()));
-
-                if !self.hotkeys_installed {
-                    debug!(
-                        "hotkeys not yet installed; deferring hotkey update until AppEventsRegistered"
-                    );
-                    return;
-                }
-
-                if let Some(old_ser) = old_keys_ser {
-                    if serde_json::to_string(&self.config.config.keys).ok().as_deref()
-                        != Some(&old_ser)
-                    {
-                        debug!("hotkey bindings changed; reloading hotkeys");
-                        self.register_hotkeys();
-                    } else {
-                        debug!("hotkey bindings unchanged; skipping reload");
-                    }
-                } else {
-                    debug!("could not compare hotkey bindings; reloading hotkeys");
-                    self.register_hotkeys();
                 }
             }
             PowerStateChanged(is_low_power_mode) => {
@@ -365,9 +412,14 @@ impl WmController {
                 _ = self.input_tx.send(input::Request::SetLowPowerMode(is_low_power_mode));
             }
             KeyboardLayoutChanged => {
-                _ = self.input_tx.send(input::Request::KeyboardLayoutChanged);
+                _ = self.input_tx.send(input::Request::KeyboardLayoutChanged(
+                    self.config.config.settings.ui.mission_control.clone(),
+                ));
             }
             Command(Wm(ReloadConfig)) => self.reload_config(),
+            Command(Wm(BindingMode(target))) => {
+                _ = self.input_tx.send(input::Request::SetBindingMode(target));
+            }
             Command(Wm(crate::actor::wm_controller::WmCmd::ToggleSpaceActivated)) => {
                 self.events_tx.send(reactor::Event::Command(reactor::Command::Reactor(
                     reactor::ReactorCommand::ToggleSpaceActivated,
@@ -415,14 +467,14 @@ impl WmController {
                     },
                 )));
             }
-            Command(Wm(DestroyWorkspace)) => {
-                self.events_tx.send(reactor::Event::Command(reactor::Command::Layout(
-                    layout::LayoutCommand::DestroyWorkspace,
-                )));
-            }
             Command(Wm(CreateWorkspace)) => {
                 self.events_tx.send(reactor::Event::Command(reactor::Command::Layout(
                     layout::LayoutCommand::CreateWorkspace,
+                )));
+            }
+            Command(Wm(DestroyWorkspace)) => {
+                self.events_tx.send(reactor::Event::Command(reactor::Command::Layout(
+                    layout::LayoutCommand::DestroyWorkspace,
                 )));
             }
             Command(Wm(SwitchToLastWorkspace)) => {
@@ -430,14 +482,10 @@ impl WmController {
                     layout::LayoutCommand::SwitchToLastWorkspace,
                 )));
             }
-            Command(Wm(ShowMissionControlAll)) => {
+            // Deprecated Current spelling forwards to the canonical Overview.
+            Command(Wm(ShowMissionControlAll | ShowMissionControlCurrent)) => {
                 if let Some(tx) = &self.mission_control_tx {
                     let _ = tx.try_send(mission_control::Event::ShowAll);
-                }
-            }
-            Command(Wm(ShowMissionControlCurrent)) => {
-                if let Some(tx) = &self.mission_control_tx {
-                    let _ = tx.try_send(mission_control::Event::ShowCurrent);
                 }
             }
             Command(Wm(DismissMissionControl)) => {
@@ -458,21 +506,57 @@ impl WmController {
                     layout::LayoutCommand::ToggleWindowFloatingWithOptions(options),
                 )));
             }
+            Command(ConfiguredLayout(ConfiguredLayoutCommand::SwitchPresetColumnWidth)) => {
+                self.events_tx.send(reactor::Event::Command(reactor::Command::Layout(
+                    layout::LayoutCommand::SwitchPresetColumnWidth { backwards: false },
+                )));
+            }
             Command(ReactorCommand(cmd)) => {
                 self.events_tx.send(reactor::Event::Command(cmd));
+            }
+            Command(Sequence(commands)) => {
+                for command in commands {
+                    self.handle_event(Command(command));
+                }
             }
         }
     }
 
-    fn new_app(&mut self, pid: pid_t, info: AppInfo) {
+    /// Attaching fails while an app refuses AX requests; retry when the user activates it.
+    fn retry_unattached_app(&mut self, pid: pid_t) {
+        if self.apps.0.contains_key(&pid) {
+            return;
+        }
+        let Some(running_app) = NSRunningApplication::with_process_id(pid) else {
+            return;
+        };
+        self.new_app(pid, AppInfo::from(&*running_app), AppDiscoverySource::Process);
+    }
+
+    fn new_app(&mut self, pid: pid_t, info: AppInfo, source: AppDiscoverySource) {
+        // Leave Rift's own UI to AppKit; managing it through AX causes focus feedback loops.
+        if pid == std::process::id() as pid_t {
+            return;
+        }
+
         let Some(running_app) = NSRunningApplication::with_process_id(pid) else {
             debug!(?pid, "Failed to resolve NSRunningApplication for new app");
             return;
         };
 
-        if running_app.activationPolicy() != NSApplicationActivationPolicy::Regular
-            && info.bundle_id.as_deref() != Some("com.apple.loginwindow")
-        {
+        let policy = running_app.activationPolicy();
+        // A process started outside LaunchServices reads Prohibited until it
+        // sets its policy, and may show a window before rift reads Regular. A
+        // window shows it is an app, so wait for the policy as for Accessory.
+        let prohibited = policy == NSApplicationActivationPolicy::Prohibited;
+        if prohibited && source != AppDiscoverySource::WindowServer {
+            debug!(?pid, bundle = ?info.bundle_id, "App is prohibited; not spawning");
+            return;
+        }
+        if !should_spawn_app(policy, source) {
+            if policy != NSApplicationActivationPolicy::Accessory && !prohibited {
+                return;
+            }
             sys::app::ensure_activation_policy_observer(pid, running_app.clone(), info.clone());
             debug!(
                 pid = ?pid,
@@ -488,7 +572,18 @@ impl WmController {
         }
 
         if !running_app.isFinishedLaunching() {
-            sys::app::ensure_finished_launching_observer(pid, running_app.clone(), info.clone());
+            let override_handler = (source == AppDiscoverySource::WindowServer).then(|| {
+                let sender = self.sender.clone();
+                std::sync::Arc::new(move |pid, info| {
+                    sender.send(WmEvent::AppLaunch(pid, info, AppDiscoverySource::WindowServer));
+                }) as std::sync::Arc<dyn Fn(pid_t, AppInfo) + Send + Sync>
+            });
+            sys::app::ensure_finished_launching_observer(
+                pid,
+                running_app.clone(),
+                info.clone(),
+                override_handler,
+            );
             debug!(
                 pid = ?pid,
                 bundle = ?info.bundle_id,
@@ -502,7 +597,7 @@ impl WmController {
             }
         }
 
-        if let Some((handle, rx)) = self.apps.reserve(pid, info.clone()) {
+        if let Some((handle, rx)) = self.apps.reserve(pid, info.clone(), source) {
             actor::app::spawn_app_thread(
                 pid,
                 info,
@@ -513,49 +608,6 @@ impl WmController {
                 rx,
             );
         }
-    }
-
-    /// Starts an actor for an app that has come to the front without one.
-    ///
-    /// An app is otherwise taken on exactly once, when it launches, and that
-    /// one chance can fail with nothing to retry it: `new_app` gives up if
-    /// AppKit cannot name the process yet, and the actor gives up on the first
-    /// refused AX registration. The only other way in is a new window, which
-    /// an app that has already opened its main window may never make. Claude
-    /// relaunching itself to update seconds after a wake was left unmanaged
-    /// that way for hours, with every command on its window ignored.
-    ///
-    /// Coming to the front is the moment it matters, and it happens often
-    /// enough to heal any of those failures without polling. An app that is
-    /// already known, or is stopping, is left alone; one that is not yet a
-    /// regular app or has not finished launching is deferred by `new_app` as
-    /// usual, through observers that are idempotent.
-    fn adopt_if_unknown(&mut self, pid: pid_t) {
-        if self.apps.contains(pid) {
-            return;
-        }
-        let Some(running_app) = NSRunningApplication::with_process_id(pid) else {
-            return;
-        };
-        let info = AppInfo::from(&*running_app);
-        // Accessory apps come to the front without ever being managed, and
-        // the front app is activated before the startup sweep reaches it, so
-        // only a regular, launched app found after that sweep is news worth
-        // logging.
-        if self.running_apps_discovered
-            && running_app.activationPolicy() == NSApplicationActivationPolicy::Regular
-            && running_app.isFinishedLaunching()
-        {
-            info!(pid, bundle = ?info.bundle_id, "Adopting an app that came to the front unmanaged");
-        }
-        self.new_app(pid, info);
-    }
-
-    fn register_hotkeys(&mut self) {
-        debug!("register_hotkeys");
-        let bindings: Vec<(String, WmCommand)> =
-            self.config.config.key_specs.iter().cloned().collect();
-        _ = self.input_tx.send(input::Request::SetHotkeys(bindings));
     }
 
     fn reload_config(&self) {
@@ -611,6 +663,24 @@ mod app_lifecycle_tests {
     use super::*;
 
     #[test]
+    fn discovery_source_controls_activation_policy_admission() {
+        use AppDiscoverySource::{Process, WindowServer};
+        let regular = NSApplicationActivationPolicy::Regular;
+        let accessory = NSApplicationActivationPolicy::Accessory;
+        let prohibited = NSApplicationActivationPolicy::Prohibited;
+        for (policy, source, expected) in [
+            (regular, Process, true),
+            (regular, WindowServer, true),
+            (accessory, Process, false),
+            (accessory, WindowServer, true),
+            (prohibited, Process, false),
+            (prohibited, WindowServer, false),
+        ] {
+            assert_eq!(should_spawn_app(policy, source), expected);
+        }
+    }
+
+    #[test]
     fn dedupe_failure_termination_and_reuse() {
         for terminated in [false, true] {
             let mut apps = AppLifecycle::default();
@@ -618,18 +688,18 @@ mod app_lifecycle_tests {
                 bundle_id: None,
                 localized_name: None,
             };
-            let (old, mut rx) = apps.reserve(42, info()).unwrap();
-            assert!(apps.reserve(42, info()).is_none());
+            let (old, mut rx) = apps.reserve(42, info(), AppDiscoverySource::Process).unwrap();
+            assert!(apps.reserve(42, info(), AppDiscoverySource::Process).is_none());
             if terminated {
                 apps.terminate(42);
                 assert!(matches!(rx.try_recv().unwrap().1, Request::Terminate));
-                assert!(apps.reserve(42, info()).is_none());
+                assert!(apps.reserve(42, info(), AppDiscoverySource::Process).is_none());
             }
             assert!(apps.exited(42, &old).is_some());
-            let (new, _rx) = apps.reserve(42, info()).unwrap();
+            let (new, _rx) = apps.reserve(42, info(), AppDiscoverySource::Process).unwrap();
             assert!(apps.exited(42, &old).is_none());
             assert!(!new.same_actor(&old));
-            assert!(apps.reserve(42, info()).is_none());
+            assert!(apps.reserve(42, info(), AppDiscoverySource::Process).is_none());
         }
     }
 }

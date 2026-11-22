@@ -9,7 +9,6 @@ pub mod carbon;
 #[cfg(feature = "custom-event-loop")]
 mod cocoa;
 
-pub mod cgs_window;
 pub mod dispatch;
 pub mod display_churn;
 pub mod display_link;
@@ -22,6 +21,7 @@ pub mod geometry;
 pub mod gesture;
 pub mod haptics;
 pub mod hotkey;
+pub mod installed_apps;
 pub mod lifecycle;
 pub mod mach;
 pub mod observer;
@@ -38,6 +38,7 @@ pub mod space_switch;
 pub mod timer;
 pub mod trace;
 pub mod window_notify;
+pub mod window_recovery;
 pub mod window_server;
 
 #[inline(always)]

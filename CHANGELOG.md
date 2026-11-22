@@ -30,6 +30,38 @@ Entries describe this fork's changes relative to
   record of as soon as that app comes to the front, or when a command finds
   it there.
 
+### Declined from upstream
+
+Taken in by merging upstream v0.8.6, and left out inside the resolution:
+
+- `643ee84f` (shared "global" workspaces on by default). Workspaces stay per
+  display unless `[virtual_workspaces] mode = "global"` asks otherwise. This
+  fork's display record keeps a disconnected display's desktops and brings
+  them back when it returns, which shared workspaces have no way to do.
+- `80d54f0d` (append the input tap after existing HID remappers). Rift's tap
+  stays at the head of the chain, so no tap installed earlier can swallow its
+  hotkeys. Whoever needs a Hyper-key remapper to see keys first can ask for a
+  setting.
+- `c4551653` (sign as `git.acsandmann.rift`) and the `Rift.app` bundling of
+  `92e086d3`, in the release workflow and in `rift service`. Either changes
+  the designated requirement macOS keys the Accessibility grant to, and would
+  cost every user that grant on the next upgrade. The embedded Info.plist does
+  take `92e086d3`'s version stamp.
+- The default-on `fn` + drag window move of `dd4f3d99` (`[settings.drag_drop]
+  action1 = "move"`). It is off unless asked for: this fork's modifier drags
+  are `[settings.mouse]`.
+- `4309b11b`'s eviction-ordinal and native-layout recovery, for as long as the
+  display record runs, since both would move the same windows. It is declined
+  together with the display record's return in a later commit of this sync.
+- The workflows `tag.yml` (it auto-tags every push that changes `Cargo.toml`),
+  `docs.yml` (`b391d560`; it dispatches to upstream's docs repository) and
+  `rust.yml` (`89c907f2`, `d9fce409`, `e2d6f316`; this fork's CI is
+  `test.yml`). The release workflow keeps this fork's signing contract over
+  `250d9923`, `96dd46dc` and `22a69793`; the parallel per-architecture build
+  and its lipo check are worth taking as fork commits later.
+- Upstream's README edits (`dcaaaa8d`, `b391d560`, `0fc841ef`), which are
+  about upstream's own README.
+
 ## [0.5.10-plus.9] - 2026-11-12
 
 0.5.10-plus.8 was tagged but never released, so this release also carries its

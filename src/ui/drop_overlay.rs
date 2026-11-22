@@ -30,7 +30,7 @@ use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use tracing::warn;
 
 use crate::sys::screen::CoordinateConverter;
-use crate::ui::stack_line::Color;
+use crate::ui::common::Color;
 
 /// How close the drawn region has to get to its target before the animation is
 /// considered finished, in points. Below a pixel there is nothing left to see.

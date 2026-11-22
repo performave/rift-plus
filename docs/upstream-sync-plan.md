@@ -11,7 +11,9 @@ subsystem onto upstream's new structure, and which harness says each port is
 done. Fork hashes are 8 characters. `git resign` rewrites unpublished hashes,
 so if one is missing, find it by its subject. Since `cc1c91bb`, `main` has
 gained two harness commits (`a5262fd6`, `36624e06`, adding
-`replay_golden.rs`); they do not change the conflict picture.
+`replay_golden.rs`); they do not change the conflict picture. What each step
+actually did, and where this plan turned out wrong, is in
+[upstream-sync-log.md](upstream-sync-log.md).
 
 ## The shape of the job
 

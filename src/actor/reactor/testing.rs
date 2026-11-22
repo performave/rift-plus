@@ -1,13 +1,13 @@
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use tracing::debug;
 
-use super::{Event, EventOutcome, Reactor, Record, Requested, ScreenInfo, TransactionId};
+use super::{Changes, Event, Presentation, Reactor, Record, Requested, ScreenInfo, TransactionId};
 use crate::actor;
 use crate::actor::app::{AppThreadHandle, Quiet, Request, WindowId};
 use crate::actor::spaces::ForwardedSpaceState;
 use crate::common::collections::BTreeMap;
 use crate::common::config::Config;
-use crate::layout_engine::{LayoutCommand, LayoutEngine};
+use crate::layout_engine::{LayoutCommand, LayoutEngine, LayoutEvent};
 use crate::sys::app::{AppInfo, WindowInfo, pid_t};
 use crate::sys::geometry::SameAs;
 use crate::sys::screen::SpaceId;
@@ -15,6 +15,10 @@ use crate::sys::window_server::{WindowServerId, WindowServerInfo};
 
 impl Reactor {
     pub fn new_for_test(layout: LayoutEngine) -> Reactor {
+        // Simulated reactors must not query the live WindowServer session.
+        crate::sys::event::TEST_MOUSE_STATE
+            .with(|state| state.set(Some(crate::sys::event::MouseState::Up)));
+        crate::sys::screen::TEST_SEPARATE_SPACES.with(|separate| separate.set(Some(true)));
         let mut config = Config::default();
         config.settings.default_disable = false;
         config.settings.animate = false;
@@ -35,7 +39,7 @@ impl Reactor {
     ) -> Vec<crate::model::virtual_workspace::VirtualWorkspaceId> {
         self.layout_manager
             .layout_engine
-            .virtual_workspace_manager_mut()
+            .workspaces_mut()
             .list_workspaces(space)
             .iter()
             .map(|(id, _)| *id)
@@ -55,10 +59,11 @@ impl Reactor {
         space: crate::sys::screen::SpaceId,
         wid: WindowId,
     ) -> Option<crate::model::virtual_workspace::VirtualWorkspaceId> {
-        self.layout_manager
-            .layout_engine
-            .virtual_workspace_manager()
-            .workspace_for_window(&self.state.windows, space, wid)
+        self.layout_manager.layout_engine.workspaces().workspace_for_window(
+            &self.state.windows,
+            space,
+            wid,
+        )
     }
 
     pub fn test_window_server_id(&self, wid: WindowId) -> WindowServerId {
@@ -72,6 +77,7 @@ impl Reactor {
     pub fn test_active_workspace_windows(&self, space: SpaceId) -> Vec<WindowId> {
         self.layout_manager
             .layout_engine
+            .workspaces()
             .windows_in_active_workspace(&self.state.windows, space)
     }
 
@@ -80,11 +86,11 @@ impl Reactor {
         space: SpaceId,
         workspace: crate::model::virtual_workspace::VirtualWorkspaceId,
     ) -> Vec<WindowId> {
-        self.layout_manager.layout_engine.virtual_workspace_manager().workspace_windows(
-            &self.state.windows,
-            space,
-            workspace,
-        )
+        if self.layout_manager.layout_engine.workspaces()[workspace].space == space {
+            self.state.windows.workspace_windows(workspace)
+        } else {
+            Vec::new()
+        }
     }
 
     pub fn assign_test_window_to_workspace(
@@ -93,10 +99,18 @@ impl Reactor {
         wid: WindowId,
         workspace: crate::model::virtual_workspace::VirtualWorkspaceId,
     ) -> bool {
-        self.layout_manager
-            .layout_engine
-            .virtual_workspace_manager_mut()
-            .assign_window_to_workspace(&mut self.state.windows, space, wid, workspace)
+        self.layout_manager.layout_engine.workspaces_mut().assign_window_to_workspace(
+            &mut self.state.windows,
+            space,
+            wid,
+            workspace,
+        )
+    }
+
+    pub(super) fn assign_test_window_to_active_workspace(&mut self, space: SpaceId, wid: WindowId) {
+        let workspace =
+            self.layout_manager.layout_engine.workspaces().active_workspace(space).unwrap();
+        assert!(self.assign_test_window_to_workspace(space, wid, workspace));
     }
 
     pub fn set_test_active_workspace(
@@ -106,7 +120,7 @@ impl Reactor {
     ) -> bool {
         self.layout_manager
             .layout_engine
-            .virtual_workspace_manager_mut()
+            .workspaces_mut()
             .set_active_workspace(space, workspace)
     }
 
@@ -122,9 +136,35 @@ impl Reactor {
         self.handle_event(Event::Command(crate::model::reactor::Command::Layout(command)));
     }
 
-    pub(crate) fn dispatch_test_layout_command(&mut self, command: LayoutCommand) -> EventOutcome {
-        self.dispatch_workflow(Event::Command(crate::model::reactor::Command::Layout(command)))
-            .expect("test layout command should dispatch")
+    pub(super) fn commit_test(&mut self, reconcile: impl FnOnce(&mut Self, &mut Changes)) {
+        let mut changes = Changes::default();
+        reconcile(self, &mut changes);
+        self.finish(changes, None, None);
+    }
+
+    pub(super) fn reconcile_test_membership(&mut self, space: SpaceId, windows: &[WindowId]) {
+        let visible = windows
+            .iter()
+            .map(|&id| (self.test_window_server_id(id), Some(space)))
+            .collect();
+        self.commit_test(|reactor, changes| {
+            reactor.reconcile_authoritative_active_window_snapshot(changes, visible, false, &[])
+        });
+    }
+
+    pub(super) fn handle_test_layout_event(&mut self, event: LayoutEvent) {
+        self.commit_test(|reactor, changes| reactor.reconcile_layout_event(changes, event));
+    }
+
+    pub(super) fn arrange_test(&mut self, workspace_switch: bool, space: Option<SpaceId>) -> bool {
+        let mut changes = Changes::default();
+        let policy = if workspace_switch {
+            Presentation::WorkspaceSwitch
+        } else {
+            Presentation::Animated
+        };
+        changes.arrange(space, policy);
+        super::LayoutManager::commit(self, &mut changes)
     }
 
     pub fn mark_test_window_visible_in_space(&mut self, wsid: WindowServerId, space: SpaceId) {
@@ -145,7 +185,7 @@ impl Reactor {
             self.window_inventory_manager.next_request_id += 1;
             let token = crate::actor::app::WindowInventoryToken {
                 request_id: self.window_inventory_manager.next_request_id,
-                topology_revision: self.window_inventory_manager.topology_revision,
+                topology_revision: self.space_state.revision,
             };
             self.window_inventory_manager.in_flight.insert(pid, token);
             token
@@ -234,11 +274,10 @@ impl Reactor {
         is_manageable: bool,
     ) {
         self.state.windows.insert_window(wid, super::WindowState {
+            native_transient: false,
             info: WindowInfo {
-                // A test window that is not manageable is one the
-                // heuristic would turn away, as it will again whenever
-                // the window is looked at afresh.
-                is_standard: is_manageable,
+                has_native_tabs: false,
+                is_standard: true,
                 is_root: true,
                 is_minimized: false,
                 is_resizable: true,
@@ -271,7 +310,6 @@ pub fn test_reactor_with_workspace_settings(
     Reactor::new_for_test(LayoutEngine::new(
         workspace_settings,
         &crate::common::config::LayoutSettings::default(),
-        None,
     ))
 }
 
@@ -288,6 +326,8 @@ pub fn make_screen_snapshots(frames: Vec<CGRect>, spaces: Vec<Option<SpaceId>>) 
         .zip(spaces.into_iter())
         .enumerate()
         .map(|(idx, (frame, space))| ScreenInfo {
+            is_builtin: false,
+            backing_scale: 1.0,
             id: crate::sys::screen::ScreenId::new(idx as u32),
             frame,
             space,
@@ -319,25 +359,39 @@ pub fn forwarded_space_state(screens: Vec<ScreenInfo>) -> ForwardedSpaceState {
     let command_space = screens.iter().find_map(|screen| screen.space);
     let active_spaces = screens.iter().filter_map(|screen| screen.space).collect();
     ForwardedSpaceState {
-        screens,
+        revision: next_test_topology_revision(),
+        authoritative: true,
+        // Synthetic screen fixtures do not enumerate the fake AX windows. Tests
+        // supplying authoritative native membership opt in explicitly.
+        membership_complete: false,
+        active_window_spaces: screens
+            .iter()
+            .filter_map(|s| s.space)
+            .flat_map(|space| {
+                crate::sys::window_server::space_window_list_for_connection(
+                    &[space.get()],
+                    0,
+                    false,
+                )
+                .into_iter()
+                .map(move |id| (WindowServerId::new(id), space))
+            })
+            .collect(),
+        screens: screens.clone(),
         fullscreen_spaces: Default::default(),
-        has_seen_display_set: false,
+        destroyed_spaces: Default::default(),
         active_spaces,
         menu_bar_space: command_space,
         command_space,
-        display_space_ids: Default::default(),
-        last_user_space_by_display: Default::default(),
+        display_space_ids: screens
+            .iter()
+            .filter_map(|screen| Some((screen.display_uuid.clone(), vec![screen.space?])))
+            .collect(),
         space_remaps: Vec::new(),
         display_set_changed: false,
-        topology_changed: false,
-        allow_space_remap: false,
         should_force_refresh_layout: false,
-        releases_lifecycle_refresh_quarantine: false,
         // Set on every coherent snapshot the spaces actor forwards.
-        releases_display_churn_refresh_quarantine: true,
         resized_spaces: Vec::new(),
-        topology_window_delta: None,
-        active_window_spaces: Default::default(),
     }
 }
 
@@ -348,6 +402,8 @@ pub fn fullscreen_startup_space_state(
     fullscreen_space: SpaceId,
 ) -> Event {
     let mut state = forwarded_space_state(vec![ScreenInfo {
+        is_builtin: false,
+        backing_scale: 1.0,
         id: crate::sys::screen::ScreenId::new(0),
         frame: screen,
         space: None,
@@ -355,13 +411,12 @@ pub fn fullscreen_startup_space_state(
         name: None,
     }]);
     state.fullscreen_spaces.insert(fullscreen_space);
-    state.has_seen_display_set = true;
+    state
+        .display_space_ids
+        .insert(state.screens[0].display_uuid.clone(), vec![user_space]);
     state.active_spaces.clear();
     state.menu_bar_space = None;
     state.command_space = None;
-    state
-        .last_user_space_by_display
-        .insert(state.screens[0].display_uuid.clone(), user_space);
     Event::SpaceStateChanged(state)
 }
 
@@ -407,6 +462,7 @@ pub fn make_window_info(
     bundle_id: Option<&str>,
 ) -> WindowInfo {
     WindowInfo {
+        has_native_tabs: false,
         is_standard: true,
         is_root: true,
         is_minimized: false,
@@ -559,12 +615,12 @@ impl Apps {
         let mut events = vec![];
         let mut got_visible_windows = false;
         for request in requests {
+            let Some((request, _)) = request.authorized() else {
+                continue;
+            };
             debug!(?request);
             match request {
                 Request::Terminate => break,
-                Request::WindowMaybeDestroyed(_)
-                | Request::VerifyWindowAlive(_)
-                | Request::SetDragNotificationSilence(..) => {}
                 Request::RefreshWindowInventory(token) => {
                     if got_visible_windows {
                         continue;
@@ -587,44 +643,16 @@ impl Apps {
                 Request::ApplicationGloballyActivated(pid) => {
                     events.push(Event::ApplicationActivated(pid, Quiet::No));
                 }
-                Request::SetWindowFrame(wid, frame, txid, _) => {
-                    let window = self.windows.entry(wid).or_default();
-                    window.last_seen_txid = txid;
-                    let old_frame = window.frame;
-                    window.frame = frame;
-                    if !window.animating && !old_frame.same_as(frame) {
-                        events.push(Event::WindowFrameChanged(
-                            wid,
-                            frame,
-                            Some(txid),
-                            Requested(true),
-                            None,
-                        ));
-                    }
-                }
-                Request::SetBatchWindowFrame(frames, txid, _) => {
+                Request::SetWindowFrames(frames, txid, mode, _, _) => {
                     for (wid, frame) in frames {
                         let window = self.windows.entry(wid).or_default();
                         window.last_seen_txid = txid;
                         let old_frame = window.frame;
-                        window.frame = frame;
-                        if !window.animating && !old_frame.same_as(frame) {
-                            events.push(Event::WindowFrameChanged(
-                                wid,
-                                frame,
-                                Some(txid),
-                                Requested(true),
-                                None,
-                            ));
+                        if mode == crate::actor::app::FrameMode::Position {
+                            window.frame.origin = frame.origin;
+                        } else {
+                            window.frame = frame;
                         }
-                    }
-                }
-                Request::SetWorkspaceSwitchPositions(positions, txid, _) => {
-                    for (wid, position) in positions {
-                        let window = self.windows.entry(wid).or_default();
-                        window.last_seen_txid = txid;
-                        let old_frame = window.frame;
-                        window.frame.origin = position;
                         if !window.animating && !old_frame.same_as(window.frame) {
                             events.push(Event::WindowFrameChanged(
                                 wid,
@@ -636,44 +664,34 @@ impl Apps {
                         }
                     }
                 }
-                Request::SetWindowPos(wid, pos, txid, _) => {
-                    let window = self.windows.entry(wid).or_default();
-                    window.last_seen_txid = txid;
-                    let old_frame = window.frame;
-                    window.frame.origin = pos;
-                    if !window.animating && !old_frame.same_as(window.frame) {
-                        events.push(Event::WindowFrameChanged(
-                            wid,
-                            window.frame,
-                            Some(txid),
-                            Requested(true),
-                            None,
-                        ));
-                    }
+                Request::InteractiveFramesPending(frames) => {
+                    frames.drain_with(|wid, frame, set_size, txid, _, _, _| {
+                        let window = self.windows.entry(wid).or_default();
+                        window.last_seen_txid = txid;
+                        let old_frame = window.frame;
+                        if set_size {
+                            window.frame = frame;
+                        } else {
+                            window.frame.origin = frame.origin;
+                        }
+                        if !window.animating && !old_frame.same_as(window.frame) {
+                            events.push(Event::WindowFrameChanged(
+                                wid,
+                                window.frame,
+                                Some(txid),
+                                Requested(true),
+                                None,
+                            ));
+                        }
+                    });
                 }
-                Request::AnimationFrame { wid, frame, set_size, txid } => {
-                    let window = self.windows.entry(wid).or_default();
-                    window.last_seen_txid = txid;
-                    let old_frame = window.frame;
-                    if set_size {
-                        window.frame = frame;
-                    } else {
-                        window.frame.origin = frame.origin;
-                    }
-                    if !window.animating && !old_frame.same_as(window.frame) {
-                        events.push(Event::WindowFrameChanged(
-                            wid,
-                            window.frame,
-                            Some(txid),
-                            Requested(true),
-                            None,
-                        ));
-                    }
-                }
-                Request::BeginWindowAnimation(wid) => {
+                Request::BeginWindowAnimation(wid, _) => {
                     self.windows.entry(wid).or_default().animating = true;
                 }
-                Request::EndWindowAnimation(wid) => {
+                Request::CancelWindowAnimation(wid, _, _) => {
+                    self.windows.entry(wid).or_default().animating = false;
+                }
+                Request::EndWindowAnimation(wid, _) => {
                     let window = self.windows.entry(wid).or_default();
                     window.animating = false;
                     events.push(Event::WindowFrameChanged(
@@ -699,4 +717,14 @@ pub fn test_context_with_workspace_count(count: usize) -> (Apps, Reactor) {
     let mut settings = crate::common::config::VirtualWorkspaceSettings::default();
     settings.default_workspace_count = count;
     (Apps::new(), test_reactor_with_workspace_settings(&settings))
+}
+
+// Fixtures represent observations produced upstream, including their revision.
+thread_local! { static TEST_TOPOLOGY_REVISION: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
+pub fn next_test_topology_revision() -> u64 {
+    TEST_TOPOLOGY_REVISION.with(|revision| {
+        let next = revision.get() + 1;
+        revision.set(next);
+        next
+    })
 }

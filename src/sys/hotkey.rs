@@ -6,9 +6,10 @@ use std::str::FromStr;
 use std::sync::LazyLock;
 
 use anyhow::anyhow;
+use objc2::MainThreadMarker;
 use objc2_core_foundation::CFData;
 use objc2_core_graphics::{CGEvent, CGEventField, CGEventFlags};
-use parking_lot::Mutex;
+use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Copy, Clone, PartialEq, Eq, Hash)]
@@ -30,28 +31,33 @@ impl Modifiers {
     pub const SHIFT_LEFT: Modifiers = Modifiers(0b0000_0001);
     pub const SHIFT_RIGHT: Modifiers = Modifiers(0b0000_0010);
 
-    pub fn empty() -> Self {
-        Modifiers(0)
-    }
+    pub fn empty() -> Self { Modifiers(0) }
 
-    pub fn contains(&self, other: Modifiers) -> bool {
-        (self.0 & other.0) == other.0
-    }
+    pub fn contains(&self, other: Modifiers) -> bool { (self.0 & other.0) == other.0 }
 
-    pub fn intersects(&self, other: Modifiers) -> bool {
-        (self.0 & other.0) != 0
-    }
+    pub fn intersects(&self, other: Modifiers) -> bool { (self.0 & other.0) != 0 }
 
-    pub fn insert(&mut self, other: Modifiers) {
-        self.0 |= other.0;
-    }
+    pub fn insert(&mut self, other: Modifiers) { self.0 |= other.0; }
 
-    pub fn remove(&mut self, other: Modifiers) {
-        self.0 &= !other.0;
-    }
+    pub fn remove(&mut self, other: Modifiers) { self.0 &= !other.0; }
 
     pub fn has_generic_modifiers(&self) -> bool {
         MOD_FAMILIES.iter().any(|m| self.contains(m.generic))
+    }
+
+    /// Widens each left/right modifier to its whole family, so `AltRight` becomes `Alt`.
+    pub fn families(&self) -> Modifiers {
+        let bits = MOD_FAMILIES
+            .iter()
+            .filter(|m| self.intersects(m.generic))
+            .fold(0, |bits, m| bits | m.generic.0);
+
+        Modifiers(bits)
+    }
+
+    /// Number of modifier families present, counting left and right as one.
+    pub fn family_count(&self) -> usize {
+        MOD_FAMILIES.iter().filter(|m| self.intersects(m.generic)).count()
     }
 
     pub fn expand_to_specific(&self) -> Vec<Modifiers> {
@@ -150,13 +156,9 @@ impl ModFamily {
             || (flags.bits() & self.right_mask) != 0
     }
 
-    fn left_is_active(&self, flags: CGEventFlags) -> bool {
-        (flags.bits() & self.left_mask) != 0
-    }
+    fn left_is_active(&self, flags: CGEventFlags) -> bool { (flags.bits() & self.left_mask) != 0 }
 
-    fn right_is_active(&self, flags: CGEventFlags) -> bool {
-        (flags.bits() & self.right_mask) != 0
-    }
+    fn right_is_active(&self, flags: CGEventFlags) -> bool { (flags.bits() & self.right_mask) != 0 }
 }
 
 const MOD_FAMILIES: &[ModFamily] = &[
@@ -430,12 +432,7 @@ impl fmt::Display for KeyCode {
             Space => "Space",
             Enter => "Enter",
             Escape => "Escape",
-            // Every variant has an arm on purpose, and there is deliberately
-            // no catch-all: a binding is stored as this string and parsed back
-            // when the keyboard layout changes, so a variant rendering as a
-            // placeholder would stop parsing and its binding would vanish
-            // without a word. Without the fallback, adding a key code without
-            // a name here fails to compile.
+
             IntlBackslash => "IntlBackslash",
             Equal => "Equal",
             Minus => "Minus",
@@ -718,13 +715,10 @@ impl FromStr for KeyCode {
             "enter" | "return" => KeyCode::Enter,
             "esc" | "escape" => KeyCode::Escape,
             "fn" => KeyCode::Fn,
-            // "delete" below is the forward delete key. On an Apple keyboard the
-            // key labelled Delete is backspace, so accept both spellings for it.
+
             "backspace" | "backwarddelete" => KeyCode::Backspace,
             "capslock" => KeyCode::CapsLock,
-            // The modifier keys are reachable as the key half of a hotkey when
-            // a modifiers-only spec is resolved to one, so they have to parse
-            // back from what Display writes.
+
             "shiftleft" => KeyCode::ShiftLeft,
             "shiftright" => KeyCode::ShiftRight,
             "controlleft" => KeyCode::ControlLeft,
@@ -805,8 +799,13 @@ pub struct Hotkey {
 }
 
 impl Hotkey {
-    pub fn new(modifiers: Modifiers, key_code: KeyCode) -> Self {
-        Self { modifiers, key_code }
+    pub fn new(modifiers: Modifiers, key_code: KeyCode) -> Self { Self { modifiers, key_code } }
+
+    /// Whether some keypress triggers both, such as `Alt + H` and `AltLeft + H`.
+    pub fn overlaps(&self, other: &Hotkey) -> bool {
+        let specific = self.modifiers.expand_to_specific();
+        self.key_code == other.key_code
+            && other.modifiers.expand_to_specific().iter().any(|m| specific.contains(m))
     }
 }
 
@@ -821,17 +820,17 @@ impl fmt::Display for Hotkey {
 }
 
 fn parse_mods_and_optional_key(s: &str) -> Result<(Modifiers, Option<KeyCode>), anyhow::Error> {
-    let parts: Vec<&str> = s.split('+').map(|p| p.trim()).filter(|p| !p.is_empty()).collect();
-
     let mut mods = Modifiers::empty();
     let mut key_opt: Option<KeyCode> = None;
 
-    for part in parts {
+    for part in s.split('+').map(str::trim) {
         if mods.insert_from_token(part) {
             continue;
         }
         let code = KeyCode::from_str(part)?;
-        key_opt = Some(code);
+        if key_opt.replace(code).is_some() {
+            return Err(anyhow!("Multiple keys specified in hotkey: {}", s));
+        }
     }
 
     Ok((mods, key_opt))
@@ -864,9 +863,7 @@ impl FromStr for Hotkey {
 
 impl<'de> Deserialize<'de> for Hotkey {
     fn deserialize<D>(deserializer: D) -> Result<Hotkey, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
+    where D: serde::Deserializer<'de> {
         #[derive(Deserialize)]
         #[serde(untagged)]
         enum HotkeyRepr {
@@ -885,7 +882,9 @@ impl<'de> Deserialize<'de> for Hotkey {
     }
 }
 
+/// Serialized untagged so it reads back through the `Map` form below.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(untagged)]
 pub enum HotkeySpec {
     Hotkey(Hotkey),
     ModifiersOnly { modifiers: Modifiers },
@@ -893,9 +892,7 @@ pub enum HotkeySpec {
 
 impl<'de> serde::de::Deserialize<'de> for HotkeySpec {
     fn deserialize<D>(deserializer: D) -> Result<HotkeySpec, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
+    where D: serde::Deserializer<'de> {
         #[derive(serde::Deserialize)]
         #[serde(untagged)]
         enum HotkeyRepr {
@@ -1049,9 +1046,7 @@ pub fn modifier_key_is_active(flags: CGEventFlags, key_code: KeyCode) -> bool {
     modifier_flag_for_key(key_code).is_some_and(|flag| flags.contains(flag))
 }
 
-pub fn is_modifier_key(key_code: KeyCode) -> bool {
-    modifier_flag_for_key(key_code).is_some()
-}
+pub fn is_modifier_key(key_code: KeyCode) -> bool { modifier_flag_for_key(key_code).is_some() }
 
 pub fn key_code_from_event(event: &CGEvent) -> Option<KeyCode> {
     let raw = CGEvent::integer_value_field(Some(event), CGEventField::KeyboardEventKeycode);
@@ -1231,9 +1226,7 @@ const VIRTUAL_KEYCODE_NUMS: &[u16] = &[
 ];
 
 #[cfg(target_os = "macos")]
-fn generate_virtual_keymap() -> StdHashMap<String, KeyCode> {
-    static KEYMAP_GENERATION_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
-    let _guard = KEYMAP_GENERATION_LOCK.lock();
+fn generate_virtual_keymap(_mtm: MainThreadMarker) -> StdHashMap<String, KeyCode> {
     let mut keymap = StdHashMap::new();
 
     let keyboard = unsafe { TISCopyCurrentASCIICapableKeyboardLayoutInputSource() };
@@ -1305,11 +1298,43 @@ fn generate_virtual_keymap() -> StdHashMap<String, KeyCode> {
     keymap
 }
 
+// Initialization is platform-neutral: parsing never acquires native layout state.
+static VIRTUAL_KEYMAP: LazyLock<RwLock<StdHashMap<String, KeyCode>>> =
+    LazyLock::new(|| RwLock::new(StdHashMap::new()));
+
+/// Acquire native layout state only on the main thread, then publish it to actors.
+pub fn refresh_virtual_keymap(mtm: MainThreadMarker) {
+    replace_virtual_keymap(generate_virtual_keymap(mtm));
+}
+
+fn replace_virtual_keymap(keymap: StdHashMap<String, KeyCode>) {
+    // A transient native failure must not erase the last working layout.
+    if !keymap.is_empty() {
+        *VIRTUAL_KEYMAP.write() = keymap;
+    }
+}
+
 pub fn keycode_from_char(ch: &str) -> Option<KeyCode> {
-    generate_virtual_keymap()
+    VIRTUAL_KEYMAP
+        .read()
         .get(&ch.to_lowercase())
         .copied()
         .or_else(|| fallback_keycode_from_char(ch))
+}
+
+/// The unmodified character of a recorded key, using the same layout as the parser.
+pub fn layout_key_name(key: KeyCode) -> String {
+    VIRTUAL_KEYMAP
+        .read()
+        .iter()
+        .filter(|(name, code)| {
+            **code == key
+                && name.chars().count() == 1
+                && !name.starts_with(|c: char| c == '+' || c.is_whitespace() || c.is_control())
+        })
+        .map(|(name, _)| name)
+        .min()
+        .map_or_else(|| key.to_string(), |name| name.to_ascii_uppercase())
 }
 
 fn fallback_keycode_from_char(ch: &str) -> Option<KeyCode> {
@@ -1358,6 +1383,17 @@ fn fallback_keycode_from_char(ch: &str) -> Option<KeyCode> {
         '7' => Digit7,
         '8' => Digit8,
         '9' => Digit9,
+        '`' => Backquote,
+        '-' => Minus,
+        '=' => Equal,
+        '[' => BracketLeft,
+        ']' => BracketRight,
+        '\\' => Backslash,
+        ';' => Semicolon,
+        '\'' => Quote,
+        ',' => Comma,
+        '.' => Period,
+        '/' => Slash,
         _ => return None,
     };
     Some(code)
@@ -1415,6 +1451,18 @@ mod tests {
         assert_eq!(KeyCode::from_str("Numpad5").unwrap(), KeyCode::Numpad5);
         assert_eq!(KeyCode::from_str("CapsLock").unwrap(), KeyCode::CapsLock);
         assert_eq!(KeyCode::from_str("Delete").unwrap(), KeyCode::Delete);
+        for (name, key) in [
+            ("ArrowLeft", KeyCode::ArrowLeft),
+            ("F1", KeyCode::F1),
+            ("IntlYen", KeyCode::IntlYen),
+            ("Lang1", KeyCode::Lang1),
+            ("Comma", KeyCode::Comma),
+            ("Slash", KeyCode::Slash),
+            ("Equal", KeyCode::Equal),
+            ("Minus", KeyCode::Minus),
+        ] {
+            assert_eq!(KeyCode::from_str(name).unwrap(), key);
+        }
 
         let hotkey = Hotkey::from_str("Ctrl + Alt + Backspace").unwrap();
         assert_eq!(hotkey.key_code, KeyCode::Backspace);
@@ -1429,24 +1477,41 @@ mod tests {
         assert!(modifiers_from_str("Alt + T").is_err());
         assert!(modifiers_from_str("").is_err());
     }
+
     #[allow(unused)]
     use super::*;
 
     #[test]
-    fn test_virtual_keymap_generation() {
-        let keymap = generate_virtual_keymap();
-        assert!(!keymap.is_empty(), "Virtual keymap should not be empty");
-        assert!(keymap.len() >= 10, "Expected at least 10 mapped characters");
-    }
-
-    #[test]
-    fn test_keycode_from_char_basic() {
-        let keymap = generate_virtual_keymap();
-        if !keymap.is_empty() {
-            let first_char = keymap.keys().next().unwrap();
-            let result = keycode_from_char(first_char);
-            assert!(result.is_some(), "Should find keycode for mapped character");
+    fn cached_layout_remaps_worker_parsing_and_retains_last_good_map() {
+        // Use a character absent from other fixtures so parallel parser tests
+        // keep their fallback mappings. No test calls the native generator.
+        let original = VIRTUAL_KEYMAP.read().clone();
+        for key in [KeyCode::KeyH, KeyCode::KeyJ] {
+            replace_virtual_keymap(StdHashMap::from([("§".into(), key)]));
+            std::thread::spawn(move || {
+                let hotkey = Hotkey::from_str("Alt + §").unwrap();
+                assert_eq!(hotkey.key_code, key);
+                assert_eq!(hotkey.modifiers.expand_to_specific(), vec![
+                    Modifiers::ALT_LEFT,
+                    Modifiers::ALT_RIGHT,
+                    Modifiers::ALT,
+                ]);
+                let config = crate::common::config::Config::parse(
+                    "[settings]\n[keys]\n\"Alt + §\" = { move_focus = \"left\" }\n\"Ctrl + Shift + J\" = { move_focus = \"right\" }",
+                ).unwrap();
+                assert!(config.keys.iter().any(|(binding, _)| binding.key_code == key
+                    && binding.modifiers == Modifiers::ALT));
+                let variants = Hotkey::from_str("Ctrl + Shift + J").unwrap()
+                    .modifiers.expand_to_specific();
+                assert_eq!(variants.len(), 9);
+                assert!(variants.contains(&Modifiers(Modifiers::CONTROL_LEFT.0 | Modifiers::SHIFT_RIGHT.0)));
+            })
+            .join()
+            .unwrap();
         }
+        replace_virtual_keymap(StdHashMap::new());
+        assert_eq!(Hotkey::from_str("Alt + §").unwrap().key_code, KeyCode::KeyJ);
+        *VIRTUAL_KEYMAP.write() = original;
     }
 
     #[test]
