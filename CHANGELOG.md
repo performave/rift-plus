@@ -101,6 +101,13 @@ From this fork:
 
 ### Changed
 
+- **Taking a workspace rule's `layout` away puts the workspace back to
+  `layout.mode`**, as upstream has it; 0.5.10-plus.9 left it in the rule's
+  mode. A reload that does not change a workspace's configured mode still
+  keeps a mode you switched it to at runtime.
+- **A stack switched to another layout for the first time keeps the stack's
+  order**; 0.5.10-plus.9 put the stack's top window first. Switching back and
+  forth still restores each layout as you left it.
 - **In `master_stack`, a master you resized stays that size** until
   `adjust-master-ratio` or `balance`. Closing a window, joining, stacking and
   toggling orientation used to put the split back to `master_ratio` each
