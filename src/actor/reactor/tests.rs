@@ -15448,6 +15448,47 @@ mod unmanaged_focus {
         assert!(reactor.layout_manager.layout_engine.is_window_floating(main));
         assert!(!has_window_in_layout(&mut reactor, space, screen, main));
     }
+
+    /// A command on the window of an app rift never took on asks the
+    /// controller to take it on, so the next press finds it managed.
+    #[test]
+    fn a_command_on_an_app_with_no_actor_asks_for_it_to_be_adopted() {
+        let (mut reactor, _screen, _space, _main) = reactor_with_tiled_window();
+        let (tx, mut wm_rx) = crate::actor::channel();
+        reactor.communication_manager.wm_sender = Some(tx);
+        reactor.handle_event(Event::ApplicationGloballyActivated(9));
+
+        reactor.handle_event(Event::Command(Command::Layout(
+            LayoutCommand::ToggleWindowFloating,
+        )));
+
+        let mut adopted = Vec::new();
+        while let Ok((_span, event)) = wm_rx.try_recv() {
+            if let WmEvent::AdoptApp(pid) = event {
+                adopted.push(pid);
+            }
+        }
+        assert_eq!(adopted, vec![9]);
+    }
+
+    /// An app rift does have an actor for is not adopted again just because
+    /// its window in front is one rift leaves alone.
+    #[test]
+    fn a_command_on_a_known_app_does_not_ask_for_adoption() {
+        let (mut reactor, _screen, _space, _main) = reactor_with_tiled_window();
+        reactor.add_test_app(2);
+        let (tx, mut wm_rx) = crate::actor::channel();
+        reactor.communication_manager.wm_sender = Some(tx);
+        reactor.handle_event(Event::ApplicationGloballyActivated(2));
+
+        reactor.handle_event(Event::Command(Command::Layout(
+            LayoutCommand::ToggleWindowFloating,
+        )));
+
+        while let Ok((_span, event)) = wm_rx.try_recv() {
+            assert!(!matches!(event, WmEvent::AdoptApp(_)), "unexpected {event:?}");
+        }
+    }
 }
 
 mod float_frames_are_never_invented {

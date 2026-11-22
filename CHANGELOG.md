@@ -11,6 +11,16 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
+### Fixed
+
+- **An app that restarts itself is no longer left unmanaged.** Rift used to
+  get one chance to take an app on, when it launched. Claude installing an
+  update and relaunching seconds after a wake lost that race: for hours every
+  command on its window did nothing, with "the focused window is not managed"
+  in the log, until rift was restarted. Rift now takes on any app it has no
+  record of as soon as that app comes to the front, or when a command finds
+  it there.
+
 ## [0.5.10-plus.9] - 2026-11-12
 
 0.5.10-plus.8 was tagged but never released, so this release also carries its

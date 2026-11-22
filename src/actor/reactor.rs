@@ -5457,6 +5457,17 @@ impl Reactor {
             // neither the tiling tree nor the floating set.
             let front_window = self.main_window();
             info!(?command, front = ?front_window, ?engine_focus, "Ignoring layout command");
+            // An app with no actor at all was never taken on, and the app
+            // owning the window in front is the one being commanded. Ask for
+            // it now rather than wait for it to be activated again: once its
+            // windows are discovered the app rules place them, and the next
+            // press finds something to act on.
+            if let Some(pid) = self.main_window_tracker.global_frontmost()
+                && !self.app_manager.apps.contains_key(&pid)
+                && let Some(wm) = self.communication_manager.wm_sender.as_ref()
+            {
+                wm.send(crate::actor::wm_controller::WmEvent::AdoptApp(pid));
+            }
             self.fail_command(format!(
                 "the focused window is not managed, so the command did nothing (front={front_window:?}, engine focus={engine_focus:?})"
             ));

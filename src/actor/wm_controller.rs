@@ -36,6 +36,9 @@ pub enum WmEvent {
     DiscoverRunningApps,
     AppEventsRegistered,
     AppLaunch(pid_t, AppInfo),
+    /// Take on `pid` if rift has no actor for it, from the reactor's side: a
+    /// command found the frontmost app unknown. See `adopt_if_unknown`.
+    AdoptApp(pid_t),
     AppGloballyActivated(pid_t),
     AppGloballyDeactivated(pid_t),
     AppTerminated(pid_t),
@@ -160,6 +163,8 @@ impl AppLifecycle {
         self.0.insert(pid, (handle.clone(), AppPhase::Active));
         Some((handle, rx))
     }
+
+    fn contains(&self, pid: pid_t) -> bool { self.0.contains_key(&pid) }
 
     fn terminate(&mut self, pid: pid_t) {
         if let Some((handle, phase)) = self.0.get_mut(&pid) {
@@ -290,8 +295,12 @@ impl WmController {
                 }
                 self.new_app(pid, info);
             }
+            AdoptApp(pid) => self.adopt_if_unknown(pid),
             AppGloballyActivated(pid) => {
                 _ = self.input_tx.send(input::Request::EnforceHidden);
+                // Before the reactor hears of it, so the actor it starts is
+                // already on its way when the activation is handled.
+                self.adopt_if_unknown(pid);
                 self.events_tx.send(Event::ApplicationGloballyActivated(pid));
             }
             AppGloballyDeactivated(pid) => {
@@ -499,6 +508,39 @@ impl WmController {
                 rx,
             );
         }
+    }
+
+    /// Starts an actor for an app that has come to the front without one.
+    ///
+    /// An app is otherwise taken on exactly once, when it launches, and that
+    /// one chance can fail with nothing to retry it: `new_app` gives up if
+    /// AppKit cannot name the process yet, and the actor gives up on the first
+    /// refused AX registration. The only other way in is a new window, which
+    /// an app that has already opened its main window may never make. Claude
+    /// relaunching itself to update seconds after a wake was left unmanaged
+    /// that way for hours, with every command on its window ignored.
+    ///
+    /// Coming to the front is the moment it matters, and it happens often
+    /// enough to heal any of those failures without polling. An app that is
+    /// already known, or is stopping, is left alone; one that is not yet a
+    /// regular app or has not finished launching is deferred by `new_app` as
+    /// usual, through observers that are idempotent.
+    fn adopt_if_unknown(&mut self, pid: pid_t) {
+        if self.apps.contains(pid) {
+            return;
+        }
+        let Some(running_app) = NSRunningApplication::with_process_id(pid) else {
+            return;
+        };
+        let info = AppInfo::from(&*running_app);
+        // Accessory apps come to the front without ever being managed, so only
+        // a regular, launched app is news worth logging.
+        if running_app.activationPolicy() == NSApplicationActivationPolicy::Regular
+            && running_app.isFinishedLaunching()
+        {
+            info!(pid, bundle = ?info.bundle_id, "Adopting an app that came to the front unmanaged");
+        }
+        self.new_app(pid, info);
     }
 
     fn register_hotkeys(&mut self) {
