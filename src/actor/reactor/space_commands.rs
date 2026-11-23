@@ -108,6 +108,17 @@ impl Reactor {
         // transfer then holds it filed on the old desktop through every
         // snapshot after (focus-warps move-follow-same-display).
         self.reassign_window_to_authoritative_space(changes, wid, space, false);
+        // And in that desktop's tree, dormant as it may be (a shown one the
+        // reassignment has already joined). The snapshot that shows it can
+        // come while refreshes are blocked -- the switch's own echo
+        // invalidates the topology while the reactor is still taking in the
+        // snapshot that reports it -- and then neither that snapshot's window
+        // reconcile nor the identical one after it puts the window in: it was
+        // filed there and in no tree, which arriving and `window focus` both
+        // pass over (FO-04).
+        if !self.is_space_active(space) {
+            self.reconcile_window_membership(changes, wid, Some(space));
+        }
         // Sent to a desktop nobody is looking at, it is what arriving there
         // should show (FO-04).
         if !self.space_state.screens.iter().any(|screen| screen.space == Some(space)) {

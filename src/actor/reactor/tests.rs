@@ -16739,7 +16739,9 @@ fn a_window_sent_to_another_desktop_is_filed_there_at_once() {
     apps.make_app_and_settle_on_screen(&mut reactor, screen, here, 1, make_windows(2));
     let sent = WindowId::new(1, 1);
     let wsid = reactor.test_window_server_id(sent);
+    // A desktop already laid out, as one the user has been to is.
     let _ = reactor.test_workspace_ids(there);
+    reactor.handle_test_layout_event(LayoutEvent::SpaceExposed(there, screen.size));
     reactor.handle_event(Event::ApplicationGloballyActivated(1));
     reactor.handle_event(Event::ApplicationMainWindowChanged(1, Some(sent), Quiet::No));
     apps.simulate_until_quiet(&mut reactor);
@@ -16757,6 +16759,17 @@ fn a_window_sent_to_another_desktop_is_filed_there_at_once() {
     crate::sys::screen::set_managed_display_spaces_override(None);
     assert!(reply.is_ok(), "{reply:?}");
     assert!(sa::window_moves().contains(&(wsid.as_u32(), there.get())));
+    // In the tree of the desktop it went to, dormant as that is: the snapshot
+    // that shows it can come while refreshes are blocked -- the switch's own
+    // echo invalidates the topology while the reactor is still taking in the
+    // snapshot that reports it -- and then neither that snapshot's window
+    // reconcile nor the identical one after it puts the window in, and
+    // arriving there has nothing to focus (FO-04).
+    assert_eq!(
+        reactor.layout_manager.layout_engine.space_with_window(sent),
+        Some(there),
+        "the window is in the tree of the desktop it was sent to"
+    );
 
     // The window server orders the window out and shows it on the other
     // desktop. The inventory the order-out asked for lands before any
