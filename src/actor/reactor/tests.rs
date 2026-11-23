@@ -16812,6 +16812,37 @@ fn a_window_sent_to_another_desktop_is_filed_there_at_once() {
     );
 }
 
+/// Which window is key is kept through a topology quarantine; only acting on
+/// it waits for the topology. A switch rift makes is echoed by Dock's
+/// notification, whose invalidation quarantines window-server events for the
+/// next ~100 ms, and the focus change that lands the window just sent was
+/// dropped there with them: the main window stayed the one macOS had made
+/// key for a moment on the other display, so `query windows` named it
+/// focused and the next `space move-window` moved it (focus-warps
+/// move-follow-same-display, FO-16 "agrees" across the spaces group).
+#[test]
+fn a_focus_change_during_a_quarantine_still_names_the_main_window() {
+    let (mut apps, mut reactor) = test_context();
+    let screen = CGRect::new(CGPoint::ZERO, CGSize::new(1000., 800.));
+    let space = SpaceId::new(1);
+    apps.make_app_and_settle_on_screen(&mut reactor, screen, space, 1, make_windows(2));
+    let (left, sent) = (WindowId::new(1, 1), WindowId::new(1, 2));
+    reactor.handle_event(Event::ApplicationGloballyActivated(1));
+    reactor.handle_loop_event(Event::WindowServerFocusChanged(left, space));
+    apps.simulate_until_quiet(&mut reactor);
+    assert_eq!(reactor.main_window(), Some(left));
+
+    reactor.handle_loop_event(Event::TopologyInvalidated(next_test_topology_revision()));
+    assert!(reactor.refreshes_blocked(), "the quarantine is on");
+    reactor.handle_loop_event(Event::WindowServerFocusChanged(sent, space));
+
+    assert_eq!(
+        reactor.main_window(),
+        Some(sent),
+        "the window the window server has key is the main window"
+    );
+}
+
 /// The float toggle is the one command whose effect can leave no trace: a
 /// window already sitting on the frame the layout hands it does not move, and
 /// one that lands in a stack covers its neighbours exactly. The halo is the

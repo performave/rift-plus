@@ -1280,6 +1280,19 @@ impl Reactor {
                 self.fail_command(ipc_reply::QUARANTINED);
             }
             self.observe_transient_lifecycle(&event);
+            // Which window is key is kept; only acting on it waits for the
+            // topology. A switch rift makes is echoed by Dock's notification,
+            // whose invalidation quarantines these events for a moment, and
+            // the focus change that landed the window just sent there was
+            // dropped with them: the main window stayed the one macOS had
+            // made key for an instant on the other display, and the next
+            // command took it (FO-16).
+            if let Event::WindowServerFocusChanged(window, space) = event {
+                let root = self.admitted_root_for(window);
+                let _ = self
+                    .main_window_tracker
+                    .handle_event(&Event::WindowServerFocusChanged(root, space));
+            }
             trace!(?event, "quarantined while native topology is unstable");
             return;
         }
