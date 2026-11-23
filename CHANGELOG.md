@@ -270,6 +270,12 @@ From this fork:
 - **`space switch right` on the last desktop, or `left` on the first, does
   nothing.** With no desktop that way rift fell back to a synthesized swipe,
   and the swipe landed one desktop the other way instead.
+- **Closing a window by its id no longer closes the window in front
+  instead.** Rift closes a window by making it the app's key window and then
+  sending the app Command-W. An app that read the key before the focus
+  change landed closed whichever window had been in front. Rift now waits up
+  to a second for the app to report the named window focused, and closes
+  nothing if it never does.
 - **A command aimed at something that is not there says so.** `workspace
   switch 999`, `display focus --index 99` and `space switch-to 99` reported
   success and did nothing; they now exit 1 and name what they could not
