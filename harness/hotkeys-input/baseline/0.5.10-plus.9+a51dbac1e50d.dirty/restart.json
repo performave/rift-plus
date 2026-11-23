@@ -1,0 +1,681 @@
+{
+ "env": {
+  "canonical_shape": [
+   "horizontal",
+   "hk-1",
+   [
+    "vertical",
+    "hk-2",
+    "hk-3"
+   ]
+  ],
+  "display_bounds": [
+   [
+    1920,
+    1080,
+    -1920,
+    0
+   ],
+   [
+    2147,
+    1168,
+    0,
+    0
+   ]
+  ],
+  "display_sizes": [
+   [
+    1920,
+    1080
+   ],
+   [
+    2147,
+    1168
+   ]
+  ],
+  "dock": {
+   "autohide": null,
+   "menu_bar_autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  },
+  "dtool_list": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "161 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "fixture_sha256": "9a1dbd1c2446388c0b2e09f0dd0328a23c7094fda6aa26def259c04b94ae4c3c",
+  "flags_after_clear": "hid=0x20000100 session=0x20000100",
+  "flags_found": "hid=0x20000100 session=0x20000100",
+  "main_display": {
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "space_ids": [
+    636,
+    2060
+   ],
+   "uuid": "455FC19F-E26E-4903-9CAA-5364916397BD"
+  },
+  "rift_pid": 11942,
+  "rift_restarts": [
+   "join_window.down:bsp_pair_with_grandparent",
+   "unjoin_windows:bsp_leaf_with_grandparent",
+   "consume_or_expel_window:bsp_leaf_with_grandparent"
+  ],
+  "sa_loaded": true,
+  "sa_status": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "secure_input": "secure=0 pid=0",
+  "shown_at_start": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "taps_after": [
+   {
+    "enabled": "1",
+    "id": "209359415",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "21693",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "taps_before": [
+   {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "3955",
+    "lat_max": "3955",
+    "lat_min": "3955",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "tcc": {
+   "keytool": "post=1",
+   "taptool": "post=1 listen=1 ax=1 pid=20589 ppid=20577"
+  },
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "visible_frames": [
+   [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   [
+    0,
+    31,
+    2147,
+    1137
+   ]
+  ]
+ },
+ "fixture": {
+  "bindings": 103,
+  "fixture_sha256": "9a1dbd1c2446388c0b2e09f0dd0328a23c7094fda6aa26def259c04b94ae4c3c",
+  "guest_config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b"
+ },
+ "harness": "hotkeys-input",
+ "invariants": [
+  {
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2680019) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "name": "rift survives join_window.down:bsp_pair_with_grandparent",
+   "ok": false
+  },
+  {
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2680941) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "name": "rift survives unjoin_windows:bsp_leaf_with_grandparent",
+   "ok": false
+  },
+  {
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2681456) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "name": "rift survives consume_or_expel_window:bsp_leaf_with_grandparent",
+   "ok": false
+  },
+  {
+   "detail": "original config.toml back byte for byte and running",
+   "name": "config restored",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "rift running",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "competitor taps gone",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "test windows closed",
+   "ok": true
+  },
+  {
+   "detail": "found {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}, now {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}",
+   "name": "shown desktops as found",
+   "ok": true
+  }
+ ],
+ "notes": [],
+ "part": "restart",
+ "recorded_at": "2026-11-22 23:14:29",
+ "results": [
+  {
+   "action": "save_and_exit",
+   "delivered": true,
+   "detail": "rift 11942 exited: True (exit code 0); layout.ron rewritten: True; after a restart the windows came back tiled: True, same tree: True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "save_and_exit",
+   "exit_code": "0",
+   "id": "save_and_exit",
+   "restored_after_restart": true,
+   "spec": "ca + Shift + F12",
+   "status": "pass",
+   "tree_restored": true
+  },
+  {
+   "action": "show_mission_control_all",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "show_mission_control_all:enabled_at_start",
+   "spec": "ca + Shift + A",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "dismiss_mission_control",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 0",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "dismiss_mission_control:enabled_at_start",
+   "spec": "ca + Shift + D",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "show_mission_control_current",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "show_mission_control_current:enabled_at_start",
+   "spec": "ca + Shift + C",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "generic",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "Escape closes the overlay: True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expect_delivered": true,
+   "id": "mission_control.escape",
+   "spec": "Escape",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "join_window.down",
+   "command": null,
+   "commands_seen": [],
+   "crashed": true,
+   "delivered": null,
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2680019) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "join_window",
+   "id": "join_window.down:bsp_pair_with_grandparent",
+   "panic": [
+    "thread 'reactor' (2680019) panicked at src/layout_engine/systems/bsp.rs:2167:25:",
+    "internal error: entered unreachable code: BSP layout contains a node without metadata"
+   ],
+   "recorder_note": "rift restarted before the dump",
+   "spec": "ca + Shift + G",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "unjoin_windows",
+   "command": null,
+   "commands_seen": [],
+   "crashed": true,
+   "delivered": null,
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2680941) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "unjoin_windows",
+   "id": "unjoin_windows:bsp_leaf_with_grandparent",
+   "panic": [
+    "thread 'reactor' (2680941) panicked at src/layout_engine/systems/bsp.rs:2167:25:",
+    "internal error: entered unreachable code: BSP layout contains a node without metadata"
+   ],
+   "recorder_note": "rift restarted before the dump",
+   "spec": "ca + Shift + H",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "consume_or_expel_window",
+   "command": null,
+   "commands_seen": [],
+   "crashed": true,
+   "delivered": null,
+   "detail": "RIFT DIED on this press: [\"thread 'reactor' (2681456) panicked at src/layout_engine/systems/bsp.rs:2167:25:\"]",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "consume_or_expel_window",
+   "id": "consume_or_expel_window:bsp_leaf_with_grandparent",
+   "panic": [
+    "thread 'reactor' (2681456) panicked at src/layout_engine/systems/bsp.rs:2167:25:",
+    "internal error: entered unreachable code: BSP layout contains a node without metadata"
+   ],
+   "recorder_note": "rift restarted before the dump",
+   "spec": "ca + Shift + I",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "probe.a",
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "1503967857",
+    "lat_avg": "2018",
+    "lat_max": "2018",
+    "lat_min": "2018",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "21373",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/head/swallow running before rift started: rift fired 1, competitor saw the hotkey False (swallowed False)",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "hotkeys_live": true,
+   "id": "tapchain_before_rift.hid.head.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "873199181",
+    "lat_avg": "9429",
+    "lat_max": "9429",
+    "lat_min": "9429",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "21387",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "before rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "1766146081",
+    "lat_avg": "1840",
+    "lat_max": "1840",
+    "lat_min": "1840",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "21477",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/tail/swallow running before rift started: rift fired 1, competitor saw the hotkey False (swallowed False)",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "hotkeys_live": true,
+   "id": "tapchain_before_rift.hid.tail.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "1979015720",
+    "lat_avg": "12454",
+    "lat_max": "12454",
+    "lat_min": "12454",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "21486",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "before rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "476152433",
+    "lat_avg": "3157",
+    "lat_max": "3157",
+    "lat_min": "3157",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "21568",
+    "point": "session",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor session/head/swallow running before rift started: rift fired 1, competitor saw the hotkey False (swallowed False)",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "hotkeys_live": true,
+   "id": "tapchain_before_rift.session.head.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "803590181",
+    "lat_avg": "12152",
+    "lat_max": "12152",
+    "lat_min": "12152",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "21577",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "before rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  }
+ ],
+ "seconds": 105.3,
+ "teardown": {
+  "competitors_gone": true,
+  "config": {
+   "attempted": true,
+   "detail": "original config.toml back byte for byte and running",
+   "file_sha_ok": true,
+   "ok": true,
+   "running_ok": true,
+   "running_ok_after_restart": true
+  },
+  "flags_at_end": "hid=0x20000100 session=0x20000100",
+  "rift_restarted_on_original": true,
+  "rift_running": true,
+  "shown_as_found": true,
+  "shown_now": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "windows_closed": true
+ },
+ "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "via_cli": false
+}

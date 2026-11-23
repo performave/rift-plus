@@ -254,11 +254,29 @@ decodes for swipes. A hardware recording would need:
 
 ## The current build (0.5.10-plus.9+a51dbac1e50d.dirty)
 
-**No keyboard baseline is recorded yet**: `keytool` and `taptool` have no TCC
-grant in the guest (see "The helpers"), so every part refuses to measure, and
-`baseline/<version>/` holds no `actions.json`, `input.json` or `restart.json`.
-Once the grant is in, `run.py --baseline` records all three (about a quarter of
-an hour under the lock) and `run.py --selftest` proves the live half.
+**The keyboard baseline** was recorded on 2026-11-22, once the helpers had
+their grant: `actions.json` (102 presses, 89 as expected), `input.json` (28 of
+28) and `restart.json` (11, 8 as expected), and the live selftest passed. What
+it records as not behaving as expected is all the build's own:
+
+- `ascend`/`descend` in bsp, and `scroll_strip`, `snap_strip` and
+  `center_selection`, move nothing (as the calibration below found).
+- The virtual-workspace keys vary from run to run: one run's
+  `create_workspace` made no second workspace, so the scenarios after it
+  skipped; in the next, `move_window_to_workspace` with a table and
+  `destroy_workspace` did nothing.
+- `focus_display` leaves the pointer or the active display behind;
+  `move_workspace_to_display.left` takes only the focused window across.
+- The tile key on a deactivated desktop acts (SP-11).
+- `close_window` by id closes the window that was in front (keysink's log
+  shows Command-W arriving with `key=hk-1`; fixed on main in `2e962350`, after
+  this build), and a closed window stays in `query windows` for seconds, so
+  neither close reads as done. keysink's log is the witness here, not rift.
+- bsp `join_window`, `unjoin_windows` and `consume_or_expel_window` on a leaf
+  with a grandparent kill rift (`bsp.rs:2167`), the `restart` part's three.
+- The tap chain: rift's tap sits at the head of the HID chain, so a session
+  tap never takes its keys, and an HID tap head-inserted after rift does
+  (`tapchain.hid.head.swallow`, rift fires 0).
 
 What was measured on 2026-11-22, through `--via-cli` (`rift execute` sending the
 very `Command` each binding sends; the recordings are in
@@ -323,6 +341,16 @@ From the code, to be confirmed by the `input` part:
   once, a key that chatters without the field fires on every down.
 
 ## After the merge
+
+Checked on 2026-11-22 against the sync branch's build (`9e6e6f03`): `input`
+unchanged, and the tap placement with it, since the fork keeps its head
+insert; in `restart` the Overview opens with previews off and the three bsp
+crashes are gone; in `actions` `scroll_strip`, `snap_strip`,
+`center_selection`, `focus_display` and `move_workspace_to_display` now work,
+the by-id close still closes the wrong window (the fix landed after), and
+`restore_layout` once brought back the wrong tree after a workspace's round
+trip to the other display. The sync branch's `docs/upstream-sync-log.md`
+holds the detail.
 
 `--check` against this baseline before recording a new one. The things most
 likely to move, and how they will read:
