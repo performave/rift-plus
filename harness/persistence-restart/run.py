@@ -495,7 +495,14 @@ def summarize_layout_text(text):
             slot_ids[key] = entry
             workspaces.append(entry)
     by_space = ron_field(vwm, "workspaces_by_space")
-    summary["spaces"] = sorted(ron_int(k) for k, _ in by_space[1]) if by_space else []
+    if by_space:
+        summary["spaces"] = sorted(ron_int(k) for k, _ in by_space[1])
+    else:
+        # Schema 6 has no per-desktop index: each workspace names its own
+        # desktop, and the active map is keyed by desktop.
+        active = ron_field(vwm, "active_workspace_per_space")
+        summary["spaces"] = sorted({ws["space"] for ws in workspaces if ws["space"] is not None}
+                                   | {ron_int(k) for k, _ in (active[1] if active else [])})
     layouts = ron_field(ron_field(doc, "workspace_layouts"), "map")
     summary["layout_keys"] = []
     for key, info in (layouts[1] if layouts else []):
@@ -3353,7 +3360,9 @@ def check_expectations(results, table=None):
             misses.append((cid, "(cell)", "recorded", "missing", wants.get("_ref")))
             continue
         if "skipped" in got:
-            misses.append((cid, "(cell)", "recorded", f"skipped: {got['skipped']}", wants.get("_ref")))
+            if got["skipped"] != NOT_FORK_SCHEMA:
+                misses.append((cid, "(cell)", "recorded", f"skipped: {got['skipped']}",
+                               wants.get("_ref")))
             continue
         for path, want in wants.items():
             if path.startswith("_"):
@@ -3367,6 +3376,8 @@ def check_expectations(results, table=None):
                 misses.append((cid, path, want, got.get(path), wants.get("_ref")))
     for name, val in results.get("validate", {}).items():
         base = name.split("/", 1)[-1]
+        if val.get("skipped"):
+            continue
         if (base in VALID_FIXTURES or base.startswith("state-")) and val.get("valid") is not True:
             misses.append((name, "valid", True, val.get("message"), "the loader's migrations"))
         if base in INVALID_FIXTURES and val.get("valid") is not False:
@@ -3490,6 +3501,9 @@ def compare(base, new, base_format=None, new_format=None):
             continue
         if not b:
             findings.append((REVIEW, f"cell {cid}", "new cell, no baseline"))
+            continue
+        if n.get("skipped") == NOT_FORK_SCHEMA:
+            findings.append((REVIEW, f"cell {cid}", f"not compared: {NOT_FORK_SCHEMA}"))
             continue
         wants = table.get(cid, {})
         for path in sorted(set(b) | set(n)):
