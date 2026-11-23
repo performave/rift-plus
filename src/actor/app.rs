@@ -1572,9 +1572,28 @@ impl State {
                 let pid = self.pid;
                 let posted = match window_server_id {
                     Some(wsid) => {
+                        // Bring the target in front the way a raise does: main
+                        // window, key window, raised. Make-key alone leaves an
+                        // app that is already in front with its old key window,
+                        // and nothing would ever be closed.
+                        let elem = self
+                            .windows
+                            .values()
+                            .find(|window| window.window_server_id == Some(wsid))
+                            .map(|window| window.elem.clone());
+                        if let Some(elem) = &elem
+                            && let Err(err) = elem.set_bool_attribute("AXMain", true)
+                        {
+                            debug!(pid, ?wsid, ?err, "Failed to make the close target main");
+                        }
                         if let Err(err) = window_server::make_key_window(pid, wsid) {
                             warn!(pid, ?wsid, ?err, "Failed to focus close target");
                             return Ok(false);
+                        }
+                        if let Some(elem) = &elem
+                            && let Err(err) = elem.raise()
+                        {
+                            debug!(pid, ?wsid, ?err, "Failed to raise the close target");
                         }
                         let app = &self.app;
                         let focused = || {

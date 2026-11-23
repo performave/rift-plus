@@ -272,11 +272,12 @@ From this fork:
 - **`space switch right` on the last desktop, or `left` on the first, does
   nothing.** With no desktop that way rift fell back to a synthesized swipe,
   and the swipe landed one desktop the other way instead.
-- **Closing a window by its id no longer closes the window in front
-  instead.** Rift closes a window by making it the app's key window and then
-  sending the app Command-W. An app that read the key before the focus
-  change landed closed whichever window had been in front. Rift now waits up
-  to a second for the app to report the named window focused, and closes
+- **Closing a window by its id closes that window, not the one in front.**
+  Rift closes a window by making it the app's key window and then sending the
+  app Command-W. An app that read the key before the focus change landed
+  closed whichever window had been in front, and in an app already in front
+  the focus never moved at all. Rift now raises the named window as a focus
+  does, waits up to a second for the app to report it focused, and closes
   nothing if it never does.
 - **`query displays` follows a desktop moved within its display.** After a
   desktop was dragged to another place on the same display, `space_ids` kept
