@@ -1282,34 +1282,55 @@ fn key_focused_window_raw(spaces: &[u64]) -> Option<WindowId> {
             .bits(),
     };
     let query = window_query_run(&filter)?;
-    let id = key_window_in_z_order(std::iter::from_fn(|| {
+    let windows: Vec<_> = std::iter::from_fn(|| {
         let window = query.advance()?;
         Some((
             window.window_id(),
             window.parent_id(),
             iterator_window_tags(window.iter),
             window.level(),
+            window.pid(),
         ))
-    }))?;
-
-    Some(WindowId {
-        pid: query.pid(),
-        idx: NonZeroU32::new(id)?,
     })
+    .collect();
+    let (id, pid) = key_window_answer(&windows)?;
+
+    Some(WindowId { pid, idx: NonZeroU32::new(id)? })
+}
+
+/// The key window among the key-focus process's `windows`, given front to back
+/// as (id, parent, tags, level, pid), with the pid of the window it names. The
+/// pid is that window's own: the app's menu-bar windows, which the owner query
+/// returns too and which are usually in front, report 0.
+fn key_window_answer(windows: &[(u32, u32, SLSWindowTags, i32, i32)]) -> Option<(u32, i32)> {
+    let id = key_window_in_z_order(
+        windows.iter().map(|&(id, parent, tags, level, _)| (id, parent, tags, level)),
+    )?;
+    let pid = windows.iter().find(|window| window.0 == id).map(|window| window.4);
+    Some((id, pid.filter(|&pid| pid > 0)?))
 }
 
 /// AppKit orders the key window, or the sheet/popover attached to it, in front of
 /// the process's other normal-level windows; never substitute a sibling behind it.
 /// Elevated panels, menus and tooltips float regardless of focus.
+///
+/// A window stands for its parent only when the parent is among `windows`. A
+/// context menu has a parent too, a window of the menu's own on no desktop:
+/// taken for it, the menu named a window rift has never seen key, and rift had
+/// no window focused for as long as the menu was open.
 fn key_window_in_z_order(
     windows: impl IntoIterator<Item = (u32, u32, SLSWindowTags, i32)>,
 ) -> Option<u32> {
-    let (id, parent, tags, _) = windows.into_iter().find(|&(_, parent, tags, level)| {
-        parent != 0 || level == 0 || tags.contains(SLSWindowTags::DOCUMENT)
+    let windows: Vec<_> = windows.into_iter().collect();
+    let listed_parent = |parent: u32| {
+        (parent != 0 && windows.iter().any(|&(id, ..)| id == parent)).then_some(parent)
+    };
+    let (id, parent, tags) = windows.iter().find_map(|&(id, parent, tags, level)| {
+        let parent = listed_parent(parent);
+        (parent.is_some() || level == 0 || tags.contains(SLSWindowTags::DOCUMENT))
+            .then_some((id, parent, tags))
     })?;
-    (parent != 0)
-        .then_some(parent)
-        .or_else(|| tags.contains(SLSWindowTags::DOCUMENT).then_some(id))
+    parent.or_else(|| tags.contains(SLSWindowTags::DOCUMENT).then_some(id))
 }
 
 /// The space on the display currently holding WindowServer focus.
@@ -1505,7 +1526,7 @@ pub unsafe fn switch_space(
 
 #[cfg(test)]
 mod tests {
-    use super::{SLSWindowTags, WindowServerId, key_window_in_z_order};
+    use super::{SLSWindowTags, WindowServerId, key_window_answer, key_window_in_z_order};
 
     #[test]
     fn native_transient_tags_match_observed_appkit_windows() {
@@ -1552,6 +1573,57 @@ mod tests {
                 "{windows:?}"
             );
         }
+    }
+
+    #[test]
+    fn key_window_passes_over_a_context_menu_attached_to_no_listed_window() {
+        let tags = SLSWindowTags::from_bits_retain;
+        // Captured in the guest (macOS 27.2) with a context menu open on a
+        // TextEdit document, front to back as the focus resolver queries the
+        // key-focus process: the menu, whose parent the query does not return
+        // because it is on no desktop; the app's menu-bar windows; the
+        // document, which AX still reports focused; two strips along the top
+        // of each display, below everything.
+        let menu = [
+            (42979, 42978, tags(0x00000001400d2082), 101),
+            (42926, 0, tags(0x008140000d000400), 24),
+            (12949, 0, tags(0x008140000d000400), 24),
+            (42975, 0, tags(0x0300000100482001), 0),
+            (42927, 0, tags(0x0085004000011208), -2147483602),
+            (42921, 0, tags(0x0085004000011208), -2147483602),
+        ];
+        assert_eq!(key_window_in_z_order(menu), Some(42975));
+
+        // Attached to a window the query did return, an elevated window still
+        // stands for it, behind a sibling or not.
+        let doc = SLSWindowTags::DOCUMENT;
+        let popover = SLSWindowTags::FLOATING | SLSWindowTags::ATTACHED;
+        assert_eq!(
+            key_window_in_z_order([(3, 1, popover, 101), (2, 0, doc, 0), (1, 0, doc, 0)]),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn key_window_answer_takes_the_pid_of_the_window_it_names() {
+        let tags = SLSWindowTags::from_bits_retain;
+        // The same capture, menu closed, with the pids the iterator reported:
+        // the app's menu-bar windows, in front of the document, report 0.
+        let desktop = [
+            (42926, 0, tags(0x008140000d000400), 24, 0),
+            (12949, 0, tags(0x008140000d000400), 24, 0),
+            (42975, 0, tags(0x0300000100482001), 0, 11791),
+            (42927, 0, tags(0x0085004000011208), -2147483602, 0),
+        ];
+        assert_eq!(key_window_answer(&desktop), Some((42975, 11791)));
+
+        // A window that reports no process is no answer, not even as the
+        // parent of the window in front.
+        let popover = SLSWindowTags::FLOATING | SLSWindowTags::ATTACHED;
+        assert_eq!(
+            key_window_answer(&[(3, 42926, popover, 101, 11791), desktop[0]]),
+            None
+        );
     }
 }
 

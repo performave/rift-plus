@@ -293,6 +293,10 @@ From this fork:
   know. They answer with an empty list.
 - **`save-and-exit` answers before rift exits.** Its client used to wait for
   a reply that never came, until it gave up.
+- **An open context menu leaves the focus on the window it was opened on**,
+  as in 0.5.10-plus.9. Upstream's key-window query took the menu for the
+  window it is attached to, a window of the menu's own on no desktop, so
+  while the menu was open `rift query windows` named no window focused.
 - **Release binaries keep their symbols**, as this changelog has said since
   0.5.3-plus.1. The release profile stripped them all along, a setting
   inherited from upstream, so a crash report from a Homebrew install could
