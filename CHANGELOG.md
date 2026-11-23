@@ -276,6 +276,11 @@ From this fork:
   change landed closed whichever window had been in front. Rift now waits up
   to a second for the app to report the named window focused, and closes
   nothing if it never does.
+- **`query displays` follows a desktop moved within its display.** After a
+  desktop was dragged to another place on the same display, `space_ids` kept
+  the old order until something else changed, while `space switch-to N`
+  already counted the new one, so an index read off the list switched to
+  another desktop. The order is read from the window server when asked.
 - **A command aimed at something that is not there says so.** `workspace
   switch 999`, `display focus --index 99` and `space switch-to 99` reported
   success and did nothing; they now exit 1 and name what they could not

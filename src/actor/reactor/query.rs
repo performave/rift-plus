@@ -632,10 +632,39 @@ impl Reactor {
         self.layout_manager.layout_engine.workspaces().active_workspace(space_id)
     }
 
+    /// Each display's desktops in the order the window server lists them now,
+    /// the order `space switch-to N` counts in when it switches (SP-07). The
+    /// desktops are the last snapshot's; only their order is read here. A
+    /// desktop moved within its display brings none of the notifications the
+    /// spaces actor refreshes on, so the order the last snapshot carried stays
+    /// stale for as long as nothing else changes (space-workspace
+    /// `desktop-move.within-A`). A display whose listing lacks one of its
+    /// desktops -- destroyed a moment ago, or no answer -- keeps the
+    /// snapshot's order.
+    fn display_space_order_now(&self) -> HashMap<String, Vec<SpaceId>> {
+        let known = super::display_archive::desktops_in_order(
+            &self.space_state.display_space_ids,
+            &self.space_state.display_space_order,
+        );
+        let Some(listing) = crate::sys::screen::managed_display_space_ids_opt() else {
+            return known;
+        };
+        let listed = listing
+            .into_iter()
+            .filter_map(|(display, spaces)| {
+                let desktops = known.get(&display)?;
+                let spaces = spaces.into_iter().filter(|space| desktops.contains(space)).collect();
+                Some((display, spaces))
+            })
+            .collect();
+        super::display_archive::desktops_in_order(&known, &listed)
+    }
+
     pub fn query_displays(&self) -> Vec<RuntimeDisplayData> {
         let active_context_space = self.active_display_space();
         let active_space_ids = self.active_space_ids();
         let active_space_set: HashSet<u64> = active_space_ids.iter().copied().collect();
+        let order = self.display_space_order_now();
         self.space_state
             .screens
             .iter()
@@ -646,11 +675,8 @@ impl Reactor {
                 // desktop it names (SP-07). `display_space_ids` holds the same
                 // desktops sorted by id, which is Mission Control's order only
                 // until the user drags a desktop or macOS inserts one.
-                let all_space_ids = self
-                    .space_state
-                    .display_space_order
+                let all_space_ids = order
                     .get(&screen.display_uuid)
-                    .or_else(|| self.space_state.display_space_ids.get(&screen.display_uuid))
                     .cloned()
                     .unwrap_or_else(|| space_for_screen.map(|s| vec![s]).unwrap_or_default());
                 let per_display_active_space_ids: Vec<u64> = all_space_ids

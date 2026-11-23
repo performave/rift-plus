@@ -940,6 +940,57 @@ fn a_reordered_desktop_reaches_the_displays_query() {
     assert_eq!(reactor.query_displays()[0].space_ids, vec![1, 3, 2]);
 }
 
+/// A desktop moved within its display brings none of the notifications the
+/// spaces actor refreshes on, so no snapshot reports the new order:
+/// space-workspace's `desktop-move.within-A` found `query displays` still
+/// listing the old one ten seconds on, while `space switch-to N` already
+/// counted the new one. The query reads the window server's order when it is
+/// asked, for the desktops the snapshot gave each display (SP-07).
+#[test]
+fn a_desktop_moved_with_no_snapshot_after_it_reaches_the_displays_query() {
+    use crate::sys::screen::{ManagedDisplaySpaces, set_managed_display_spaces_override};
+
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    let (a, b, c, d) = (
+        SpaceId::new(1),
+        SpaceId::new(2),
+        SpaceId::new(3),
+        SpaceId::new(4),
+    );
+    reactor.handle_event(space_state_event_with(vec![screen], vec![Some(a)], |snapshot| {
+        snapshot.display_space_ids.insert("test-display-0".into(), vec![a, b, c]);
+        snapshot.display_space_order.insert("test-display-0".into(), vec![a, b, c]);
+        snapshot.membership_complete = true;
+    }));
+    let listing = |spaces: Vec<SpaceId>| {
+        set_managed_display_spaces_override(Some(vec![ManagedDisplaySpaces {
+            display_uuid: "test-display-0".into(),
+            spaces,
+        }]));
+    };
+    let reported = |reactor: &Reactor| reactor.query_displays()[0].space_ids.clone();
+    let before = reported(&reactor);
+    listing(vec![a, c, b]);
+    let moved = reported(&reactor);
+    // One made a moment ago, which no snapshot has reported yet, is not listed.
+    listing(vec![a, d, c, b]);
+    let made = reported(&reactor);
+    // One destroyed a moment ago leaves nothing to order the rest by.
+    listing(vec![a, c]);
+    let destroyed = reported(&reactor);
+    set_managed_display_spaces_override(None);
+
+    assert_eq!(before, vec![1, 2, 3]);
+    assert_eq!(
+        moved,
+        vec![1, 3, 2],
+        "the order the window server lists them in now"
+    );
+    assert_eq!(made, vec![1, 3, 2]);
+    assert_eq!(destroyed, vec![1, 2, 3], "the snapshot's order");
+}
+
 #[test]
 fn gesture_routes_exclude_disabled_displays_and_clear_when_all_are_disabled() {
     let mut reactor = test_reactor();
