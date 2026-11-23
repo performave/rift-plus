@@ -2469,7 +2469,10 @@ def phase_special_c(out):
     # both desktops back in bsp, so everything that comes back is the file's.
     path, expect = composite_fixture()
     if path:
-        fixture = read_text(path)
+        fixture, rekeyed = rekeyed_to_live_displays(read_text(path))
+        if rekeyed:
+            note("yesterday: the fixture's display ids under today's: "
+                 + ", ".join(f"{a[:8]} -> {b[:8]}" for a, b in rekeyed.items()))
         float_all(S1_TILED + S2_STACK)
         for n in ("1", "6"):
             set_mode_for(n, "bsp")
@@ -2477,12 +2480,36 @@ def phase_special_c(out):
                             write_file=lambda text: fixture)
         cell["fixture"] = os.path.relpath(path, HARNESS) if path.startswith(HARNESS) else path
         cell["expect"] = expect
+        cell["rekeyed"] = rekeyed
         cells.append(cell)
     cells.append(restore_flag_cell(out, watcher))
     rec["cells"] = cells
     watcher.stop.set()
     rec["mtime"] = {"changes": watcher.changes, "marks": watcher.marks}
     return rec
+
+
+UUID = re.compile(r'"([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})"')
+
+
+def rekeyed_to_live_displays(text):
+    """A recorded file under today's display ids, and which ids it changed.
+
+    A saved desktop is found by its display's id, and the guest's main
+    display came back under another one after a restart of the VM
+    (FC9FF05D-... when the composite fixture was recorded, 593D6FCE-...
+    since). Read as it was, the file's main desktop belonged to a display that
+    was not there: neither build put its tree back, and the cell judged a
+    change of display identity rather than the restore it is for (PE-01).
+    One recorded display that is not live and one live display that is not
+    recorded are taken to be the same display; anything less clear-cut is
+    left as recorded."""
+    recorded = set(UUID.findall(text or ""))
+    live = {d.get("uuid") for d in displays() if d.get("uuid")}
+    gone, new = sorted(recorded - live), sorted(live - recorded)
+    if len(gone) == 1 and len(new) == 1:
+        return text.replace(gone[0], new[0]), {gone[0]: new[0]}
+    return text, {}
 
 
 def restore_flag_cell(out, watcher):
