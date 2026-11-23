@@ -32,7 +32,9 @@ From upstream:
 - **Overview**, upstream's rewrite of Mission Control after niri's: every
   workspace and its windows at once, driven by the same focus and move
   bindings as the desktop. Off by default; `[settings.ui.mission_control]
-  enabled = true` turns it on.
+  enabled = true` turns it on. Its window previews, on by default, need
+  Screen Recording: without that permission the Overview asks for it and
+  does not open, so `window_previews = false` is the way to use it without.
 - **Binding modes.** A `[binding_modes.<name>]` table is a keymap that replaces
   `[keys]` while it is active, entered and left with the `binding_mode`
   command. The menu bar shows a mode other than the default.
