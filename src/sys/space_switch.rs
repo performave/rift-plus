@@ -269,16 +269,37 @@ fn teleport_to_space(target: SpaceId, method: SpaceSwitchMethod) -> bool {
     crate::sys::scripting_addition::focus_space(target.get())
 }
 
-/// The space one step from the active one, or `None` at either end.
-fn space_in_direction(direction: Direction) -> Option<SpaceId> {
+/// What lies one step from the active space on its display.
+#[derive(Debug, PartialEq, Eq)]
+enum Neighbour {
+    Space(SpaceId),
+    /// The active space is the first or the last: there is nothing that way.
+    End,
+    /// The display's spaces, or the active one among them, could not be
+    /// read, or the direction is not left or right.
+    Unknown,
+}
+
+fn neighbour_in(spaces: &[SpaceId], current: SpaceId, direction: Direction) -> Neighbour {
     let step: isize = match direction {
         Direction::Right => 1,
         Direction::Left => -1,
-        _ => return None,
+        _ => return Neighbour::Unknown,
     };
-    let spaces = spaces_on_active_display()?;
-    let current = spaces.iter().position(|id| *id == active_space())?;
-    spaces.get(current.checked_add_signed(step)?).copied()
+    let Some(index) = spaces.iter().position(|id| *id == current) else {
+        return Neighbour::Unknown;
+    };
+    match index.checked_add_signed(step).and_then(|next| spaces.get(next)) {
+        Some(&space) => Neighbour::Space(space),
+        None => Neighbour::End,
+    }
+}
+
+fn space_in_direction(direction: Direction) -> Neighbour {
+    match spaces_on_active_display() {
+        Some(spaces) => neighbour_in(&spaces, active_space(), direction),
+        None => Neighbour::Unknown,
+    }
 }
 
 /// The macOS space at 1-based `index` on the display holding the active space.
@@ -333,10 +354,15 @@ unsafe fn switch_space_repeated(direction: Direction, steps: usize) {
 }
 
 pub unsafe fn switch_space(direction: Direction, method: SpaceSwitchMethod) {
-    if let Some(target) = space_in_direction(direction)
-        && teleport_to_space(target, method)
-    {
-        return;
+    match space_in_direction(direction) {
+        // At the first or the last desktop there is nothing to switch to.
+        // The swipe this used to fall back to landed on the neighbour the
+        // other way: from the last desktop `right` went one left, in the
+        // guest on 0.5.10-plus.9 and the merged build alike (the edge probe,
+        // 2026-11-22).
+        Neighbour::End => return,
+        Neighbour::Space(target) if teleport_to_space(target, method) => return,
+        _ => {}
     }
     if *IS_MACOS_27_OR_NEWER {
         unsafe { switch_space_macos_27(direction) };
@@ -730,6 +756,18 @@ mod tests {
 #[cfg(test)]
 mod index_tests {
     use super::*;
+
+    #[test]
+    fn a_step_past_either_end_is_the_end_not_a_neighbour() {
+        let spaces: Vec<SpaceId> = [5u64, 421, 437].into_iter().map(SpaceId::new).collect();
+        let at = |current: u64, direction| neighbour_in(&spaces, SpaceId::new(current), direction);
+        assert_eq!(at(5, Direction::Right), Neighbour::Space(SpaceId::new(421)));
+        assert_eq!(at(437, Direction::Left), Neighbour::Space(SpaceId::new(421)));
+        assert_eq!(at(437, Direction::Right), Neighbour::End);
+        assert_eq!(at(5, Direction::Left), Neighbour::End);
+        assert_eq!(at(999, Direction::Right), Neighbour::Unknown);
+        assert_eq!(at(421, Direction::Up), Neighbour::Unknown);
+    }
 
     #[test]
     fn steps_between_spaces_on_one_display() {

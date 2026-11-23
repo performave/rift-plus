@@ -29,6 +29,9 @@ Entries describe this fork's changes relative to
   in the log, until rift was restarted. Rift now takes on any app it has no
   record of as soon as that app comes to the front, or when a command finds
   it there.
+- **`space switch right` on the last desktop, or `left` on the first, does
+  nothing.** With no desktop that way rift fell back to a synthesized swipe,
+  and the swipe landed one desktop the other way instead.
 
 ## [0.5.10-plus.9] - 2026-11-12
 
