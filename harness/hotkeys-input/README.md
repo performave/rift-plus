@@ -85,16 +85,18 @@ Three single Objective-C files in `helpers/`, each with its `clang` line at the
 top, built in the guest into `~/rift-harness/bin` by `build-helpers.sh` (which
 refuses to replace a binary of the same name it did not build).
 
-**`keytool` and `taptool` need Accessibility in the guest, once.** TCC judges
-each helper binary on its own, not the launchd job or the shell that started
-it (`taptool access` reports `post=0 listen=0 ax=0` from a vm-run1 job, from
-python and from ssh alike), which is why `dtool` and `mtool` have rows of
-their own. A post TCC does not allow is dropped without a word and puts a
-permission dialog (`universalAccessAuthWarn`) on the guest's screen, so every
-part asks `keytool access` / `taptool access` first and refuses to measure
-(exit 2) rather than report every action as undelivered. The grant must be
-keyed on the path with no code requirement, as dtool's is, or every rebuild
-of the helper loses it; in the guest:
+**`keytool` and `taptool` need Accessibility in the guest, once.** Started by
+a `vm-exec` or `vm-run1` job, each helper is judged by TCC on its own, which
+is why `dtool` and `mtool` have rows of their own; over plain ssh TCC judges
+`sshd-keygen-wrapper` instead, whose Accessibility the guest denies, so
+`keytool access` over `scripts/vm-ssh` reads `post=0` whatever the helper's
+row says. Ask from `scripts/vm-run1`, where the harness posts from. A post
+TCC does not allow is dropped without a word and puts a permission dialog
+(`universalAccessAuthWarn`) on the guest's screen, so every part asks
+`keytool access` / `taptool access` first and refuses to measure (exit 2)
+rather than report every action as undelivered. The grant must be keyed on
+the path with no code requirement, as dtool's is, or every rebuild of the
+helper loses it. It is the developer's to make, in the guest:
 
 ```bash
 sudo sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "
@@ -102,10 +104,12 @@ sudo sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' "
   insert into access (service, client, client_type, auth_value, auth_reason, auth_version, flags) values
     ('kTCCServiceAccessibility', '/Users/vm/rift-harness/bin/keytool', 1, 2, 4, 1, 0),
     ('kTCCServiceAccessibility', '/Users/vm/rift-harness/bin/taptool', 1, 2, 4, 1, 0);"
-~/rift-harness/bin/keytool access     # post=1
 ```
 
-Until then, `--via-cli` runs the `actions` part with `rift execute` doing
+and then, from the host, `scripts/vm-run1 '~/rift-harness/bin/keytool access'`
+prints `post=1`. The guest has had the grant since 2026-11-23.
+
+Without the grant, `--via-cli` runs the `actions` part with `rift execute` doing
 what each key would have done. It proves the effect checks and the undo
 steps, and records what each action does, but not the keyboard path: it is
 kept as `calibration-actions.json`, compared only with another calibration,

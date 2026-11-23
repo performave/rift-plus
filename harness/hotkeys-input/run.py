@@ -366,7 +366,7 @@ def host_main(args) -> int:
             print(f"hotkeys-input: not keeping a run whose clean-up failed: {bad}", flush=True)
             return FINDINGS
         name = ("calibration-" if result.get("via_cli") else "") + result["part"] + ".json"
-        out = os.path.join(ROOT, "baseline", result["version"])
+        out = os.path.join(ROOT, "baseline", baseline_name(result["version"]))
         os.makedirs(out, exist_ok=True)
         with open(os.path.join(out, name), "w") as fh:
             json.dump(result, fh, indent=1, sort_keys=True)
@@ -402,7 +402,7 @@ def host_main(args) -> int:
             return RESTORE_FAILED
     if args.baseline:
         version = next(iter(current.values()))["version"]
-        out = os.path.join(ROOT, "baseline", version)
+        out = os.path.join(ROOT, "baseline", baseline_name(version))
         os.makedirs(out, exist_ok=True)
         for part, result in current.items():
             with open(os.path.join(out, f"{prefix}{part}.json"), "w") as fh:
@@ -472,6 +472,12 @@ def run_in_guest(repo: str, part: str, extra=()):
         if "rift was NOT running in the guest; restarting it before this run" in text:
             result.setdefault("notes", []).append("vm-exec found rift dead before this run and restarted it")
     return status, result
+
+
+def baseline_name(version: str) -> str:
+    """The baseline directory for a `rift --version` line: the version alone,
+    as every harness names its baselines, without the binary's name in front."""
+    return version.strip().removeprefix("rift ").strip()
 
 
 def newest_baseline(pattern="*.json"):
@@ -979,10 +985,26 @@ class ConfigGuard:
         return out
 
 
-def build_fixture(original: str, values: dict) -> str:
+def overview_has_previews() -> bool:
+    """Whether this build's Mission Control is upstream's Overview, whose
+    window previews (on by default) need Screen Recording. Without that
+    permission it asks for it and does not open at all, so every overlay
+    check would measure the permission, not the key; the fixture turns
+    previews off where the setting exists. The fork's Mission Control has
+    no such setting and needs no permission."""
+    rc, out, _ = cli("execute", "config", "get")
+    try:
+        mc = json.loads(out)["settings"]["ui"]["mission_control"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    return rc == 0 and isinstance(mc, dict) and "window_previews" in mc
+
+
+def build_fixture(original: str, values: dict, previews_off: bool = False) -> str:
     """The developer's guest config with its keys replaced by every binding
     here, this harness's app rules ahead of its own, and Mission Control on
-    (it takes effect only at startup; see the restart part)."""
+    (it takes effect only at startup; see the restart part), its window
+    previews off where the build has them (`overview_has_previews`)."""
     lines = original.splitlines()
     try:
         keys_at = next(i for i, l in enumerate(lines) if l.strip() == "[keys]")
@@ -1000,6 +1022,13 @@ def build_fixture(original: str, values: dict) -> str:
         body[en] = "enabled = true"
     except StopIteration:
         raise Unmeasurable("the guest's config has no [settings.ui.mission_control] enabled line")
+    if previews_off:
+        end = next((i for i in range(mc + 1, len(body)) if body[i].strip().startswith("[")), len(body))
+        at = next((i for i in range(mc + 1, end) if body[i].strip().startswith("window_previews")), None)
+        if at is None:
+            body.insert(en + 1, "window_previews = false")
+        else:
+            body[at] = "window_previews = false"
     out = [SENTINEL,
            f"# The original is at {BACKUP} until the run puts it back.", ""] + body + ["[keys]"]
     for b in BINDINGS:
@@ -1718,8 +1747,10 @@ class Session:
         original = self.guard.original.decode()
         placeholder = {"PID": 1, "IDX_1": 1, "IDX_2": 2, "IDX_3": 3, "WSID_CLOSE": 1,
                        "OTHER_DISPLAY_INDEX": 1}
-        self.have = self.guard.install(build_fixture(original, placeholder), self.expected_specs(),
-                                       prev=self.guard.running_before)
+        self.previews_off = overview_has_previews()
+        self.env["overview_previews_off"] = self.previews_off
+        self.have = self.guard.install(build_fixture(original, placeholder, self.previews_off),
+                                       self.expected_specs(), prev=self.guard.running_before)
         # New windows open on the desktop of the display that has focus; put
         # the pointer, and with it rift's notion of the active display, on
         # the test display first.
@@ -1734,7 +1765,7 @@ class Session:
             raise Unmeasurable("rift never listed all of keysink's windows")
         self.values = self.dynamic_values(wins)
         VIA_CLI["values"] = self.values
-        fixture = build_fixture(original, self.values)
+        fixture = build_fixture(original, self.values, self.previews_off)
         pid = self.values["PID"]
 
         def has_ids(have):
@@ -2904,17 +2935,51 @@ def part_misc(s: Session):
     flag = f"{RUN}/exec-string.flag"
     s.step("exec.string", lambda b, a: (os.path.exists(flag), f"flag file {'made' if os.path.exists(flag) else 'absent'}"))
 
-    def logged(stream, needle, offs):
+    def logged(stream, needles, offs):
         def check(b, a):
             err, out = s.log_since(offs)
             text = err if stream == "err" else out
-            return needle in text, f"{needle!r} {'in' if needle in text else 'not in'} rift.{stream}"
+            hit = next((n for n in needles if n in text), None)
+            return hit is not None, f"{hit or needles[0]!r} {'in' if hit else 'not in'} rift.{stream}"
         return check
-    for rid, stream, needle in (("reload_config", "err", "Config reloaded successfully"),
-                                ("debug", "out", "Tree"), ("show_timing", "out", "Histograms"),
-                                ("serialize", "out", "{")):
+
+    # reload_config re-reads the file. Upstream's config actor (v0.8) skips a
+    # file identical to the one it runs, without a word, so a press on the
+    # unchanged fixture shows no effect there at all. Give the reload
+    # something to take back: a runtime `config set` the file does not have.
+    def running_animate():
+        return ((s.guard.running() or {}).get("settings") or {}).get("animate")
+
+    animate = running_animate()
+
+    def put_back(b, a):
+        if running_animate() != animate:
+            execute("config", "set", "--", "settings.animate", json.dumps(animate))
+
+    if isinstance(animate, bool):
+        ok, why = execute("config", "set", "--", "settings.animate", json.dumps(not animate))
+        if ok and wait_for(lambda: running_animate() == (not animate), 3):
+            offs = s.log_offsets()
+
+            def taken_back(b, a):
+                now = running_animate()
+                line = "Config reloaded successfully" in s.log_since(offs)[0]
+                return now == animate, (f"settings.animate {json.dumps(now)}, the file's "
+                                        f"{json.dumps(animate)}; 'Config reloaded successfully' "
+                                        f"{'in' if line else 'not in'} rift.err")
+            s.step("reload_config", taken_back, timeout=3, undo=put_back)
+        else:
+            put_back(None, None)
+            s.skip("reload_config", "reload_config", f"config set settings.animate did not take: {why}")
+    else:
+        s.skip("reload_config", "reload_config", "the running config has no boolean settings.animate")
+    # show_timing: upstream made timing collection a build feature (v0.8,
+    # CHANGELOG), and a build without it answers that it is disabled.
+    for rid, stream, needles in (("debug", "out", ("Tree",)),
+                                 ("show_timing", "out", ("Histograms", "Timing collection is disabled")),
+                                 ("serialize", "out", ("{",))):
         offs = s.log_offsets()
-        s.step(rid, logged(stream, needle, offs), timeout=3)
+        s.step(rid, logged(stream, needles, offs), timeout=3)
 
     def made(path, check_flight=False):
         t0 = time.time()
@@ -3007,15 +3072,30 @@ def part_misc(s: Session):
                expect=False, timeout=1.0, label=label)
 
     # Closing: by id with another window focused, then the focused window.
-    # Each is reopened under its old title and the tree rebuilt.
+    # Closing any other test window is a failure in its own right, and is
+    # named, since rift focuses the target and then sends its app
+    # Command-W: an app that answers before the focus lands closes the
+    # window that was in front. Whatever closed is reopened under its old
+    # title and the tree rebuilt.
+    everyone = (W1, W2, W3, w.float_title)
+
+    def closed(target):
+        def check(b, a):
+            others = [t for t in everyone if t != target and t in b["windows"] and t not in a["windows"]]
+            gone = target not in a["windows"] and target not in [*a["sink_windows"]]
+            if gone:
+                return not others, f"{target} gone" + (f"; also closed {others}" if others else "")
+            return False, f"{target} still there" + (f"; closed {others} instead" if others else "")
+        return check
+
+    def reopen_all(b, a):
+        for t in everyone:
+            if t not in s.world.my_windows():
+                reopen(s, t)
     s.ensure(focus=W1)
-    s.step("close_window.by_id", lambda b, a: (W2 not in a["windows"] and W2 not in [*a["sink_windows"]],
-                                               f"{W2} {'gone' if W2 not in a['windows'] else 'still there'}"),
-           timeout=3, undo=lambda b, a: reopen(s, W2))
+    s.step("close_window.by_id", closed(W2), timeout=3, undo=reopen_all)
     s.ensure(focus=W3)
-    s.step("close_window.focused", lambda b, a: (W3 not in a["windows"], f"{W3} "
-                                                 f"{'gone' if W3 not in a['windows'] else 'still there'}"),
-           timeout=3, undo=lambda b, a: reopen(s, W3))
+    s.step("close_window.focused", closed(W3), timeout=3, undo=reopen_all)
 
 
 def overlay_windows():
