@@ -53,6 +53,10 @@ pub struct DragManager {
     pub(super) deferred_layouts: Vec<(Option<SpaceId>, Presentation, bool)>,
     /// The fork's pointer drags (`reactor::pointer_drags`).
     pub(super) pointer_drags: super::pointer_drags::PointerDrags,
+    /// Desktops whose tile moved with the button down and the pointer close
+    /// enough to be dragging it, before the drag was recognised: put back at
+    /// the release, not under the pointer (replay invariant 1).
+    pub(super) held_for_release: Vec<SpaceId>,
 }
 
 impl DragManager {

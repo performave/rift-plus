@@ -8,6 +8,9 @@ use crate::sys::event::MouseState;
 pub struct WindowFrameChangedPayload {
     pub window: WindowId,
     pub new_frame: CGRect,
+    /// Moved with the button down and the pointer close by, before any drag
+    /// was recognised (`pointer_may_be_dragging`).
+    pub drag_may_be_starting: bool,
     pub old_space: Option<SpaceId>,
     pub new_space: Option<SpaceId>,
     pub old_space_active: bool,
@@ -88,6 +91,7 @@ impl Reactor {
         let WindowFrameChangedPayload {
             window: wid,
             new_frame,
+            drag_may_be_starting,
             old_space,
             new_space,
             old_space_active,
@@ -218,6 +222,18 @@ impl Reactor {
                 && !leaving_fullscreen
                 && self.relocated_by_the_window_server(wid, old_space, old_frame, new_frame)
             {
+                return;
+            }
+            // The start of a drag rift has not recognised yet: the window is
+            // the user's, and a write now pulls it back under the pointer.
+            // Its desktop is arranged at the release unless the drag takes it
+            // over first, as it does a report or two later.
+            if drag_may_be_starting && old_space == new_space {
+                if let Some(space) = assigned_space.or(old_space)
+                    && !self.drag_manager.held_for_release.contains(&space)
+                {
+                    self.drag_manager.held_for_release.push(space);
+                }
                 return;
             }
             for space in [assigned_space.or(old_space), new_space].into_iter().flatten() {

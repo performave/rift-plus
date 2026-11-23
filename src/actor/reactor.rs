@@ -588,6 +588,7 @@ impl Reactor {
                 haptics_enabled: config.settings.drag_drop.haptics_enabled,
                 deferred_layouts: Vec::new(),
                 pointer_drags: Default::default(),
+                held_for_release: Vec::new(),
             },
             workspace_switch_manager: managers::WorkspaceSwitchManager {
                 active_workspace_switch: None,
@@ -1118,6 +1119,23 @@ impl Reactor {
             && !self.refreshes_blocked()
             && self.state.windows.is_admitted(window)
             && self.state.windows.can_place_window(window)
+    }
+
+    /// Whether the pointer is close enough to a window moving with the
+    /// button down to be the one dragging it, though not within the 12 pt a
+    /// drag is begun by. The window trails the pointer, the more so the
+    /// faster it is dragged: a quick title-bar drag in the guest had the
+    /// pointer 16 pt past the window's top edge at its second report, when
+    /// the window had moved 62 pt since the first. Upstream, which begins a
+    /// drag only within the 12 pt, put the tile back under the pointer
+    /// instead (drag-drop's overlay-hidden and insert-up).
+    fn pointer_may_be_dragging(&self, old_frame: CGRect, new_frame: CGRect) -> bool {
+        const LAG: f64 = 48.0;
+        let moved = (new_frame.origin.x - old_frame.origin.x)
+            .abs()
+            .max((new_frame.origin.y - old_frame.origin.y).abs());
+        window_server::current_cursor_location()
+            .is_ok_and(|point| super::drag::contains(new_frame, point, 12.0 + LAG + moved))
     }
 
     fn can_start_native_drag(&self, window: WindowId, frame: CGRect) -> bool {
@@ -2169,11 +2187,16 @@ impl Reactor {
                 } else {
                     Vec::new()
                 };
+                let drag_may_be_starting = effective_mouse_state == Some(MouseState::Down)
+                    && !dragging
+                    && old_frame.size.same_as(new_frame.size)
+                    && self.pointer_may_be_dragging(old_frame, new_frame);
                 self.handle_window_frame_changed(
                     changes,
                     window_workflow::WindowFrameChangedPayload {
                         window: wid,
                         new_frame,
+                        drag_may_be_starting,
                         old_space,
                         new_space,
                         old_space_active,
@@ -3043,6 +3066,9 @@ impl Reactor {
             return;
         }
         self.finish_drag(changes, button);
+        for space in std::mem::take(&mut self.drag_manager.held_for_release) {
+            changes.arrange(Some(space), Presentation::Animated);
+        }
         if let Some(window) = self.window_id_under_cursor()
             && let Some(space) = self
                 .assigned_space_for_window_id(window)

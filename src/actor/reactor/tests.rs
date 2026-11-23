@@ -2515,6 +2515,52 @@ fn untracked_tiled_motion_reconciles_before_mouse_release() {
     }
 }
 
+/// A quick title-bar drag: the window's first reports come with the
+/// pointer already past the 12 pt a drag is begun by, because the window
+/// trails it. The tile is not put back under the pointer then; it is arranged
+/// at the release. With the pointer nowhere near, upstream's immediate
+/// reconcile stands (`untracked_tiled_motion_reconciles_before_mouse_release`).
+#[test]
+fn a_tile_the_pointer_is_dragging_is_not_written_back_before_the_drag_is_seen() {
+    let (mut apps, mut reactor) = test_context();
+    let screen = CGRect::new(CGPoint::ZERO, CGSize::new(1000., 1000.));
+    let space = SpaceId::new(1);
+    apps.make_app_and_settle_on_screen(&mut reactor, screen, space, 1, make_windows(2));
+    let wid = WindowId::new(1, 1);
+    let expected = apps.windows[&wid].frame;
+    let moved = CGRect::new(
+        CGPoint::new(expected.origin.x + 5., expected.origin.y + 4.),
+        expected.size,
+    );
+    apps.windows.get_mut(&wid).unwrap().frame = moved;
+    let (tx, _rx) = actor::channel();
+    reactor.communication_manager.events_tx = Some(tx);
+    // 24 pt above the window's top edge: outside the 12 pt, within the lag.
+    window_server::set_cursor_location_override(Some(CGPoint::new(
+        moved.origin.x + 200.,
+        moved.origin.y - 24.,
+    )));
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        moved,
+        None,
+        Requested(false),
+        Some(MouseState::Down),
+    ));
+    window_server::set_cursor_location_override(None);
+    reactor.communication_manager.events_tx = None;
+    assert!(!reactor.is_in_drag());
+    apps.simulate_until_quiet(&mut reactor);
+    assert_eq!(
+        apps.windows[&wid].frame, moved,
+        "written back while the button was down"
+    );
+
+    reactor.handle_event(Event::MouseUp(crate::actor::drag::MouseButton::Left));
+    apps.simulate_until_quiet(&mut reactor);
+    assert_eq!(apps.windows[&wid].frame, expected, "not put back at the release");
+}
+
 #[test]
 fn crossing_native_spaces_reconciles_membership_with_one_arrange_pass() {
     let (mut reactor, wid, wsid, space1, space2, frame, screen2) =
