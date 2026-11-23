@@ -994,11 +994,28 @@ fn reconcile_frame(
         failed.size |= fix_failed.size;
         frame = elem.frame()?;
     }
-    if regrow_after_move(hint, frame, target, planned, failed) {
+    // Asked again at once, then after a moment and after two: an app that
+    // has not yet caught up with the move clamps the second asking as it did
+    // the first (hotkeys-input: a workspace sent back from the shorter display
+    // left its first tile 83 px short, and the restore after it no longer knew
+    // the window by its size).
+    let mut wait = Duration::ZERO;
+    for _ in 0..REGROW_ATTEMPTS {
+        if !regrow_after_move(hint, frame, target, planned, failed) {
+            break;
+        }
+        if !wait.is_zero() {
+            thread::sleep(wait);
+        }
         before_write();
         let regrow = FrameWrites { position: false, size: true };
         failed.size |= write_frame(elem, frame, target, regrow)?.size;
         frame = elem.frame()?;
+        wait = if wait.is_zero() {
+            REGROW_FIRST_WAIT
+        } else {
+            wait * 2
+        };
     }
     // The accepted size may differ (Terminal character cells, app minima).
     // Reuse the readback already required by reconciliation, never requested size.
@@ -1019,9 +1036,13 @@ fn reconcile_frame(
     Ok(frame)
 }
 
+/// How often a size a cross-display move clamped is asked for again, and how
+/// long the app is given before the second asking (doubling after it).
+const REGROW_ATTEMPTS: usize = 3;
+const REGROW_FIRST_WAIT: Duration = Duration::from_millis(25);
+
 /// Whether a write that moved a window and grew it left it short of the size
-/// asked, with the window now where it was sent: the size is asked for once
-/// more.
+/// asked, with the window now where it was sent: the size is asked for again.
 ///
 /// AppKit constrains a resize to the window's screen, and after a
 /// programmatic move that is still the screen it left until the app has run
@@ -3110,6 +3131,10 @@ mod frame_tests {
         // the app last ran (a readback), not the one a move just put it on.
         screens: Vec<CGRect>,
         screen: Cell<Option<CGRect>>,
+        // With a lag, the app catches up with a move only once that long has
+        // passed since it, readback or not.
+        screen_lag: Duration,
+        moved_at: Cell<Option<Instant>>,
     }
 
     impl FrameTarget for FakeWindow {
@@ -3118,15 +3143,8 @@ mod frame_tests {
             if self.unresponsive {
                 return Err(AxError::Ax(AXError::CannotComplete));
             }
-            let frame = self.frame.get();
-            if let Some(screen) = self
-                .screens
-                .iter()
-                .find(|screen| crate::sys::geometry::CGRectExt::contains(*screen, frame.origin))
-            {
-                self.screen.set(Some(*screen));
-            }
-            Ok(frame)
+            self.catch_up(true);
+            Ok(self.frame.get())
         }
 
         fn set_position(&self, origin: CGPoint) -> Result<(), AxError> {
@@ -3138,6 +3156,7 @@ mod frame_tests {
                 return Err(AxError::Ax(AXError::Failure));
             }
             self.place(CGRect::new(origin, self.frame.get().size));
+            self.moved_at.set(Some(Instant::now()));
             Ok(())
         }
 
@@ -3146,6 +3165,7 @@ mod frame_tests {
             if self.unresponsive {
                 return Err(AxError::Ax(AXError::CannotComplete));
             }
+            self.catch_up(false);
             let size = CGSize::new(
                 if self.size_step > 0.0 {
                     (size.width / self.size_step).floor() * self.size_step
@@ -3169,6 +3189,27 @@ mod frame_tests {
     }
 
     impl FakeWindow {
+        /// Takes the screen the window is on now as the one AppKit clamps to:
+        /// at a readback without a lag, else once the lag has passed.
+        fn catch_up(&self, readback: bool) {
+            let caught_up = if self.screen_lag.is_zero() {
+                readback
+            } else {
+                self.moved_at.get().is_none_or(|at| at.elapsed() >= self.screen_lag)
+            };
+            if !caught_up {
+                return;
+            }
+            let origin = self.frame.get().origin;
+            if let Some(screen) = self
+                .screens
+                .iter()
+                .find(|screen| crate::sys::geometry::CGRectExt::contains(*screen, origin))
+            {
+                self.screen.set(Some(*screen));
+            }
+        }
+
         fn place(&self, mut frame: CGRect) {
             if let Some(display) = self.display {
                 let bottom = display.origin.y + display.size.height;
@@ -3206,8 +3247,8 @@ mod frame_tests {
         assert_eq!(reconcile(&window, target).unwrap(), target);
         assert_eq!(window.frame.get(), target);
 
-        // A window that cannot grow there either answers the same twice and
-        // is left at what it took, with no third try.
+        // A window that cannot grow there either answers the same each time
+        // and is left at what it took once the askings run out.
         let capped = FakeWindow {
             frame: Cell::new(rect(-1859., 36., 1854., 1039.)),
             screens: vec![short, rect(0., 0., 2147., 1100.)],
@@ -3218,8 +3259,27 @@ mod frame_tests {
         assert_eq!(got.size.height, 1064.);
         assert_eq!(
             capped.calls.borrow().iter().filter(|call| **call == "size").count(),
-            3
+            2 + REGROW_ATTEMPTS
         );
+    }
+
+    /// The same, from an app that takes a moment to catch up with the move:
+    /// asked again at once, it clamps that asking too, and only a later one
+    /// gets the height (hotkeys-input's `move_workspace_to_display.right`).
+    #[test]
+    fn a_window_whose_app_is_slow_to_see_its_move_still_gets_its_height() {
+        let short = rect(-1920., 0., 1920., 1080.);
+        let tall = rect(0., 0., 2147., 1168.);
+        let window = FakeWindow {
+            frame: Cell::new(rect(-1859., 36., 924., 1039.)),
+            screens: vec![short, tall],
+            screen: Cell::new(Some(short)),
+            screen_lag: Duration::from_millis(15),
+            ..Default::default()
+        };
+        let target = rect(5., 36., 1066., 1127.);
+        assert_eq!(reconcile(&window, target).unwrap(), target);
+        assert_eq!(window.frame.get(), target);
     }
 
     #[test]

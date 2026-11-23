@@ -1189,3 +1189,44 @@ fn a_restore_that_matches_nothing_keeps_the_order_the_windows_were_in() {
         "the live windows keep the order they were in"
     );
 }
+
+/// hotkeys-input's `restore_layout`: a tree saved, mirrored, then restored
+/// from the file is the tree that was saved, window for window. Its one miss
+/// in the guest was a window the restore no longer knew by its size, not the
+/// restore (a size clamped by a cross-display move; `regrow_after_move`).
+#[test]
+fn a_restore_after_a_mirror_brings_the_saved_tree_back() {
+    let settings = VirtualWorkspaceSettings::default();
+    let space = SpaceId::new(636);
+    let (mut engine, mut store) = fresh(&settings, &[(space, "display-a")]);
+    let id = ws(&engine, space, 0);
+    let _ = engine.switch_workspace_layout_mode(&store, space, id, LayoutMode::Bsp);
+    for window in [win(9, 1), win(9, 2), win(9, 3)] {
+        open(&mut engine, &mut store, id, window);
+    }
+    let before = tree(&engine, id);
+    let file = saved(&engine, &store, Some(space));
+    let _ = engine.handle_command(
+        &mut store,
+        Some(space),
+        &[space],
+        &HashMap::default(),
+        crate::layout_engine::LayoutCommand::Mirror(rift_protocol::MirrorAxis::Y),
+    );
+    assert_ne!(
+        tree(&engine, id),
+        before,
+        "the mirror changed nothing to restore"
+    );
+    let report = restore(
+        &mut engine,
+        &mut store,
+        &file,
+        RestoreScope::Workspace,
+        space,
+        RestoreSource::SavedActiveSpace,
+    )
+    .unwrap();
+    assert_eq!((report.matched, report.unmatched), (3, 0));
+    assert_eq!(tree(&engine, id), before);
+}
