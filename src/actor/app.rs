@@ -894,14 +894,38 @@ impl State {
                 return Ok(false);
             }
             Request::CloseWindow(window_server_id) => {
-                if let Some(wsid) = window_server_id
-                    && let Err(err) = window_server::make_key_window(self.pid, wsid)
-                {
-                    warn!(pid = self.pid, ?wsid, ?err, "Failed to focus close target");
-                    return Ok(false);
-                }
-                if !event::post_command_w(self.pid) {
-                    warn!(pid = self.pid, ?window_server_id, "Failed to post Command-W");
+                let pid = self.pid;
+                let posted = match window_server_id {
+                    Some(wsid) => {
+                        if let Err(err) = window_server::make_key_window(pid, wsid) {
+                            warn!(pid, ?wsid, ?err, "Failed to focus close target");
+                            return Ok(false);
+                        }
+                        let app = &self.app;
+                        let focused = || {
+                            app.focused_window()
+                                .ok()
+                                .and_then(|w| WindowServerId::try_from(&w).ok())
+                        };
+                        match close_when_focused(wsid, CLOSE_FOCUS_TIMEOUT, focused, || {
+                            event::post_command_w(pid)
+                        }) {
+                            Ok(posted) => posted,
+                            Err(focused) => {
+                                warn!(
+                                    pid,
+                                    ?wsid,
+                                    ?focused,
+                                    "Close target never became the app's focused window; closing nothing"
+                                );
+                                return Ok(false);
+                            }
+                        }
+                    }
+                    None => event::post_command_w(pid),
+                };
+                if !posted {
+                    warn!(pid, ?window_server_id, "Failed to post Command-W");
                 }
             }
             Request::RefreshWindowInventory(token) => {
@@ -2276,6 +2300,36 @@ fn app_thread_main(
     Executor::run(state.run(info, requests_tx, requests_rx, notifications_rx, raises_rx));
 }
 
+/// How long a close waits for its target to become the app's focused window.
+const CLOSE_FOCUS_TIMEOUT: Duration = Duration::from_secs(1);
+
+/// Command-W closes the window an app has key when it reads the key, and
+/// making a window key is asynchronous: the app takes the focus event on its
+/// own run loop. Posted straight after `make_key_window`, the key could close
+/// the window that was in front instead of the one asked for
+/// (hotkeys-input's `close_window.by_id`). So the key goes only once
+/// `focused` names `target`, and not at all if it never does within
+/// `timeout`: a close that does nothing beats one that closes the wrong
+/// window. `Err` carries what was focused at the end.
+fn close_when_focused(
+    target: WindowServerId,
+    timeout: Duration,
+    mut focused: impl FnMut() -> Option<WindowServerId>,
+    post: impl FnOnce() -> bool,
+) -> Result<bool, Option<WindowServerId>> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let now = focused();
+        if now == Some(target) {
+            return Ok(post());
+        }
+        if Instant::now() >= deadline {
+            return Err(now);
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
 fn trace<T>(
     desc: &str,
     elem: &AXUIElement,
@@ -2304,4 +2358,56 @@ fn trace<T>(
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::*;
+
+    /// The key goes to the app only once the target is its focused window,
+    /// however long the focus takes to land.
+    #[test]
+    fn a_close_waits_for_its_target_to_be_focused() {
+        let (old, target) = (WindowServerId::new(7), WindowServerId::new(8));
+        let reads = Cell::new(0);
+        let focused_at_post = Cell::new(None);
+        let focused = || {
+            reads.set(reads.get() + 1);
+            Some(if reads.get() < 4 { old } else { target })
+        };
+        let result = close_when_focused(target, Duration::from_secs(1), focused, || {
+            focused_at_post.set(Some(reads.get()));
+            true
+        });
+        assert_eq!(result, Ok(true));
+        assert_eq!(
+            focused_at_post.get(),
+            Some(4),
+            "posted before the target was focused"
+        );
+    }
+
+    /// A target that never takes focus is never closed, and neither is the
+    /// window that kept it.
+    #[test]
+    fn a_close_whose_target_never_takes_focus_closes_nothing() {
+        let (old, target) = (WindowServerId::new(7), WindowServerId::new(8));
+        let posted = Cell::new(false);
+        let result = close_when_focused(
+            target,
+            Duration::from_millis(40),
+            || Some(old),
+            || {
+                posted.set(true);
+                true
+            },
+        );
+        assert_eq!(result, Err(Some(old)));
+        assert!(
+            !posted.get(),
+            "Command-W went to the app while another window was key"
+        );
+    }
 }
