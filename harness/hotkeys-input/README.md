@@ -349,8 +349,12 @@ crashes are gone; in `actions` `scroll_strip`, `snap_strip`,
 `center_selection`, `focus_display` and `move_workspace_to_display` now work,
 the by-id close still closes the wrong window (the fix landed after), and
 `restore_layout` once brought back the wrong tree after a workspace's round
-trip to the other display. The sync branch's `docs/upstream-sync-log.md`
-holds the detail.
+trip to the other display. Both are fixed: the close raises its target
+first (`ebf25b9b`), and the size a cross-display move clamped is asked for
+again after a moment (the sync branch's `863c344f`; the short size had cost
+the restore its match for hk-1, keysink having no bundle id). On the
+branch's `55c0ff19` the `actions` part has no regressions. The sync
+branch's `docs/upstream-sync-log.md` holds the detail.
 
 `--check` against this baseline before recording a new one. The things most
 likely to move, and how they will read:
