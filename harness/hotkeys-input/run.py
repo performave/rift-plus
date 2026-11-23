@@ -3002,9 +3002,12 @@ def part_misc(s: Session):
         def disturb():
             execute("layout", "mirror", "y")
             time.sleep(0.6)
-        s.step("restore_layout", lambda b, a: (w.shape(a) == w.canonical and w.shape(b) != w.canonical,
-                                               f"tree {json.dumps(w.shape(b))} -> {json.dumps(w.shape(a))}"),
-               setup=disturb, timeout=3)
+        res, _, _ = s.step("restore_layout",
+                           lambda b, a: (w.shape(a) == w.canonical and w.shape(b) != w.canonical,
+                                         f"tree {json.dumps(w.shape(b))} -> {json.dumps(w.shape(a))}"),
+                           setup=disturb, timeout=3)
+        if res.get("status") != "skipped" and not res.get("effect_observed"):
+            keep_restore_evidence(s)
     else:
         s.skip("restore_layout", "restore_layout", "save_layout wrote no file to restore from")
     s.step("dump_trace", made(f"{RUN}/hotkey-dump.trace", check_flight=True), timeout=3)
@@ -3109,6 +3112,24 @@ def overlay_windows():
         if len(p) >= 7 and float(p[4]) >= 600 and float(p[5]) >= 400 and float(p[6]) > 0.05:
             big.append(p)
     return big
+
+
+def keep_restore_evidence(s: Session):
+    """A restore that brought back the wrong tree: keep the file it read, the
+    tree rift holds and the flight recorder, since the run's directory is
+    reused by the next part. Seen once on the merged build (pass 2 of
+    2026-11-22), after a workspace's round trip to the other display."""
+    out = f"{WORK}/results/restore-{time.strftime('%Y%m%d-%H%M%S')}"
+    os.makedirs(out, exist_ok=True)
+    for name in ("save.ron", "autosave.ron"):
+        try:
+            shutil.copy(f"{RUN}/{name}", out)
+        except OSError:
+            pass
+    with open(f"{out}/layout.json", "w") as fh:
+        json.dump(query("layout", "--space-id", str(s.world.desktop)), fh, indent=1)
+    execute("trace", "dump", f"{out}/flight.trace", timeout=60)
+    s.notes.append(f"restore_layout missed; evidence kept in {out}")
 
 
 def reopen(s: Session, title: str):

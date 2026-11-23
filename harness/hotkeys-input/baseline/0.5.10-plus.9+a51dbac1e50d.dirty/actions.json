@@ -1,0 +1,3234 @@
+{
+ "env": {
+  "canonical_shape": [
+   "horizontal",
+   "hk-1",
+   [
+    "vertical",
+    "hk-2",
+    "hk-3"
+   ]
+  ],
+  "display_bounds": [
+   [
+    1920,
+    1080,
+    -1920,
+    0
+   ],
+   [
+    2147,
+    1168,
+    0,
+    0
+   ]
+  ],
+  "display_sizes": [
+   [
+    1920,
+    1080
+   ],
+   [
+    2147,
+    1168
+   ]
+  ],
+  "dock": {
+   "autohide": null,
+   "menu_bar_autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  },
+  "dtool_list": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "161 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "fixture_sha256": "ba337ead2d8e8a88c4a449b522b90f3eb1b591874af7609ef05672b22c934ea6",
+  "flags_after_clear": "hid=0x20000100 session=0x20000100",
+  "flags_found": "hid=0x20000000 session=0x20000000",
+  "main_display": {
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "space_ids": [
+    636,
+    2060
+   ],
+   "uuid": "455FC19F-E26E-4903-9CAA-5364916397BD"
+  },
+  "overview_previews_off": false,
+  "rift_pid": 39302,
+  "sa_loaded": true,
+  "sa_status": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "secure_input": "secure=0 pid=0",
+  "shown_at_start": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "taps_after": [
+   {
+    "enabled": "1",
+    "id": "1663080928",
+    "lat_avg": "5843",
+    "lat_max": "5843",
+    "lat_min": "5843",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "39302",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "taps_before": [
+   {
+    "enabled": "1",
+    "id": "1663080928",
+    "lat_avg": "1300",
+    "lat_max": "1300",
+    "lat_min": "1300",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "39302",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "tcc": {
+   "keytool": "post=1",
+   "taptool": "post=1 listen=1 ax=1 pid=39428 ppid=39415"
+  },
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "visible_frames": [
+   [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   [
+    0,
+    31,
+    2147,
+    1137
+   ]
+  ]
+ },
+ "fixture": {
+  "bindings": 103,
+  "fixture_sha256": "ba337ead2d8e8a88c4a449b522b90f3eb1b591874af7609ef05672b22c934ea6",
+  "guest_config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b"
+ },
+ "harness": "hotkeys-input",
+ "invariants": [
+  {
+   "detail": "original config.toml back byte for byte and running",
+   "name": "config restored",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "rift running",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "competitor taps gone",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "test windows closed",
+   "ok": true
+  },
+  {
+   "detail": "found {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}, now {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}",
+   "name": "shown desktops as found",
+   "ok": true
+  }
+ ],
+ "notes": [
+  "a rebuild gave [\"horizontal\", \"hk-1\", \"hk-3\"], not the canonical tree"
+ ],
+ "part": "actions",
+ "recorded_at": "2026-11-22 23:37:56",
+ "results": [
+  {
+   "action": "move_focus.left",
+   "command": {
+    "move_focus": "left"
+   },
+   "commands_seen": [
+    "move_focus"
+   ],
+   "delivered": true,
+   "detail": "key window hk-2 -> hk-1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_focus",
+   "id": "move_focus.left",
+   "spec": "Alt + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_focus.right",
+   "command": {
+    "move_focus": "right"
+   },
+   "commands_seen": [
+    "move_focus"
+   ],
+   "delivered": true,
+   "detail": "key window hk-1 -> hk-2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_focus",
+   "id": "move_focus.right",
+   "spec": "Alt + L",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_focus.down",
+   "command": {
+    "move_focus": "down"
+   },
+   "commands_seen": [
+    "move_focus"
+   ],
+   "delivered": true,
+   "detail": "key window hk-2 -> hk-3",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_focus",
+   "id": "move_focus.down",
+   "spec": "Alt + J",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_focus.up",
+   "command": {
+    "move_focus": "up"
+   },
+   "commands_seen": [
+    "move_focus"
+   ],
+   "delivered": true,
+   "detail": "key window hk-3 -> hk-2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_focus",
+   "id": "move_focus.up",
+   "spec": "Alt + K",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "ascend",
+   "command": "ascend",
+   "commands_seen": [
+    "ascend"
+   ],
+   "delivered": true,
+   "detail": "selected hk-2 -> hk-2",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "ascend",
+   "id": "ascend:bsp",
+   "spec": "ca + Shift + B",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "descend",
+   "command": "descend",
+   "commands_seen": [
+    "descend"
+   ],
+   "delivered": true,
+   "detail": "selected hk-2 -> hk-2",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "descend",
+   "id": "descend:bsp",
+   "spec": "ca + Shift + F",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "ascend",
+   "command": "ascend",
+   "commands_seen": [
+    "ascend"
+   ],
+   "delivered": true,
+   "detail": "selected hk-2 -> horizontal['hk-1', 'hk-2', 'hk-3']",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "ascend",
+   "id": "ascend:traditional",
+   "spec": "ca + Shift + B",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "descend",
+   "command": "descend",
+   "commands_seen": [
+    "descend"
+   ],
+   "delivered": true,
+   "detail": "selected horizontal['hk-1', 'hk-2', 'hk-3'] -> hk-2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "descend",
+   "id": "descend:traditional",
+   "spec": "ca + Shift + F",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_orientation",
+   "command": "toggle_orientation",
+   "commands_seen": [
+    "toggle_orientation"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", [\"horizontal\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_orientation",
+   "id": "toggle_orientation",
+   "spec": "Alt + Slash",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_node.left",
+   "command": {
+    "move_node": "left"
+   },
+   "commands_seen": [
+    "move_node"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (1076, 36) -> (5, 36)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_node",
+   "id": "move_node.left",
+   "spec": "sa + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_node.right",
+   "command": {
+    "move_node": "right"
+   },
+   "commands_seen": [
+    "move_node"
+   ],
+   "delivered": true,
+   "detail": "hk-1 (5, 36) -> (1076, 36)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_node",
+   "id": "move_node.right",
+   "spec": "sa + L",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_node.down",
+   "command": {
+    "move_node": "down"
+   },
+   "commands_seen": [
+    "move_node"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (1076, 36) -> (1076, 602)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_node",
+   "id": "move_node.down",
+   "spec": "sa + J",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_node.up",
+   "command": {
+    "move_node": "up"
+   },
+   "commands_seen": [
+    "move_node"
+   ],
+   "delivered": true,
+   "detail": "hk-3 (1076, 602) -> (1076, 36)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_node",
+   "id": "move_node.up",
+   "spec": "sa + K",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "swap_windows",
+   "command": {
+    "swap_windows": [
+     {
+      "idx": 44011,
+      "pid": 39448
+     },
+     {
+      "idx": 44013,
+      "pid": 39448
+     }
+    ]
+   },
+   "commands_seen": [
+    "swap_windows"
+   ],
+   "delivered": true,
+   "detail": "hk-1 (5, 36, 1066, 1127) -> (1076, 36, 1066, 561), hk-2 (1076, 36, 1066, 561) -> (5, 36, 1066, 1127)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "swap_windows",
+   "id": "swap_windows",
+   "spec": "ca + Shift + S",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "resize_window_grow",
+   "command": {
+    "resize_window_grow": "vertical"
+   },
+   "commands_seen": [
+    "resize_window_grow"
+   ],
+   "delivered": true,
+   "detail": "hk-2 height 561 -> 589",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "resize_window_grow",
+   "id": "resize_window_grow",
+   "spec": "ca + Equal",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "resize_window_shrink",
+   "command": {
+    "resize_window_shrink": "vertical"
+   },
+   "commands_seen": [
+    "resize_window_shrink"
+   ],
+   "delivered": true,
+   "detail": "hk-2 height 561 -> 533",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "resize_window_shrink",
+   "id": "resize_window_shrink",
+   "spec": "ca + Minus",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "resize_window_by",
+   "command": {
+    "resize_window_by": {
+     "amount": 80.0
+    }
+   },
+   "commands_seen": [
+    "resize_window_by"
+   ],
+   "delivered": true,
+   "detail": "frames changed: hk-1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "resize_window_by",
+   "id": "resize_window_by",
+   "spec": "ca + Shift + L",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "balance",
+   "command": "balance",
+   "commands_seen": [
+    "balance"
+   ],
+   "delivered": true,
+   "detail": "widths hk-1/hk-2 1173/959 -> 1066/1066",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "balance",
+   "id": "balance",
+   "spec": "sa + E",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "rotate",
+   "command": {
+    "rotate": "270"
+   },
+   "commands_seen": [
+    "rotate"
+   ],
+   "delivered": true,
+   "detail": "frames changed: hk-1,hk-2,hk-3",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "rotate",
+   "id": "rotate",
+   "spec": "sa + R",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "mirror.y",
+   "command": {
+    "mirror": "y"
+   },
+   "commands_seen": [
+    "mirror"
+   ],
+   "delivered": true,
+   "detail": "worst reflection error 0 px across the y axis",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "mirror",
+   "id": "mirror.y",
+   "spec": "sa + Y",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "mirror.x",
+   "command": {
+    "mirror": "x"
+   },
+   "commands_seen": [
+    "mirror"
+   ],
+   "delivered": true,
+   "detail": "worst reflection error 0 px across the x axis",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "mirror",
+   "id": "mirror.x",
+   "spec": "sa + X",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "unjoin_windows",
+   "command": "unjoin_windows",
+   "commands_seen": [
+    "unjoin_windows"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", [\"vertical\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "unjoin_windows",
+   "id": "unjoin_windows:bsp_no_grandparent",
+   "spec": "ca + Shift + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "consume_or_expel_window",
+   "command": {
+    "consume_or_expel_window": "right"
+   },
+   "commands_seen": [
+    "consume_or_expel_window"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", [\"vertical\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "consume_or_expel_window",
+   "id": "consume_or_expel_window:bsp_no_grandparent",
+   "spec": "ca + Shift + I",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "join_window.right",
+   "command": {
+    "join_window": "right"
+   },
+   "commands_seen": [
+    "join_window"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", [\"horizontal\", \"hk-1\", \"hk-2\"], \"hk-3\"]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "join_window",
+   "id": "join_window.right:traditional",
+   "spec": "ca + Shift + N",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "unjoin_windows",
+   "command": "unjoin_windows",
+   "commands_seen": [
+    "unjoin_windows"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", \"hk-2\", \"hk-3\"]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "unjoin_windows",
+   "id": "unjoin_windows:traditional",
+   "spec": "ca + Shift + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "consume_or_expel_window",
+   "command": {
+    "consume_or_expel_window": "right"
+   },
+   "commands_seen": [
+    "consume_or_expel_window"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", [\"horizontal\", \"hk-1\", \"hk-2\"], \"hk-3\"]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "consume_or_expel_window",
+   "id": "consume_or_expel_window:traditional",
+   "spec": "ca + Shift + I",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_stack",
+   "command": "toggle_stack",
+   "commands_seen": [
+    "toggle_stack"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", [\"vertical\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "toggle_stack",
+   "id": "toggle_stack.bsp",
+   "spec": "Alt + Comma",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_stack",
+   "command": "toggle_stack",
+   "commands_seen": [
+    "toggle_stack"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", [\"vertical_stack\", \"hk-1\", \"hk-2\"], \"hk-3\"]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_stack",
+   "id": "toggle_stack.traditional",
+   "spec": "Alt + Comma",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating.options",
+   "command": {
+    "toggle_window_floating_with_options": {
+     "center": true,
+     "size": "smart"
+    }
+   },
+   "commands_seen": [
+    "toggle_window_floating_with_options"
+   ],
+   "delivered": true,
+   "detail": "hk-2 floating=True tiled=False centre (1074, 600) vs display (1074, 600)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_window_floating_with_options",
+   "id": "toggle_window_floating.options:float",
+   "spec": "sa + T",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating.options",
+   "command": {
+    "toggle_window_floating_with_options": {
+     "center": true,
+     "size": "smart"
+    }
+   },
+   "commands_seen": [
+    "toggle_window_floating_with_options"
+   ],
+   "delivered": true,
+   "detail": "hk-2 floating=False tiled=True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_window_floating_with_options",
+   "id": "toggle_window_floating.options:tile",
+   "spec": "sa + T",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating.bare",
+   "command": "toggle_window_floating",
+   "commands_seen": [
+    "toggle_window_floating"
+   ],
+   "delivered": true,
+   "detail": "hk-2 floating=True tiled=False",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_window_floating",
+   "id": "toggle_window_floating.bare",
+   "spec": "ca + Shift + J",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating_with_options",
+   "command": {
+    "toggle_window_floating_with_options": {
+     "center": true,
+     "size": null
+    }
+   },
+   "commands_seen": [
+    "toggle_window_floating_with_options"
+   ],
+   "delivered": true,
+   "detail": "hk-2 floating=True tiled=False centre (1074, 600) vs display (1074, 600)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_window_floating_with_options",
+   "id": "toggle_window_floating_with_options",
+   "spec": "ca + Shift + K",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_focus_floating",
+   "command": "toggle_focus_floating",
+   "commands_seen": [
+    "toggle_focus_floating"
+   ],
+   "delivered": true,
+   "detail": "focused hk-float floating=True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_focus_floating",
+   "id": "toggle_focus_floating:to_float",
+   "spec": "ca + Shift + Space",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_focus_floating",
+   "command": "toggle_focus_floating",
+   "commands_seen": [
+    "toggle_focus_floating"
+   ],
+   "delivered": true,
+   "detail": "focused hk-2 tiled=True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_focus_floating",
+   "id": "toggle_focus_floating:to_tiled",
+   "spec": "ca + Shift + Space",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_fullscreen",
+   "command": "toggle_fullscreen",
+   "commands_seen": [
+    "toggle_fullscreen"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (0, 31, 2147, 1137) vs (0, 31, 2147, 1137)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_fullscreen",
+   "id": "toggle_fullscreen:on",
+   "spec": "sa + F",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_fullscreen",
+   "command": "toggle_fullscreen",
+   "commands_seen": [
+    "toggle_fullscreen"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (1076, 36, 1066, 561)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_fullscreen",
+   "id": "toggle_fullscreen:off",
+   "spec": "sa + F",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_fullscreen_within_gaps",
+   "command": "toggle_fullscreen_within_gaps",
+   "commands_seen": [
+    "toggle_fullscreen_within_gaps"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (5, 36, 2137, 1127) vs (5, 36, 2137, 1127)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_fullscreen_within_gaps",
+   "id": "toggle_fullscreen_within_gaps:on",
+   "spec": "sa + M",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_fullscreen_within_gaps",
+   "command": "toggle_fullscreen_within_gaps",
+   "commands_seen": [
+    "toggle_fullscreen_within_gaps"
+   ],
+   "delivered": true,
+   "detail": "hk-2 (1076, 36, 1066, 561)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_fullscreen_within_gaps",
+   "id": "toggle_fullscreen_within_gaps:off",
+   "spec": "sa + M",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "set_workspace_layout.stack",
+   "command": {
+    "set_workspace_layout": {
+     "mode": "stack",
+     "workspace": null
+    }
+   },
+   "commands_seen": [
+    "set_workspace_layout"
+   ],
+   "delivered": true,
+   "detail": "mode bsp -> stack",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "set_workspace_layout",
+   "id": "set_workspace_layout.stack",
+   "spec": "ca + 2",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "set_workspace_layout.bsp",
+   "command": {
+    "set_workspace_layout": {
+     "mode": "bsp",
+     "workspace": null
+    }
+   },
+   "commands_seen": [
+    "set_workspace_layout"
+   ],
+   "delivered": true,
+   "detail": "mode stack -> bsp",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "set_workspace_layout",
+   "id": "set_workspace_layout.bsp",
+   "spec": "ca + 1",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_workspace_layout",
+   "command": {
+    "toggle_workspace_layout": [
+     "bsp",
+     "stack"
+    ]
+   },
+   "commands_seen": [
+    "toggle_workspace_layout"
+   ],
+   "delivered": true,
+   "detail": "mode bsp -> stack",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_workspace_layout",
+   "id": "toggle_workspace_layout:to_stack",
+   "spec": "sa + Space",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_workspace_layout",
+   "command": {
+    "toggle_workspace_layout": [
+     "bsp",
+     "stack"
+    ]
+   },
+   "commands_seen": [
+    "toggle_workspace_layout"
+   ],
+   "delivered": true,
+   "detail": "mode stack -> bsp",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_workspace_layout",
+   "id": "toggle_workspace_layout:to_bsp",
+   "spec": "sa + Space",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "next_window",
+   "command": "next_window",
+   "commands_seen": [
+    "next_window"
+   ],
+   "delivered": true,
+   "detail": "key window hk-1 -> hk-2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "next_window",
+   "id": "next_window",
+   "spec": "Alt + N",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "prev_window",
+   "command": "prev_window",
+   "commands_seen": [
+    "prev_window"
+   ],
+   "delivered": true,
+   "detail": "key window hk-2 -> hk-1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "prev_window",
+   "id": "prev_window",
+   "spec": "Alt + P",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "adjust_master_ratio",
+   "command": {
+    "adjust_master_ratio": 0.1
+   },
+   "commands_seen": [
+    "adjust_master_ratio"
+   ],
+   "delivered": true,
+   "detail": "master hk-3 width 1279 -> 1492",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "adjust_master_ratio",
+   "id": "adjust_master_ratio",
+   "spec": "ca + Shift + 9",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "adjust_master_count",
+   "command": {
+    "adjust_master_count": {
+     "delta": 1
+    }
+   },
+   "commands_seen": [
+    "adjust_master_count"
+   ],
+   "delivered": true,
+   "detail": "frames changed: hk-1,hk-2,hk-3",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "adjust_master_count",
+   "id": "adjust_master_count",
+   "spec": "ca + Shift + 0",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "promote_to_master",
+   "command": "promote_to_master",
+   "commands_seen": [
+    "promote_to_master"
+   ],
+   "delivered": true,
+   "detail": "hk-1 x 1502 -> 5",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "promote_to_master",
+   "id": "promote_to_master",
+   "spec": "ca + Shift + P",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "swap_master_stack",
+   "command": "swap_master_stack",
+   "commands_seen": [
+    "swap_master_stack"
+   ],
+   "delivered": true,
+   "detail": "frames changed: hk-1,hk-2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "swap_master_stack",
+   "id": "swap_master_stack",
+   "spec": "ca + Shift + V",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "scroll_strip",
+   "command": {
+    "scroll_strip": {
+     "delta": 0.5
+    }
+   },
+   "commands_seen": [
+    "scroll_strip"
+   ],
+   "delivered": true,
+   "detail": "frames changed: none",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "scroll_strip",
+   "id": "scroll_strip",
+   "spec": "ca + Shift + 8",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "snap_strip",
+   "command": "snap_strip",
+   "commands_seen": [
+    "snap_strip"
+   ],
+   "delivered": true,
+   "detail": "frames changed: none",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "snap_strip",
+   "id": "snap_strip",
+   "spec": "ca + Shift + 7",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "center_selection",
+   "command": "center_selection",
+   "commands_seen": [
+    "center_selection"
+   ],
+   "delivered": true,
+   "detail": "frames changed: none",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "center_selection",
+   "id": "center_selection",
+   "spec": "ca + Shift + 6",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "create_workspace",
+   "command": "create_workspace",
+   "commands_seen": [
+    "create_workspace"
+   ],
+   "delivered": true,
+   "detail": "workspaces 1 -> 2",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "create_workspace",
+   "id": "create_workspace",
+   "spec": "ca + Shift + F1",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "next_workspace",
+   "command": {
+    "next_workspace": null
+   },
+   "commands_seen": [
+    "next_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "next_workspace",
+   "id": "next_workspace",
+   "spec": "ca + Shift + F2",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "prev_workspace",
+   "command": {
+    "prev_workspace": null
+   },
+   "commands_seen": [
+    "prev_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 1 -> 0",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "prev_workspace",
+   "id": "prev_workspace",
+   "spec": "ca + Shift + F3",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_workspace.1",
+   "command": {
+    "switch_to_workspace": 1
+   },
+   "commands_seen": [
+    "switch_to_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_to_workspace",
+   "id": "switch_to_workspace.1",
+   "spec": "ca + Shift + F4",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_workspace.0",
+   "command": {
+    "switch_to_workspace": 0
+   },
+   "commands_seen": [
+    "switch_to_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 1 -> 0",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_to_workspace",
+   "id": "switch_to_workspace.0",
+   "spec": "ca + Shift + F5",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_last_workspace",
+   "command": "switch_to_last_workspace",
+   "commands_seen": [
+    "switch_to_last_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_to_last_workspace",
+   "id": "switch_to_last_workspace",
+   "spec": "ca + Shift + F6",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "next_workspace.skip_empty",
+   "command": {
+    "next_workspace": true
+   },
+   "commands_seen": [
+    "next_workspace"
+   ],
+   "delivered": true,
+   "detail": "active 0 -> 0 (the next one is empty)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "next_workspace",
+   "id": "next_workspace.skip_empty",
+   "spec": "ca + Shift + F10",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "prev_workspace.no_skip",
+   "command": {
+    "prev_workspace": false
+   },
+   "commands_seen": [
+    "prev_workspace"
+   ],
+   "delivered": true,
+   "detail": "active workspace 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "prev_workspace",
+   "id": "prev_workspace.no_skip",
+   "spec": "ca + Shift + F11",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_workspace.next",
+   "command": {
+    "move_window_to_workspace": {
+     "follow": false,
+     "window_id": null,
+     "workspace": "next"
+    }
+   },
+   "commands_seen": [
+    "move_window_to_workspace"
+   ],
+   "delivered": true,
+   "detail": "hk-3 on workspace 1: True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_workspace",
+   "id": "move_window_to_workspace.next",
+   "spec": "ca + Shift + F7",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_workspace.table",
+   "command": {
+    "move_window_to_workspace": {
+     "follow": true,
+     "window_id": null,
+     "workspace": 1
+    }
+   },
+   "commands_seen": [
+    "move_window_to_workspace"
+   ],
+   "delivered": true,
+   "detail": "active 0; hk-2 on workspace 1: False",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "move_window_to_workspace",
+   "id": "move_window_to_workspace.table",
+   "spec": "ca + Shift + F8",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "destroy_workspace",
+   "command": "destroy_workspace",
+   "commands_seen": [
+    "destroy_workspace"
+   ],
+   "delivered": true,
+   "detail": "workspaces 2 -> 2, active 0",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "destroy_workspace",
+   "id": "destroy_workspace",
+   "spec": "ca + Shift + F9",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_space.right",
+   "command": {
+    "switch_space": "right"
+   },
+   "commands_seen": [
+    "switch_space"
+   ],
+   "delivered": true,
+   "detail": "display shows 636 -> 2060",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_space",
+   "id": "switch_space.right",
+   "spec": "ca + Right",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_space.left",
+   "command": {
+    "switch_space": "left"
+   },
+   "commands_seen": [
+    "switch_space"
+   ],
+   "delivered": true,
+   "detail": "display shows 2060 -> 636",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_space",
+   "id": "switch_space.left",
+   "spec": "ca + Left",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_space.2",
+   "command": {
+    "switch_to_space": 2
+   },
+   "commands_seen": [
+    "switch_to_space"
+   ],
+   "delivered": true,
+   "detail": "display shows 636 -> 2060",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_to_space",
+   "id": "switch_to_space:away",
+   "spec": "Alt + 2",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_space.1",
+   "command": {
+    "switch_to_space": 1
+   },
+   "commands_seen": [
+    "switch_to_space"
+   ],
+   "delivered": true,
+   "detail": "display shows 2060 -> 636",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "switch_to_space",
+   "id": "switch_to_space:home",
+   "spec": "Alt + 1",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "switch_to_space.1",
+   "command": {
+    "switch_to_space": 1
+   },
+   "commands_seen": [
+    "switch_to_space"
+   ],
+   "delivered": true,
+   "detail": "display shows 636",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "switch_to_space",
+   "id": "switch_to_space:already_shown",
+   "spec": "Alt + 1",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_space.follow.2",
+   "command": {
+    "move_window_to_space": {
+     "follow": true,
+     "index": 2
+    }
+   },
+   "commands_seen": [
+    "move_window_to_space"
+   ],
+   "delivered": true,
+   "detail": "hk-3 on desktop 636 -> 2060; display shows 2060",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_space",
+   "id": "move_window_to_space.follow:away",
+   "spec": "ca + Shift + 2",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_space.follow.1",
+   "command": {
+    "move_window_to_space": {
+     "follow": true,
+     "index": 1
+    }
+   },
+   "commands_seen": [
+    "move_window_to_space"
+   ],
+   "delivered": true,
+   "detail": "hk-3 on desktop 2060 -> 636; display shows 636",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_space",
+   "id": "move_window_to_space.follow:home",
+   "spec": "ca + Shift + 1",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_space.2",
+   "command": {
+    "move_window_to_space": {
+     "follow": false,
+     "index": 2
+    }
+   },
+   "commands_seen": [
+    "move_window_to_space"
+   ],
+   "delivered": true,
+   "detail": "hk-3 on desktop 636 -> 2060; display shows 636",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_space",
+   "id": "move_window_to_space",
+   "spec": "sa + 2",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "create_space",
+   "command": "create_space",
+   "commands_seen": [
+    "create_space"
+   ],
+   "delivered": true,
+   "detail": "desktops [636, 2060] -> [636, 2154, 2060]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "create_space",
+   "id": "create_space",
+   "spec": "ca + N",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "destroy_space",
+   "command": "destroy_space",
+   "commands_seen": [
+    "destroy_space"
+   ],
+   "delivered": true,
+   "detail": "desktop 2154 gone",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "destroy_space",
+   "id": "destroy_space",
+   "spec": "ca + Backspace",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_space_activated",
+   "command": "toggle_space_activated",
+   "commands_seen": [
+    "toggle_space_activated"
+   ],
+   "delivered": true,
+   "detail": "active True -> False",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_space_activated",
+   "id": "toggle_space_activated:off",
+   "spec": "Alt + Z",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating.options",
+   "command": {
+    "toggle_window_floating_with_options": {
+     "center": true,
+     "size": "smart"
+    }
+   },
+   "commands_seen": [
+    "toggle_window_floating_with_options"
+   ],
+   "delivered": true,
+   "detail": "hk-2 frame (1076, 36, 1066, 561) -> (1076, 36, 1066, 561)",
+   "effect_expected": false,
+   "effect_observed": true,
+   "ev_expected": "toggle_window_floating_with_options",
+   "id": "tile_key_on_deactivated_desktop",
+   "spec": "sa + T",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_space_activated",
+   "command": "toggle_space_activated",
+   "commands_seen": [
+    "toggle_space_activated"
+   ],
+   "delivered": true,
+   "detail": "active False -> True",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "toggle_space_activated",
+   "id": "toggle_space_activated:on",
+   "spec": "Alt + Z",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "restore_departure_layout",
+   "command": "restore_departure_layout",
+   "commands_seen": [
+    "restore_departure_layout"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", \"hk-1\", [\"vertical\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "restore_departure_layout",
+   "id": "restore_departure_layout",
+   "spec": "ca + Shift + R",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "focus_display.left",
+   "command": {
+    "focus_display": "left"
+   },
+   "commands_seen": [
+    "focus_display"
+   ],
+   "delivered": true,
+   "detail": "pointer (538, 599) -> (-932, 555); active context False",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "focus_display",
+   "id": "focus_display.left",
+   "spec": "Alt + S",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "focus_display.right",
+   "command": {
+    "focus_display": "right"
+   },
+   "commands_seen": [
+    "focus_display"
+   ],
+   "delivered": true,
+   "detail": "pointer (-932, 555) -> (-932, 555); active context True",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "focus_display",
+   "id": "focus_display.right",
+   "spec": "Alt + G",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "focus_display.up",
+   "command": {
+    "focus_display": "up"
+   },
+   "commands_seen": [
+    "focus_display"
+   ],
+   "delivered": true,
+   "detail": "pointer (-932, 555) -> (-932, 555)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "focus_display",
+   "id": "focus_display.up",
+   "spec": "Alt + W",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_mouse_to_display",
+   "command": {
+    "move_mouse_to_display": "left"
+   },
+   "commands_seen": [
+    "move_mouse_to_display"
+   ],
+   "delivered": true,
+   "detail": "pointer (-932, 555) -> (-932, 555)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_mouse_to_display",
+   "id": "move_mouse_to_display",
+   "spec": "ca + Shift + M",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_display",
+   "command": {
+    "move_window_to_display": {
+     "selector": "left",
+     "window_id": null
+    }
+   },
+   "commands_seen": [
+    "move_window_to_display"
+   ],
+   "delivered": true,
+   "detail": "hk-3 (1076, 602, 1066, 561) -> (-1859, 36, 1854, 1039) desktop 2131",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_display",
+   "id": "move_window_to_display",
+   "spec": "ca + Shift + Z",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_window_to_display.by_id",
+   "command": {
+    "move_window_to_display": {
+     "selector": 0,
+     "window_id": 44014
+    }
+   },
+   "commands_seen": [
+    "move_window_to_display"
+   ],
+   "delivered": true,
+   "detail": "hk-3 (1076, 602, 1066, 561) -> (-1859, 36, 1854, 1039) desktop 2131",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_window_to_display",
+   "id": "move_window_to_display.by_id",
+   "spec": "ca + Shift + 5",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_workspace_to_display.left",
+   "command": {
+    "move_workspace_to_display": {
+     "selector": "left",
+     "wrap_around": false
+    }
+   },
+   "commands_seen": [
+    "move_workspace_to_display"
+   ],
+   "delivered": true,
+   "detail": "hk-1 (5, 36, 1066, 1127) -> (-1859, 36, 1854, 1039) desktop 2131; hk-2 (1076, 36, 1066, 561) -> (5, 36, 1066, 1127) desktop 636; hk-3 (1076, 602, 1066, 561) -> (1076, 36, 1066, 1127) desktop 636",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "move_workspace_to_display",
+   "id": "move_workspace_to_display.left",
+   "spec": "ca + Shift + 4",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "move_workspace_to_display.right",
+   "command": {
+    "move_workspace_to_display": {
+     "selector": "right",
+     "wrap_around": true
+    }
+   },
+   "commands_seen": [
+    "move_workspace_to_display"
+   ],
+   "delivered": true,
+   "detail": "hk-1 (-1859, 36, 1854, 1039) -> (1076, 602, 1066, 561) desktop 636; hk-2 (5, 36, 1066, 1127) -> (5, 36, 1066, 1127) desktop 636; hk-3 (1076, 36, 1066, 1127) -> (1076, 36, 1066, 561) desktop 636",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "move_workspace_to_display",
+   "id": "move_workspace_to_display.right",
+   "spec": "ca + Shift + Comma",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "exec.array",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "exec-array lines 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "exec.array",
+   "spec": "ca + Shift + E",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "exec.string",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "flag file made",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "exec.string",
+   "spec": "ca + Shift + X",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "reload_config",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "settings.animate false, the file's false; 'Config reloaded successfully' in rift.err",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "reload_config",
+   "spec": "ca + Shift + O",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "debug",
+   "command": "debug",
+   "commands_seen": [
+    "debug"
+   ],
+   "delivered": true,
+   "detail": "'Tree' in rift.out",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "debug",
+   "id": "debug",
+   "spec": "ca + Shift + Period",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "show_timing",
+   "command": "show_timing",
+   "commands_seen": [
+    "show_timing"
+   ],
+   "delivered": true,
+   "detail": "'Histograms' in rift.out",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "show_timing",
+   "id": "show_timing",
+   "spec": "ca + Shift + Semicolon",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "serialize",
+   "command": "serialize",
+   "commands_seen": [
+    "serialize"
+   ],
+   "delivered": true,
+   "detail": "'{' in rift.out",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "serialize",
+   "id": "serialize",
+   "spec": "ca + Shift + Slash",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "save_layout",
+   "command": {
+    "save_layout": {
+     "path": "/tmp/hotkeys-input/save.ron"
+    }
+   },
+   "commands_seen": [
+    "save_layout"
+   ],
+   "delivered": true,
+   "detail": "save.ron 6669 bytes",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "save_layout",
+   "id": "save_layout",
+   "spec": "ca + Shift + Quote",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "autosave_layout",
+   "command": {
+    "autosave_layout": {
+     "path": "/tmp/hotkeys-input/autosave.ron"
+    }
+   },
+   "commands_seen": [
+    "autosave_layout"
+   ],
+   "delivered": true,
+   "detail": "autosave.ron 6669 bytes",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "autosave_layout",
+   "id": "autosave_layout",
+   "spec": "ca + Shift + BracketLeft",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "restore_layout",
+   "command": {
+    "restore_layout": {
+     "path": "/tmp/hotkeys-input/save.ron",
+     "scope": "workspace",
+     "source": "saved_active_space"
+    }
+   },
+   "commands_seen": [
+    "restore_layout"
+   ],
+   "delivered": true,
+   "detail": "tree [\"horizontal\", [\"vertical\", \"hk-2\", \"hk-3\"], \"hk-1\"] -> [\"horizontal\", \"hk-1\", [\"vertical\", \"hk-2\", \"hk-3\"]]",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "restore_layout",
+   "id": "restore_layout",
+   "spec": "ca + Shift + BracketRight",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "dump_trace",
+   "command": {
+    "dump_trace": {
+     "path": "/tmp/hotkeys-input/hotkey-dump.trace"
+    }
+   },
+   "commands_seen": [
+    "dump_trace"
+   ],
+   "delivered": true,
+   "detail": "hotkey-dump.trace 3326482 bytes",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "dump_trace",
+   "id": "dump_trace",
+   "spec": "ca + Shift + Backslash",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "record_trace.start",
+   "command": {
+    "record_trace": {
+     "path": "/tmp/hotkeys-input/hotkey-record.trace"
+    }
+   },
+   "commands_seen": [
+    "record_trace"
+   ],
+   "delivered": true,
+   "detail": "hotkey-record.trace 42382 bytes",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "record_trace",
+   "id": "record_trace.start",
+   "spec": "ca + Shift + Equal",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "record_trace.stop",
+   "command": {
+    "record_trace": {
+     "path": null
+    }
+   },
+   "commands_seen": [
+    "record_trace"
+   ],
+   "delivered": true,
+   "detail": "recording holds the stop command: True; grew after the stop: False",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": "record_trace",
+   "id": "record_trace.stop",
+   "spec": "ca + Shift + Minus",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 2,
+    "keydowns_seen": 2,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 2
+  },
+  {
+   "action": "show_mission_control_all",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 0",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "show_mission_control_all",
+   "spec": "ca + Shift + A",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "dismiss_mission_control",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 0",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "dismiss_mission_control",
+   "spec": "ca + Shift + D",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "show_mission_control_current",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 0",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "show_mission_control_current",
+   "spec": "ca + Shift + C",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "dismiss_mission_control",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "overlay windows 0",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "dismiss_mission_control:again",
+   "spec": "ca + Shift + D",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "close_window.by_id",
+   "command": {
+    "close_window": {
+     "window_server_id": 44013
+    }
+   },
+   "commands_seen": [
+    "close_window"
+   ],
+   "delivered": true,
+   "detail": "hk-2 still there",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "close_window",
+   "id": "close_window.by_id",
+   "spec": "ca + Shift + Q",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "close_window.focused",
+   "command": {
+    "close_window": {
+     "window_server_id": null
+    }
+   },
+   "commands_seen": [
+    "close_window"
+   ],
+   "delivered": true,
+   "detail": "hk-3 still there",
+   "effect_expected": true,
+   "effect_observed": false,
+   "ev_expected": "close_window",
+   "id": "close_window.focused",
+   "spec": "ca + Shift + W",
+   "status": "unexpected",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  }
+ ],
+ "seconds": 272.8,
+ "teardown": {
+  "competitors_gone": true,
+  "config": {
+   "attempted": true,
+   "detail": "original config.toml back byte for byte and running",
+   "file_sha_ok": true,
+   "ok": true,
+   "running_ok": true
+  },
+  "flags_at_end": "hid=0x20000100 session=0x20000100",
+  "rift_running": true,
+  "shown_as_found": true,
+  "shown_now": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "windows_closed": true
+ },
+ "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "via_cli": false
+}

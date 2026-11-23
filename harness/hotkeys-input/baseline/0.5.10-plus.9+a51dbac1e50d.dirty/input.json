@@ -1,0 +1,1310 @@
+{
+ "env": {
+  "canonical_shape": [
+   "horizontal",
+   "hk-1",
+   [
+    "vertical",
+    "hk-2",
+    "hk-3"
+   ]
+  ],
+  "display_bounds": [
+   [
+    1920,
+    1080,
+    -1920,
+    0
+   ],
+   [
+    2147,
+    1168,
+    0,
+    0
+   ]
+  ],
+  "display_sizes": [
+   [
+    1920,
+    1080
+   ],
+   [
+    2147,
+    1168
+   ]
+  ],
+  "dock": {
+   "autohide": null,
+   "menu_bar_autohide": null,
+   "orientation": "left",
+   "tilesize": "36"
+  },
+  "dtool_list": [
+   "1 2147x1168@0,0 main=1 builtin=0 active=1",
+   "161 1920x1080@-1920,0 main=0 builtin=0 active=1"
+  ],
+  "fixture_sha256": "93b62c851305d36252db727cba8badb8f51e2d64d70af44a1bf9e2790da54915",
+  "flags_after_clear": "hid=0x20000100 session=0x20000100",
+  "flags_found": "hid=0x20000100 session=0x20000100",
+  "main_display": {
+   "frame": [
+    0,
+    31,
+    2147,
+    1137
+   ],
+   "space_ids": [
+    636,
+    2060
+   ],
+   "uuid": "455FC19F-E26E-4903-9CAA-5364916397BD"
+  },
+  "rift_pid": 11942,
+  "sa_loaded": true,
+  "sa_status": "scripting addition is loaded and healthy (payload v1.3.8, attributes 0xdd)",
+  "secure_input": "secure=0 pid=0",
+  "shown_at_start": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "taps_after": [
+   {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "5501",
+    "lat_max": "5501",
+    "lat_min": "5501",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "taps_before": [
+   {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "3515",
+    "lat_max": "3515",
+    "lat_min": "3515",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1957747793",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "0",
+    "id": "1714636915",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x80000e0",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "1681692777",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x204000",
+    "options": "listen",
+    "pid": "357",
+    "point": "session",
+    "proc": "universalaccessd",
+    "target": "0"
+   },
+   {
+    "enabled": "1",
+    "id": "846930886",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "423",
+    "point": "session",
+    "proc": "ViewBridgeAuxiliary",
+    "target": "0"
+   }
+  ],
+  "tcc": {
+   "keytool": "post=1",
+   "taptool": "post=1 listen=1 ax=1 pid=19067 ppid=19049"
+  },
+  "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+  "visible_frames": [
+   [
+    -1864,
+    31,
+    1864,
+    1049
+   ],
+   [
+    0,
+    31,
+    2147,
+    1137
+   ]
+  ]
+ },
+ "fixture": {
+  "bindings": 103,
+  "fixture_sha256": "93b62c851305d36252db727cba8badb8f51e2d64d70af44a1bf9e2790da54915",
+  "guest_config_sha256": "dc0f50c4f42add2f3b5256db0d5832a3d35b57adac1b2344cdc611fc1938126b"
+ },
+ "harness": "hotkeys-input",
+ "invariants": [
+  {
+   "detail": "original config.toml back byte for byte and running",
+   "name": "config restored",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "rift running",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "competitor taps gone",
+   "ok": true
+  },
+  {
+   "detail": "",
+   "name": "test windows closed",
+   "ok": true
+  },
+  {
+   "detail": "found {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}, now {'455FC19F-E26E-4903-9CAA-5364916397BD': 636, '05645511-F9A9-402D-AA2B-77241C4739C5': 2131}",
+   "name": "shown desktops as found",
+   "ok": true
+  }
+ ],
+ "notes": [],
+ "part": "input",
+ "recorded_at": "2026-11-22 23:12:44",
+ "results": [
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['68']; key window hk-1 -> hk-1 (binding: Alt + H)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.alt_h.plain",
+   "passthrough": true,
+   "spec": "H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['48']; key window hk-1 -> hk-1 (binding: Alt + H)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.alt_h.shift",
+   "passthrough": true,
+   "spec": "Shift + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['08']; key window hk-1 -> hk-1 (binding: Alt + H)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.alt_h.ctrl_alt",
+   "passthrough": true,
+   "spec": "Ctrl + Alt + H",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['e280a0']; key window hk-1 -> hk-1 (binding: Shift + Alt + T)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.sa_t.alt_only",
+   "passthrough": true,
+   "spec": "Alt + T",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['54']; key window hk-1 -> hk-1 (binding: Shift + Alt + T)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.sa_t.shift_only",
+   "passthrough": true,
+   "spec": "Shift + T",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['ef9c8b']; key window hk-1 -> hk-1 (binding: RAlt + F8, right side only)",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "wrong_mods.ralt_f8.left_alt",
+   "passthrough": true,
+   "spec": "LAlt + F8",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['75']; key window hk-1 -> hk-1 ",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "unbound.letter",
+   "passthrough": true,
+   "spec": "U",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['15']; key window hk-1 -> hk-1 ",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "unbound.ca_shift_u",
+   "passthrough": true,
+   "spec": "ca + Shift + U",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['ef9c90']; key window hk-1 -> hk-1 ",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "unbound.f13",
+   "passthrough": true,
+   "spec": "F13",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 1,
+   "app_received": true,
+   "bound_in_running_config": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "keysink got 1 keydown(s) ['19']; key window hk-1 -> hk-1 ",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "unbound.ca_shift_y",
+   "passthrough": true,
+   "spec": "ca + Shift + Y",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "probe.ralt",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "ralt lines 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "sided.ralt_f8.right_alt",
+   "spec": "RAlt + F8",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "generic",
+   "command": "toggle_stack",
+   "commands_seen": [
+    "toggle_stack"
+   ],
+   "delivered": true,
+   "detail": "generic Alt pressed with the right key (toggle_stack; a no-op in bsp)",
+   "effect_expected": null,
+   "effect_observed": null,
+   "ev_expected": "toggle_stack",
+   "expect_delivered": true,
+   "id": "sided.alt_comma.right_alt",
+   "spec": "RAlt + Comma",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.repeat",
+   "app_keydowns": 0,
+   "app_received": false,
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "1 down + 15 autorepeat downs: 1 action(s) fired (expected 1), app got 0 keydown(s)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected_fired": 1,
+   "fired": 1,
+   "id": "repeat.held_autorepeat",
+   "spec": "ca + F11",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 16,
+    "keydowns_seen": 16,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 16
+  },
+  {
+   "action": "probe.repeat",
+   "app_keydowns": 0,
+   "app_received": false,
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "1 down + 15 unflagged downs: 16 action(s) fired (expected 16), app got 0 keydown(s)",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected_fired": 16,
+   "fired": 16,
+   "id": "repeat.chatter_no_flag",
+   "spec": "ca + F11",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 16,
+    "keydowns_seen": 16,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 16
+  },
+  {
+   "action": "probe.burst",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "10 presses 60 ms apart, chord held: 10 fired",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "fired": 10,
+   "id": "rapid_presses.10",
+   "spec": "ca + F12",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 10,
+    "keydowns_seen": 10,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 10
+  },
+  {
+   "action": "probe.drag",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "Cmd+Alt drag by (180,90) with F6 pressed half way: action fired 1x, window moved by (180,90); flags after hid=0x20000100 session=0x20000100",
+   "drag_moved": [
+    180,
+    90
+   ],
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "fired": 1,
+   "flags_after": "hid=0x20000100 session=0x20000100",
+   "id": "binding_during_modifier_drag",
+   "spec": "Cmd + Alt + F6",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [
+     "LeftMouseDown:True",
+     "LeftMouseDragged:True",
+     "LeftMouseUp:True"
+    ],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "toggle_window_floating.options",
+   "command": {
+    "toggle_window_floating_with_options": {
+     "center": true,
+     "size": "smart"
+    }
+   },
+   "commands_seen": [
+    "toggle_window_floating_with_options"
+   ],
+   "delivered": true,
+   "detail": "tiling changed for none; unmanaged window moved: False",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": "toggle_window_floating_with_options",
+   "id": "tile_key_on_unmanaged_window",
+   "log": [
+    "::actor::reactor the focused window is not managed, so the command did nothing (front=Some(WindowId { pid: 19086, idx: 43261 }), engine focus=Some(WindowId { pi"
+   ],
+   "spec": "sa + T",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1,
+   "unmanaged_listed_by_rift": false
+  },
+  {
+   "action": "passthrough",
+   "app_keydowns": 300,
+   "app_received": true,
+   "command": null,
+   "commands_seen": [],
+   "delivered": false,
+   "detail": "300 unbound presses back to back: app got 300",
+   "effect_expected": false,
+   "effect_observed": false,
+   "ev_expected": null,
+   "id": "burst.unbound_300",
+   "passthrough": true,
+   "spec": "ca + Shift + Y",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "probe.a",
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "probe-a lines 0 -> 1",
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "id": "hotkey_after_burst",
+   "spec": "ca + F9",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "931489114",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "20121",
+    "point": "session",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor session/head/listen started after rift: rift fired 1, competitor saw hotkey False (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.session.head.listen",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "13938",
+    "lat_max": "13938",
+    "lat_min": "13938",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "11671338",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "20166",
+    "point": "session",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor session/head/swallow started after rift: rift fired 1, competitor saw hotkey False (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.session.head.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "10979",
+    "lat_max": "10979",
+    "lat_min": "10979",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "1395405989",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "20211",
+    "point": "session",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor session/tail/swallow started after rift: rift fired 1, competitor saw hotkey False (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.session.tail.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "11385",
+    "lat_max": "11385",
+    "lat_min": "11385",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": true,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "271059426",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "20257",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/head/listen started after rift: rift fired 1, competitor saw hotkey True (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": true,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.hid.head.listen",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "10437",
+    "lat_max": "10437",
+    "lat_min": "10437",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": true,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "992028067",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "20302",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/head/pass started after rift: rift fired 1, competitor saw hotkey True (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": true,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.hid.head.pass",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "5278",
+    "lat_max": "5278",
+    "lat_min": "5278",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": true,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": true,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "180785147",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "20347",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": false,
+   "detail": "competitor hid/head/swallow started after rift: rift fired 0, competitor saw hotkey True (swallowed True), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": false,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": true,
+    "fired": 0
+   },
+   "fired": 0,
+   "id": "tapchain.hid.head.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "11325",
+    "lat_max": "11325",
+    "lat_min": "11325",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 0,
+    "keydowns_seen": 0,
+    "other_tap_acts": [],
+    "raw_type": [],
+    "src": []
+   },
+   "tap_keydowns_consumed": 0
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "1675575223",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "listen",
+    "pid": "20397",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/tail/listen started after rift: rift fired 1, competitor saw hotkey False (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.hid.tail.listen",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "10787",
+    "lat_max": "10787",
+    "lat_min": "10787",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_received_hotkey": false,
+   "app_received_passthrough": true,
+   "command": null,
+   "commands_seen": [],
+   "competitor_saw_hotkey": false,
+   "competitor_saw_passthrough": true,
+   "competitor_swallowed": false,
+   "competitor_tap": {
+    "enabled": "1",
+    "id": "1687776787",
+    "lat_avg": "0",
+    "lat_max": "0",
+    "lat_min": "0",
+    "mask": "0x1c00",
+    "options": "active",
+    "pid": "20442",
+    "point": "hid",
+    "proc": "taptool",
+    "target": "0"
+   },
+   "delivered": true,
+   "detail": "competitor hid/tail/swallow started after rift: rift fired 1, competitor saw hotkey False (swallowed False), saw unbound key True",
+   "effect_expected": null,
+   "effect_observed": true,
+   "ev_expected": null,
+   "expected": {
+    "competitor_saw_hotkey": false,
+    "fired": 1
+   },
+   "fired": 1,
+   "id": "tapchain.hid.tail.swallow",
+   "rift_tap": {
+    "enabled": "1",
+    "id": "661955081",
+    "lat_avg": "4527",
+    "lat_max": "4527",
+    "lat_min": "4527",
+    "mask": "0x14de",
+    "options": "active",
+    "pid": "11942",
+    "point": "hid",
+    "proc": "rift",
+    "target": "0"
+   },
+   "spec": "ca + F9",
+   "started": "after rift",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  },
+  {
+   "action": "probe.a",
+   "app_got_keys_while_stopped": [],
+   "command": null,
+   "commands_seen": [],
+   "delivered": true,
+   "detail": "probe-a lines 8 -> 9; disable/re-enable lines: none; the press made while rift was stopped fired 0x; app got []",
+   "disabled_log": [],
+   "effect_expected": true,
+   "effect_observed": true,
+   "ev_expected": null,
+   "fired_while_stopped": 0,
+   "id": "tap_reenabled_after_timeout",
+   "spec": "ca + F9",
+   "status": "pass",
+   "tap": {
+    "keydowns_consumed": 1,
+    "keydowns_seen": 1,
+    "other_tap_acts": [],
+    "raw_type": [
+     "CGEventType(10)"
+    ],
+    "src": [
+     "input"
+    ]
+   },
+   "tap_keydowns_consumed": 1
+  }
+ ],
+ "seconds": 92.1,
+ "teardown": {
+  "competitors_gone": true,
+  "config": {
+   "attempted": true,
+   "detail": "original config.toml back byte for byte and running",
+   "file_sha_ok": true,
+   "ok": true,
+   "running_ok": true
+  },
+  "flags_at_end": "hid=0x20000100 session=0x20000100",
+  "rift_running": true,
+  "shown_as_found": true,
+  "shown_now": {
+   "05645511-F9A9-402D-AA2B-77241C4739C5": 2131,
+   "455FC19F-E26E-4903-9CAA-5364916397BD": 636
+  },
+  "windows_closed": true
+ },
+ "version": "rift 0.5.10-plus.9+a51dbac1e50d.dirty",
+ "via_cli": false
+}
