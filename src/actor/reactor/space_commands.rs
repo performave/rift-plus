@@ -74,9 +74,7 @@ impl Reactor {
     /// `follow` switches there too (SP-10).
     ///
     /// Goes through rift's scripting addition, because macOS 26 leaves no
-    /// unprivileged way to do it -- see `sys::scripting_addition`. The window
-    /// server tells rift where the window went, so nothing here has to update
-    /// the model by hand.
+    /// unprivileged way to do it -- see `sys::scripting_addition`.
     pub(super) fn move_focused_window_to_space(
         &mut self,
         changes: &mut Changes,
@@ -102,6 +100,14 @@ impl Reactor {
             return;
         }
         self.note_window_sent_to_space(window_server_id);
+        // Filed on the desktop it was sent to now, not when the window server
+        // says so. The merged reactor takes a native move only from an
+        // authoritative snapshot, and the window inventory the window's
+        // order-out asks for lands first: it reads the window on the desktop
+        // it left, asks for it to be sent back there, and that pending
+        // transfer then holds it filed on the old desktop through every
+        // snapshot after (focus-warps move-follow-same-display).
+        self.reassign_window_to_authoritative_space(changes, wid, space, false);
         // Sent to a desktop nobody is looking at, it is what arriving there
         // should show (FO-04).
         if !self.space_state.screens.iter().any(|screen| screen.space == Some(space)) {

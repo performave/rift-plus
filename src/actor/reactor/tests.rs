@@ -16718,6 +16718,87 @@ fn moving_a_window_to_a_space_that_does_not_exist_reports_it() {
     );
 }
 
+/// `space move-window` files the window on the desktop it sent it to at
+/// once (SP-10), rather than waiting for the window server to say so. The
+/// merged reactor commits a native move only from an authoritative snapshot,
+/// and in the meantime the window inventory its order-out asks for -- back
+/// within a few milliseconds -- resolves the window to the desktop its
+/// assignment still names, and asks for it to be sent back there. That
+/// pending transfer then held the window on the desktop it had left: `query
+/// windows` listed it there for as long as anyone looked, while it was on
+/// screen on the other (focus-warps move-follow-same-display, 2026-11-22).
+#[test]
+fn a_window_sent_to_another_desktop_is_filed_there_at_once() {
+    use crate::model::reactor::Command;
+    use crate::sys::screen::ManagedDisplaySpaces;
+    use crate::sys::scripting_addition::test_hooks as sa;
+
+    let (mut apps, mut reactor) = test_context();
+    let screen = CGRect::new(CGPoint::ZERO, CGSize::new(1000., 800.));
+    let (here, there) = (SpaceId::new(1), SpaceId::new(2));
+    apps.make_app_and_settle_on_screen(&mut reactor, screen, here, 1, make_windows(2));
+    let sent = WindowId::new(1, 1);
+    let wsid = reactor.test_window_server_id(sent);
+    let _ = reactor.test_workspace_ids(there);
+    reactor.handle_event(Event::ApplicationGloballyActivated(1));
+    reactor.handle_event(Event::ApplicationMainWindowChanged(1, Some(sent), Quiet::No));
+    apps.simulate_until_quiet(&mut reactor);
+    assert_eq!(reactor.main_window(), Some(sent));
+
+    sa::set_available(true);
+    crate::sys::screen::set_managed_display_spaces_override(Some(vec![ManagedDisplaySpaces {
+        display_uuid: "test-display-0".to_string(),
+        spaces: vec![here, there],
+    }]));
+    let reply = reactor.handle_ipc_command(Command::Reactor(ReactorCommand::MoveWindowToSpace {
+        index: 2,
+        follow: false,
+    }));
+    crate::sys::screen::set_managed_display_spaces_override(None);
+    assert!(reply.is_ok(), "{reply:?}");
+    assert!(sa::window_moves().contains(&(wsid.as_u32(), there.get())));
+
+    // The window server orders the window out and shows it on the other
+    // desktop. The inventory the order-out asked for lands before any
+    // snapshot reports the move, and still reads the window on the desktop
+    // it left, as the guest's did.
+    reactor.handle_event(Event::WindowServerHidden(wsid));
+    reactor.handle_event(Event::WindowServerAppeared(wsid, there, SpaceEventKind::User));
+    crate::sys::window_server::set_window_spaces_override(wsid, Some(vec![here.get()]));
+    apps.simulate_until_quiet(&mut reactor);
+    // Then the snapshot: the desktop that stayed shows the window that
+    // stayed, and the one sent is on the desktop nobody is looking at.
+    crate::sys::window_server::set_window_spaces_override(wsid, Some(vec![there.get()]));
+    let stayed = reactor.test_window_server_id(WindowId::new(1, 2));
+    reactor.handle_event(space_state_event_with(
+        vec![screen],
+        vec![Some(here)],
+        |snapshot| {
+            snapshot.membership_complete = true;
+            snapshot.display_space_ids.insert("test-display-0".into(), vec![here, there]);
+            snapshot.active_window_spaces.insert(stayed, here);
+        },
+    ));
+    apps.simulate_until_quiet(&mut reactor);
+    crate::sys::window_server::set_window_spaces_override(wsid, None);
+    sa::set_available(false);
+
+    assert_eq!(
+        reactor.assigned_space_for_window_id(sent),
+        Some(there),
+        "the window is filed on the desktop it was sent to"
+    );
+    let transfer = reactor.state.windows.record(sent).and_then(|record| record.pending_transfer());
+    assert!(
+        transfer.is_none_or(|transfer| transfer.requested_space == there),
+        "nothing is holding it for the desktop it left: {transfer:?}"
+    );
+    assert!(
+        !reactor.query_windows(Some(here)).iter().any(|window| window.id == sent),
+        "the desktop it left no longer lists it"
+    );
+}
+
 /// The float toggle is the one command whose effect can leave no trace: a
 /// window already sitting on the frame the layout hands it does not move, and
 /// one that lands in a stack covers its neighbours exactly. The halo is the
