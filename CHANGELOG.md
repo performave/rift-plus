@@ -261,6 +261,9 @@ From this fork:
   in the log, until rift was restarted. Rift now takes on any app it has no
   record of as soon as that app comes to the front, or when a command finds
   it there.
+- **`space switch right` on the last desktop, or `left` on the first, does
+  nothing.** With no desktop that way rift fell back to a synthesized swipe,
+  and the swipe landed one desktop the other way instead.
 - **A command aimed at something that is not there says so.** `workspace
   switch 999`, `display focus --index 99` and `space switch-to 99` reported
   success and did nothing; they now exit 1 and name what they could not
