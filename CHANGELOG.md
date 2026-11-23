@@ -234,6 +234,12 @@ From this fork:
   drag of a tile's edge moves the split now, as upstream reads frame
   changes; an app or another tool resizing a tile by one edge used to move
   the split too.
+- **A saved desktop whose display is missing when rift starts waits for that
+  display**, as upstream has it: its layout is kept for the display's return,
+  and the windows saved on it come back as new windows wherever macOS put
+  them, so a catch-all floating rule floats them. 0.5.10-plus.9 gave them
+  their saved tiled or floating state on whatever desktop they were on, in a
+  fresh tree.
 
 ### Fixed
 

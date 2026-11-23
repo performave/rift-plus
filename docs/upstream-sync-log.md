@@ -2924,3 +2924,390 @@ comes from. The check now reads **0 FAIL, 21 REVIEW, 110 NOTE**.
 One of the intended changes is user-visible and worth a line in the release
 notes: switching a desktop to master_stack now makes the last window in tree
 order the master, where 0.5.10-plus.9 kept the window that was shown.
+
+## 2026-11-22: The guest checks of the merged build
+
+Every guest harness's `--check` ran against main's baselines (0.5.10-plus.9)
+in the VM, in passes as fixes landed: `e78b7dc6` (stopped after four
+harnesses, see below), `f4169001`, `4ac0ded0`, and `3755a513` for the
+harnesses the last fixes touch; then `76f22c80` and `3a6356cc` (pass 8, which
+ends with the upgrade run), 0.5.10-plus.9 in today's guest (pass 9), a bisect
+and `22f534c7` (pass 10), `a6e87b15`, `185187c4` (passes 11 to 14), and `9e6e6f03`
+(passes 15, 16). Host gates after each fix: the library suite (1215 tests),
+trace-golden (0 FAIL, 21 REVIEW, 110 NOTE, unchanged).
+
+### Regressions found and fixed
+
+| commit | what broke | caught by |
+| --- | --- | --- |
+| `05f51972` | `config set` took an unknown key and reported success; a value `config get` printed (unset options as null) could not be set back | config-compat (live) |
+| `f4169001` | `query displays` listed each display's desktops sorted by id, not in Mission Control order, so every `space switch-to N` read off it landed elsewhere once the guest's desktops were out of id order; the first cli-contract run ran most of its phases on a hidden desktop | cli-contract |
+| `998c4288`, `3755a513` | a rift-driven resize hears nothing back (the app's reports are silenced, the drag's writes never read back), so after a float was flung to its minimum the next press was measured against the frame from before the fling and grew it from the wrong edge | pointer-resize `fling-back` |
+| `25a74c79` | the addition's switch is visible before Dock's active-Space notification, whose invalidation then superseded the snapshot reporting it; the replacement waited for a change already sent, ~1.5 s with the reactor on the old desktop | focus-warps (spaces) |
+| `4ac0ded0` | the port followed a switch (focus on arrival, warp) only with refreshes unblocked; upstream blocks them at every switch, so no switch was followed | focus-warps (spaces) |
+| `de500567` | a window arriving from the other display was aimed at its old frame, so `--follow` warped to the middle of the display it had left | focus-warps (spaces) |
+| `002a690f` | turning `focus_follows_mouse` on at runtime never reached the input tap | focus-warps (lifecycle) |
+| `34438649` | the INFO lines for a config reload and a desktop toggle were gone (the toggle's is how a switched-off desktop is told from an app rift will not tile) | space-workspace |
+| `cc3e9b6a` | a reorder carried by a command-space-only snapshot was dropped before the Mission Control order was stored | space-workspace (reading the code) |
+| `b879b720` | a native tab switch recorded its evidence only when the old tab was ordered out; AppKit in the guest tears the deselected tab's window down, so the new tab stayed untiled beside an empty slot | window-lifecycle (tab cases) |
+| `424b8a31` | `set-layout floating` was refused by the CLI: upstream's client has taken the mode since v0.5.9, and this fork's command tree, cut just before, kept its five-mode parser through both merges. layout-ops reached floating through a workspace rule, which upstream's `2fc20c2d` now undoes when the rule is taken away again | layout-ops (every floating cell) |
+| `83337fb9` | the app actor's `AXFocusedWindow` fallback for apps without `AXMainWindow` (Premiere Pro; `3646b882`) was not re-ported, though the plan listed it: a Dock activation resolved no window again, and window commands acted on the one focused before | an audit of the plan's fork identifiers against the branch |
+| `3a6356cc` | a tile sent back from the 1080 px display kept that display's height, 83 px short of its slot: AppKit clamps the resize after a move against the screen the window left, and upstream keeps the answer as a refusal not asked again, where the fork's next arrange asked again. The write now asks once more when it moved the window and came back short on an axis it grew | multi-display-static (`tiles-on-their-slots-A-after-return`, the recorder dump) |
+| `22f534c7` | a quick title-bar drag had the tile written back under the pointer at its first reports: a native drag begins only with the pointer within 12 pt of the window, the window trails the pointer by more, and each report until then read as the app moving its tile. A move with the button down and the pointer within that lag is now arranged at the release, unless the drag takes it over first | drag-drop `overlay-hidden`, `insert-up` (replay invariant 1; the recorder dump kept by `c05f6645`) |
+| `8391d857` | `balance` in master_stack left a resized split alone: the fork re-applied `master_ratio` at every normalization, upstream only when a layout is made, so nothing put it back | layout-ops `balance` (LE-11) |
+| `a6e87b15`, `185187c4` | a window sent with `space move-window` stayed filed on the desktop it left, or, once filed on the new one, in no tree: the fork's command left the model to the window server's report, which the merged reactor can lose (below) | focus-warps (spaces), from 76f22c80 on |
+| `9e6e6f03` | the window server's focus changes are dropped during a topology quarantine, and the main-window tracker prefers the window server's key window to the app's AX main window: the focus change that landed a window sent with `--follow` fell in the quarantine the switch's echo opens, so the tracker kept the window macOS had keyed for an instant on the other display, `query windows` named it focused, and the next command moved it | focus-warps (spaces; FO-16 "agrees", failing since 4ac0ded0) |
+
+### The harnesses, for the merged vocabulary
+
+Harness changes on main, merged into the branch: pointer-resize reads
+`ModifierMouseDown`/`EdgeMouseDown`/`DragMotion`/`MouseUp` beside the fork's
+drag events, and can keep its dumps (`--keep-traces`); drag-drop counts a
+takeover's `ModifierMouseDown` move; window-lifecycle tells a set-aside slot
+(a leaf the layout query gives no frame) from a ghost tile; cli-contract's
+attribute scanner no longer stops at a `]` inside `sample = "vec![..]"`;
+multi-display-static dumps the recorder when a tile comes home off its slot;
+the desktop prune targets the primary display (it had looked at the probe,
+and seventeen desktops had piled up on the primary).
+
+layout-ops compares sibling weights as shares of their container (the merged
+engine scales them to the child count, the fork to the leaf count: the same
+layout) and reads master_stack's one-window master container as the window.
+persistence-restart runs against a schema-6 build: the rewrites into the
+fork's schemas 0 to 2 are recorded as skipped, the future file is one past
+what the build writes, and PE-03's orphan is a dangling id in the manager's
+`order`. It also has `--upgrade-to BUILD`: each restart cell stops the
+deployed build and starts BUILD from the file it saved, then puts the
+deployed build back, so a run against 0.5.10-plus.9's baseline measures the
+upgrade a user's layout.ron goes through.
+
+### Differences kept (upstream's behaviour, in the changelog)
+
+- Traditional layout: four windows after two joins are now equal; 0.5.10-
+  plus.9 left the first at 20%.
+- A stack switched to another mode for the first time keeps its order (the
+  fork put the top window first). Round trips restore as before (LE-04).
+- Taking a workspace rule's `layout` away puts the workspace back to
+  `layout.mode` (upstream `2fc20c2d`).
+- A master resized in master_stack survives closes, joins and stacking.
+- One tree per desktop at every size (scenario-per-size).
+- A hidden window keeps its slot (scenario-ghost; port 7).
+- `window resize-grow` twice grows twice in master_stack; the baseline's
+  second grow was lost.
+- A saved desktop whose display is missing at startup is kept for that
+  display's return, and its windows come back as new ones where they are
+  (under a float-by-default rule, floating); 0.5.10-plus.9 kept their saved
+  verdict on whatever desktop they were on (persistence-restart `yesterday`
+  before `44c07d03`).
+
+### Not regressions
+
+- persistence-restart `matrix-old`: nothing tiled after a restart from a
+  file past the restore window, as on 0.5.10-plus.9 (windows come back
+  floating).
+- space-workspace `toggle-activated.land-off.tile-key-refused`,
+  `desktop-move.within-A.rift-agrees` and `ws.move.float-kept-its-frame`:
+  failing on the baseline too.
+- cli-contract's 34: the boolean setters' required value, unknown targets as
+  errors, the save-and-exit reply, `show-timing` behind `--features timing`,
+  `binding_mode_specs`, `[settings.window_snapping]` gone, an unknown space
+  no longer making a workspace, `config_changed` events.
+
+### The plan's fork pieces, audited
+
+Every code identifier in the plan's "Fork:" bullets (77) was looked up on the
+branch. Missing, and meant to be: the per-size helpers (`same_shape`,
+`copy_subtree`, `has_state`, `remove_workspaces`) with one tree per desktop;
+`restore_slot`, `slot_of` and `keep_fullscreen` with upstream's
+participation; `insert_window_next_to` and `can_insert_next_to` as
+`WindowDropAction::Insert`; `hand_off_native_tab`/`place_native_tab` with
+upstream's tab handling; `write_superseded` as upstream's
+`frame_write_is_current`, on the way in and out; the `EventOutcome` builders
+(`broadcast_layout_changed`, `with_window_inventory_refresh`) with `Changes`;
+`follow_floating_position`, whose reason (upstream's store also queued a
+placement) no longer exists: the merged store only stores. Missing and not
+meant to be: `read_main_window`, restored in `83337fb9`.
+
+### Open: the display record is blind behind a lock (standby-lock)
+
+`gate-633` and `gate-give-up` (simulated lock; the monitor leaves and comes
+back on a new desktop, within and past `GIVE_UP_ON_DISPLAY`) pass on
+0.5.10-plus.9 and fail on the merged build, on their act checks only: no
+`record_members`, no `pass_done ["Back", n]`. The end state is whole on both,
+and the `-norestore` control shows why that proves nothing here: the guest's
+macOS brings the monitor's windows back by itself. The fork's record saw the
+cycle because `attempt_finish_display_churn` forwarded a stabilised churn
+snapshot without asking the session gate (screens 1, then 2, while locked);
+the merged spaces actor holds every forward while `lifecycle_quarantined`
+and, at unlock, sends one snapshot with the monitor's desktop as a remap and
+no display-set change, which the record does not take for a departure. Port
+9's notes expected these cells "as on main", and the plan names `gate-633`
+among port 9's gates: the gate is not met. Two ways to meet it: forward a
+stabilised physical churn through the session gate, as the fork did (DC-51
+says the opposite, but it is what the baseline measured); or capture the
+record's pre-churn state at the lock and settle a departure-and-return from
+the first snapshot after the unlock. Either needs the LG and a real lock or
+sleep to be judged, since the guest's end state cannot tell. Left for Eric.
+
+### Performance (pass 6, 4ac0ded0)
+
+Nothing grows: loop and churn footprint growth stay within ±0.3 MB, so no
+leak. What moved, all consistent with upstream's design rather than a fault:
+
+| measure | 0.5.10-plus.9 | merged | why |
+| --- | --- | --- | --- |
+| footprint, settled idle | 13.8 MB | 39.3 MB | a bigger resident set from the start (36.6 MB at 10 s against 27.4 MB): overview, the drop preview, cgs, binding modes |
+| desktop switch seen (`switch.total_ms`) | 60 ms | 155 ms | the spaces actor forwards after two identical samples and the quiet |
+| display attach / detach seen | 455 / 434 ms | 879 / 845 ms | the same settling, per display change |
+| mach messages in the op loop | 245/s | 407/s | upstream's frame and inventory traffic |
+| CPU per churn cycle, at startup | 0.053 s, 0.388 s | 0.027 s, 0.209 s | faster |
+
+### pointer-resize (pass 8, 76f22c80)
+
+`fling-back` holds now (`998c4288`, `3755a513`). floor, tile-fling and the two
+refuse-shrink cells fail on 0.5.10-plus.9 as well. Of the 21 rows left: a
+move's edges read `[null,null]` where the fork wrote `[false,false]`
+(vocabulary); the `gutter-y` pair takes the lower tile's top edge for the
+upper one's bottom (the same split, the same frames); `slow-app/spam-8-*`
+no longer overlaps (35 px before); `edge/corner` moves the horizontal
+boundary it must and leaves the vertical one, which the harness records but
+does not judge ("which boundaries it takes depends on table order"); and
+`gutter-x` was skipped, the press landing on window 244, the TCC consent
+dialog on the guest's primary desktop.
+
+### Open: native tabs without an AX tab group (window-lifecycle)
+
+The tab cases fail the same on 4ac0ded0 and on 76f22c80, so `b879b720`
+changed nothing live: it covers an old tab torn down before its successor is
+discovered, and the guest never does that. What the recorder shows for a
+new tab of lifeapp (no `AXTabGroup`): `WindowCreated(t1)`, t1 appears, then
+`WindowServerDestroyed(w2)` and `native_tab [w2, t1, "held for discovery"]`,
+then two inventories listing t1. The hand-off holds w2's slot but never
+swaps: in bsp t1 ends with no tile and w2 set aside, in stack t1 is appended
+after the others. The same order in a unit test ends with t1 in w2's slot,
+so the live state differs from the model in a way the recorder does not
+show. Apps with an AX tab group (Finder, Safari) take upstream's evidence
+path, which these cases do not exercise.
+
+### `space move-window`, focus, and the merged snapshot pipeline (`a6e87b15`, `185187c4`, `9e6e6f03`)
+
+focus-warps lost its home to it from 76f22c80 on: after `space move-window
+B1 --follow` doc2 was on screen on B1 and `query windows` listed it on B2,
+for as long as anyone looked (`switch-other-display-window`,
+`move-follow-same-display`). The pass 10 bisect put the start at cc3e9b6a
+or 3755a513, neither of which touches this path: it is a race, and the two
+clean runs before them were luck. A probe by hand on 22f534c7 reproduced it
+in its first trial, and the flight recorder showed the window server
+reporting the window on its new desktop in every snapshot after the move.
+The fork's command left the model to the window server's report ("nothing
+here has to update the model by hand"), and upstream's reactor takes a native
+desktop move only from an authoritative snapshot's window reconcile, which it
+skips while refreshes are blocked. Two ways that loses the move:
+
+- **The switch's echo, mid-snapshot.** The addition's switch is forwarded at
+  once (rev N); Dock's active-Space notification is its echo, and
+  `invalidate_topology` bumps the shared topology guard to N+1 while the
+  reactor is still inside rev N, so rev N's window reconcile is deferred. The
+  re-forward at N+1 is identical, a command-space-only update by
+  `analyze_space_snapshot`, and its early return reconciles nothing. No act
+  records the deferral itself; what fits it is the recorder's timing (the
+  echo 4 ms into rev N) and a6e87b15's probe, where the window was filed on
+  the new desktop and `window focus` then passed it over, as it does a
+  window in no tree.
+- **The inventory sends it back.** The window's order-out asks for an
+  inventory that lands before any snapshot; its `WindowObserved` projection
+  resolves the window to the desktop its assignment still names, sees the
+  newer native observation differ, and requests a transfer back there. The
+  pending transfer filters the window out of every later reassign. (The trace
+  replay shows this one; it never sets the shared guard, so it cannot show the
+  first.)
+
+`a6e87b15` files the window on the destination when the move is made;
+`185187c4` also puts it in a dormant destination's tree, since filed there
+and in no tree it was passed over by the arrival's focus and by `window
+focus`, and the next `move-window` took whatever macOS had left in front. The
+unit test reproduces the inventory path (the window server answering the old
+desktop for the one read the guest's inventory made) and fails without either
+change. With both, pass 13's spaces group passed every move and follow
+scenario, the Safari relaunch's included, and kept one failure, FO-16 "agrees"
+in `switch-other-display-empty`: the same quarantine had dropped the focus
+change after the switch, and the tracker named the window macOS keyed for an
+instant on the other display. `9e6e6f03` lets the tracker take a focus change
+through the quarantine; layout focus and raises still wait for the topology.
+
+A move macOS makes itself, a Mission Control drag or an app moving its
+window, goes through the same pipeline and is not changed here. A probe of it
+(pass 14, 185187c4) sent the addition's window-to-space opcode straight to
+its socket, with no rift command behind it, three times alone and three
+times followed by `space switch-to` the destination: rift's model followed
+the window server within 0.2 s in all twelve readings.
+
+### focus-warps after the fixes (pass 15, 9e6e6f03)
+
+The by-hand probe, six round trips of `space move-window --follow`: every
+move filed and on screen where it was sent, rift's focus on the window sent
+after each arrival. The probe of moves made without rift: twelve of twelve
+followed. Groups against 0.5.10-plus.9's baselines:
+
+- **spaces**: no regressions, the first clean run on the merged build. What
+  is left to review: the warp after `--follow` lands on the window's centre,
+  aimed after the arrange (`de500567`; the baseline aimed before it and
+  landed off-centre); a switch of the built-in to its empty desktop from the
+  probe now focuses that desktop, so Finder comes forward where TextEdit
+  stayed, and coming back focuses the window there.
+- **activation**: no regressions; its one FAIL is the live proof, the
+  injected fault the group reports on purpose.
+- **displays**: no regressions.
+- **lifecycle**: `ffm-menu` alone, as on every merged build since pass 2:
+  with a context menu open, the window server's key window is the menu's
+  own, which rift does not track, so `query windows` names no window
+  focused (and FO-16 disagrees) where 0.5.10-plus.9 kept doc2. Layout focus
+  does not move, and focus comes back when the menu closes. The focus
+  resolver, the tracker and the child-to-root remap are the fork's
+  unchanged; what differs is upstream's `window_notify`, which decides what
+  wakes the resolver. Open, low.
+
+### space-workspace (pass 13, 185187c4; pass 15, 9e6e6f03 the same)
+
+One regression, intended: an unknown `set-layout` mode's error now lists
+`floating` among the modes (`424b8a31`). The end-of-list switches pass
+(`b0521895`). What still fails failed in the baseline too and fails on
+0.5.10-plus.9 in today's guest (pass 8's `old` run): the tile key on a
+deactivated desktop answering success (SP-11), `query displays` disagreeing
+with the window server after a desktop move within a display (SP-07), and a
+float moved between virtual workspaces coming back elsewhere.
+
+### fullscreen-slots order-in (passes 13 and 16)
+
+FS-05's own scenario cannot be judged here: the baseline has no cell for it,
+and its setup stops at "B2 would not take focus on the other desktop" on
+9e6e6f03 and on 0.5.10-plus.9 alike in today's guest. The harness's other
+fullscreen-slots cells passed in the earlier passes.
+
+### multi-display-static (pass 8, 76f22c80)
+
+The 644 rows are almost all checks no longer evaluated: `move-node` from an
+edge tile toward a side with no display now stays (upstream's edge rule),
+where 0.5.10-plus.9 crossed to the other display, so the crossing's checks
+do not run; one group aborted when the 2x display came up in the wrong mode.
+The `accepted` failures are `display focus` toward no display erroring, an
+intended change. What was real is the 83 px tile, fixed in `3a6356cc`: on that build every
+`tiles-on-their-slots-A-after-return` holds (642 rows, the two gone being
+it).
+
+### drag-drop (pass 8, 76f22c80)
+
+Intended: `gap-grace` (a drop in the gap goes between the tiles), the
+`relocate-*` cells (a tile its app resizes is put back in its slot), and the
+drop acts the merged build records for a takeover move (`takeover-move`,
+`cross-onto-stack`). `float-straddle`, DR-12 on the plain drag, holds.
+
+Open:
+- **`takeover-straddle`** fails `float.inside` and `float.flush`: a float
+  moved by the opt-in strip takeover (`mouse.takeover_float_drags`, DR-13,
+  off by default and not in the developer's config) and let go across the
+  seam is not finished into one display. The merged build now takes the
+  release as a drop (session F, landing on the probe), and the seam finish
+  does not follow it.
+- (Fixed in `22f534c7`: the frame write to the window being dragged in
+  `insert-up` and `overlay-hidden`, intermittent because it depends on how
+  far the window trails the pointer. Pass 10 on that build: `overlay` no
+  regressions, `tiled` only `gap-grace`, and no write to a window being
+  dragged in either.)
+
+### screen-geometry-docks (pass 8, 76f22c80, in the guest through vm-exec)
+
+Fifteen of sixteen scenarios pass, and `stack-line`'s stack of one is fixed
+(it showed a line on the baseline). `external-dock` regresses on `quit`: once
+the third-party dock quits, rift keeps its 51 px reservation on the main
+display, so the tiles stay below a dock that is gone; 0.5.10-plus.9 let go
+at once. The other external-dock cells (`bar-grows`, `slide-in`,
+`slide-out`: tiles never move) fail on the baseline too, so the feature was
+already half working, and the developer's config has `external_docks = []`
+since 2026-10-01. Open, low. The stack line sits 7 to 8 px further out,
+upstream's drawing.
+
+### layout-ops (pass 8, 76f22c80)
+
+198 findings, from 602 on 4ac0ded0. All accounted for:
+- `set-layout-floating-cli`: the CLI takes `floating` now (`424b8a31`); the
+  baseline's CLI refused it.
+- The floating cells' toggles (`toggle-layout-pair`, `-cycle3`, `-absent`):
+  a `toggle-layout` naming `floating` was refused by the old CLI, so the
+  baseline recorded no-ops; the cycle runs now.
+- Leaving floating or stack for another mode lays the windows out in tree
+  order, where the fork put the selected window first. The round trips
+  gain by it: stack, floating, stack comes back `vs(A B C D)`, the seed,
+  where 0.5.10-plus.9 came back `vs(B A C D)` (LE-04).
+- A floating layout's nested group does not survive a round trip through a
+  tiled mode; the baseline flattened it as well (`h(D A B C)`).
+- The rest as on 4ac0ded0: the master-stack seed's equal widths, one tree per
+  size, set-aside ghost slots.
+
+### persistence-restart (pass 8, 76f22c80)
+
+It compares now. 38 findings, re-scored to 7 once the schema-6 skips are
+reported as not compared (`c92c2f99`); of those:
+- `renamed-space` (`file_lists_live_desktop`) is the harness: a schema-6
+  save has no `workspaces_by_space`, so it read as listing no desktop; the
+  saved file does list 636, read from each workspace's own `space`.
+- `never-shown` was skipped: the primary display had one desktop, after a
+  prune of mine took the rest.
+- `yesterday` restored the probe's stack but not the main display's tree,
+  whose windows came back floating. The fixture was recorded when the
+  guest's main display was `FC9FF05D`; today it is `593D6FCE`. 0.5.10-plus.9
+  in today's guest (pass 9) does no better: it tiles the four windows afresh
+  (the default spiral, default weights) and fails its own baseline. The
+  harness now reads the fixture under today's display ids (`44c07d03`), and
+  then both builds put back the main display's bsp tree and the probe's
+  stack, seven of seven tiled (pass 12). What differs with the display really
+  absent is upstream's: a saved desktop whose display is not there is a
+  destination for nothing, kept whole for that display's return, so its
+  windows come back as new ones (under a float-by-default rule, floating);
+  0.5.10-plus.9 kept their saved tiled verdict on whatever desktop they were
+  on.
+- Upgrades seen in passing: a save to a bad path answers with the error
+  instead of "Command executed successfully".
+
+### The upgrade itself (persistence-restart `--upgrade-to`, end of pass 8)
+
+0.5.10-plus.9 (`rift-main-a51dbac`) deployed; every restart cell stopped it,
+started 3a6356cc from the file it had saved, and put 0.5.10-plus.9 back for
+the next cell. Compared with 0.5.10-plus.9's own restarts:
+
+- **Everything a user's layout.ron carries comes back.** A SIGTERM, a
+  `save-and-exit` and a SIGKILL (the last autosave): the main display's bsp
+  tree `h(1, v(2, h(3, 4)))` and the monitor's stack `(6, 7, 8)`, seven of
+  seven tiled, the float kept. Each mode on its own: bsp, traditional, stack,
+  master_stack, scrolling, a parked toggle, a stack inside a traditional
+  tree. The archive across a restart, a renamed desktop, a relaunched app's
+  ghost. A file past the restore window lets the windows go, as before.
+- Seven findings, none new: `per-size` (one tree at every size, in the
+  changelog; the fork's other-size tree is dropped), `yesterday` (the old
+  uuid, as above; with the fixture re-keyed, pass 12's upgrade run puts
+  both trees back on a6e87b15), and `never-shown` after two
+  restarts, the upgrade mode's own artifact: between the two, 0.5.10-plus.9
+  is put back and refuses the merged build's schema-6 file, as a downgrade
+  does.
+- The scrolling cell shows window 1 in the monitor's tree after the restart,
+  as it was before it, on 0.5.10-plus.9's own run too: the fork's scrolling
+  layout pushes the first column onto the display at its left. The merged
+  build's keeps both on their display.
+
+### The end-of-list switch: not the merge's
+
+The edge probe, three desktops on the primary and a window on the middle one:
+`space switch right` from the last and `left` from the first both land on
+the middle desktop, on the merged build and on 0.5.10-plus.9 alike.
+space-workspace's baseline had twelve desktops and never reached an end, so
+`switch.2-right` and `switch.4-left` read as regressions. The recorder shows
+the mechanism: `active_space` answers right (the last desktop, then the
+first), `space_in_direction` finds no neighbour, the addition is not asked,
+and the synthesized swipe moves one desktop the other way. Fixed on main
+(`b0521895`, merged here): a step past either end is its own answer and
+does nothing. A gesture probe (`space_switch_method = "gesture"`) found the
+swipe going the opposite way from the middle too in the guest: `right` from
+the first desktop stays put, `left` from the last too. That is upstream's
+macOS 27 swipe (`fe1043e3`, #381) on both builds; whether it is the VM's
+reading of a synthesized swipe or the sign on real hardware wants the
+developer's Mac (`space_switch_method = "gesture"`, `space switch right`).
