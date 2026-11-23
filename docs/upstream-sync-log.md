@@ -2933,8 +2933,13 @@ harnesses, see below), `f4169001`, `4ac0ded0`, and `3755a513` for the
 harnesses the last fixes touch; then `76f22c80` and `3a6356cc` (pass 8, which
 ends with the upgrade run), 0.5.10-plus.9 in today's guest (pass 9), a bisect
 and `22f534c7` (pass 10), `a6e87b15`, `185187c4` (passes 11 to 14), and `9e6e6f03`
-(passes 15, 16). Host gates after each fix: the library suite (1215 tests),
-trace-golden (0 FAIL, 21 REVIEW, 110 NOTE, unchanged).
+(passes 15, 16); then hotkeys-input, once its helpers had their TCC grant,
+against its new keyboard baseline: `9e6e6f03` (hotkeys passes 1 and 2),
+`28f1ac94` (3), the build of `5ba061f0` (4 and 5, with cli-contract,
+multi-display-static and admission-rules) and `55c0ff19` (6, with every
+focus-warps group). Host gates after each fix: the library suite (1222
+tests at `55c0ff19`), trace-golden (0 FAIL, 21 REVIEW, 110 NOTE, the same
+at `55c0ff19`).
 
 ### Regressions found and fixed
 
@@ -2956,6 +2961,8 @@ trace-golden (0 FAIL, 21 REVIEW, 110 NOTE, unchanged).
 | `22f534c7` | a quick title-bar drag had the tile written back under the pointer at its first reports: a native drag begins only with the pointer within 12 pt of the window, the window trails the pointer by more, and each report until then read as the app moving its tile. A move with the button down and the pointer within that lag is now arranged at the release, unless the drag takes it over first | drag-drop `overlay-hidden`, `insert-up` (replay invariant 1; the recorder dump kept by `c05f6645`) |
 | `8391d857` | `balance` in master_stack left a resized split alone: the fork re-applied `master_ratio` at every normalization, upstream only when a layout is made, so nothing put it back | layout-ops `balance` (LE-11) |
 | `a6e87b15`, `185187c4` | a window sent with `space move-window` stayed filed on the desktop it left, or, once filed on the new one, in no tree: the fork's command left the model to the window server's report, which the merged reactor can lose (below) | focus-warps (spaces), from 76f22c80 on |
+| `863c344f` | a tile sent back from the shorter display could still stay 83 px short: `3a6356cc` asked again at once, before the app had caught up with the move, and was clamped too; the save then recorded the short size and the restore no longer knew the window (an app without a bundle id is matched by title and size) | hotkeys-input `restore_layout` after `move_workspace_to_display`, the recorder dump kept by `f7a4b9e7` |
+| `fcc1d4f4` (merged `55c0ff19`) | with a context menu open no window was focused: upstream's key-window query let the menu stand for its parent, a window of the menu's own on no desktop | focus-warps lifecycle `ffm-menu`, fixed by a side session |
 | `9e6e6f03` | the window server's focus changes are dropped during a topology quarantine, and the main-window tracker prefers the window server's key window to the app's AX main window: the focus change that landed a window sent with `--follow` fell in the quarantine the switch's echo opens, so the tracker kept the window macOS had keyed for an instant on the other display, `query windows` named it focused, and the next command moved it | focus-warps (spaces; FO-16 "agrees", failing since 4ac0ded0) |
 
 ### The harnesses, for the merged vocabulary
@@ -2999,15 +3006,29 @@ upgrade a user's layout.ron goes through.
   (under a float-by-default rule, floating); 0.5.10-plus.9 kept their saved
   verdict on whatever desktop they were on (persistence-restart `yesterday`
   before `44c07d03`).
+- A config reload of an unchanged file does nothing and logs nothing; one
+  that changes something still logs `Config reloaded successfully`
+  (`34438649`). hotkeys-input's `reload_config` now gives the reload a
+  runtime `config set` to take back.
+- The Overview's window previews, on by default, need Screen Recording;
+  without it the Overview asks and does not open (in the changelog).
+  hotkeys-input's fixture turns previews off where the setting exists; the
+  guest has a Screen Recording dialog for rift on its main desktop from the
+  first run, left for the developer.
 
 ### Not regressions
 
 - persistence-restart `matrix-old`: nothing tiled after a restart from a
   file past the restore window, as on 0.5.10-plus.9 (windows come back
   floating).
-- space-workspace `toggle-activated.land-off.tile-key-refused`,
-  `desktop-move.within-A.rift-agrees` and `ws.move.float-kept-its-frame`:
-  failing on the baseline too.
+- space-workspace `toggle-activated.land-off.tile-key-refused` and
+  `ws.move.float-kept-its-frame`: failing on the baseline too.
+- space-workspace `desktop-move.within-A.rift-agrees` (SP-07): failing on
+  the baseline too, and fixed here (`3e95d414`). A desktop moved within its
+  display sends rift nothing at all, no refresh and no snapshot, so no fix
+  that waits for one can work; `query displays` now sorts each display's
+  desktops into the window server's order at the moment it is asked, the
+  list `space switch-to N` reads. Passed in both of its guest runs.
 - cli-contract's 34: the boolean setters' required value, unknown targets as
   errors, the save-and-exit reply, `show-timing` behind `--features timing`,
   `binding_mode_specs`, `[settings.window_snapping]` gone, an unknown space
@@ -3159,13 +3180,19 @@ followed. Groups against 0.5.10-plus.9's baselines:
   injected fault the group reports on purpose.
 - **displays**: no regressions.
 - **lifecycle**: `ffm-menu` alone, as on every merged build since pass 2:
-  with a context menu open, the window server's key window is the menu's
-  own, which rift does not track, so `query windows` names no window
-  focused (and FO-16 disagrees) where 0.5.10-plus.9 kept doc2. Layout focus
-  does not move, and focus comes back when the menu closes. The focus
-  resolver, the tracker and the child-to-root remap are the fork's
-  unchanged; what differs is upstream's `window_notify`, which decides what
-  wakes the resolver. Open, low.
+  with a context menu open, `query windows` named no window focused (and
+  FO-16 disagreed) where 0.5.10-plus.9 kept doc2. Not `window_notify`, which
+  wakes the resolver for the same events as main: upstream's key-window
+  query (`key_window_in_z_order`, `src/sys/window_server.rs`) lets a window
+  with a parent stand for that parent, meant for a sheet or popover, and a
+  context menu's parent is a window of its own on no desktop, which the
+  query never returns; the resolver named it key and the tracker took it.
+  A pulled-down menu-bar menu has the same shape. Fixed by a side session
+  (`fcc1d4f4`, merged in `55c0ff19`): a window stands for its parent only
+  when the parent is among the windows the query returned, and the pid comes
+  from the window named (menu-bar windows report pid 0). `ffm-menu` failed
+  3 of 3 on 9e6e6f03 and held 3 of 3 on the fix, with no regressions in any
+  group; `ffm-sheet` is flaky on both builds (2 of 3).
 
 ### space-workspace (pass 13, 185187c4; pass 15, 9e6e6f03 the same)
 
@@ -3311,3 +3338,105 @@ the first desktop stays put, `left` from the last too. That is upstream's
 macOS 27 swipe (`fe1043e3`, #381) on both builds; whether it is the VM's
 reading of a synthesized swipe or the sign on real hardware wants the
 developer's Mac (`space_switch_method = "gesture"`, `space switch right`).
+
+### hotkeys-input (hotkeys passes 1 to 6)
+
+The keyboard baseline exists since the developer granted keytool and
+taptool Accessibility in the guest (the sqlite rows in its README; checked
+from a `vm-run1` job, since over ssh TCC judges `sshd-keygen-wrapper`, which
+the guest denies). Recorded on 0.5.10-plus.9 and committed on main
+(`f7a4b9e7`): actions 89 of 102 as expected, input 28 of 28, restart 8 of
+11; the README lists the build's own failures.
+
+The first `--check` of `9e6e6f03` reported six regressions; five were the
+harness reading upstream's behaviour as broken (fixed on main, `0198b7b0`):
+
+- `reload_config`: no log line for an unchanged file (above).
+- `show_timing`: the "Timing collection is disabled" answer of a build
+  without `--features timing`.
+- the Overview's three restart cells: no Screen Recording, so it asked and
+  did not open (above).
+
+The sixth, `close_window.by_id`, was real and is not the merge's (below).
+With the harness fixed (hotkeys pass 2): input unchanged, tap placement
+included (decision 7 keeps the head insert); restart 0 regressions, the
+Overview opening with previews off and the three bsp crashes on 0.5.10-
+plus.9 (`bsp.rs:2167`, join/unjoin/consume on a leaf with a grandparent)
+gone; actions one regression, `restore_layout`, and as changes
+`scroll_strip`, `snap_strip`, `center_selection`, `focus_display`,
+`move_workspace_to_display` and the workspace keys now doing what they say.
+
+`restore_layout` brought back `["vertical", ["vertical", "hk-2", "hk-1"],
+"hk-3"]` where the save held the canonical `["horizontal", "hk-1",
+["vertical", "hk-2", "hk-3"]]`, once in two runs of `9e6e6f03` (right in
+the other, and in both of 0.5.10-plus.9's). It followed a round trip of the
+workspace to the other display, after which hk-1 came back 1044 px tall in
+a 1127 px slot. The harness now keeps the file, the tree and a recorder
+dump when a restore misses (`f7a4b9e7`), and pass 3 caught it again on
+`28f1ac94`. The restore was not at fault: the recorder has rift writing hk-1
+at 1127 and the app answering 1044 when the workspace came back from the
+shorter display, with no second asking, so the save recorded hk-1 at 1044.
+keysink has no bundle id, and the matcher knows such a window by title and
+size within 8 px (upstream's `same_title_and_size`); at restore time hk-1
+was 1127 again, so it matched no saved window, was left out of the saved
+tree and put back beside hk-2. `3a6356cc` asks once more at once, and an
+app that has not caught up with the move clamps that asking too; after it
+the target never changes, so nothing asks again. Fixed in `863c344f`: asked
+again at once, then after 25 and 50 ms; a fake window that sees its move
+only after a lag fails with the single asking. An engine test of save,
+mirror and restore pins the restore itself down. With it (hotkeys pass 4,
+the build of `5ba061f0`): actions 0 regressions, `restore_layout` right in
+both runs. The matcher's size check for apps without a bundle id stays as
+upstream has it; a real app has one, and it holds the identity by server id.
+
+Two things in the guest muddied passes 3 and 4. At 21:01 the guest's main
+display came back under a new id and the second display moved from the
+left to the right, which moved the left-oriented Dock onto the main
+display: a reconfiguration from outside rift (the recorder has it between
+commands, ArrangeAfterDisplayMoved), most likely the VM's display following
+its host window. cli-contract refused to compare and one system run lost
+its display round trip; pass 4 put the second display back
+(`CGConfigureDisplayOrigin`, scratchpad `arrange_left.py`). And the Screen
+Recording dialog the first run raised is tiled on the test desktop
+(`"other"` in the rebuilt tree) until the developer answers it; the
+system half's `move_workspace_to_display.right`, compared against nothing,
+fails in its runs since.
+
+### close_window by id: not the merge's (`2e962350`)
+
+`close_window { window_server_id }` (upstream `80f6d358`, #411) makes the
+window key and posts Command-W to its app at once. Making a window key is
+asynchronous, and the app can read the key with the old window still key:
+keysink's log has the Command-W arriving with `key=hk-1`, the window that
+was focused, on both builds. 0.5.10-plus.9 kept closed windows in `query
+windows` for seconds, so its run read "nothing closed" for both closes,
+the right one included; the merged build drops them at once, so the run
+saw hk-1 gone and stopped. Fixed on main (`2e962350`, merged in
+`28f1ac94`): Command-W goes once the app's `AXFocusedWindow` is the target,
+within a second, and nothing is closed otherwise; two tests fail without
+it. The focused close, with no id, still posts at once.
+
+That alone closed nothing in the guest (pass 3): making a window key moves
+no focus inside an app already in front, so hk-2 never became focused.
+`ebf25b9b` (main, merged in `5ba061f0`) first does what a raise does: the
+target is made the app's main window, made key and raised. Pass 4: hk-2
+closes and nothing else does; cli-contract's `execute window close
+[--window-id]` holds, and its two new findings are `set-layout floating`
+now reaching rift where the baseline's client refused it (`424b8a31`).
+
+The two other harnesses that close by id, on the same build (pass 5, the
+second display back on the left): admission-rules 0 regressions in every
+group, its changes the same as the first merged run's but for one cell its
+baseline already marks as varying between runs; multi-display-static could
+not compare (the guest's main display has a new id since its baseline), and
+group for group fails what pass 8 did: moves 1 check where it was 3, the
+four select groups the same, hidpi stopped by the 2x mode as before, setmain
+one more, `saved-arrangement-unchanged` after the harness's own `dtool
+setmain` round trip. Every `tiles-on-their-slots-*-after-return` holds.
+
+The build of the branch as it stands, `55c0ff19` (pass 6): every
+focus-warps group has no regressions (spaces, activation with its live
+proof, lifecycle with `ffm-menu` holding, displays), and hotkeys-input's
+actions none either, the close by id and `restore_layout` right. multi-display-static compared anyway (`--allow-display-change`, pass 7):
+642 rows, pass 8's 644 less the two `tiles-on-their-slots-A-after-return`,
+all of them classified under pass 8 below; 48 fixed, as then.
