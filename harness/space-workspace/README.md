@@ -187,7 +187,10 @@ current build, not the harness.
   for more than ten seconds (until something else refreshes it), while
   `space switch-to` already counts the new one. A script taking indices from
   `space_ids`, as the catalogue's SP-07 Observe line says to, switches to the
-  wrong desktop.
+  wrong desktop. The move brings none of the notifications rift refreshes on,
+  so nothing tells it. The merged build reads the order from the window
+  server when asked, and `--check` against this baseline lists the guard as
+  passing now.
 - **`ws.switch.to-0.restored.sw-float`, `ws.move.float-kept-its-frame.sw-float`**.
   A floating window parked with its workspace stays parked when the workspace
   comes back: still at the corner, one pixel on screen. The tiled windows
