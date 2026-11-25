@@ -2153,6 +2153,66 @@ fn drop_after_a_drag_writes_the_slot_even_when_that_write_was_still_pending() {
     );
 }
 
+/// Reports a frame change for a window, unrequested and with the button down,
+/// and answers whether rift then takes that window to be in the user's hand.
+/// `press` picks the window the button went down on and where the pointer is,
+/// given the reporting window's id and frame.
+fn held_after_report_with_button_down(
+    press: impl FnOnce(WindowServerId, CGRect) -> (Option<WindowServerId>, CGPoint),
+) -> bool {
+    let (mut reactor, wid, wsid, _space1, _space2, frame) = reactor_with_window_on_space1();
+    let (pressed, cursor) = press(wsid, frame);
+    let moved = CGRect::new(CGPoint::new(frame.origin.x + 2., frame.origin.y), frame.size);
+    crate::sys::event::set_mouse_state_override(Some(crate::sys::event::MouseState::Down));
+    crate::sys::event::set_pressed_window_override(Some(pressed));
+    crate::sys::window_server::set_cursor_location_override(Some(cursor));
+    reactor.handle_event(Event::WindowFrameChanged(
+        wid,
+        moved,
+        None,
+        crate::model::reactor::Requested(false),
+        Some(crate::sys::event::MouseState::Down),
+    ));
+    let held = reactor.window_in_drag() == Some(wid);
+    crate::sys::window_server::set_cursor_location_override(None);
+    crate::sys::event::set_pressed_window_override(None);
+    crate::sys::event::set_mouse_state_override(None);
+    held
+}
+
+/// The button being down says the user is dragging something, not which
+/// window. A launch shrank the Dock beside the laptop, rift re-tiled the
+/// laptop's stack while the user was dragging on the other display, and each
+/// stack window that answered a pixel off its slot took the drag over: the
+/// release dropped Outlook on the display the pointer was on.
+#[test]
+fn window_moving_with_the_button_down_elsewhere_is_not_taken_for_the_drag() {
+    assert!(
+        !held_after_report_with_button_down(|_, _| {
+            (Some(WindowServerId::new(999_999)), CGPoint::new(-5000., -5000.))
+        }),
+        "a window neither pressed nor under the pointer is not in the user's hand"
+    );
+}
+
+/// The pointer can outrun the window it drags; the press still says whose it
+/// is.
+#[test]
+fn window_the_button_went_down_on_is_taken_for_the_drag() {
+    assert!(held_after_report_with_button_down(|wsid, _| {
+        (Some(wsid), CGPoint::new(-5000., -5000.))
+    }));
+}
+
+/// A tab torn off into a window of its own: the press was on the window it
+/// came from, and the pointer carries the new one.
+#[test]
+fn window_under_the_pointer_is_taken_for_the_drag_whatever_was_pressed() {
+    assert!(held_after_report_with_button_down(|_, frame| {
+        (Some(WindowServerId::new(999_999)), frame.mid())
+    }));
+}
+
 /// A modifier resize moves the edges the press landed nearest, so the window
 /// follows the cursor. Growing from the origin instead moves the right and
 /// bottom edges whichever way the cursor goes, which reads as the window

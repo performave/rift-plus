@@ -1,5 +1,5 @@
 use std::convert::TryFrom;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 
 use objc2_core_foundation::CGPoint;
 use objc2_core_graphics::{
@@ -8,6 +8,7 @@ use objc2_core_graphics::{
 };
 use serde::{Deserialize, Serialize};
 
+use super::window_server::WindowServerId;
 pub use super::window_server::current_cursor_location;
 use crate::sys::cg_ok;
 pub use crate::sys::hotkey::{Hotkey, HotkeySpec, KeyCode, Modifiers};
@@ -45,6 +46,41 @@ impl TryFrom<u8> for MouseState {
 static MOUSE_STATE: AtomicU8 = AtomicU8::new(MouseState::Up as u8);
 
 pub fn set_mouse_state(state: MouseState) { MOUSE_STATE.store(state.into(), Ordering::Relaxed); }
+
+static PRESSED_WINDOW: AtomicU32 = AtomicU32::new(0);
+
+/// Remembers which window the button last went down on. A window that moves
+/// while the button is held is not necessarily the one in the user's hand:
+/// rift's own arranges land then too, on any display, and the reply of an app
+/// that settled a pixel or two off the frame rift asked for reads exactly like
+/// a drag. Only the window that was pressed, or one under the pointer, can be
+/// the user's.
+pub fn set_pressed_window(window: Option<WindowServerId>) {
+    PRESSED_WINDOW.store(window.map_or(0, WindowServerId::as_u32), Ordering::Relaxed);
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_PRESSED_WINDOW: std::cell::Cell<Option<Option<WindowServerId>>> =
+        const { std::cell::Cell::new(None) };
+}
+
+/// Makes `pressed_window` answer `window` on this thread, for tests; `None`
+/// restores the real answer.
+#[cfg(test)]
+pub fn set_pressed_window_override(window: Option<Option<WindowServerId>>) {
+    TEST_PRESSED_WINDOW.with(|cell| cell.set(window));
+}
+
+pub fn pressed_window() -> Option<WindowServerId> {
+    #[cfg(test)]
+    if let Some(window) = TEST_PRESSED_WINDOW.with(|cell| cell.get()) {
+        return window;
+    }
+    Some(PRESSED_WINDOW.load(Ordering::Relaxed))
+        .filter(|id| *id != 0)
+        .map(WindowServerId::new)
+}
 
 static LAST_MOUSE_UP_WAS_LEFT: AtomicBool = AtomicBool::new(false);
 

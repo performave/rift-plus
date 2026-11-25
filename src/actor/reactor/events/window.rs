@@ -204,6 +204,10 @@ pub struct WindowFrameChangedPayload {
     pub pending_target_space: Option<SpaceId>,
     pub assigned_space: Option<SpaceId>,
     pub keep_assigned_for_scrolling: bool,
+    /// Whether the user's pointer can be what moved the window. A window
+    /// that moved while the button was down for some other window is not
+    /// being dragged, and must not take the drag over.
+    pub pointer_may_hold: bool,
     pub screens: Vec<(SpaceId, CGRect, Option<String>)>,
 }
 
@@ -227,6 +231,7 @@ pub fn classify_window_frame_change(
     last_seen: Option<TransactionId>,
     requested: bool,
     mouse_state: &mut Option<MouseState>,
+    pointer_may_hold: bool,
     mission_control_active: bool,
 ) -> FrameChangeDisposition {
     let Some(window) = state.windows.window(wid) else {
@@ -247,7 +252,9 @@ pub fn classify_window_frame_change(
     // so it is never stale, whatever transaction it trails. Discarding it
     // lost whole drags: no session, no drop resolution, and a stale frame
     // stored at release.
-    let user_is_dragging = *mouse_state == Some(MouseState::Down);
+    // Only a window the pointer can be holding, though: one that moves with
+    // the button down for another is answering one of rift's arranges.
+    let user_is_dragging = *mouse_state == Some(MouseState::Down) && pointer_may_hold;
     // The user has the window, so whatever write was still pending for it
     // aimed at a slot it is no longer in. Left on the books, it matched the
     // drop's own target — the same slot — and the arrange skipped the write
@@ -286,7 +293,7 @@ pub fn classify_window_frame_change(
         if mouse_state.is_none() {
             *mouse_state = crate::sys::event::get_mouse_state();
         }
-        if *mouse_state == Some(MouseState::Down) {
+        if *mouse_state == Some(MouseState::Down) && pointer_may_hold {
             transactions.clear_target_for_window(server);
         } else {
             if new_frame.same_as(target) {
@@ -370,6 +377,7 @@ pub fn handle_window_frame_changed(
         pending_target_space,
         assigned_space,
         keep_assigned_for_scrolling,
+        pointer_may_hold,
         screens,
     } = payload;
     let mut outcome = EventOutcome::default();
@@ -404,11 +412,12 @@ pub fn handle_window_frame_changed(
         layout.layout_engine.store_floating_position(space, workspace, wid, new_frame);
     }
 
-    let dragging = mouse_state == Some(MouseState::Down)
+    let dragging = (mouse_state == Some(MouseState::Down)
         || matches!(
             drag.drag_state,
             DragState::Active { .. } | DragState::PendingSwap { .. }
-        );
+        ))
+        && pointer_may_hold;
     if dragging {
         let needs_session = !matches!(
             &drag.drag_state,

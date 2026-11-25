@@ -699,6 +699,13 @@ impl Input {
                 set_mouse_state(MouseState::Down);
 
                 let loc = CGEvent::location(Some(event));
+                // Recorded before any gesture below can claim the press: a
+                // modifier drag moves the window that was pressed too, and
+                // the reactor asks this to tell the window in the user's hand
+                // from one that merely moved while the button was down.
+                let pressed = mouse_window_hint(event)
+                    .or_else(crate::sys::window_server::window_under_cursor);
+                crate::sys::event::set_pressed_window(pressed);
 
                 // With the Mission Control overlay up a click belongs to it, so
                 // this comes before every gesture below: none of them mean
@@ -769,9 +776,7 @@ impl Input {
                 // under the point, topmost or not.
                 if event_type == CGEventType::LeftMouseDown {
                     self.pending_float_grab.set(None);
-                    let hinted = mouse_window_hint(event)
-                        .or_else(crate::sys::window_server::window_under_cursor);
-                    if let Some(wsid) = hinted {
+                    if let Some(wsid) = pressed {
                         let float = self
                             .float_strips
                             .borrow()

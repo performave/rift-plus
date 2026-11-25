@@ -1475,6 +1475,30 @@ impl Reactor {
         );
     }
 
+    /// Whether the pointer can be what is moving a window: it went down on
+    /// that window, or it is over one of the frames the window is moving
+    /// between. The second covers a window the press did not land on but the
+    /// pointer carries all the same -- a tab torn off into a window of its
+    /// own -- with a margin for the resize handles just outside the frame.
+    /// With neither the press nor the pointer known there is nothing to rule
+    /// the window out by, so it is taken to be held, as before.
+    fn pointer_may_hold_window(server_id: Option<WindowServerId>, frames: [CGRect; 2]) -> bool {
+        const RESIZE_HANDLE_MARGIN: f64 = 12.0;
+        let pressed = crate::sys::event::pressed_window();
+        if pressed.is_some() && pressed == server_id {
+            return true;
+        }
+        match window_server::current_cursor_location() {
+            Ok(point) => frames.iter().any(|frame| {
+                point.x >= frame.origin.x - RESIZE_HANDLE_MARGIN
+                    && point.x <= frame.max().x + RESIZE_HANDLE_MARGIN
+                    && point.y >= frame.origin.y - RESIZE_HANDLE_MARGIN
+                    && point.y <= frame.max().y + RESIZE_HANDLE_MARGIN
+            }),
+            Err(_) => pressed.is_none(),
+        }
+    }
+
     pub(crate) fn window_in_drag(&self) -> Option<WindowId> {
         match &self.drag_manager.drag_state {
             DragState::Active { session } | DragState::PendingSwap { session, .. } => {
@@ -2527,6 +2551,32 @@ impl Reactor {
                 if self.modifier_drag.is_some() {
                     effective_mouse_state = Some(crate::sys::event::MouseState::Up);
                 }
+                // The button being down says the user is dragging *something*,
+                // not this window. An arrange that lands mid-drag -- the
+                // laptop's stack re-tiled because a launch shrank the Dock
+                // beside it -- has every window in it answer with the button
+                // down, and an app that settles a pixel off the frame rift
+                // asked for escapes the transaction gate. Each took over the
+                // drag in turn, and the release dropped the last of them
+                // (Outlook, from the laptop) on the display the pointer was
+                // dragging across. Asked only while the button is or may be
+                // down, or a drag is in progress: it reads the pointer.
+                let pointer_may_hold = {
+                    let down = Some(crate::sys::event::MouseState::Down);
+                    let button_may_be_down = effective_mouse_state == down
+                        || (effective_mouse_state.is_none()
+                            && crate::sys::event::get_mouse_state() == down);
+                    let in_drag = self.window_in_drag();
+                    in_drag == Some(wid) || (!button_may_be_down && in_drag.is_none()) || {
+                        let (server_id, old_frame) = self
+                            .state
+                            .windows
+                            .window(wid)
+                            .map(|window| (window.info.sys_id, window.frame_monotonic))
+                            .unwrap_or((None, new_frame));
+                        Self::pointer_may_hold_window(server_id, [old_frame, new_frame])
+                    }
+                };
                 // macOS moves the windows of a desktop that changed display a
                 // beat after the snapshot that says so; look again once it
                 // has, rather than trusting the frames the snapshot saw.
@@ -2541,6 +2591,7 @@ impl Reactor {
                 // Noted before the transaction gate below can discard the
                 // report: the button is down and this window is moving.
                 if effective_mouse_state == Some(crate::sys::event::MouseState::Down)
+                    && pointer_may_hold
                     && self.state.windows.contains_window(wid)
                 {
                     self.drag_manager.held_window = Some(wid);
@@ -2578,6 +2629,7 @@ impl Reactor {
                     last_seen,
                     requested.0,
                     &mut effective_mouse_state,
+                    pointer_may_hold,
                     mission_control_active,
                 );
                 if !matches!(
@@ -2740,6 +2792,9 @@ impl Reactor {
                     .window(wid)
                     .map(|window| (window.info.sys_id, window.frame_monotonic))
                     .unwrap_or((None, new_frame));
+                let user_dragging = effective_mouse_state
+                    == Some(crate::sys::event::MouseState::Down)
+                    && pointer_may_hold;
                 let mut old_space = self.geometry_space_for_window(&old_frame, server_id);
                 let mut new_space = self.geometry_space_for_window(&new_frame, server_id);
                 // A window the window server has on a desktop that is not
@@ -2769,7 +2824,7 @@ impl Reactor {
                 // guard above could not help: which desktops were shown was
                 // still the answer from before. Read by geometry, the move took
                 // Safari out of its tree, and nothing ever put it back.
-                if effective_mouse_state != Some(crate::sys::event::MouseState::Down)
+                if !user_dragging
                     && new_space != old_space
                     && old_space.is_some()
                     && server_id.and_then(window_server::window_space) == old_space
@@ -2821,6 +2876,7 @@ impl Reactor {
                         pending_target_space,
                         assigned_space,
                         keep_assigned_for_scrolling,
+                        pointer_may_hold,
                         screens,
                     },
                 )?;

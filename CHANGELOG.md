@@ -39,6 +39,13 @@ Entries describe this fork's changes relative to
   the focus never moved at all. Rift now raises the named window as a focus
   does, waits up to a second for the app to report it focused, and closes
   nothing if it never does.
+- **A window no longer jumps displays because it was re-tiled while you
+  were dragging something else.** Rift took any window that moved while the
+  mouse button was down as the one you were dragging. Opening an app with
+  the Dock beside the laptop narrows the Dock, so rift re-tiles the laptop's
+  windows. If you were dragging on the other display at the time, letting
+  go dropped one of those laptop windows under the pointer. Now only the
+  window you pressed on, or one under the pointer, counts as dragged.
 
 ## [0.5.10-plus.9] - 2026-11-12
 
