@@ -196,9 +196,15 @@ pub(super) struct DisplayRecord {
     /// `(made, destroyed)`. Not the user's, and not to outlive the return
     /// when the return gives their windows somewhere to go.
     stopgaps: Vec<(SpaceId, SpaceId)>,
-    /// Windows rift itself has sent somewhere; their arrival is not the
-    /// user's doing.
-    own_moves: HashSet<WindowId>,
+    /// Windows rift itself has sent somewhere, and where to; their arrival
+    /// there is not the user's doing. Only there: a move that changes
+    /// nothing -- macOS had already put the window where rift sent it --
+    /// never reports an arrival, and an entry that stood until the window
+    /// next moved took the user's own move for the tail of rift's. The
+    /// window went unrecorded where the user put it, and the return sent it
+    /// back (Claude, moved to desktop 2 while the monitor was away, back on
+    /// the laptop's desktop when rift gave up on the monitor).
+    own_moves: HashMap<WindowId, SpaceId>,
     /// Desktops the user aimed a layout command at while a display was away.
     ///
     /// Reordering is the one edit the record cannot tell from the window
@@ -349,7 +355,7 @@ impl DisplayRecord {
             churn_seen: crate::sys::trace::now(),
             settled: true,
             stopgaps: Vec::new(),
-            own_moves: HashSet::default(),
+            own_moves: HashMap::default(),
             arrival: true,
             pass: None,
         }
@@ -468,6 +474,12 @@ impl DisplayRecord {
 
     #[cfg(test)]
     pub(super) fn backdate(&mut self, by: Duration) { self.churn_seen -= by; }
+
+    /// Files a move of rift's own, as a settle or a return does.
+    #[cfg(test)]
+    pub(super) fn note_own_move(&mut self, wid: WindowId, to: SpaceId) {
+        self.own_moves.insert(wid, to);
+    }
 
     /// Ages every "the window server has stopped listing this display"
     /// stamp, so a test need not wait `GIVE_UP_ON_DISPLAY` out.
@@ -875,7 +887,7 @@ impl Reactor {
             churn_seen: now,
             settled: false,
             stopgaps: Vec::new(),
-            own_moves: HashSet::default(),
+            own_moves: HashMap::default(),
             arrival: false,
             pass: None,
         });
@@ -1094,7 +1106,7 @@ impl Reactor {
             churn_seen: now_instant,
             settled: false,
             stopgaps: Vec::new(),
-            own_moves: HashSet::default(),
+            own_moves: HashMap::default(),
             arrival: !is_return,
             pass: None,
         });
@@ -1486,7 +1498,9 @@ impl Reactor {
             record.stopgaps.push((made, lost));
             record.seen.insert(made);
         }
-        record.own_moves.extend(sent.iter().map(|(wid, _)| *wid));
+        record
+            .own_moves
+            .extend(sent.iter().filter_map(|(wid, _)| Some((*wid, *waiting.get(wid)?))));
         if restores.is_empty() {
             return outcome;
         }
@@ -1533,7 +1547,9 @@ impl Reactor {
         let Some(record) = self.display_archive.record.as_mut() else {
             return;
         };
-        if record.own_moves.remove(&wid) {
+        // Landing anywhere else, the window has been moved since: the entry
+        // is spent either way.
+        if record.own_moves.remove(&wid) == Some(space) {
             return;
         }
         if record.pass.is_some()
@@ -2243,7 +2259,9 @@ impl Reactor {
         for (desired, _) in record.placed.values_mut() {
             *desired = map(*desired);
         }
-        record.own_moves.extend(sent.iter().map(|(wid, _)| *wid));
+        record
+            .own_moves
+            .extend(sent.iter().filter_map(|(wid, _)| Some((*wid, *waiting.get(wid)?))));
         record.pass = Some(Pass {
             stage: Stage::Back,
             ids,
@@ -2720,7 +2738,7 @@ impl Reactor {
         }
         if scripting_addition::move_window_to_space(wsid.as_u32(), home.get()) {
             if let Some(record) = self.display_archive.record.as_mut() {
-                record.own_moves.insert(wid);
+                record.own_moves.insert(wid, home);
             }
             // On its way home, for everything that asks: its leaving the
             // desktop it was carried to must not replace the slot it is going

@@ -46,6 +46,13 @@ Entries describe this fork's changes relative to
   windows. If you were dragging on the other display at the time, letting
   go dropped one of those laptop windows under the pointer. Now only the
   window you pressed on, or one under the pointer, counts as dragged.
+- **A window you move while a monitor is unplugged stays where you put it.**
+  At an unplug, rift moves the laptop's windows onto the laptop's new
+  desktop and notes those moves as its own. When macOS had already put a
+  window there, the note was never cleared. Your next move of that window
+  was then taken for rift's own and not remembered. When rift stopped
+  waiting for the monitor, it sent the window back. A move now counts as
+  rift's only if the window lands where rift sent it.
 
 ## [0.5.10-plus.9] - 2026-11-12
 

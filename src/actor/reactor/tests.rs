@@ -14058,6 +14058,74 @@ mod display_archive {
         spaces_cleanup(&f, &[]);
     }
 
+    /// Sets up a takeover, files a move of rift's own for one of the visitors
+    /// to `sent_to`, and has the window then turn up on the other visiting
+    /// desktop well after the churn. Answers where the record has it, and
+    /// where it had it before.
+    fn recorded_after_arrival_following_own_move(
+        sent_to: SpaceId,
+    ) -> (Option<SpaceId>, Option<SpaceId>) {
+        let mut f = spaces_fixture();
+        let survivor_wsid = f.reactor.test_window_server_id(f.survivor);
+        set_window_spaces(&[survivor_wsid], space2());
+        f.reactor.handle_event(Event::WindowServerAppeared(
+            survivor_wsid,
+            space2(),
+            SpaceEventKind::User,
+        ));
+        let merged: Vec<_> = std::iter::once((survivor_wsid, space2()))
+            .chain(f.exiled_wsids.iter().map(|wsid| (*wsid, space2())))
+            .collect();
+        takeover(
+            &mut f,
+            vec![space2(), space2_extra()],
+            vec![space2(), space2_extra()],
+            merged,
+        );
+
+        let moved = f.exiled[0];
+        let moved_wsid = f.exiled_wsids[0];
+        let record = f.reactor.display_archive.record_mut().unwrap();
+        record.backdate(std::time::Duration::from_secs(30));
+        record.note_own_move(moved, sent_to);
+        let before = record.recorded_desktop(moved);
+        set_window_spaces(&[moved_wsid], space2_extra());
+        f.reactor.handle_event(Event::WindowServerAppeared(
+            moved_wsid,
+            space2_extra(),
+            SpaceEventKind::User,
+        ));
+        let after = f.reactor.display_archive.record().unwrap().recorded_desktop(moved);
+        spaces_cleanup(&f, &[survivor_wsid]);
+        (after, before)
+    }
+
+    /// A move of rift's that changed nothing -- macOS had already put the
+    /// window there -- never reports an arrival. Its entry stood until the
+    /// window next moved, and took the user's own move for the tail of
+    /// rift's: Claude, moved to another desktop while the monitor was away,
+    /// was sent back when rift gave up on the monitor.
+    #[test]
+    fn spaces_mode_records_a_user_move_after_a_move_of_rifts_that_never_arrived() {
+        let (after, _) = recorded_after_arrival_following_own_move(space2());
+        assert_eq!(after, Some(space2_extra()), "the record follows the user");
+    }
+
+    /// Arriving where rift sent it, the window is still rift's doing.
+    #[test]
+    fn spaces_mode_does_not_record_the_arrival_of_a_move_of_rifts() {
+        let (after, before) = recorded_after_arrival_following_own_move(space2_extra());
+        assert_ne!(
+            before,
+            Some(space2_extra()),
+            "the setup moves the window somewhere new"
+        );
+        assert_eq!(
+            after, before,
+            "rift's own move is not the user placing the window"
+        );
+    }
+
     /// With two desktops on the survivor, macOS destroys the *first* and
     /// carries the second along; on replug it lists the fresh one first,
     /// may bring the display back showing the kept one, sends the kept one
