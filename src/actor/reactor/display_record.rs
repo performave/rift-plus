@@ -245,6 +245,14 @@ pub(super) struct DepartureSnapshot {
     then: HashMap<SpaceId, SpaceId>,
 }
 
+/// What a repair record is taken from. See `Reactor::repair_snapshot`.
+struct RepairSnapshot {
+    layout: String,
+    members: HashMap<SpaceId, Vec<WindowId>>,
+    modes: HashMap<SpaceId, Vec<LayoutMode>>,
+    windows: HashMap<WindowId, SpaceId>,
+}
+
 /// A pass in flight: windows sent somewhere, trees to restore once they
 /// have arrived or the deadline has passed.
 struct Pass {
@@ -313,6 +321,40 @@ impl Aftercare {
 }
 
 impl DisplayRecord {
+    /// A record taken to repair a display change as it happens, rather than
+    /// to wait out a departure: `displays` are all on screen, the first is
+    /// the one whatever else turns up belongs to, and `recorded` is every
+    /// desktop the window server listed before the change.
+    fn for_repair(
+        snapshot: RepairSnapshot,
+        displays: Vec<RecordedDisplay>,
+        recorded: HashSet<SpaceId>,
+        minted: HashSet<SpaceId>,
+        arrival: bool,
+    ) -> Self {
+        DisplayRecord {
+            layout: snapshot.layout,
+            carried_layouts: HashMap::default(),
+            members: snapshot.members,
+            modes: snapshot.modes,
+            windows: snapshot.windows,
+            placed: HashMap::default(),
+            user_commanded: HashSet::default(),
+            met: recorded.clone(),
+            seen: recorded,
+            survivor: displays[0].uuid.clone(),
+            displays,
+            absent: HashMap::default(),
+            minted,
+            churn_seen: crate::sys::trace::now(),
+            settled: false,
+            stopgaps: Vec::new(),
+            own_moves: HashMap::default(),
+            arrival,
+            pass: None,
+        }
+    }
+
     /// The desktop `wid` has been sent to and not yet assigned on, if it is
     /// one of the windows a pass waits for.
     pub(super) fn destination(&self, wid: WindowId) -> Option<SpaceId> {
@@ -724,6 +766,9 @@ impl Reactor {
             .find(|d| active_displays.contains(&d.uuid) && !departed.contains(&d.uuid))
             .map(|d| d.uuid.clone())
         else {
+            if self.record_swap(&displays, active_displays) {
+                return;
+            }
             debug!(
                 ?departed,
                 "No display of the last whole set stayed; nothing to record"
@@ -1005,42 +1050,12 @@ impl Reactor {
             skip("more than one display was already here");
             return;
         }
-        // The snapshot a first window leaving its tree takes. On a plug where
-        // macOS has only moved frames by the time the arrival is seen, nothing
-        // has left a tree and there is none -- and then the live trees are
-        // still the state from before the arrival, so take it from them.
-        if self.display_archive.fresh_pre_churn().is_none() {
-            self.capture_pre_churn_layout();
-        }
-        let Some(pre) = self.display_archive.fresh_pre_churn() else {
+        let recorded: HashSet<SpaceId> =
+            whole.iter().flat_map(|d| d.desktops.iter().copied()).collect();
+        let Some(snapshot) = self.repair_snapshot(&recorded) else {
             skip("no pre-churn snapshot could be taken");
             return;
         };
-        let (layout, members, modes, homes) = (
-            pre.layout.clone(),
-            pre.members.clone(),
-            pre.modes.clone(),
-            pre.homes.clone(),
-        );
-
-        let recorded: HashSet<SpaceId> =
-            whole.iter().flat_map(|d| d.desktops.iter().copied()).collect();
-        let mut windows: HashMap<WindowId, SpaceId> = HashMap::default();
-        for (space, wids) in &members {
-            for wid in wids {
-                if self.state.windows.window(*wid).is_some() {
-                    windows.insert(*wid, *space);
-                }
-            }
-        }
-        for (wid, space) in &homes {
-            if !windows.contains_key(wid) && self.state.windows.window(*wid).is_some() {
-                windows.insert(*wid, *space);
-            }
-        }
-        // Only what was on the display that was here. Anything else in the
-        // snapshot is somewhere this record makes no claim about.
-        windows.retain(|_, space| recorded.contains(space));
 
         // Desktops now listed on the display that was here which it did not
         // have before the arrival: macOS made them for the arrival -- nobody
@@ -1069,12 +1084,11 @@ impl Reactor {
         // `note_display_set`, as they are for every display change.
         let whole = revived.unwrap_or(whole);
 
-        let survivor = whole[0].uuid.clone();
         crate::sys::trace::act(
             "record_arrival",
             &serde_json::json!({
                 "arrived": arrived.len(),
-                "windows": windows.len(),
+                "windows": snapshot.windows.len(),
                 "desktops": recorded.len(),
                 "shown": whole[0].shown.map(|s| s.get()),
                 "minted": minted.iter().map(|s| s.get()).collect::<Vec<_>>(),
@@ -1082,34 +1096,136 @@ impl Reactor {
         );
         info!(
             ?arrived,
-            %survivor,
-            windows = windows.len(),
+            survivor = %whole[0].uuid,
+            windows = snapshot.windows.len(),
             shown = ?whole[0].shown,
             "A display arrived with no record; recorded the one already here, to put it back"
         );
-        let now_instant = crate::sys::trace::now();
         self.display_archive.aftercare = None;
-        self.display_archive.record = Some(DisplayRecord {
-            layout,
-            carried_layouts: HashMap::default(),
-            members,
-            modes,
-            windows,
-            placed: HashMap::default(),
-            user_commanded: HashSet::default(),
-            met: recorded.clone(),
-            seen: recorded,
-            displays: whole,
-            survivor,
-            absent: HashMap::default(),
+        self.display_archive.record = Some(DisplayRecord::for_repair(
+            snapshot, whole, recorded, minted, !is_return,
+        ));
+    }
+
+    /// One display replaced by another, with none in common: record the one
+    /// that left as the one that came, so its return pass -- which
+    /// `begin_display_homing` runs straight away -- gives the new display
+    /// what the old one had.
+    ///
+    /// A departure records against the display that stayed, and an arrival
+    /// against the one that was already here, so a change with neither went
+    /// unrecorded, and macOS reshuffles on it all the same. On 2026-11-26 the
+    /// Mac woke with the LG alone (lid shut) and macOS carried the laptop's
+    /// three desktops onto it intact; it woke again with the laptop alone and
+    /// macOS destroyed the third, merged its four windows into the first, and
+    /// minted a blank desktop in its place -- which rift, with no record to
+    /// pair it with, then destroyed as litter. Recorded, the return pairs the
+    /// destroyed desktop with the blank one and sends the windows there with
+    /// their tree, exactly as it does for a desktop lost across an unplug.
+    ///
+    /// Taken as an arrival's record: a repair in progress, superseded by the
+    /// next departure, and never a memory to wait on -- the display it is
+    /// about is on screen. Only one display for one: with more on either side
+    /// there is no telling which inherits which.
+    ///
+    /// Returns whether a record was taken.
+    fn record_swap(&mut self, displays: &[RecordedDisplay], active_displays: &[String]) -> bool {
+        let ([was], [arrived]) = (displays, active_displays) else {
+            return false;
+        };
+        if self.display_archive.record.is_some() || was.uuid == *arrived {
+            return false;
+        }
+        // A desktop rift is already retiring is nobody's: see `record_departure`.
+        let retiring: HashSet<SpaceId> =
+            self.display_archive.retiring.iter().map(|(space, _)| *space).collect();
+        let desktops: Vec<SpaceId> =
+            was.desktops.iter().copied().filter(|space| !retiring.contains(space)).collect();
+        if desktops.is_empty() {
+            return false;
+        }
+        let recorded: HashSet<SpaceId> = desktops.iter().copied().collect();
+        let Some(snapshot) = self.repair_snapshot(&recorded) else {
+            crate::sys::trace::act(
+                "record_swap",
+                &serde_json::json!({ "skipped": "no pre-churn snapshot could be taken" }),
+            );
+            return false;
+        };
+        let minted: HashSet<SpaceId> = self
+            .display_space_ids_now()
+            .get(arrived)
+            .into_iter()
+            .flatten()
+            .copied()
+            .filter(|space| !recorded.contains(space))
+            .collect();
+        let became = RecordedDisplay {
+            uuid: arrived.clone(),
+            shown: was.shown.filter(|space| recorded.contains(space)),
+            desktops,
+        };
+        crate::sys::trace::act(
+            "record_swap",
+            &serde_json::json!({
+                "from": was.uuid,
+                "to": arrived,
+                "windows": snapshot.windows.len(),
+                "desktops": became.desktops.iter().map(|s| s.get()).collect::<Vec<_>>(),
+                "shown": became.shown.map(|s| s.get()),
+                "minted": minted.iter().map(|s| s.get()).collect::<Vec<_>>(),
+            }),
+        );
+        info!(
+            from = %was.uuid,
+            to = %arrived,
+            windows = snapshot.windows.len(),
+            desktops = ?became.desktops.iter().map(SpaceId::get).collect::<Vec<_>>(),
+            "One display replaced another; recorded the old one's desktops as the new one's, to put them back"
+        );
+        self.display_archive.aftercare = None;
+        self.display_archive.record = Some(DisplayRecord::for_repair(
+            snapshot,
+            vec![became],
+            recorded,
             minted,
-            churn_seen: now_instant,
-            settled: false,
-            stopgaps: Vec::new(),
-            own_moves: HashMap::default(),
-            arrival: !is_return,
-            pass: None,
-        });
+            true,
+        ));
+        true
+    }
+
+    /// What a repair record is taken from: the snapshot a first window
+    /// leaving its tree takes. On a change where macOS has only moved frames
+    /// by the time it is seen, nothing has left a tree and there is none --
+    /// and then the live trees are still the state from before the change, so
+    /// it is taken from them. Each window is filed on the desktop its tree
+    /// has it on, else where the snapshot last saw it, and only on one of
+    /// `recorded`: anything else is somewhere the record makes no claim about.
+    fn repair_snapshot(&mut self, recorded: &HashSet<SpaceId>) -> Option<RepairSnapshot> {
+        if self.display_archive.fresh_pre_churn().is_none() {
+            self.capture_pre_churn_layout();
+        }
+        let pre = self.display_archive.fresh_pre_churn()?;
+        let mut windows: HashMap<WindowId, SpaceId> = HashMap::default();
+        for (space, wids) in &pre.members {
+            for wid in wids {
+                if self.state.windows.window(*wid).is_some() {
+                    windows.insert(*wid, *space);
+                }
+            }
+        }
+        for (wid, space) in &pre.homes {
+            if !windows.contains_key(wid) && self.state.windows.window(*wid).is_some() {
+                windows.insert(*wid, *space);
+            }
+        }
+        windows.retain(|_, space| recorded.contains(space));
+        Some(RepairSnapshot {
+            layout: pre.layout.clone(),
+            members: pre.members.clone(),
+            modes: pre.modes.clone(),
+            windows,
+        })
     }
 
     /// A display a record gave up waiting for, arriving: the return that
@@ -1882,6 +1998,13 @@ impl Reactor {
                 paired.insert(now_space);
             }
         }
+        // A replacement the pass fills is the destroyed desktop come back, not
+        // litter, however blank it is until the windows land.
+        let filling: HashSet<SpaceId> = subst
+            .iter()
+            .filter(|(lost, _)| !record.windows_desired_on(**lost).is_empty())
+            .map(|(_, now)| *now)
+            .collect();
         // A destroyed desktop is represented by its replacement, else by the
         // desktop made for it at departure, which then stays as it is.
         let map = |space: SpaceId| {
@@ -2233,6 +2356,7 @@ impl Reactor {
             &(desktop_moves, moved, waiting.len(), restores.len()),
         );
 
+        self.display_archive.litter.retain(|(space, _)| !filling.contains(space));
         // The desktops macOS minted for the return that nothing claimed go
         // the way of the ones rift makes: destroyed once no display is
         // showing them, and left alone if one still is.
@@ -2445,6 +2569,20 @@ impl Reactor {
             return;
         }
         if crate::sys::display_churn::is_active() {
+            return;
+        }
+        // A return about to be reconciled pairs each destroyed desktop with a
+        // fresh one, and the fresh one is blank until the pass sends the
+        // destroyed one's windows to it -- which is exactly what litter looks
+        // like. Retired first, it left the windows merged into another
+        // desktop and the user a desktop short (2026-11-26). The pass says
+        // which fresh ones it fills; the rest wait for the next round.
+        if self.display_archive.record.as_ref().is_some_and(|record| {
+            record.pass.is_none()
+                && record.displays.iter().all(|d| {
+                    self.space_state.screens.iter().any(|screen| screen.display_uuid == d.uuid)
+                })
+        }) {
             return;
         }
         let listed = self.display_space_ids_now();

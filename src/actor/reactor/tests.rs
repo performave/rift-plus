@@ -12216,6 +12216,201 @@ mod display_archive {
         sa::set_available(false);
     }
 
+    /// One display alone, showing `shown` of `desktops`, as a coherent report.
+    fn alone_on(uuid: &str, frame: CGRect, desktops: Vec<SpaceId>, shown: SpaceId) -> Event {
+        let mut screens = make_screen_snapshots(vec![frame], vec![Some(shown)]);
+        screens[0].display_uuid = uuid.to_string();
+        let uuid = uuid.to_string();
+        space_state_event_with(vec![frame], vec![Some(shown)], move |state| {
+            state.screens = screens;
+            state.has_seen_display_set = true;
+            state.display_space_ids.insert(uuid.clone(), desktops);
+            state.last_user_space_by_display.insert(uuid, shown);
+        })
+    }
+
+    /// The same, as the report of a change of display.
+    fn swapped_to(uuid: &str, frame: CGRect, desktops: Vec<SpaceId>, shown: SpaceId) -> Event {
+        let Event::SpaceStateChanged(mut state) = alone_on(uuid, frame, desktops, shown) else {
+            unreachable!()
+        };
+        state.display_set_changed = true;
+        state.topology_changed = true;
+        state.allow_space_remap = true;
+        state.should_force_refresh_layout = true;
+        Event::SpaceStateChanged(state)
+    }
+
+    /// The LG alone with the laptop's three desktops: a window on the first,
+    /// three tiled on the third, which has been shown and so has a tree.
+    /// Returns the third desktop's windows in tree order.
+    fn lg_alone_with_three_desktops(
+        reactor: &mut Reactor,
+        desktops: [SpaceId; 3],
+    ) -> (Vec<WindowId>, Vec<WindowServerId>, WindowServerId) {
+        let [first, _, third] = desktops;
+        managed(vec![(DISPLAY2, desktops.to_vec())]);
+        reactor.handle_event(alone_on(DISPLAY2, screen2(), desktops.to_vec(), third));
+        reactor.add_test_app(1);
+        let mut wids = Vec::new();
+        let mut wsids = Vec::new();
+        for idx in 2..=4u32 {
+            let wid = WindowId::new(1, idx);
+            let wsid = WindowServerId::new(100 + idx);
+            reactor.add_test_window(
+                wid,
+                wsid,
+                Some(third),
+                CGRect::new(CGPoint::new(1500., 10.), CGSize::new(800., 600.)),
+            );
+            reactor.state.windows.window_mut(wid).unwrap().info.bundle_id =
+                Some("com.test.app".to_string());
+            let workspace = reactor.test_workspace(third, 0);
+            assert!(reactor.assign_test_window_to_workspace(third, wid, workspace));
+            reactor.send_layout_event(LayoutEvent::WindowAdded(third, wid));
+            wids.push(wid);
+            wsids.push(wsid);
+        }
+        set_window_spaces(&wsids, third);
+        reactor.handle_event(alone_on(DISPLAY2, screen2(), desktops.to_vec(), first));
+        let lone = WindowId::new(1, 1);
+        let lone_wsid = WindowServerId::new(101);
+        reactor.add_test_window(
+            lone,
+            lone_wsid,
+            Some(first),
+            CGRect::new(CGPoint::new(1500., 10.), CGSize::new(800., 600.)),
+        );
+        let workspace = reactor.test_workspace(first, 0);
+        assert!(reactor.assign_test_window_to_workspace(first, lone, workspace));
+        reactor.send_layout_event(LayoutEvent::WindowAdded(first, lone));
+        set_window_spaces(&[lone_wsid], first);
+        let order = reactor.layout_manager.layout_engine.windows_on_space_in_layout_order(third);
+        assert_eq!(order.len(), 3, "the third desktop must have a tree to lose");
+        (order, wsids, lone_wsid)
+    }
+
+    /// One display replaced by another, with none in common, gets back the
+    /// desktop macOS merged away (2026-11-26).
+    ///
+    /// The Mac woke with the LG alone and macOS carried the laptop's three
+    /// desktops onto it; it woke again with the laptop alone, and macOS
+    /// destroyed the third, merged its windows into the first and minted a
+    /// blank desktop in its place. Neither a departure (no display stayed) nor
+    /// an arrival (the display that was here had gone) recorded anything, and
+    /// rift then destroyed the blank one as litter -- one desktop gone, its
+    /// windows piled onto the first.
+    #[test]
+    fn a_display_replaced_by_another_gets_back_the_desktop_macos_merged_away() {
+        let mut reactor = test_reactor();
+        reactor.config.settings.displaced_windows = crate::common::config::DisplacedWindows::Spaces;
+        sa::set_available(true);
+        let (first, second, third, minted) = (
+            SpaceId::new(4),
+            SpaceId::new(5),
+            SpaceId::new(6),
+            SpaceId::new(80),
+        );
+        let (order, wsids, lone_wsid) =
+            lg_alone_with_three_desktops(&mut reactor, [first, second, third]);
+
+        // The laptop alone: the third desktop gone, its windows on the first,
+        // a blank one in its place.
+        managed(vec![("test-display-0", vec![first, second, minted])]);
+        set_window_spaces(&wsids, first);
+        reactor.handle_event(swapped_to(
+            "test-display-0",
+            screen1(),
+            vec![first, second, minted],
+            first,
+        ));
+
+        let mut sent: Vec<(u32, u64)> =
+            sa::window_moves().into_iter().filter(|(_, to)| *to == minted.get()).collect();
+        sent.sort_unstable();
+        let mut expected: Vec<(u32, u64)> =
+            wsids.iter().map(|wsid| (wsid.as_u32(), minted.get())).collect();
+        expected.sort_unstable();
+        assert_eq!(
+            sent,
+            expected,
+            "the merged windows go to the blank desktop standing in for theirs: {:?}",
+            sa::window_moves()
+        );
+        assert!(
+            !sa::window_moves().iter().any(|(wsid, _)| *wsid == lone_wsid.as_u32()),
+            "the first desktop's own window stays"
+        );
+        assert!(
+            !sa::space_destroys().contains(&minted.get()),
+            "the stand-in for the destroyed desktop is not litter"
+        );
+
+        // The window server reports them there.
+        set_window_spaces(&wsids, minted);
+        reactor.handle_event(alone_on(
+            "test-display-0",
+            screen1(),
+            vec![first, second, minted],
+            first,
+        ));
+        assert!(reactor.display_archive.record().is_none(), "the repair is over");
+        assert_eq!(
+            reactor.layout_manager.layout_engine.windows_on_space_in_layout_order(minted),
+            order,
+            "the stand-in has the destroyed desktop's tree"
+        );
+        assert!(
+            !sa::space_destroys().contains(&minted.get()),
+            "the stand-in is still not litter once its windows are on it"
+        );
+        for wsid in wsids.iter().chain(std::iter::once(&lone_wsid)) {
+            set_window_spaces_override(*wsid, None);
+        }
+        crate::sys::screen::set_managed_display_spaces_override(None);
+        sa::set_available(false);
+    }
+
+    /// The other half of the same morning: macOS carried every desktop across
+    /// intact, so the repair finds nothing to do and does nothing.
+    #[test]
+    fn a_display_replaced_by_another_with_nothing_lost_is_left_alone() {
+        let mut reactor = test_reactor();
+        reactor.config.settings.displaced_windows = crate::common::config::DisplacedWindows::Spaces;
+        sa::set_available(true);
+        let desktops = [SpaceId::new(4), SpaceId::new(5), SpaceId::new(6)];
+        let (order, wsids, lone_wsid) = lg_alone_with_three_desktops(&mut reactor, desktops);
+
+        managed(vec![("test-display-0", desktops.to_vec())]);
+        reactor.handle_event(swapped_to(
+            "test-display-0",
+            screen1(),
+            desktops.to_vec(),
+            desktops[0],
+        ));
+
+        assert!(sa::window_moves().is_empty(), "{:?}", sa::window_moves());
+        assert!(sa::space_moves().is_empty(), "{:?}", sa::space_moves());
+        assert!(sa::space_destroys().is_empty(), "{:?}", sa::space_destroys());
+        assert!(sa::space_creations().is_empty(), "{:?}", sa::space_creations());
+        assert!(
+            reactor.display_archive.record().is_none(),
+            "nothing left to wait on"
+        );
+        assert_eq!(
+            reactor
+                .layout_manager
+                .layout_engine
+                .windows_on_space_in_layout_order(desktops[2]),
+            order
+        );
+        for wsid in wsids.iter().chain(std::iter::once(&lone_wsid)) {
+            set_window_spaces_override(*wsid, None);
+        }
+        crate::sys::screen::set_managed_display_spaces_override(None);
+        sa::set_available(false);
+    }
+
     /// After an arrival, a desktop the arriving display is showing stays with
     /// it. macOS can hand the arriving display the old display's desktop --
     /// in the guest, what making the new display main does -- and the arrival

@@ -53,6 +53,16 @@ Entries describe this fork's changes relative to
   was then taken for rift's own and not remembered. When rift stopped
   waiting for the monitor, it sent the window back. A move now counts as
   rift's only if the window lands where rift sent it.
+- **Swapping one display for another no longer costs you a desktop.** Waking
+  the Mac on the laptop screen when it went to sleep on the monitor alone
+  (lid shut), or the other way round, could make macOS delete a desktop,
+  pile its windows onto your first one, and add a blank desktop in its
+  place. Rift then removed the blank one as clutter. Rift kept no record of
+  a change where no display stayed, so nothing put things back. It now keeps
+  one. The old display's desktops become the new display's, and the
+  windows go to the blank desktop with their layout. Rift also no longer
+  removes a blank desktop macOS made until it has checked whether that
+  desktop stands in for one it lost.
 
 ## [0.5.10-plus.9] - 2026-11-12
 
