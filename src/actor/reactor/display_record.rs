@@ -684,6 +684,26 @@ impl DisplayRecord {
     pub(super) fn made_desktops(&self) -> Vec<SpaceId> {
         self.stopgaps.iter().map(|(made, _)| *made).collect()
     }
+
+    /// The survivor's desktops as the record has them.
+    #[cfg(test)]
+    pub(super) fn survivor_desktops(&self) -> Vec<SpaceId> {
+        self.displays
+            .iter()
+            .find(|d| d.uuid == self.survivor)
+            .map(|d| d.desktops.clone())
+            .unwrap_or_default()
+    }
+
+    /// Lists `space` among the survivor's desktops, as a record taken from
+    /// a display map that had not caught up with a destroy would.
+    #[cfg(test)]
+    pub(super) fn list_on_survivor_for_test(&mut self, space: SpaceId) {
+        let survivor = self.survivor.clone();
+        if let Some(display) = self.displays.iter_mut().find(|d| d.uuid == survivor) {
+            display.desktops.push(space);
+        }
+    }
 }
 
 impl Reactor {
@@ -1369,11 +1389,19 @@ impl Reactor {
             .map(|then| (record.stopgap_for(then).unwrap_or(then), then))
             .filter(|(_, then)| !record.windows_desired_on(*then).is_empty())
             .collect();
+        // Only a destroyed desktop that had windows: one that had none
+        // leaves nothing to rescue, gets no stand-in, and so would never
+        // stop being listed as destroyed. Counted, it made every later
+        // settle a reshuffle -- the survivor's desktops walked back into the
+        // record's order at each wake, a desktop the user had moved jumping
+        // back to the front (2026-11-29: a blank desktop rift had itself
+        // destroyed, 1 and 3 swapping all afternoon).
         let destroyed: Vec<(SpaceId, SpaceId)> = own_now
             .iter()
             .chain(away_now.iter())
             .copied()
             .filter(|(now, _)| !listed_all.contains(now))
+            .filter(|(_, then)| !record.windows_desired_on(*then).is_empty())
             .collect();
         let kept: Vec<SpaceId> = own_now
             .iter()
@@ -1434,11 +1462,7 @@ impl Reactor {
         // before the display was ever plugged in.
         let mut stopgaps: Vec<(SpaceId, SpaceId, SpaceId)> = Vec::new();
         let mut anchor = visitors.last().or(on_survivor.last()).copied();
-        for (gone, lost) in destroyed
-            .iter()
-            .copied()
-            .filter(|(_, lost)| !record.windows_desired_on(*lost).is_empty())
-        {
+        for (gone, lost) in destroyed.iter().copied() {
             match anchor.filter(|_| addition).and_then(scripting_addition::create_space_after) {
                 Some(made) => {
                     info!(display = %survivor.uuid, lost = lost.get(), gone = gone.get(), made = made.get(), "Made the survivor a desktop for the windows of the one macOS destroyed");
@@ -2564,6 +2588,26 @@ impl Reactor {
     /// A desktop with windows on it waits rather than being given up: the
     /// windows are most often ones macOS parked there that the return is
     /// sending home. One still unclaimed after `LITTER_WATCH` is left alone.
+    /// Forgets a desktop rift has just destroyed, everywhere it is still
+    /// listed. The display map is only refreshed by the next space report,
+    /// and a display departing before that recorded the destroyed desktop
+    /// as one of its own: a desktop that can never come back, which the
+    /// settle then took for one macOS had destroyed on the way out.
+    pub(super) fn forget_desktop_rift_destroyed(&mut self, space: SpaceId) {
+        self.layout_manager.layout_engine.forget_space(space);
+        for desktops in self.space_state.display_space_ids.values_mut() {
+            desktops.retain(|s| *s != space);
+        }
+        if let Some(record) = self.display_archive.record.as_mut() {
+            for display in &mut record.displays {
+                display.desktops.retain(|s| *s != space);
+                if display.shown == Some(space) {
+                    display.shown = None;
+                }
+            }
+        }
+    }
+
     fn retire_litter(&mut self) {
         if self.display_archive.litter.is_empty() {
             return;
@@ -2607,7 +2651,7 @@ impl Reactor {
                     desktop = space.get(),
                     "Destroyed a blank desktop macOS minted for a display change"
                 );
-                self.layout_manager.layout_engine.forget_space(space);
+                self.forget_desktop_rift_destroyed(space);
             } else {
                 warn!(
                     desktop = space.get(),
@@ -2670,7 +2714,7 @@ impl Reactor {
                 // but they stayed in the workspace store, so a churn that made
                 // and unmade a desktop added one to the workspace count every
                 // cycle and never gave it back.
-                self.layout_manager.layout_engine.forget_space(made);
+                self.forget_desktop_rift_destroyed(made);
             } else {
                 warn!(
                     desktop = made.get(),

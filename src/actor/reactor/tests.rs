@@ -14942,6 +14942,66 @@ mod display_archive {
         spaces_cleanup(&f, &[]);
     }
 
+    /// A desktop the record lists that is gone and had no windows leaves
+    /// nothing to do. Counted as destroyed, it never stopped being so --
+    /// nothing is made for an empty desktop -- and every later settle walked
+    /// the survivor's desktops back into the record's order: a desktop the
+    /// user had moved jumped back to the front at each wake (2026-11-29).
+    #[test]
+    fn a_vanished_empty_desktop_does_not_reorder_the_survivor_at_every_settle() {
+        let mut f = spaces_fixture();
+        let made = SpaceId::new(23);
+        takeover_and_settle(&mut f, made);
+        f.reactor
+            .display_archive
+            .record
+            .as_mut()
+            .expect("the record stands")
+            .list_on_survivor_for_test(SpaceId::new(65));
+
+        // The user puts the made desktop last; then a wake settles again.
+        managed(vec![("test-display-0", vec![space2(), space2_extra(), made])]);
+        let screens = make_screen_snapshots(vec![screen1()], vec![Some(made)]);
+        let before = sa::space_moves().len();
+        f.reactor.settle_after_departure(&screens);
+        f.reactor.settle_after_departure(&screens);
+        assert_eq!(
+            sa::space_moves().len(),
+            before,
+            "the user's order is left alone: {:?}",
+            sa::space_moves()
+        );
+        spaces_cleanup(&f, &[]);
+    }
+
+    /// A desktop rift destroys is forgotten at once, so a departure recorded
+    /// before the next space report does not list it as the display's own.
+    #[test]
+    fn a_desktop_rift_destroys_leaves_the_record_and_the_display_map() {
+        let mut f = spaces_fixture();
+        let made = SpaceId::new(23);
+        takeover_and_settle(&mut f, made);
+        let gone = SpaceId::new(65);
+        f.reactor
+            .display_archive
+            .record
+            .as_mut()
+            .expect("the record stands")
+            .list_on_survivor_for_test(gone);
+        f.reactor
+            .space_state
+            .display_space_ids
+            .entry("test-display-0".to_string())
+            .or_default()
+            .push(gone);
+
+        f.reactor.forget_desktop_rift_destroyed(gone);
+
+        assert!(!f.reactor.display_archive.record().unwrap().survivor_desktops().contains(&gone));
+        assert!(!f.reactor.space_state.display_space_ids.values().flatten().any(|s| *s == gone));
+        spaces_cleanup(&f, &[]);
+    }
+
     #[test]
     fn the_survivor_is_settled_again_when_a_later_departure_destroys_its_made_desktop() {
         let mut f = spaces_fixture();

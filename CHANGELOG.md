@@ -22,6 +22,14 @@ Entries describe this fork's changes relative to
 
 ### Fixed
 
+- **Desktops no longer reorder themselves at every wake after a display
+  change.** If rift deleted an empty desktop just before a display left, it
+  could still count that desktop as one macOS had destroyed. While that
+  display stayed away, every wake then put the survivor's desktops back in
+  the order rift had recorded, so a desktop you had moved kept jumping back to
+  the front. Rift now drops a desktop from its records as soon as it deletes
+  it. An empty desktop that disappears is also no longer a reason to reorder
+  anything.
 - **An app that restarts itself is no longer left unmanaged.** Rift used to
   get one chance to take an app on, when it launched. Claude installing an
   update and relaunching seconds after a wake lost that race: for hours every
