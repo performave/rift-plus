@@ -22,6 +22,14 @@ Entries describe this fork's changes relative to
 
 ### Fixed
 
+- **Switching to a desktop whose only window rift does not manage no longer
+  hands focus to Finder.** When rift found nothing of its own on the desktop
+  you switched to, it focused the empty desktop, which belongs to Finder, even
+  though macOS had just focused the window that was there. Premiere, after an
+  update stopped its manage rule from matching, showed as focused for a split
+  second and then lost to Finder. macOS then remembered Finder as that
+  desktop's app and brought it back on every later switch. Rift now leaves
+  focus alone when macOS has focused a window there that rift does not manage.
 - **Desktops no longer reorder themselves at every wake after a display
   change.** If rift deleted an empty desktop just before a display left, it
   could still count that desktop as one macOS had destroyed. While that

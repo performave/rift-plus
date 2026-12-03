@@ -55,6 +55,11 @@ thread_local! {
     static TEST_WINDOW_GONE_OVERRIDE: RefCell<HashSet<u32>> = RefCell::new(HashSet::default());
     /// What `visible_spaces` answers; without one it says nothing is shown.
     static TEST_VISIBLE_SPACES_OVERRIDE: RefCell<Option<Vec<u64>>> = const { RefCell::new(None) };
+    /// What `key_focused_window` answers, per space; without an entry it says
+    /// nothing has focus there.
+    static TEST_KEY_FOCUSED_WINDOW_OVERRIDE: RefCell<HashMap<u64, WindowId>> = RefCell::new(HashMap::default());
+    /// How many times `focus_desktop_window` was asked to focus a desktop.
+    static TEST_FOCUS_DESKTOP_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 pub const WINDOWSERVER_QUIET_US: u64 = 350_000;
@@ -717,8 +722,16 @@ pub fn focus_desktop_window(screen: &ScreenInfo) -> bool {
     })
 }
 
+/// Counts the call and answers that nothing was focused, so the caller's own
+/// bookkeeping stays as it would be on a machine with no desktop window.
 #[cfg(test)]
-pub fn focus_desktop_window(_screen: &ScreenInfo) -> bool { false }
+pub fn focus_desktop_window(_screen: &ScreenInfo) -> bool {
+    TEST_FOCUS_DESKTOP_CALLS.with(|calls| calls.set(calls.get() + 1));
+    false
+}
+
+#[cfg(test)]
+pub fn focus_desktop_calls() -> usize { TEST_FOCUS_DESKTOP_CALLS.with(std::cell::Cell::get) }
 
 #[cfg_attr(test, allow(dead_code))]
 fn window_is_effectively_invisible(alpha: f32, layer: i32) -> bool {
@@ -1084,6 +1097,12 @@ fn space_window_list_for_connection_raw(
 /// reactor's tracked-window state so callers can use it to trigger discovery of
 /// a newly materialized native tab.
 pub fn key_focused_window(space: SpaceId) -> Option<WindowId> {
+    #[cfg(test)]
+    if let Some(window) =
+        TEST_KEY_FOCUSED_WINDOW_OVERRIDE.with(|windows| windows.borrow().get(&space.get()).copied())
+    {
+        return Some(window);
+    }
     trace::observe("key_focused_window", space.get(), || {
         live_answer(
             || key_focused_window_raw(&[space.get()]).map(|wid| (wid.pid, wid.idx.get())),
@@ -1224,6 +1243,18 @@ pub fn set_window_spaces_override(id: WindowServerId, spaces: Option<Vec<u64>>) 
 #[cfg(test)]
 pub fn set_visible_spaces_override(spaces: Option<Vec<u64>>) {
     TEST_VISIBLE_SPACES_OVERRIDE.with(|override_spaces| *override_spaces.borrow_mut() = spaces);
+}
+
+#[cfg(test)]
+pub fn set_key_focused_window_override(space: SpaceId, window: Option<WindowId>) {
+    TEST_KEY_FOCUSED_WINDOW_OVERRIDE.with(|windows| {
+        let mut windows = windows.borrow_mut();
+        if let Some(window) = window {
+            windows.insert(space.get(), window);
+        } else {
+            windows.remove(&space.get());
+        }
+    });
 }
 
 #[cfg(test)]
