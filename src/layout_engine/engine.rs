@@ -309,6 +309,11 @@ pub struct LayoutEngine {
     layout_settings: LayoutSettings,
     space_display_map: HashMap<SpaceId, Option<String>>,
     display_last_space: HashMap<String, SpaceId>,
+    /// What macOS called each desktop this engine holds state for: its uuid, which outlives the
+    /// id across a reboot, a renumbering and a display's absence. Saved with the layout, so a
+    /// restore can tell a saved desktop by name rather than by an id macOS may since have given
+    /// to another (see `resolve_saved_spaces`).
+    space_names: HashMap<SpaceId, crate::sys::screen::DesktopName>,
     persistence: PersistenceState,
     /// Legacy strip commands report boundary excess; workspace arbitration lives here.
     scroll_boundary: Option<((VirtualWorkspaceId, LayoutId, Direction), f64)>,
@@ -2021,6 +2026,17 @@ impl LayoutEngine {
                 *space = new_space;
             }
         }
+
+        // The state is the named desktop's; its name goes with it. The new id's own name, if the
+        // window server has given one, arrives with the next snapshot and stands.
+        if let Some(name) = self.space_names.remove(&old_space) {
+            self.space_names.entry(new_space).or_insert(name);
+        }
+    }
+
+    /// The name the window server last gave `space`, or the one saved for it.
+    pub(crate) fn space_name(&self, space: SpaceId) -> Option<&crate::sys::screen::DesktopName> {
+        self.space_names.get(&space)
     }
 
     /// Drop everything keyed by a workspace that no longer exists; one left behind would no
@@ -2050,6 +2066,7 @@ impl LayoutEngine {
             layout_settings: layout_settings.clone(),
             space_display_map: HashMap::default(),
             display_last_space: HashMap::default(),
+            space_names: HashMap::default(),
             persistence: PersistenceState::default(),
             scroll_boundary: None,
             native_layouts: HashMap::default(),

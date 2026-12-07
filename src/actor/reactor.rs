@@ -3911,6 +3911,7 @@ impl Reactor {
             resized_spaces,
             active_window_spaces,
             display_space_order,
+            space_names,
             ..
         } = space_state;
         let window_spaces_before =
@@ -3932,6 +3933,7 @@ impl Reactor {
         if display_set_changed {
             self.record_display_set_change(changes, &screens, &display_space_order);
         }
+        self.note_desktop_names(&space_names);
         let current_display_spaces = screens
             .iter()
             .filter_map(|screen| {
@@ -3945,7 +3947,9 @@ impl Reactor {
             &current_display_spaces,
             screens.len(),
             &display_space_ids,
+            &space_names,
         );
+        self.layout_manager.layout_engine.note_space_names(&space_names);
 
         let empty = HashMap::default();
         self.state.windows.note_fullscreen_exits(

@@ -61,7 +61,7 @@ use crate::layout_engine::{RestoreRequest, RestoreScope, RestoreSource};
 use crate::model::display_archive::{
     SavedDepartureSnapshot, SavedDisplayRecord, SavedRecordedDisplay,
 };
-use crate::sys::screen::{ScreenInfo, SpaceId};
+use crate::sys::screen::{DesktopName, ScreenInfo, SpaceId};
 use crate::sys::scripting_addition;
 use crate::sys::window_server::WindowServerId;
 
@@ -227,6 +227,13 @@ pub(super) struct DisplayRecord {
     /// stand in a departure's way, and its pass must not take a desktop from
     /// the display that arrived. See `record_arrival`.
     arrival: bool,
+    /// What macOS calls each desktop of the record: its uuid. A desktop macOS
+    /// retires as its display leaves comes back under this name and a new id
+    /// when the display does, and is that desktop whatever is on it; see
+    /// `reconcile_record`. Filled from the names the window server has given
+    /// over the session (`note_desktop_names`), since a departed desktop is
+    /// no longer listed by the time the record is taken.
+    names: HashMap<SpaceId, DesktopName>,
     pass: Option<Pass>,
 }
 
@@ -353,6 +360,7 @@ impl DisplayRecord {
             stopgaps: Vec::new(),
             own_moves: HashMap::default(),
             arrival,
+            names: HashMap::default(),
             pass: None,
         }
     }
@@ -373,6 +381,24 @@ impl DisplayRecord {
         self.displays.iter().any(|d| d.desktops.contains(&space))
             || self.stopgaps.iter().any(|(made, lost)| *made == space || *lost == space)
     }
+
+    /// Take the name of every desktop of the record that `known` has one for
+    /// and the record does not yet. A name, once taken, stands: the desktop
+    /// the record means is the one it was when it was recorded.
+    pub(super) fn take_names(&mut self, known: &HashMap<SpaceId, DesktopName>) {
+        let spaces: Vec<SpaceId> = (self.displays.iter())
+            .flat_map(|d| d.desktops.iter().copied())
+            .chain(self.stopgaps.iter().flat_map(|(made, lost)| [*made, *lost]))
+            .collect();
+        for space in spaces {
+            if let Some(name) = known.get(&space) {
+                self.names.entry(space).or_insert_with(|| name.clone());
+            }
+        }
+    }
+
+    /// The name the record has for `space`.
+    pub(super) fn name_of(&self, space: SpaceId) -> Option<&DesktopName> { self.names.get(&space) }
 
     /// Whether rift made `space` at a departure.
     pub(super) fn made_desktop(&self, space: SpaceId) -> bool {
@@ -414,6 +440,7 @@ impl DisplayRecord {
             stopgaps: Vec::new(),
             own_moves: HashMap::default(),
             arrival: true,
+            names: HashMap::default(),
             pass: None,
         }
     }
@@ -722,6 +749,20 @@ impl DisplayRecord {
 }
 
 impl Reactor {
+    /// The names the window server gives the desktops it lists now: kept for
+    /// the session, and taken into a standing record for its desktops, which
+    /// by the time it is taken are no longer all listed.
+    pub(super) fn note_desktop_names(&mut self, names: &HashMap<SpaceId, DesktopName>) {
+        let archive = &mut self.display_archive;
+        for (space, name) in names {
+            archive.desktop_names.insert(*space, name.clone());
+        }
+        if let Some(record) = archive.record.as_mut() {
+            record.take_names(&archive.desktop_names);
+        }
+        self.space_state.space_names = names.clone();
+    }
+
     /// Takes the record, from the pre-churn snapshot when there is one: the
     /// window server starts moving windows before it reports the display
     /// change, and the snapshot is from before that. The displays are the
@@ -967,6 +1008,7 @@ impl Reactor {
             stopgaps: Vec::new(),
             own_moves: HashMap::default(),
             arrival: false,
+            names: HashMap::default(),
             pass: None,
         });
     }
@@ -1822,6 +1864,7 @@ impl Reactor {
                 was.push(desktop_match::Desktop {
                     space: *space,
                     display: Some(d.uuid.clone()),
+                    name: record.name_of(*space).map(|name| name.uuid.clone()),
                     index,
                     windows: record
                         .members
@@ -1840,6 +1883,7 @@ impl Reactor {
                 current.push(desktop_match::Desktop {
                     space: *space,
                     display: Some(uuid.clone()),
+                    name: self.space_state.space_names.get(space).map(|name| name.uuid.clone()),
                     index,
                     windows: where_now
                         .iter()
@@ -1869,13 +1913,38 @@ impl Reactor {
 
         let mut subst: HashMap<SpaceId, SpaceId> = HashMap::default();
         let mut paired: HashSet<SpaceId> = HashSet::default();
+        // First by name. macOS retires a departing display's desktop and
+        // revives it, under the same name and a new id, when that display
+        // comes back: the desktop listed under a destroyed desktop's name is
+        // that desktop, empty or not, minted for the return or not, and
+        // whatever it was listed as in between.
         for d in &was {
-            // Only a desktop that is really gone needs standing in for; one
-            // still listed is itself.
             if listed_all.contains(&d.space) {
                 continue;
             }
-            let Some(now_space) = matching.get(d.space) else {
+            let Some(now_space) = d.name.as_deref().and_then(|name| {
+                current.iter().find(|c| c.name.as_deref() == Some(name)).map(|c| c.space)
+            }) else {
+                continue;
+            };
+            if recorded_all.contains(&now_space) || paired.contains(&now_space) {
+                continue;
+            }
+            debug!(
+                lost = d.space.get(),
+                now = now_space.get(),
+                "Paired a destroyed desktop with the one carrying its name"
+            );
+            subst.insert(d.space, now_space);
+            paired.insert(now_space);
+        }
+        for d in &was {
+            // Only a desktop that is really gone needs standing in for; one
+            // still listed is itself.
+            if listed_all.contains(&d.space) || subst.contains_key(&d.space) {
+                continue;
+            }
+            let Some(now_space) = matching.get(d.space).filter(|now| !paired.contains(now)) else {
                 continue;
             };
             // Content has to be what won it. The matching also pairs two
@@ -3146,6 +3215,7 @@ impl DisplayRecord {
             stopgaps: self.stopgaps.clone(),
             user_commanded: set(&self.user_commanded),
             arrival: self.arrival,
+            names: sorted(&self.names),
         }
     }
 
@@ -3179,6 +3249,7 @@ impl DisplayRecord {
             own_moves: HashMap::default(),
             user_commanded: saved.user_commanded.into_iter().collect(),
             arrival: saved.arrival,
+            names: saved.names.into_iter().collect(),
             pass: None,
         }
     }

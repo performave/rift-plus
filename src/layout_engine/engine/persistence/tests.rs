@@ -115,7 +115,7 @@ fn resolve(
     let size = CGSize::new(1200.0, 800.0);
     let current: Vec<_> = current.iter().map(|(s, d)| (*s, (*d).to_owned(), size)).collect();
     let inventory = inventory.iter().map(|(d, s)| ((*d).to_owned(), s.to_vec())).collect();
-    engine.resolve_saved_spaces(store, &current, current.len(), &inventory);
+    engine.resolve_saved_spaces(store, &current, current.len(), &inventory, &HashMap::default());
 }
 
 fn observe(
@@ -1229,4 +1229,123 @@ fn a_restore_after_a_mirror_brings_the_saved_tree_back() {
     .unwrap();
     assert_eq!((report.matched, report.unmatched), (3, 0));
     assert_eq!(tree(&engine, id), before);
+}
+
+fn named(pairs: &[(SpaceId, &str)]) -> HashMap<SpaceId, crate::sys::screen::DesktopName> {
+    pairs
+        .iter()
+        .map(|(space, uuid)| (*space, crate::sys::screen::DesktopName::new(*uuid)))
+        .collect()
+}
+
+/// `resolve`, with the names the window server gives the listed desktops, taken as the reactor
+/// takes them after.
+fn resolve_named(
+    engine: &mut LayoutEngine,
+    store: &mut WindowStore,
+    current: &[(SpaceId, &str)],
+    inventory: Inventory<'_>,
+    names: &HashMap<SpaceId, crate::sys::screen::DesktopName>,
+) {
+    let size = CGSize::new(1200.0, 800.0);
+    let current: Vec<_> = current.iter().map(|(s, d)| (*s, (*d).to_owned(), size)).collect();
+    let inventory = inventory.iter().map(|(d, s)| ((*d).to_owned(), s.to_vec())).collect();
+    engine.resolve_saved_spaces(store, &current, current.len(), &inventory, names);
+    engine.note_space_names(names);
+}
+
+/// A reboot renumbers desktops, and an id one desktop had may come back as another's: a desktop
+/// deleted before it shifts the rest along. By id, the second desktop's layout would land on the
+/// third, and the third's on nothing; each saved desktop goes to the one carrying its name.
+#[test]
+fn a_reboot_that_shifts_desktop_ids_restores_each_desktop_by_name() {
+    let settings = VirtualWorkspaceSettings::default();
+    let [a, b, c, d] = [3, 4, 5, 6].map(SpaceId::new);
+    let (first, second, third) = (win(1, 1), win(2, 2), win(3, 3));
+    let (mut engine, mut store) =
+        fresh(&settings, &[(a, "display"), (c, "display"), (d, "display")]);
+    for (space, window) in [(a, first), (c, second), (d, third)] {
+        let id = ws(&engine, space, 0);
+        open(&mut engine, &mut store, id, window);
+    }
+    engine.note_space_names(&named(&[(a, "ONE"), (c, "TWO"), (d, "THREE")]));
+    let ids = [a, c, d].map(|space| ws(&engine, space, 0));
+    let file = engine.serialize_to_string(&store);
+
+    let (mut engine, mut store) = boot(&settings, &file);
+    resolve_named(
+        &mut engine,
+        &mut store,
+        &[(a, "display")],
+        &[("display", &[a, b, c])],
+        &named(&[(a, "ONE"), (b, "TWO"), (c, "THREE")]),
+    );
+    let now: Vec<_> = ids.iter().map(|id| engine.workspaces[*id].space).collect();
+    assert_eq!(now, vec![a, b, c]);
+    assert_eq!(engine.space_name(b).map(|name| name.uuid.as_str()), Some("TWO"));
+    for (space, window) in [(a, first), (b, second), (c, third)] {
+        let target = ws(&engine, space, 0);
+        store.insert_window(window, live_state(window));
+        assert!(engine.workspaces.assign_window_to_workspace(&mut store, space, window, target));
+        assert!(
+            observe(&mut engine, &mut store, space, window, &evidence(window)),
+            "{window:?} is restored on {space:?}"
+        );
+    }
+}
+
+/// A desktop away with its display, whose id macOS has since given to another desktop, is not
+/// that desktop: its state waits, and comes back with the display under the id its name now has.
+#[test]
+fn a_desktop_whose_id_went_to_another_waits_for_its_name() {
+    let settings = VirtualWorkspaceSettings::default();
+    let (home, away, later) = (SpaceId::new(1), SpaceId::new(5), SpaceId::new(12));
+    let (mut engine, mut store) = fresh(&settings, &[(home, "laptop"), (away, "monitor")]);
+    let id = ws(&engine, away, 0);
+    open(&mut engine, &mut store, id, win(5, 1));
+    engine.note_space_names(&named(&[(home, "HOME"), (away, "AWAY")]));
+    let file = engine.serialize_to_string(&store);
+
+    let (mut engine, mut store) = boot(&settings, &file);
+    resolve_named(
+        &mut engine,
+        &mut store,
+        &[(home, "laptop")],
+        &[("laptop", &[home, away])],
+        &named(&[(home, "HOME"), (away, "STRANGER")]),
+    );
+    assert_ne!(
+        engine.workspaces[id].space, away,
+        "the stranger does not take the saved state"
+    );
+    assert!(engine.workspaces[id].space != home);
+    assert_eq!(
+        engine.space_name(away).map(|name| name.uuid.as_str()),
+        Some("STRANGER")
+    );
+
+    resolve_named(
+        &mut engine,
+        &mut store,
+        &[(home, "laptop"), (later, "monitor")],
+        &[("laptop", &[home, away]), ("monitor", &[later])],
+        &named(&[(home, "HOME"), (away, "STRANGER"), (later, "AWAY")]),
+    );
+    assert_eq!(engine.workspaces[id].space, later);
+}
+
+/// The names go into the file and come back out of it, so the next restart has them.
+#[test]
+fn desktop_names_survive_a_save() {
+    let settings = VirtualWorkspaceSettings::default();
+    let space = SpaceId::new(7);
+    let (mut engine, store) = fresh(&settings, &[(space, "display")]);
+    engine.note_space_names(&named(&[(space, "SEVEN")]));
+    let file = engine.serialize_to_string(&store);
+    assert!(file.contains("SEVEN"));
+    let engine = LayoutEngine::deserialize_from_str(&file).unwrap();
+    assert_eq!(
+        engine.space_name(space).map(|name| name.uuid.as_str()),
+        Some("SEVEN")
+    );
 }

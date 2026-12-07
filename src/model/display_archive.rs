@@ -70,6 +70,9 @@ pub struct SavedDisplayRecord {
     pub stopgaps: Vec<(SpaceId, SpaceId)>,
     pub user_commanded: Vec<SpaceId>,
     pub arrival: bool,
+    /// Absent from archives written before desktop names were read.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub names: Vec<(SpaceId, crate::sys::screen::DesktopName)>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]

@@ -7,7 +7,8 @@ use objc2::rc::Retained;
 use objc2::{ClassType, msg_send};
 use objc2_app_kit::NSScreen;
 use objc2_core_foundation::{
-    CFArray, CFDictionary, CFNumber, CFRetained, CFString, CFType, CGPoint, CGRect, CGSize,
+    CFArray, CFBoolean, CFDictionary, CFNumber, CFRetained, CFString, CFType, CGPoint, CGRect,
+    CGSize,
 };
 use objc2_core_graphics::{CGDisplayBounds, CGError, CGGetActiveDisplayList, CGMainDisplayID};
 use objc2_foundation::{MainThreadMarker, NSArray, NSNumber, ns_string};
@@ -908,6 +909,31 @@ pub struct ManagedDisplaySpaces {
     pub spaces: Vec<SpaceId>,
 }
 
+/// What macOS calls a desktop.
+///
+/// A desktop's `uuid` is its name in the window server (`SLSSpaceCopyName`
+/// answers it, `SLSSpaceWithName` finds the desktop by it), and what the
+/// wallpaper, the apps assigned to a desktop and the saved spaces
+/// configuration are keyed by. Unlike the `SpaceId`, it outlives a restart,
+/// and a desktop macOS retires when its display leaves comes back under the
+/// same uuid, with a new id, when that display does. Only a desktop macOS makes
+/// afresh -- `minted`, its `AutoCreated` flag -- has a uuid nothing has seen.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct DesktopName {
+    pub uuid: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub minted: bool,
+}
+
+impl DesktopName {
+    pub fn new(uuid: impl Into<String>) -> Self {
+        Self {
+            uuid: uuid.into(),
+            minted: false,
+        }
+    }
+}
+
 /// The window server's list of every display's desktops, or `None` under test
 /// when no test has stated one. A test that states an *empty* list is saying
 /// the window server has not answered for those displays yet, which is not the
@@ -958,6 +984,15 @@ pub fn display_frame_for_uuid(display_uuid: &str) -> Option<CGRect> {
 thread_local! {
     static TEST_MANAGED_DISPLAY_SPACES: std::cell::RefCell<Option<Vec<ManagedDisplaySpaces>>> =
         const { std::cell::RefCell::new(None) };
+    static TEST_SPACE_NAMES: std::cell::RefCell<HashMap<SpaceId, DesktopName>> =
+        std::cell::RefCell::new(HashMap::default());
+}
+
+/// What `managed_space_names` answers under test. Without one, no desktop has
+/// a name, as before names were read at all.
+#[cfg(test)]
+pub fn set_space_names_override(names: HashMap<SpaceId, DesktopName>) {
+    TEST_SPACE_NAMES.with(|cell| *cell.borrow_mut() = names);
 }
 
 /// What `managed_display_spaces_in_order` answers under test, instead of
@@ -967,9 +1002,31 @@ pub fn set_managed_display_spaces_override(spaces: Option<Vec<ManagedDisplaySpac
     TEST_MANAGED_DISPLAY_SPACES.with(|cell| *cell.borrow_mut() = spaces);
 }
 
+/// Every desktop's name, by id, from the same listing as
+/// `managed_display_spaces_in_order`. A desktop the window server lists
+/// without a uuid is left out.
+pub fn managed_space_names() -> HashMap<SpaceId, DesktopName> {
+    #[cfg(test)]
+    return TEST_SPACE_NAMES.with(|cell| cell.borrow().clone());
+    #[allow(unreachable_code)]
+    managed_display_spaces_with_names().1
+}
+
 /// Every display's spaces, in the order the window server lists displays —
 /// the order Mission Control numbers spaces in, across displays.
 pub fn managed_display_spaces_in_order() -> Vec<ManagedDisplaySpaces> {
+    #[cfg(test)]
+    return TEST_MANAGED_DISPLAY_SPACES
+        .with(|cell| cell.borrow().clone())
+        .unwrap_or_default();
+    #[allow(unreachable_code)]
+    managed_display_spaces_with_names().0
+}
+
+/// The listing and the desktops' names from one answer of the window server,
+/// so a desktop made or retired between two reads cannot set them apart.
+pub fn managed_display_spaces_with_names()
+-> (Vec<ManagedDisplaySpaces>, HashMap<SpaceId, DesktopName>) {
     // Under test the window server is never asked. A test that invents
     // displays and desktops and leaves this to the live answer gets the
     // developer's own desktops mixed in with its own, and an invented space
@@ -977,15 +1034,19 @@ pub fn managed_display_spaces_in_order() -> Vec<ManagedDisplaySpaces> {
     // passed where nothing owned the id and failed where something did. A
     // test that needs an answer here states it with the override.
     #[cfg(test)]
-    return TEST_MANAGED_DISPLAY_SPACES
-        .with(|cell| cell.borrow().clone())
-        .unwrap_or_default();
+    return (
+        TEST_MANAGED_DISPLAY_SPACES
+            .with(|cell| cell.borrow().clone())
+            .unwrap_or_default(),
+        TEST_SPACE_NAMES.with(|cell| cell.borrow().clone()),
+    );
     #[allow(unreachable_code)]
     let mut out: Vec<ManagedDisplaySpaces> = Vec::new();
+    let mut names: HashMap<SpaceId, DesktopName> = HashMap::default();
     unsafe {
         let raw = CGSCopyManagedDisplaySpaces(main_connection());
         if raw.is_null() {
-            return out;
+            return (out, names);
         }
 
         let displays: CFRetained<CFArray<CFDictionary<CFString, CFType>>> =
@@ -993,6 +1054,8 @@ pub fn managed_display_spaces_in_order() -> Vec<ManagedDisplaySpaces> {
         let display_id_key = CFString::from_static_str("Display Identifier");
         let spaces_key = CFString::from_static_str("Spaces");
         let managed_space_id_key = CFString::from_static_str("ManagedSpaceID");
+        let uuid_key = CFString::from_static_str("uuid");
+        let auto_created_key = CFString::from_static_str("AutoCreated");
 
         for idx in 0..displays.len() {
             let Some(display_entry) = displays.get(idx) else {
@@ -1022,7 +1085,29 @@ pub fn managed_display_spaces_in_order() -> Vec<ManagedDisplaySpaces> {
                                 .and_then(|v| v.as_i64())
                                 .unwrap_or(0);
                             if space_id != 0 {
-                                space_ids.push(SpaceId::new(space_id as u64));
+                                let space = SpaceId::new(space_id as u64);
+                                space_ids.push(space);
+                                let uuid = space_dict
+                                    .get(&uuid_key)
+                                    .and_then(|v| v.downcast::<CFString>().ok())
+                                    .map(|v| v.to_string())
+                                    .filter(|uuid| !uuid.is_empty());
+                                if let Some(uuid) = uuid {
+                                    // A boolean in every listing seen; a number
+                                    // is read the same way rather than as absent.
+                                    let minted =
+                                        space_dict.get(&auto_created_key).is_some_and(|v| {
+                                            match v.downcast::<CFBoolean>() {
+                                                Ok(flag) => flag.as_bool(),
+                                                Err(v) => v
+                                                    .downcast::<CFNumber>()
+                                                    .ok()
+                                                    .and_then(|n| n.as_i64())
+                                                    .is_some_and(|n| n != 0),
+                                            }
+                                        });
+                                    names.insert(space, DesktopName { uuid, minted });
+                                }
                             }
                         }
                     }
@@ -1036,7 +1121,7 @@ pub fn managed_display_spaces_in_order() -> Vec<ManagedDisplaySpaces> {
         }
     }
 
-    out
+    (out, names)
 }
 
 #[cfg(test)]

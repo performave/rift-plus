@@ -120,6 +120,10 @@ pub(super) struct DisplayArchive {
     /// one listed before is not minted, however many reports it was missing
     /// from in between.
     pub(super) ever_listed: HashSet<SpaceId>,
+    /// The name the window server last gave every desktop it has listed.
+    /// Ids are never reused within a session, so a desktop's name is still
+    /// here once it is gone, which is when the record wants it.
+    pub(super) desktop_names: HashMap<SpaceId, crate::sys::screen::DesktopName>,
     /// The Mac has woken since the record was last settled: Dock may have
     /// gone to sleep before carrying the settle out, so the first whole
     /// display report after a wake runs it again.

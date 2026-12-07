@@ -1135,7 +1135,6 @@ fn a_display_replaced_by_another_with_nothing_lost_is_left_alone() {
     sa::set_available(false);
 }
 
-
 /// After an arrival, a desktop the arriving display is showing stays with
 /// it. macOS can hand the arriving display the old display's desktop --
 /// in the guest, what making the new display main does -- and the arrival
@@ -3075,7 +3074,6 @@ fn spaces_mode_does_not_record_the_arrival_of_a_move_of_rifts() {
     );
 }
 
-
 /// With two desktops on the survivor, macOS destroys the *first* and
 /// carries the second along; on replug it lists the fresh one first,
 /// may bring the display back showing the kept one, sends the kept one
@@ -4584,6 +4582,74 @@ fn the_saved_archive_is_left_out_when_there_is_nothing_to_keep() {
     assert!(
         engine.take_display_archive().is_none(),
         "and the archive is left out"
+    );
+    spaces_cleanup(&f, &[]);
+}
+
+fn desktop_names(pairs: &[(SpaceId, &str)]) -> HashMap<SpaceId, crate::sys::screen::DesktopName> {
+    pairs
+        .iter()
+        .map(|(space, uuid)| (*space, crate::sys::screen::DesktopName::new(*uuid)))
+        .collect()
+}
+
+/// macOS retires a departing display's desktop and revives it, under the
+/// same name and a new id, when the display comes back -- here behind a
+/// desktop it minted for the return. Order would hand the destroyed desktop
+/// the minted one, as the first fresh desktop on its display; the name says
+/// which desktop it is.
+#[test]
+fn a_destroyed_desktop_revived_under_its_name_is_paired_by_name() {
+    let mut f = spaces_fixture();
+    f.reactor.note_desktop_names(&desktop_names(&[
+        (space1(), "LAPTOP"),
+        (space2(), "MONITOR"),
+        (space2_extra(), "MONITOR-SPARE"),
+    ]));
+    unplug(&mut f);
+    assert!(f.reactor.display_archive.record().is_some());
+
+    let minted = SpaceId::new(21);
+    managed(vec![
+        ("test-display-0", vec![space1()]),
+        (DISPLAY2, vec![minted, space2_returned()]),
+    ]);
+    let survivor_wsid = f.reactor.test_window_server_id(f.survivor);
+    let window_spaces: Vec<_> = std::iter::once((survivor_wsid, space1()))
+        .chain(f.exiled_wsids.iter().map(|wsid| (*wsid, space1())))
+        .collect();
+    f.reactor.handle_event(space_state_event_with(
+        vec![screen1(), screen2()],
+        vec![Some(space1()), Some(space2_returned())],
+        move |state| {
+            state.display_set_changed = true;
+            state.should_force_refresh_layout = true;
+            state
+                .display_space_ids
+                .insert(DISPLAY2.to_string(), vec![minted, space2_returned()]);
+            state
+                .display_space_order
+                .insert(DISPLAY2.to_string(), vec![minted, space2_returned()]);
+            for (wsid, space) in window_spaces {
+                state.active_window_spaces.insert(wsid, space);
+            }
+            state.space_names = desktop_names(&[
+                (space1(), "LAPTOP"),
+                (minted, "NEW"),
+                (space2_returned(), "MONITOR"),
+            ]);
+        },
+    ));
+
+    let expected: Vec<(u32, u64)> = f
+        .exiled_wsids
+        .iter()
+        .map(|wsid| (wsid.as_u32(), space2_returned().get()))
+        .collect();
+    assert_eq!(
+        sorted_moves(),
+        expected,
+        "the windows go to the desktop of their desktop's name"
     );
     spaces_cleanup(&f, &[]);
 }

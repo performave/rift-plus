@@ -32,7 +32,7 @@ use crate::actor;
 use crate::actor::{reactor, wm_controller};
 use crate::common::collections::{HashMap, HashSet};
 use crate::sys::dispatch::DispatchExt;
-use crate::sys::screen::{CoordinateConverter, ScreenCache, ScreenInfo, SpaceId};
+use crate::sys::screen::{CoordinateConverter, DesktopName, ScreenCache, ScreenInfo, SpaceId};
 use crate::sys::skylight::DisplayReconfigFlags;
 use crate::sys::window_server;
 use crate::sys::window_server::WindowServerId;
@@ -114,6 +114,8 @@ struct NativeSnapshot {
     screens: Vec<ScreenInfo>,
     converter: CoordinateConverter,
     inventory: HashMap<String, Vec<SpaceId>>,
+    /// Read in the same call as `inventory`.
+    names: HashMap<SpaceId, DesktopName>,
     quiet: bool,
 }
 
@@ -161,6 +163,12 @@ pub struct ForwardedSpaceState {
     /// opened again (DC-51).
     #[serde(default)]
     pub releases_lifecycle_refresh_quarantine: bool,
+    /// What macOS calls each desktop in `display_space_ids`: its uuid, which
+    /// outlives the id (see `DesktopName`). A desktop the window server listed
+    /// without one is absent, as is every desktop in a trace from before
+    /// names were read.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub space_names: HashMap<SpaceId, DesktopName>,
 }
 
 /// `CGSize` has no serde of its own; a resize is written as the fork's traces
@@ -226,6 +234,11 @@ pub struct AuthorityState {
     // Classify while IDs are live; querying a destroyed Space's type is unreliable.
     // Forwarded snapshots carry only the current inventory.
     last_known_display_space_ids: HashMap<String, Vec<SpaceId>>,
+    /// The last name seen for every desktop id this session, retained after
+    /// the desktop is gone: a desktop macOS retires and later revives comes
+    /// back under its old name and a new id, and this is how the two ids are
+    /// known to be one desktop.
+    space_names: HashMap<SpaceId, DesktopName>,
     active_display_uuid: Option<String>,
     awaiting_space_switch_confirmation: bool,
     /// When the last forward changed what a display shows (see `SWITCH_ECHO`).
@@ -264,6 +277,7 @@ impl Default for AuthorityState {
             display_topology_state: None,
             last_user_space_by_display: HashMap::default(),
             last_known_display_space_ids: HashMap::default(),
+            space_names: HashMap::default(),
             active_display_uuid: None,
             awaiting_space_switch_confirmation: false,
             switch_forwarded_at: None,
@@ -620,10 +634,15 @@ impl SpacesActor {
             cache.mark_dirty();
         }
         let (screens, converter) = cache.refresh()?;
+        let (listing, names) = crate::sys::screen::managed_display_spaces_with_names();
         Some(NativeSnapshot {
             screens,
             converter,
-            inventory: crate::sys::screen::managed_display_space_ids(),
+            inventory: listing
+                .into_iter()
+                .map(|display| (display.display_uuid, display.spaces))
+                .collect(),
+            names,
             quiet: window_server::windowserver_quiet_for_us(window_server::WINDOWSERVER_QUIET_US),
         })
     }
@@ -647,6 +666,7 @@ impl SpacesActor {
         screens: Vec<ScreenInfo>,
         inventory: HashMap<String, Vec<SpaceId>>,
         order: HashMap<String, Vec<SpaceId>>,
+        names: HashMap<SpaceId, DesktopName>,
     ) -> ForwardedSpaceState {
         // Internal WindowServer Spaces must not participate in desktop identity,
         // remapping, or presentation invalidation.
@@ -721,7 +741,7 @@ impl SpacesActor {
             })
             .collect();
 
-        let space_remaps = self.compute_space_remaps(&screens, &inventory);
+        let space_remaps = self.compute_space_remaps(&screens, &inventory, &names);
         let menu_bar_space = self.resolve_menu_bar_space(&screens);
         #[cfg(not(test))]
         let active_display_uuid = crate::sys::screen::active_menu_bar_display_uuid();
@@ -794,6 +814,10 @@ impl SpacesActor {
                 ))
             })
             .collect();
+        let space_names: HashMap<SpaceId, DesktopName> = names
+            .into_iter()
+            .filter(|(space, _)| inventory.values().flatten().any(|listed| listed == space))
+            .collect();
         let mut forwarded = ForwardedSpaceState {
             revision: self.state.revision,
             authoritative: true,
@@ -814,6 +838,7 @@ impl SpacesActor {
             releases_lifecycle_refresh_quarantine: std::mem::take(
                 &mut self.state.release_lifecycle_on_next_forward,
             ),
+            space_names,
         };
         let presentation_changed = self
             .state
@@ -869,8 +894,14 @@ impl SpacesActor {
         })
     }
 
-    fn space_replacements_are_ambiguous(&self, inventory: &HashMap<String, Vec<SpaceId>>) -> bool {
+    fn space_replacements_are_ambiguous(
+        &self,
+        inventory: &HashMap<String, Vec<SpaceId>>,
+        names: &HashMap<SpaceId, DesktopName>,
+    ) -> bool {
         let history = &self.state.last_known_display_space_ids;
+        // A replacement its name settles is no part of the guess.
+        let named = self.named_replacements(inventory, names);
         inventory.iter().any(|(display, current)| {
             let Some(previous) = history.get(display) else {
                 return false;
@@ -878,6 +909,7 @@ impl SpacesActor {
             let removed = previous
                 .iter()
                 .filter(|space| !inventory.values().any(|spaces| spaces.contains(space)))
+                .filter(|space| !named.iter().any(|(old, _)| old == *space))
                 .take(2)
                 .count();
             let added = current
@@ -886,21 +918,77 @@ impl SpacesActor {
                     !history.values().any(|spaces| spaces.contains(space))
                         && Self::is_user_space(**space)
                 })
+                .filter(|space| !named.iter().any(|(_, new)| new == *space))
                 .take(2)
                 .count();
             removed > 0 && added > 0 && (removed != 1 || added != 1)
         })
     }
 
+    /// Desktops macOS gave a new id without making them new: a desktop it
+    /// retired as its display left and revived as the display came back, or
+    /// one renumbered across a wake. The old id is gone, and its name is
+    /// listed again under another, which is the same desktop.
+    ///
+    /// Exact where `compute_space_remaps` guesses: that pairs a display's one
+    /// vanished id with its one new id, and so can say nothing when a return
+    /// brings several, or when the display's other desktops moved to another
+    /// display while it was away -- which is what macOS does with all but the
+    /// one it retires.
+    fn named_replacements(
+        &self,
+        inventory: &HashMap<String, Vec<SpaceId>>,
+        names: &HashMap<SpaceId, DesktopName>,
+    ) -> Vec<(SpaceId, SpaceId)> {
+        let live: HashSet<SpaceId> = inventory.values().flatten().copied().collect();
+        let mut by_uuid: HashMap<&str, SpaceId> = HashMap::default();
+        for (space, name) in names {
+            if live.contains(space) {
+                by_uuid.insert(name.uuid.as_str(), *space);
+            }
+        }
+        let mut pairs: Vec<(SpaceId, SpaceId)> = self
+            .state
+            .space_names
+            .iter()
+            .filter(|(old, _)| !live.contains(old))
+            .filter_map(|(old, name)| {
+                let new = *by_uuid.get(name.uuid.as_str())?;
+                // A new id only: one this session has already seen under
+                // that name is the desktop itself, not its successor.
+                (new != *old
+                    && self.state.space_names.get(&new).is_none_or(|seen| seen.uuid != name.uuid))
+                .then_some((*old, new))
+            })
+            .collect();
+        pairs.sort_unstable_by_key(|(old, new)| (old.get(), new.get()));
+        // A name seen under two dead ids names one desktop; the latest id is
+        // the one that was last that desktop.
+        let mut seen_new = HashSet::default();
+        pairs.reverse();
+        pairs.retain(|(_, new)| seen_new.insert(*new));
+        pairs.reverse();
+        pairs
+    }
+
     fn compute_space_remaps(
         &mut self,
         screens: &[ScreenInfo],
         inventory: &HashMap<String, Vec<SpaceId>>,
+        names: &HashMap<SpaceId, DesktopName>,
     ) -> Vec<(SpaceId, SpaceId)> {
+        let named = self.named_replacements(inventory, names);
+        // A paired id has had its successor named, and is no one's predecessor again.
+        for (old, _) in &named {
+            self.state.space_names.remove(old);
+        }
+        for (space, name) in names {
+            self.state.space_names.insert(*space, name.clone());
+        }
         let history = &self.state.last_known_display_space_ids;
         let live: HashSet<_> = inventory.values().flatten().copied().collect();
         let known: HashSet<_> = history.values().flatten().copied().collect();
-        let mut remaps = Vec::new();
+        let mut remaps = named.clone();
         let mut accepted = Vec::new();
         for screen in screens {
             let Some(display) = screen.display_uuid_opt() else {
@@ -931,9 +1019,11 @@ impl SpacesActor {
                     .filter(|space| !known.contains(space) && Self::is_user_space(*space));
                 if let (Some(old), None, Some(new), None) =
                     (removed.next(), removed.next(), added.next(), added.next())
+                    && !named.iter().any(|(o, n)| *o == old || *n == new)
                 {
                     // A unique same-display inventory delta also identifies an inactive
                     // replacement. Multiple vanished/new IDs have no trustworthy pairing.
+                    // A name, where there is one, has already said.
                     remaps.push((old, new));
                 }
             }
@@ -1227,6 +1317,7 @@ impl SpacesActor {
             screens,
             converter,
             mut inventory,
+            names,
             quiet,
         }) = snapshot
         else {
@@ -1243,7 +1334,7 @@ impl SpacesActor {
         }
         if !Self::screen_snapshot_is_valid_for_commit(&screens)
             || !Self::inventory_matches_screens(&screens, &inventory)
-            || self.space_replacements_are_ambiguous(&inventory)
+            || self.space_replacements_are_ambiguous(&inventory, &names)
         {
             crate::sys::trace::act(
                 "screen_refresh",
@@ -1308,7 +1399,7 @@ impl SpacesActor {
             return false;
         }
         crate::sys::trace::act("screen_refresh", &("forwarding", attempt, screens.len()));
-        let forwarded = self.build_forwarded_state(screens, inventory, order);
+        let forwarded = self.build_forwarded_state(screens, inventory, order, names);
         let shown: Vec<_> = forwarded.screens.iter().map(|screen| screen.space).collect();
         if self.state.last_sent_spaces.as_ref().is_some_and(|previous| *previous != shown) {
             self.state.switch_forwarded_at = Some(Instant::now());

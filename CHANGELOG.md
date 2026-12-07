@@ -245,6 +245,17 @@ From this fork:
 
 ### Fixed
 
+- **Desktops are told apart by macOS's own name for them, not only by their
+  number.** macOS gives every desktop a uuid that it keeps across a reboot
+  and gives back to a desktop it revives when a display returns. Rift now
+  reads it, saves it with the layout and goes by it:
+  - After a reboot that renumbered desktops, each layout went to whichever
+    desktop now had its old number. A desktop deleted earlier shifted every
+    later one along by one.
+  - A returning display whose desktop macOS revived behind one it had just
+    made got its windows on the new desktop.
+  - Two desktops coming back at once were refused as ambiguous, and neither
+    kept its layout.
 - **`rift execute config set` refuses a key it does not know**, as
   0.5.10-plus.9 did, instead of reporting success and changing nothing. A
   value printed by `config get`, unset options and all, can be set back.

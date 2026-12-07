@@ -400,6 +400,7 @@ pub fn forwarded_space_state(screens: Vec<ScreenInfo>) -> ForwardedSpaceState {
         // Set on every coherent snapshot the spaces actor forwards.
         resized_spaces: Vec::new(),
         releases_lifecycle_refresh_quarantine: false,
+        space_names: Default::default(),
     }
 }
 

@@ -619,6 +619,8 @@ impl LegacyReader {
                 .collect(),
             active_window_spaces: fork.active_window_spaces,
             releases_lifecycle_refresh_quarantine: fork.releases_lifecycle_refresh_quarantine,
+            // The fork never read desktop names.
+            space_names: HashMap::default(),
         };
         snapshot.revision = match &self.space_state {
             None => 1,

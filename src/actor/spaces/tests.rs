@@ -27,6 +27,7 @@ fn sample(screens: Vec<ScreenInfo>) -> NativeSnapshot {
         screens,
         inventory,
         converter: CoordinateConverter::from_height(800.0),
+        names: HashMap::default(),
         quiet: true,
     }
 }
@@ -1456,4 +1457,85 @@ fn the_snapshot_after_an_unlock_says_it_releases_the_lifecycle_quarantine() {
     rig.event(Event::ActiveSpaceChanged);
     let later = settle(&mut rig, listed(&[(1, "builtin", 1, &[1, 2])]));
     assert!(!later.releases_lifecycle_refresh_quarantine);
+}
+
+fn names(pairs: &[(u64, &str)]) -> HashMap<SpaceId, crate::sys::screen::DesktopName> {
+    pairs
+        .iter()
+        .map(|(space, uuid)| (SpaceId::new(*space), crate::sys::screen::DesktopName::new(*uuid)))
+        .collect()
+}
+
+/// macOS retires a leaving display's desktop and revives it, under its old
+/// name and a new id, when the display comes back. Two coming back at once
+/// leave the same-display guess nothing it can pair -- the sample used to be
+/// refused as ambiguous -- and the names pair each with its own.
+#[test]
+fn a_returning_displays_desktops_are_paired_by_name() {
+    let mut rig = Rig::new();
+    let mut before = listed(&[(1, "builtin", 1, &[1, 5]), (2, "external", 15, &[15, 16])]);
+    before.names = names(&[(1, "B1"), (5, "B5"), (15, "E1"), (16, "E2")]);
+    settle(&mut rig, before);
+
+    rig.event(Event::DisplayReconfigured {
+        display_id: 2,
+        flags: DisplayReconfigFlags::ADD,
+    });
+    let mut back = listed(&[(1, "builtin", 1, &[1, 5]), (2, "external", 27, &[27, 28])]);
+    back.names = names(&[(1, "B1"), (5, "B5"), (27, "E1"), (28, "E2")]);
+    let after = settle(&mut rig, back);
+    assert_eq!(after.space_remaps, vec![
+        (SpaceId::new(15), SpaceId::new(27)),
+        (SpaceId::new(16), SpaceId::new(28)),
+    ]);
+    assert_eq!(
+        after.space_names.get(&SpaceId::new(27)).map(|name| name.uuid.as_str()),
+        Some("E1")
+    );
+}
+
+/// The same-display guess pairs a lone vanished desktop with a lone new one.
+/// When the new one's name says it is a desktop that went away earlier --
+/// revived here because macOS revives by name, wherever the desktop is
+/// wanted -- it is that desktop, and replaced nothing.
+#[test]
+fn a_name_overrules_the_same_display_guess() {
+    let mut rig = Rig::new();
+    let mut before = listed(&[(1, "builtin", 155, &[155, 5]), (2, "external", 99, &[99])]);
+    before.names = names(&[(155, "LAPTOP"), (5, "FIVE"), (99, "OTHER")]);
+    settle(&mut rig, before);
+    let mut away = listed(&[(1, "builtin", 155, &[155, 5])]);
+    away.names = names(&[(155, "LAPTOP"), (5, "FIVE")]);
+    settle(&mut rig, away);
+
+    rig.event(Event::SystemWillSleep);
+    rig.event(Event::SystemDidWake);
+    let mut after = listed(&[(1, "builtin", 257, &[257, 5])]);
+    after.names = names(&[(257, "OTHER"), (5, "FIVE")]);
+    let after = settle(&mut rig, after);
+    assert_eq!(
+        after.space_remaps,
+        vec![(SpaceId::new(99), SpaceId::new(257))],
+        "the desktop is the one of its name, not the one it was shown in place of"
+    );
+}
+
+/// A desktop renumbered twice in a session is paired with its latest id each
+/// time, not with the id it had first.
+#[test]
+fn a_desktop_renumbered_twice_pairs_with_its_latest_id() {
+    let mut rig = Rig::new();
+    for shown in [155, 257, 301] {
+        let mut sample = listed(&[(1, "builtin", shown, &[shown, 5])]);
+        sample.names = names(&[(shown, "LAPTOP"), (5, "FIVE")]);
+        rig.event(Event::SystemWillSleep);
+        rig.event(Event::SystemDidWake);
+        let after = settle(&mut rig, sample);
+        let expected = match shown {
+            257 => vec![(SpaceId::new(155), SpaceId::new(257))],
+            301 => vec![(SpaceId::new(257), SpaceId::new(301))],
+            _ => vec![],
+        };
+        assert_eq!(after.space_remaps, expected, "{shown}");
+    }
 }

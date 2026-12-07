@@ -99,6 +99,10 @@ pub(super) struct PersistedLayout {
     space_display_map: HashMap<SpaceId, Option<String>>,
     #[serde(default)]
     pub(super) display_last_space: HashMap<String, SpaceId>,
+    /// The window server's name for each saved desktop. Absent from files written before names
+    /// were read, whose desktops resolve by id and display alone.
+    #[serde(default)]
+    space_names: HashMap<SpaceId, crate::sys::screen::DesktopName>,
     /// Schema 6's place for the display record's archive: what a display that is away took with
     /// it, so a restart of rift while it is away does not cost its return (DC-01, DC-18). Read
     /// leniently: an archive this build cannot read is dropped with a warning rather than costing
@@ -122,6 +126,8 @@ struct PersistedLayoutRef<'a> {
     workspaces: &'a WorkspaceStore,
     space_display_map: &'a HashMap<SpaceId, Option<String>>,
     display_last_space: &'a HashMap<String, SpaceId>,
+    #[serde(skip_serializing_if = "HashMap::is_empty")]
+    space_names: &'a HashMap<SpaceId, crate::sys::screen::DesktopName>,
     /// See `PersistedLayout::display_archive`.
     #[serde(skip_serializing_if = "Option::is_none")]
     display_archive: Option<&'a crate::model::display_archive::SavedDisplayArchive>,
@@ -341,6 +347,7 @@ impl PersistedLayout {
             layout_settings: LayoutSettings::default(),
             space_display_map: self.space_display_map,
             display_last_space: self.display_last_space,
+            space_names: self.space_names,
             persistence: PersistenceState {
                 pending: self.pending,
                 display_archive: self.display_archive,
@@ -456,6 +463,7 @@ impl LayoutEngine {
             workspaces,
             space_display_map: &self.space_display_map,
             display_last_space: &self.display_last_space,
+            space_names: &self.space_names,
             display_archive,
             identities: &identities,
         })

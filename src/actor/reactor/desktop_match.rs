@@ -35,6 +35,9 @@ pub(super) struct Desktop {
     /// desktop whose windows are plainly somewhere else has moved, and saying
     /// otherwise is how windows end up stranded on a display that is gone.
     pub(super) display: Option<String>,
+    /// What macOS calls the desktop (its uuid), where known. It outlives the
+    /// id: a desktop retired with its display is revived under it.
+    pub(super) name: Option<String>,
     /// Position within that display's desktops, from the left.
     pub(super) index: usize,
     pub(super) windows: Vec<WindowId>,
@@ -53,6 +56,12 @@ const PER_SHARED_WINDOW: Score = 100;
 const PER_MISSING_WINDOW: Score = -30;
 /// As does one that is there and was not.
 const PER_EXTRA_WINDOW: Score = -30;
+/// The same name is the same desktop, whatever is on it: macOS gives a
+/// revived desktop back its name, and never gives two desktops one. Worth more
+/// than any content can be. A different name says nothing, since macOS mints a
+/// desktop under a new name for a display whose identity changed, and content
+/// is then the evidence.
+const SAME_NAME: Score = 1_000_000;
 /// Tie-breaks, worth less than a single shared window so they can never
 /// outvote content.
 const SAME_DISPLAY: Score = 40;
@@ -90,6 +99,9 @@ fn score(was: &Desktop, now: &Desktop) -> Score {
     }
     if was.space == now.space {
         total += SAME_SPACE_ID;
+    }
+    if was.name.is_some() && was.name == now.name {
+        total += SAME_NAME;
     }
     total
 }
@@ -189,6 +201,7 @@ mod tests {
         Desktop {
             space: SpaceId::new(space),
             display: Some(display.to_string()),
+            name: None,
             index,
             windows: windows.to_vec(),
         }
