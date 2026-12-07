@@ -6147,6 +6147,7 @@ impl Reactor {
                 .workspaces()
                 .windows_in_active_workspace(&self.state.windows, space)
                 .is_empty()
+            || self.unmanaged_window_has_focus_on(space)
         {
             return false;
         }
@@ -6163,6 +6164,28 @@ impl Reactor {
             None,
         );
         true
+    }
+
+    /// Whether the window the window server has focused on `space` is one
+    /// rift does not manage.
+    ///
+    /// An active workspace with nothing in it is empty only as far as rift's
+    /// own windows go. Those are the ones that need rift's word: a window of
+    /// another virtual workspace is parked off screen but still on the same
+    /// macOS desktop, so the window server would count it as present. A
+    /// window rift does not manage is never parked, so when the window
+    /// server says one has focus there, it is on screen and in use, and
+    /// focusing the desktop would take focus away from it. That is what
+    /// happened to Premiere, alone on its desktop with its manage rule no
+    /// longer matching: macOS focused it on arrival and rift handed focus to
+    /// Finder 60 ms later. macOS then remembered Finder as that desktop's
+    /// app and restored Finder by itself on every later switch.
+    fn unmanaged_window_has_focus_on(&self, space: SpaceId) -> bool {
+        let Some(key) = window_server::key_focused_window(space) else {
+            return false;
+        };
+        let key = self.admitted_root_for(key);
+        self.state.windows.workspace_for_window(key).is_none()
     }
 
     fn last_focused_window_in_space(&self, space: SpaceId) -> Option<WindowId> {

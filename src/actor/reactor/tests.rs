@@ -21187,3 +21187,76 @@ mod admission {
         assert_eq!(window.info.ax_subrole.as_deref(), Some("AXStandardWindow"));
     }
 }
+
+/// Premiere, 2026-12-03: the only window on its desktop, and one rift did not
+/// manage (its manage rule had stopped matching). macOS focused it on the
+/// switch, and rift's empty-desktop focus handed that focus to Finder. A
+/// window the window server has focused there that rift does not manage
+/// means the desktop is in use, whatever rift's own workspace says.
+#[test]
+fn arriving_where_an_unmanaged_window_has_focus_leaves_focus_alone() {
+    use crate::sys::window_server::{focus_desktop_calls, set_key_focused_window_override};
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    let home = SpaceId::new(1);
+    let premiere_desktop = SpaceId::new(2);
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(home)]));
+    set_key_focused_window_override(premiere_desktop, Some(WindowId::new(9, 900)));
+    let before = focus_desktop_calls();
+
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(premiere_desktop)]));
+
+    set_key_focused_window_override(premiere_desktop, None);
+    assert_eq!(
+        focus_desktop_calls(),
+        before,
+        "rift focused the desktop over Premiere"
+    );
+}
+
+/// The case the empty-desktop focus exists for: nothing has focus on the
+/// desktop arrived on, so the app still active is one whose windows are all
+/// elsewhere, and typing would go to a window nobody can see.
+#[test]
+fn arriving_on_an_empty_desktop_still_focuses_the_desktop() {
+    use crate::sys::window_server::focus_desktop_calls;
+    let mut reactor = test_reactor();
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(SpaceId::new(1))]));
+    let before = focus_desktop_calls();
+
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(SpaceId::new(2))]));
+
+    assert!(
+        focus_desktop_calls() > before,
+        "an empty desktop should take focus"
+    );
+}
+
+/// A window of another virtual workspace is parked off screen but still on
+/// the same macOS desktop, so it can still be the window server's key window
+/// there after switching to an empty workspace. It is rift's, and hidden:
+/// the desktop is empty and takes focus, as before.
+#[test]
+fn a_parked_window_of_another_workspace_does_not_keep_focus_off_the_desktop() {
+    use crate::sys::window_server::{focus_desktop_calls, set_key_focused_window_override};
+    let (mut apps, mut reactor) = test_context_with_workspace_count(2);
+    let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1000., 1000.));
+    let space = SpaceId::new(1);
+    reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
+    reactor.handle_events(apps.make_app(1, make_windows(1)));
+    apps.simulate_until_quiet(&mut reactor);
+    let window = WindowId::new(1, 1);
+    let first = reactor.test_workspace(space, 0);
+    let second = reactor.test_workspace(space, 1);
+    assert_eq!(reactor.test_workspace_for_window(space, window), Some(first));
+    assert!(reactor.set_test_active_workspace(space, second));
+    assert!(reactor.test_active_workspace_windows(space).is_empty());
+    set_key_focused_window_override(space, Some(window));
+    let before = focus_desktop_calls();
+
+    reactor.focus_desktop_if_active_workspace_empty(space);
+
+    set_key_focused_window_override(space, None);
+    assert_eq!(focus_desktop_calls(), before + 1);
+}

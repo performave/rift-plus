@@ -262,6 +262,22 @@ From this fork:
   a split under another; the menu bar's next look at the tree took rift
   down. The merged layout engine keeps stacks the way upstream does, where
   the commands cannot do that.
+- **Switching to a desktop whose only window rift does not manage no longer
+  hands focus to Finder.** When rift found nothing of its own on the desktop
+  you switched to, it focused the empty desktop, which belongs to Finder, even
+  though macOS had just focused the window that was there. Premiere, after an
+  update stopped its manage rule from matching, showed as focused for a split
+  second and then lost to Finder. macOS then remembered Finder as that
+  desktop's app and brought it back on every later switch. Rift now leaves
+  focus alone when macOS has focused a window there that rift does not manage.
+- **Desktops no longer reorder themselves at every wake after a display
+  change.** If rift deleted an empty desktop just before a display left, it
+  could still count that desktop as one macOS had destroyed. While that
+  display stayed away, every wake then put the survivor's desktops back in
+  the order rift had recorded, so a desktop you had moved kept jumping back to
+  the front. Rift now drops a desktop from its records as soon as it deletes
+  it. An empty desktop that disappears is also no longer a reason to reorder
+  anything.
 - **An app that restarts itself is no longer left unmanaged.** Rift used to
   get one chance to take an app on, when it launched. Claude installing an
   update and relaunching seconds after a wake lost that race: for hours every
@@ -318,6 +334,23 @@ From this fork:
   desktop, its windows in a new, balanced bsp tree, and its old desktop stayed
   on the laptop, empty. The record is saved in `layout.ron` now, and a
   restart picks it up, as long as the windows' apps are still running.
+- **A window you move while a monitor is unplugged stays where you put it.**
+  At an unplug, rift moves the laptop's windows onto the laptop's new
+  desktop and notes those moves as its own. When macOS had already put a
+  window there, the note was never cleared. Your next move of that window
+  was then taken for rift's own and not remembered. When rift stopped
+  waiting for the monitor, it sent the window back. A move now counts as
+  rift's only if the window lands where rift sent it.
+- **Swapping one display for another no longer costs you a desktop.** Waking
+  the Mac on the laptop screen when it went to sleep on the monitor alone
+  (lid shut), or the other way round, could make macOS delete a desktop,
+  pile its windows onto your first one, and add a blank desktop in its
+  place. Rift then removed the blank one as clutter. Rift kept no record of
+  a change where no display stayed, so nothing put things back. It now keeps
+  one. The old display's desktops become the new display's, and the
+  windows go to the blank desktop with their layout. Rift also no longer
+  removes a blank desktop macOS made until it has checked whether that
+  desktop stands in for one it lost.
 - **Upstream's fixes from 0.6.0 to 0.8.6 come with the merge**, among them
   crashes on a keyboard layout change and on promoting a window to master,
   bsp trees that held a window twice, focus lost after closing a window or
