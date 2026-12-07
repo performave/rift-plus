@@ -1125,6 +1125,94 @@ pub fn managed_display_spaces_with_names()
 }
 
 #[cfg(test)]
+thread_local! {
+    static TEST_COLLAPSED_NAMES: std::cell::RefCell<crate::common::collections::HashSet<String>> =
+        std::cell::RefCell::new(Default::default());
+}
+
+/// What `collapsed_desktop_names` answers under test. Without one, macOS
+/// keeps no desktop for any display.
+#[cfg(test)]
+pub fn set_collapsed_names_override(names: crate::common::collections::HashSet<String>) {
+    TEST_COLLAPSED_NAMES.with(|cell| *cell.borrow_mut() = names);
+}
+
+type CopyPersistence = unsafe extern "C" fn(std::ffi::c_int) -> *mut std::ffi::c_void;
+
+/// Looked up rather than linked: it is private and undocumented, and a macOS
+/// that drops it should cost rift this one answer, not its launch.
+static COPY_PERSISTENCE: once_cell::sync::Lazy<Option<CopyPersistence>> =
+    once_cell::sync::Lazy::new(|| {
+        let symbol = unsafe {
+            nix::libc::dlsym(
+                nix::libc::RTLD_DEFAULT,
+                c"SLSCopyPackagesPersistenceDictionary".as_ptr(),
+            )
+        };
+        (!symbol.is_null()).then(|| unsafe {
+            std::mem::transmute::<*mut std::ffi::c_void, CopyPersistence>(symbol)
+        })
+    });
+
+/// The names of the desktops macOS is keeping for displays that are away.
+///
+/// When a display leaves, the desktop it was showing is not moved to another
+/// display like the rest: macOS retires it under that display, and revives
+/// it, under the same name, when the display comes back. Those it is holding
+/// are listed in its own persistence, under `Management Data`, `Monitors`,
+/// each monitor's `Collapsed Space` -- one desktop or a list of them. A name
+/// here is one macOS still means to give back, so it is not free for anyone
+/// else. `None` when the window server will not say.
+pub fn collapsed_desktop_names() -> Option<crate::common::collections::HashSet<String>> {
+    #[cfg(test)]
+    return Some(TEST_COLLAPSED_NAMES.with(|cell| cell.borrow().clone()));
+    #[allow(unreachable_code)]
+    let copy = (*COPY_PERSISTENCE)?;
+    let mut names = crate::common::collections::HashSet::default();
+    unsafe {
+        let raw = copy(main_connection());
+        let raw = NonNull::new(raw)?;
+        let persistence: CFRetained<CFType> = CFRetained::from_raw(raw.cast());
+        let as_dict = |value: CFRetained<CFType>| {
+            value
+                .downcast::<CFDictionary>()
+                .ok()
+                .map(|dict| CFRetained::cast_unchecked::<CFDictionary<CFString, CFType>>(dict))
+        };
+        let as_list = |value: CFRetained<CFType>| {
+            value
+                .downcast::<CFArray>()
+                .ok()
+                .map(|list| CFRetained::cast_unchecked::<CFArray<CFType>>(list))
+        };
+        let management = as_dict(persistence)?
+            .get(&CFString::from_static_str("Management Data"))
+            .and_then(as_dict)?;
+        let monitors = management.get(&CFString::from_static_str("Monitors")).and_then(as_list)?;
+        let collapsed_key = CFString::from_static_str("Collapsed Space");
+        let uuid_key = CFString::from_static_str("uuid");
+        for monitor in monitors.iter() {
+            let Some(collapsed) = as_dict(monitor).and_then(|m| m.get(&collapsed_key)) else {
+                continue;
+            };
+            let spaces: Vec<CFRetained<CFType>> = match as_list(collapsed.clone()) {
+                Some(list) => list.iter().collect(),
+                None => vec![collapsed],
+            };
+            for space in spaces {
+                let uuid = as_dict(space)
+                    .and_then(|s| s.get(&uuid_key))
+                    .and_then(|v| v.downcast::<CFString>().ok())
+                    .map(|v| v.to_string())
+                    .filter(|uuid| !uuid.is_empty());
+                names.extend(uuid);
+            }
+        }
+    }
+    Some(names)
+}
+
+#[cfg(test)]
 mod test {
     use std::cell::RefCell;
     use std::collections::VecDeque;

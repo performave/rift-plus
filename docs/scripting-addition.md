@@ -146,10 +146,14 @@ rift reads the name with every desktop list and goes by it (see
 one: `[u64 space id][NUL-terminated uuid]`, answered with one byte, `1` if the
 desktop has that name now and `0` if nothing changed.
 
-rift uses it once, at a display's return: a desktop it pairs with one macOS
-retired is named after it, so that macOS revives it by itself the next time,
-rather than minting yet another desktop for rift to pair. A name live on
-another desktop is never sent.
+rift uses it at a display's return, for a desktop that stands in for one that
+is gone: the one macOS made in its place, or, when there is none, the one rift
+made at departure to hold its windows. The stand-in is named after the desktop
+it replaces, so that macOS treats it as that desktop from then on. A name live
+on another desktop is never sent, and neither is one macOS is still keeping to
+revive with a display that is away (each monitor's `Collapsed Space` in
+`SLSCopyPackagesPersistenceDictionary`): reviving it, macOS would carry
+whichever desktop holds the name across to that display, windows and all.
 
 Two copies have to change together. The window server takes the new name
 through `SLSSpaceSetValues`, which renames the desktop everywhere it keeps the

@@ -69,12 +69,13 @@ From upstream:
 
 From this fork:
 
-- **A desktop rift pairs with one macOS retired takes its name.** When a
-  display comes back as another display, macOS makes it a new desktop instead
-  of bringing the old one back. With the scripting addition loaded, rift now
-  names that desktop after the one it stands in for, so the next time the
-  display leaves and comes back, macOS brings the desktop back itself. The
-  payload is now 1.4.0; `rift sa load` reinstalls it.
+- **A desktop that stands in for a lost one takes its name.** When a display
+  comes back and macOS does not bring a desktop back with it, rift puts
+  another in its place: one macOS made for the return, or the one rift made to
+  hold the windows. With the scripting addition loaded, rift now gives that
+  desktop the lost one's name, so macOS treats it as the same desktop from then
+  on. A name macOS is still keeping, to bring back with a display that is
+  away, is left alone. The payload is now 1.4.0; `rift sa load` reinstalls it.
 - **The tile halo also flashes when a window opens straight into the tree.**
   This covers an app rule with `floating = false` tiling a window as it
   arrives, or tiling being the default. Without the ring, the window snapped

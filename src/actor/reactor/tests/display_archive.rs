@@ -4695,3 +4695,108 @@ fn a_minted_replacement_is_named_after_the_desktop_it_stands_in_for() {
     )]);
     spaces_cleanup(&f, &[]);
 }
+
+/// A desktop rift made at departure that nothing replaces keeps the
+/// destroyed desktop's windows for good, and so takes its name too.
+#[test]
+fn a_made_desktop_that_nothing_replaces_is_named_after_the_one_it_stands_in_for() {
+    let mut f = spaces_fixture();
+    f.reactor.note_desktop_names(&desktop_names(&[
+        (space1(), "11111111-1111-1111-1111-111111111111"),
+        (space2(), "22222222-2222-2222-2222-222222222222"),
+        (space2_extra(), "99999999-9999-9999-9999-999999999999"),
+    ]));
+    let made = SpaceId::new(23);
+    takeover_and_settle(&mut f, made);
+
+    let windows = everyone(&f, made, space2());
+    managed(vec![
+        ("test-display-0", vec![made]),
+        (DISPLAY2, vec![space2(), space2_extra()]),
+    ]);
+    for (wsid, space) in &windows {
+        set_window_spaces(&[*wsid], *space);
+    }
+    f.reactor.handle_event(space_state_event_with(
+        vec![screen1(), screen2()],
+        vec![Some(made), Some(space2())],
+        move |state| {
+            state.display_set_changed = true;
+            state.should_force_refresh_layout = true;
+            state.membership_complete = true;
+            state.display_space_ids.insert("test-display-0".to_string(), vec![made]);
+            state
+                .display_space_ids
+                .insert(DISPLAY2.to_string(), vec![space2(), space2_extra()]);
+            for (wsid, space) in windows {
+                state.active_window_spaces.insert(wsid, space);
+            }
+            state.space_names = desktop_names(&[
+                (made, "55555555-5555-5555-5555-555555555555"),
+                (space2(), "22222222-2222-2222-2222-222222222222"),
+                (space2_extra(), "99999999-9999-9999-9999-999999999999"),
+            ]);
+        },
+    ));
+    assert!(f.reactor.display_archive.is_empty(), "the record is done");
+    assert_eq!(sa::space_renames(), vec![(
+        made.get(),
+        "11111111-1111-1111-1111-111111111111".to_string()
+    )]);
+    spaces_cleanup(&f, &[]);
+}
+
+/// A name macOS is keeping for a display that is away is one it means to
+/// revive there; a replacement given it would be carried off to that display
+/// when it comes back. The replacement keeps its own.
+#[test]
+fn a_replacement_is_not_given_a_name_macos_still_keeps() {
+    let mut f = spaces_fixture();
+    f.reactor.note_desktop_names(&desktop_names(&[
+        (space1(), "11111111-1111-1111-1111-111111111111"),
+        (space2(), "22222222-2222-2222-2222-222222222222"),
+        (space2_extra(), "99999999-9999-9999-9999-999999999999"),
+    ]));
+    crate::sys::screen::set_collapsed_names_override(
+        std::iter::once("11111111-1111-1111-1111-111111111111".to_string()).collect(),
+    );
+    let made = SpaceId::new(23);
+    takeover_and_settle(&mut f, made);
+
+    let windows = everyone(&f, made, space2());
+    managed(vec![
+        ("test-display-0", vec![made]),
+        (DISPLAY2, vec![space2(), space2_extra()]),
+    ]);
+    for (wsid, space) in &windows {
+        set_window_spaces(&[*wsid], *space);
+    }
+    f.reactor.handle_event(space_state_event_with(
+        vec![screen1(), screen2()],
+        vec![Some(made), Some(space2())],
+        move |state| {
+            state.display_set_changed = true;
+            state.should_force_refresh_layout = true;
+            state.membership_complete = true;
+            state.display_space_ids.insert("test-display-0".to_string(), vec![made]);
+            state
+                .display_space_ids
+                .insert(DISPLAY2.to_string(), vec![space2(), space2_extra()]);
+            for (wsid, space) in windows {
+                state.active_window_spaces.insert(wsid, space);
+            }
+            state.space_names = desktop_names(&[
+                (made, "55555555-5555-5555-5555-555555555555"),
+                (space2(), "22222222-2222-2222-2222-222222222222"),
+                (space2_extra(), "99999999-9999-9999-9999-999999999999"),
+            ]);
+        },
+    ));
+    crate::sys::screen::set_collapsed_names_override(Default::default());
+    assert!(f.reactor.display_archive.is_empty(), "the record is done");
+    assert!(
+        sa::space_renames().is_empty(),
+        "macOS still has a use for the name"
+    );
+    spaces_cleanup(&f, &[]);
+}

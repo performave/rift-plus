@@ -133,11 +133,12 @@ three places go by it before anything else: the spaces actor pairs a vanished id
 with the id now carrying its name (`named_replacements`); a restore resolves a
 saved desktop by its saved name, parking one whose id macOS has since given to
 another (`resolve_saved_spaces`); and the return pairs a destroyed desktop with
-the desktop carrying its name, whatever is on it. Where macOS minted a new name
-instead, content and order pair as before, and the scripting addition then names
-the replacement after the desktop it stands in for
-([`SPACE_RENAME`](scripting-addition.md#desktop-names)), so that the next cycle
-is a revival.
+the desktop carrying its name, whatever is on it. Where no desktop carries it,
+content and order pair as before, and the scripting addition then names the
+replacement after the desktop it stands in for
+([`SPACE_RENAME`](scripting-addition.md#desktop-names)) -- or, when nothing
+replaces it, the stand-in rift made that keeps its windows. A name macOS is
+still keeping to revive with a display that is away is left alone.
 
 ### The record
 

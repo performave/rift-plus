@@ -2117,13 +2117,32 @@ impl Reactor {
             }
         }
         // A replacement is the destroyed desktop to the user from here on, and
-        // is named after it so that it is to macOS too: the next time its
-        // display leaves and comes back, macOS revives it under that name
-        // itself, and the pairing above has nothing left to guess. Not while
-        // the name is live elsewhere, which would make two desktops of one
-        // name; macOS never does, and nothing here may count on it.
+        // is named after it so that it is to macOS too: what macOS keeps by a
+        // desktop's name -- its wallpaper, the apps assigned to it, its place
+        // in Dock's saved spaces -- carries over, and a later return that
+        // revives the old name finds this desktop holding it.
+        //
+        // So is a desktop rift made for one that nothing replaced, which keeps
+        // its windows and stays (`kept_made` below) -- but only for a desktop
+        // of a display that is back. One given up on may still return and
+        // revive the name, and macOS would then carry whichever desktop holds
+        // it across to that display, the windows rift kept here with it.
+        //
+        // Not while the name is live elsewhere, which would make two desktops
+        // of one name; macOS never does, and nothing here may count on it.
+        let kept_stand_ins = record
+            .stopgaps
+            .iter()
+            .filter(|(made, lost)| {
+                !subst.contains_key(lost)
+                    && recorded_all.contains(lost)
+                    && !listed_all.contains(lost)
+                    && listed_all.contains(made)
+            })
+            .map(|(made, lost)| (lost, made));
         let renames: Vec<(SpaceId, DesktopName)> = subst
             .iter()
+            .chain(kept_stand_ins)
             .filter_map(|(lost, now)| {
                 let name = record.name_of(*lost)?;
                 let live = self.space_state.space_names.values().any(|n| n.uuid == name.uuid);
@@ -2560,11 +2579,32 @@ impl Reactor {
     /// through the scripting addition. Without it, or with a Dock it cannot
     /// patch, the replacement keeps the name macOS gave it, and only rift
     /// knows the two are one desktop.
+    ///
+    /// Only a name macOS has let go of. One it is still keeping for a display
+    /// that is away, it means to revive when that display comes back, and
+    /// finding the name taken it would carry the desktop holding it -- this
+    /// replacement, windows and all -- across to that display instead. So
+    /// with the names macOS keeps unreadable, nothing is renamed.
     fn name_replacements(&mut self, renames: Vec<(SpaceId, DesktopName)>) {
         if renames.is_empty() || !scripting_addition::is_available() {
             return;
         }
+        let Some(kept) = crate::sys::screen::collapsed_desktop_names() else {
+            info!(
+                "Could not read the desktops macOS keeps for absent displays; replacements keep their own names"
+            );
+            return;
+        };
         for (space, name) in renames {
+            if kept.contains(&name.uuid) {
+                info!(
+                    desktop = space.get(),
+                    name = %name.uuid,
+                    "Left a replacement its own name; macOS keeps the desktop it stands in for, to revive"
+                );
+                crate::sys::trace::act("record_rename_kept", &(space.get(), &name.uuid));
+                continue;
+            }
             let renamed = scripting_addition::rename_space(space.get(), &name.uuid);
             crate::sys::trace::act("record_rename", &(space.get(), &name.uuid, renamed));
             if renamed {
