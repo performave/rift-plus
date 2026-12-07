@@ -620,6 +620,9 @@ static void space_move_resolve(void)
     }
 }
 
+// See do_space_rename.
+static void space_rename_resolve(void);
+
 static void init_instances()
 {
     NSOperatingSystemVersion os_version = [[NSProcessInfo processInfo] operatingSystemVersion];
@@ -750,6 +753,7 @@ static void init_instances()
 
     space_step_resolve(baseaddr, os_version);
     space_move_resolve();
+    space_rename_resolve();
 }
 
 static inline id get_ivar_value(id instance, const char *name)
@@ -949,6 +953,111 @@ static void do_space_create(char *message)
         asm__call_add_space(new_space, display_space, add_space_fp);
         CFRelease(display_uuid);
     });
+}
+
+//
+// NOTE(rift): a desktop's name. The window server names every desktop with a
+// uuid, and keys by it everything that outlives the desktop's id: the desktop
+// a returning display's retired desktop is revived as, its wallpaper, the
+// spaces configuration Dock saves. It mints a new name with every desktop it
+// makes, so a desktop made for a display whose identity changed is, to macOS,
+// another desktop for good. This gives a desktop the name of the one it
+// stands in for.
+//
+// The window server takes a new name through the values call, which renames
+// the desktop everywhere it keeps the name. Dock keeps a copy of its own, a
+// Swift String in ManagedSpace's `_uuid`, which nothing short of a restart
+// makes it read again, and which it saves the spaces configuration from. A
+// ManagedSpace made for the new name holds the string in the form Dock reads;
+// its bytes go into the live object, and the made one is kept as the owner of
+// the string's storage. Nothing is renamed unless both can be: a desktop the
+// window server and Dock disagree about is worse than one never renamed.
+//
+typedef CFStringRef (*space_copy_name_call)(int cid, uint64_t sid);
+typedef CFDictionaryRef (*space_copy_values_call)(int cid, uint64_t sid);
+typedef CGError (*space_set_values_call)(int cid, uint64_t sid, CFDictionaryRef values);
+static space_copy_name_call space_copy_name_fp;
+static space_copy_values_call space_copy_values_fp;
+static space_set_values_call space_set_values_fp;
+
+static void space_rename_resolve(void)
+{
+    space_copy_name_fp = (space_copy_name_call) dlsym(RTLD_DEFAULT, "SLSSpaceCopyName");
+    space_copy_values_fp = (space_copy_values_call) dlsym(RTLD_DEFAULT, "SLSSpaceCopyValues");
+    space_set_values_fp = (space_set_values_call) dlsym(RTLD_DEFAULT, "SLSSpaceSetValues");
+}
+
+static bool space_rename_available(void)
+{
+    return dock_spaces != nil && space_copy_name_fp && space_copy_values_fp && space_set_values_fp;
+}
+
+static bool space_is_named(int cid, uint64_t sid, NSString *name)
+{
+    CFStringRef current = space_copy_name_fp(cid, sid);
+    bool same = current != NULL && [(__bridge NSString *) current isEqualToString:name];
+    if (current) CFRelease(current);
+    return same;
+}
+
+static char do_space_rename(char *message)
+{
+    if (!space_rename_available()) return 0;
+
+    uint64_t sid;
+    unpack(sid);
+    char text[64] = {0};
+    strncpy(text, message, sizeof(text) - 1);
+
+    __block char renamed = 0;
+    @autoreleasepool {
+        NSString *wanted = [NSString stringWithUTF8String:text];
+        NSUUID *parsed = wanted ? [[[NSUUID alloc] initWithUUIDString:wanted] autorelease] : nil;
+        if (parsed == nil) return 0;
+        wanted = [parsed UUIDString];
+
+        int cid = SLSMainConnectionID();
+        if (space_is_named(cid, sid, wanted)) return 1;
+        CFStringRef display_uuid = SLSCopyManagedDisplayForSpace(cid, sid);
+        if (display_uuid == NULL) return 0;
+
+        dispatch_sync(dispatch_get_main_queue(), ^{
+            id space = space_for_display_with_id(display_uuid, sid);
+            Class cls = space ? object_getClass(space) : Nil;
+            Ivar ivar = cls ? class_getInstanceVariable(cls, "_uuid") : NULL;
+            const char *type = ivar ? ivar_getTypeEncoding(ivar) : NULL;
+            SEL init = @selector(initWithUUID:spid:);
+            // A Swift String has no Objective-C type encoding; an object here
+            // would be a layout this was not written for.
+            if (ivar == NULL || (type && type[0] == '@') || ![cls instancesRespondToSelector:init]) {
+                NSLog(@"[rift-sa] space rename: Dock's ManagedSpace is not the shape expected; refusing");
+                return;
+            }
+            id made = ((id (*)(id, SEL, NSString *, uint64_t)) objc_msgSend)([cls alloc], init, wanted, sid);
+            if (made == nil) return;
+
+            CFDictionaryRef values = space_copy_values_fp(cid, sid);
+            NSMutableDictionary *next = values
+                                      ? [(__bridge NSDictionary *) values mutableCopy]
+                                      : [[NSMutableDictionary alloc] init];
+            if (values) CFRelease(values);
+            next[@"uuid"] = wanted;
+            CGError error = space_set_values_fp(cid, sid, (__bridge CFDictionaryRef) next);
+            [next release];
+            if (error != kCGErrorSuccess || !space_is_named(cid, sid, wanted)) {
+                NSLog(@"[rift-sa] space rename: the window server did not take %@ for %llu (%d)", wanted, sid, error);
+                [made release];
+                return;
+            }
+
+            ptrdiff_t offset = ivar_getOffset(ivar);
+            memcpy((uint8_t *) (__bridge void *) space + offset,
+                   (uint8_t *) (__bridge void *) made + offset, 16);
+            renamed = 1;
+        });
+        CFRelease(display_uuid);
+    }
+    return renamed;
 }
 
 //
@@ -1429,6 +1538,7 @@ static void do_handshake(int sockfd)
     if (set_front_window_fp)               attrib |= OSAX_ATTRIB_SET_WINDOW;
     if (animation_time_addr)               attrib |= OSAX_ATTRIB_ANIM_TIME;
     if (space_step_addr)                   attrib |= OSAX_ATTRIB_SPACE_STEP;
+    if (space_rename_available())          attrib |= OSAX_ATTRIB_SPACE_RENAME;
 
     char bytes[BUFSIZ] = {};
     int version_length = strlen(OSAX_VERSION);
@@ -1508,6 +1618,10 @@ static void handle_message(int sockfd, char *message)
     case SA_OPCODE_WINDOW_TO_SPACE: {
         do_window_move_to_space(message);
     } break;
+    case SA_OPCODE_SPACE_RENAME: {
+        char renamed = do_space_rename(message);
+        send(sockfd, &renamed, 1, 0);
+    } break;
     }
 }
 
@@ -1538,6 +1652,12 @@ static void *handle_connection(void *unused)
     for (;;) {
         int sockfd = accept(daemon_sockfd, NULL, 0);
         if (sockfd == -1) continue;
+
+        // NOTE(rift): a reply to a client that has already hung up would
+        // otherwise raise SIGPIPE, which Dock does not handle: Dock dies, and
+        // every desktop's Dock state with it.
+        int one = 1;
+        setsockopt(sockfd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
 
         char message[SA_SOCKET_BUFF_LEN];
         if (read_message(sockfd, message)) {

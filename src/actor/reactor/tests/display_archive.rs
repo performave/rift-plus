@@ -4653,3 +4653,45 @@ fn a_destroyed_desktop_revived_under_its_name_is_paired_by_name() {
     );
     spaces_cleanup(&f, &[]);
 }
+
+/// A replacement macOS minted under a new name -- the display came back as
+/// another display, so it revived nothing -- is named after the desktop it
+/// stands in for, so that macOS revives it by itself the next time.
+#[test]
+fn a_minted_replacement_is_named_after_the_desktop_it_stands_in_for() {
+    let mut f = spaces_fixture();
+    f.reactor.note_desktop_names(&desktop_names(&[
+        (space1(), "11111111-1111-1111-1111-111111111111"),
+        (space2(), "22222222-2222-2222-2222-222222222222"),
+        (space2_extra(), "99999999-9999-9999-9999-999999999999"),
+    ]));
+    unplug(&mut f);
+    managed(vec![
+        ("test-display-0", vec![space1()]),
+        (DISPLAY2, vec![space2_returned()]),
+    ]);
+    let survivor_wsid = f.reactor.test_window_server_id(f.survivor);
+    let window_spaces: Vec<_> = std::iter::once((survivor_wsid, space1()))
+        .chain(f.exiled_wsids.iter().map(|wsid| (*wsid, space1())))
+        .collect();
+    f.reactor.handle_event(space_state_event_with(
+        vec![screen1(), screen2()],
+        vec![Some(space1()), Some(space2_returned())],
+        move |state| {
+            state.display_set_changed = true;
+            state.should_force_refresh_layout = true;
+            for (wsid, space) in window_spaces {
+                state.active_window_spaces.insert(wsid, space);
+            }
+            state.space_names = desktop_names(&[
+                (space1(), "11111111-1111-1111-1111-111111111111"),
+                (space2_returned(), "77777777-7777-7777-7777-777777777777"),
+            ]);
+        },
+    ));
+    assert_eq!(sa::space_renames(), vec![(
+        space2_returned().get(),
+        "22222222-2222-2222-2222-222222222222".to_string()
+    )]);
+    spaces_cleanup(&f, &[]);
+}

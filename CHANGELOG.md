@@ -69,6 +69,12 @@ From upstream:
 
 From this fork:
 
+- **A desktop rift pairs with one macOS retired takes its name.** When a
+  display comes back as another display, macOS makes it a new desktop instead
+  of bringing the old one back. With the scripting addition loaded, rift now
+  names that desktop after the one it stands in for, so the next time the
+  display leaves and comes back, macOS brings the desktop back itself. The
+  payload is now 1.4.0; `rift sa load` reinstalls it.
 - **The tile halo also flashes when a window opens straight into the tree.**
   This covers an app rule with `floating = false` tiling a window as it
   arrives, or tiling being the default. Without the ring, the window snapped
@@ -256,6 +262,9 @@ From this fork:
     made got its windows on the new desktop.
   - Two desktops coming back at once were refused as ambiguous, and neither
     kept its layout.
+- **Dock no longer dies when rift stops waiting for the scripting addition's
+  answer.** If rift hung up before the addition replied, the reply killed Dock
+  (SIGPIPE), and Dock's state for every desktop went with it.
 - **`rift execute config set` refuses a key it does not know**, as
   0.5.10-plus.9 did, instead of reporting success and changing nothing. A
   value printed by `config get`, unset options and all, can be set back.

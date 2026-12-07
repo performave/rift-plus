@@ -20,7 +20,7 @@
 // way a running Dock would have to pick up: `rift sa load` compares this
 // against what the payload answers with and reinstalls when they differ.
 //
-#define OSAX_VERSION                "1.3.8"
+#define OSAX_VERSION                "1.4.0"
 
 #define OSAX_ATTRIB_DOCK_SPACES     0x01
 #define OSAX_ATTRIB_DPPM            0x02
@@ -32,6 +32,10 @@
 // rift's own: the routine Dock steps the trackpad space switch with, hooked
 // on SA_OPCODE_SPACE_SWITCH_ANIMATION.
 #define OSAX_ATTRIB_SPACE_STEP      0x80
+// rift's own: the window server's space values calls, for
+// SA_OPCODE_SPACE_RENAME. Whether Dock's own copy of the name can be patched
+// is only known per desktop, and a rename that cannot do both is refused.
+#define OSAX_ATTRIB_SPACE_RENAME    0x100
 
 #define OSAX_ATTRIB_ALL             (OSAX_ATTRIB_DOCK_SPACES | \
                                      OSAX_ATTRIB_DPPM | \
@@ -40,7 +44,8 @@
                                      OSAX_ATTRIB_MOV_SPACE | \
                                      OSAX_ATTRIB_SET_WINDOW | \
                                      OSAX_ATTRIB_ANIM_TIME | \
-                                     OSAX_ATTRIB_SPACE_STEP)
+                                     OSAX_ATTRIB_SPACE_STEP | \
+                                     OSAX_ATTRIB_SPACE_RENAME)
 
 enum sa_opcode
 {
@@ -66,6 +71,10 @@ enum sa_opcode
     // rift's own, past yabai's numbering: [f64 duration seconds][f64 x1, y1,
     // x2, y2]. A duration of zero restores Dock's animation.
     SA_OPCODE_SPACE_SWITCH_ANIMATION = 0x14,
+    // rift's own: [u64 space id][NUL-terminated uuid]. Gives the desktop
+    // that name, in the window server and in Dock. Answers one byte: 1 if the
+    // desktop has the name now, 0 if it was refused and nothing changed.
+    SA_OPCODE_SPACE_RENAME          = 0x15,
 };
 
 #endif

@@ -132,6 +132,35 @@ found the routine Dock steps the trackpad space-switch animation with, which
 the `space_switch_animation` setting hooks (see below). Unlike `ANIM_TIME`,
 finding it changes nothing: the routine is only patched once rift asks.
 
+`SPACE_RENAME` (`0x100`) is rift's own and optional too. It says the payload
+found the window server's calls for a desktop's name (below); without it rift
+still goes by the names macOS gives, and only cannot give one itself.
+
+## Desktop names
+
+The window server names every desktop with a uuid, and keys by it everything
+that outlives the desktop's id: the desktop a returning display's retired
+desktop is revived as, the wallpaper, and the spaces configuration Dock saves.
+rift reads the name with every desktop list and goes by it (see
+[display churn](display-churn.md#desktop-names)), and `SA_OPCODE_SPACE_RENAME` (`0x15`) lets it give
+one: `[u64 space id][NUL-terminated uuid]`, answered with one byte, `1` if the
+desktop has that name now and `0` if nothing changed.
+
+rift uses it once, at a display's return: a desktop it pairs with one macOS
+retired is named after it, so that macOS revives it by itself the next time,
+rather than minting yet another desktop for rift to pair. A name live on
+another desktop is never sent.
+
+Two copies have to change together. The window server takes the new name
+through `SLSSpaceSetValues`, which renames the desktop everywhere it keeps the
+name. Dock keeps its own copy, a Swift `String` in `ManagedSpace._uuid`, which
+neither `refreshSpacesIfNeeded` nor `handleDisplayReconfig` reads again, and
+it saves the spaces configuration from that copy. The payload makes a
+`ManagedSpace` for the new name with `initWithUUID:spid:` and copies its 16
+bytes of `_uuid` into the live one, keeping the made object as the owner of the
+string's storage. If Dock's class is not the shape expected, or the window
+server does not take the name, nothing is renamed.
+
 ## The space switch animation hook
 
 When a swipe between spaces is released, Dock finishes the slide with a
@@ -203,8 +232,10 @@ slice a Dock is running, match the `__TEXT` size in `vmmap <dock pid>` against
 
 Every command is one short-lived connection: rift writes the frame, the
 payload acts, then closes. Most commands write nothing back, and the close is
-the acknowledgement. Two answer first: the handshake, with the version and
-attribute flags described above, and `SPACE_FOCUS`, with one byte saying
+the acknowledgement. The connection ignores `SIGPIPE`: a reply to a client
+that has already hung up used to kill Dock. Three commands answer first:
+`SPACE_RENAME`, with the byte described above; the handshake, with the version
+and attribute flags described above; and `SPACE_FOCUS`, with one byte saying
 whether the switch was issued (`1`) or refused (`0`, meaning Dock did not
 know the space). That byte is a rift addition to yabai's protocol. It exists
 because `auto` switching falls back to a synthetic swipe when the addition

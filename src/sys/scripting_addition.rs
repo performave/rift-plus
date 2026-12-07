@@ -52,6 +52,7 @@ mod opcode {
     pub const SPACE_DESTROY: u8 = 0x04;
     pub const WINDOW_TO_SPACE: u8 = 0x13;
     pub const SPACE_SWITCH_ANIMATION: u8 = 0x14;
+    pub const SPACE_RENAME: u8 = 0x15;
 }
 
 /// Which Dock internals the payload managed to find, one flag each, matching
@@ -78,6 +79,10 @@ pub mod attrib {
     /// [`super::set_space_switch_animation`] hooks. Optional: only the
     /// `space_switch_animation` setting needs it.
     pub const SPACE_STEP: u32 = 0x80;
+    /// The window server's calls for a desktop's name, which
+    /// [`super::rename_space`] needs. Optional: without it rift still goes by
+    /// the names macOS gives, it only cannot give one itself.
+    pub const SPACE_RENAME: u32 = 0x100;
 
     /// The flags whose absence would actually cost rift a command, and the
     /// command each one is for:
@@ -107,6 +112,7 @@ pub mod attrib {
             (SET_WINDOW, "set front window"),
             (ANIM_TIME, "animation time"),
             (SPACE_STEP, "space switch step"),
+            (SPACE_RENAME, "space rename"),
         ]
         .into_iter()
         .filter(|(flag, _)| wanted & flag != 0 && reported & flag == 0)
@@ -305,6 +311,21 @@ pub mod test_hooks {
         })
     }
 
+    /// `(space, uuid)` of every desktop-rename command sent, in order.
+    pub fn space_renames() -> Vec<(u64, String)> {
+        SENT.with(|sent| {
+            sent.borrow()
+                .iter()
+                .filter(|(op, _)| *op == super::opcode::SPACE_RENAME)
+                .map(|(_, args)| {
+                    let space = u64::from_ne_bytes(args[0..8].try_into().unwrap());
+                    let uuid = String::from_utf8_lossy(&args[8..args.len() - 1]).into_owned();
+                    (space, uuid)
+                })
+                .collect()
+        })
+    }
+
     /// Every space-focus command sent, in order.
     pub fn space_focuses() -> Vec<u64> {
         SENT.with(|sent| {
@@ -422,6 +443,43 @@ fn send_for_verdict(op: u8, args: &[u8]) -> bool {
 
 /// Reads a verdict reply: `[0]` is a refusal, anything else is acceptance.
 fn verdict(reply: &[u8]) -> bool { reply.first().is_none_or(|byte| *byte != 0) }
+
+/// Gives desktop `space` the name `uuid`: the name macOS knows a desktop by
+/// across a reboot and a display's absence, and revives a retired desktop
+/// under. A desktop rift pairs with one macOS retired is that desktop to the
+/// user; named after it, it is that desktop to macOS too, and the next time
+/// its display leaves and comes back macOS revives it itself.
+///
+/// True only when the payload says the desktop has the name now, in the
+/// window server and in Dock. A payload from before the command would answer
+/// nothing at all, which [`send_for_verdict`] reads as accepted, so the
+/// command goes only to one whose handshake reports
+/// [`attrib::SPACE_RENAME`].
+pub fn rename_space(space: u64, uuid: &str) -> bool {
+    if !is_desktop_name(uuid) {
+        warn!(space, uuid, "not a desktop name; not renaming");
+        return false;
+    }
+    #[cfg(not(test))]
+    if live_payload().is_none_or(|payload| payload.attributes & attrib::SPACE_RENAME == 0) {
+        debug!(space, "the scripting addition cannot rename desktops");
+        return false;
+    }
+    crate::sys::trace::observe("sa_rename_space", (space, uuid), || {
+        let mut args = Vec::with_capacity(8 + uuid.len() + 1);
+        args.extend_from_slice(&space.to_ne_bytes());
+        args.extend_from_slice(uuid.as_bytes());
+        args.push(0);
+        send_for_verdict(opcode::SPACE_RENAME, &args)
+    })
+}
+
+/// A uuid as the window server writes a desktop's: 8-4-4-4-12 hex digits.
+fn is_desktop_name(text: &str) -> bool {
+    let groups: Vec<&str> = text.split('-').collect();
+    groups.iter().map(|group| group.len()).eq([8, 4, 4, 4, 12])
+        && groups.iter().all(|group| group.bytes().all(|b| b.is_ascii_hexdigit()))
+}
 
 /// Creates a space on the display holding `space`.
 pub fn create_space(space: u64) -> bool { send(opcode::SPACE_CREATE, &space.to_ne_bytes()) }
@@ -597,6 +655,14 @@ mod tests {
             attributes: 0,
         };
         assert_eq!(handshake.missing().len(), 4);
+    }
+
+    #[test]
+    fn only_a_uuid_is_sent_as_a_desktop_name() {
+        assert!(is_desktop_name("905137CD-1A2B-4C3D-8E9F-0123456789AB"));
+        assert!(!is_desktop_name(""));
+        assert!(!is_desktop_name("905137CD-1A2B-4C3D-8E9F"));
+        assert!(!is_desktop_name("905137CD-1A2B-4C3D-8E9F-0123456789AG"));
     }
 
     #[test]

@@ -2116,6 +2116,20 @@ impl Reactor {
                 paired.insert(now_space);
             }
         }
+        // A replacement is the destroyed desktop to the user from here on, and
+        // is named after it so that it is to macOS too: the next time its
+        // display leaves and comes back, macOS revives it under that name
+        // itself, and the pairing above has nothing left to guess. Not while
+        // the name is live elsewhere, which would make two desktops of one
+        // name; macOS never does, and nothing here may count on it.
+        let renames: Vec<(SpaceId, DesktopName)> = subst
+            .iter()
+            .filter_map(|(lost, now)| {
+                let name = record.name_of(*lost)?;
+                let live = self.space_state.space_names.values().any(|n| n.uuid == name.uuid);
+                (!live).then(|| (*now, name.clone()))
+            })
+            .collect();
         // A replacement the pass fills is the destroyed desktop come back, not
         // litter, however blank it is until the windows land.
         let filling: HashSet<SpaceId> = subst
@@ -2497,6 +2511,7 @@ impl Reactor {
         );
 
         self.display_archive.litter.retain(|(space, _)| !filling.contains(space));
+        self.name_replacements(renames);
         // The desktops macOS minted for the return that nothing claimed go
         // the way of the ones rift makes: destroyed once no display is
         // showing them, and left alone if one still is.
@@ -2539,6 +2554,34 @@ impl Reactor {
             return;
         }
         self.schedule_homing_deadline(RECORD_DEADLINE_KEY.to_string());
+    }
+
+    /// Gives each replacement the name of the desktop it stands in for,
+    /// through the scripting addition. Without it, or with a Dock it cannot
+    /// patch, the replacement keeps the name macOS gave it, and only rift
+    /// knows the two are one desktop.
+    fn name_replacements(&mut self, renames: Vec<(SpaceId, DesktopName)>) {
+        if renames.is_empty() || !scripting_addition::is_available() {
+            return;
+        }
+        for (space, name) in renames {
+            let renamed = scripting_addition::rename_space(space.get(), &name.uuid);
+            crate::sys::trace::act("record_rename", &(space.get(), &name.uuid, renamed));
+            if renamed {
+                info!(
+                    desktop = space.get(),
+                    name = %name.uuid,
+                    "Named a replacement after the desktop it stands in for"
+                );
+                self.display_archive.desktop_names.insert(space, name);
+            } else {
+                warn!(
+                    desktop = space.get(),
+                    name = %name.uuid,
+                    "Could not name a replacement after the desktop it stands in for"
+                );
+            }
+        }
     }
 
     /// Moves what rift keeps by desktop id from `old` to `new`, as upstream's

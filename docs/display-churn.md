@@ -112,6 +112,35 @@ is what `desktop_match::match_desktops` does — scoring every pairing of
 recorded and current desktops by windows in common, with the display and
 position only as tie-breaks.
 
+### Desktop names
+
+There is one exception, and it comes first wherever it applies. macOS names
+every desktop with a uuid of its own (`DesktopName`, read with the desktop list
+in `sys::screen`), and the name outlives the id:
+
+- A reboot renumbers desktops, and keeps their names.
+- At an unplug, macOS retires the departing display's shown desktop under that
+  display's id, and moves its other desktops to the survivor with their ids and
+  names. When the same display comes back, macOS revives the retired desktop
+  under its old name and a new id.
+- A display that comes back as another display (a new display id) gets a desktop
+  minted under a new name instead.
+- macOS never lists two desktops under one name. It revives by name, so if the
+  name is live elsewhere, it moves that desktop to the returning display.
+
+So a desktop listed under a name rift has seen before is that desktop, and
+three places go by it before anything else: the spaces actor pairs a vanished id
+with the id now carrying its name (`named_replacements`); a restore resolves a
+saved desktop by its saved name, parking one whose id macOS has since given to
+another (`resolve_saved_spaces`); and the return pairs a destroyed desktop with
+the desktop carrying its name, whatever is on it. Where macOS minted a new name
+instead, content and order pair as before, and the scripting addition then names
+the replacement after the desktop it stands in for
+([`SPACE_RENAME`](scripting-addition.md#desktop-names)), so that the next cycle
+is a revival.
+
+### The record
+
 The machinery lives in `src/actor/reactor/display_record.rs`:
 
 - **The departure record.** When a display leaves, rift records every display's
