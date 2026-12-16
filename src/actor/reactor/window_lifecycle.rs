@@ -76,6 +76,9 @@ impl Reactor {
             return;
         };
         let wsid = record.window_server_id();
+        // If its app is quitting, this is the last chance to see where the
+        // window was (WL-15).
+        self.remember_window_for_relaunch(wid);
         // A claim may have changed destinations while its slot stayed in the old tree.
         // With no active assignment the layout removes all retained projections.
         if let Some(space) = self
@@ -181,7 +184,12 @@ impl Reactor {
         if let Some(native) = native {
             self.state.windows.track_window_server_info(native);
         }
-        self.observe_ax_window(changes, wid, info);
+        let (new, _) = self.observe_ax_window(changes, wid, info);
+        // Before the window is admitted, so it is tiled on the desktop it goes
+        // to, not the one it opened on (WL-15).
+        if new {
+            self.send_relaunched_window_home(wid);
+        }
         self.admit_ax_window(changes, wid);
         changes.refresh_notifications = true;
     }

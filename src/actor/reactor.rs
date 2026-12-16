@@ -36,6 +36,8 @@ mod main_window;
 mod managers;
 mod native_tabs;
 mod query;
+// A relaunched app's windows go back to their desktops (WL-15).
+mod relaunch;
 // The fork's modifier and edge resizes and the input tap's tables (DR-13,
 // DR-15 to DR-25).
 mod pointer_drags;
@@ -375,6 +377,11 @@ pub enum Event {
     /// topology authority arrives separately in revisioned observations.
     SystemWoke,
     SessionDidBecomeActive,
+    /// Forwarded by the spaces actor as the Mac sleeps or its screen locks.
+    /// Nothing but the relaunch clock reads them: time away is time nobody
+    /// quit or opened anything (`relaunch`).
+    SystemWillSleep,
+    SessionDidResignActive,
 
     /// Recorded: until the next accepted snapshot the reactor writes no
     /// frames, and a replay that never heard of the invalidation would.
@@ -489,6 +496,8 @@ pub struct Reactor {
     /// Windows that left the screen a moment ago, for the native-tab
     /// fallback (`native_tabs`, decision 15).
     native_tabs: native_tabs::NativeTabs,
+    /// Where a departed app's windows were, for its relaunch (`relaunch`).
+    relaunch: relaunch::Relaunch,
     /// What the space commands remember (`space_commands`).
     space_commands: space_commands::SpaceCommands,
     /// Sizes refused once, waiting for a second asking (`refusals`).
@@ -647,6 +656,7 @@ impl Reactor {
             focus_warps: Default::default(),
             halo: Default::default(),
             native_tabs: Default::default(),
+            relaunch: Default::default(),
             space_commands: Default::default(),
             refusals: Default::default(),
             display_archive: Default::default(),
@@ -1613,6 +1623,8 @@ impl Reactor {
                 | Event::ApplicationDeactivated(_)
                 | Event::ApplicationGloballyDeactivated(_)
                 | Event::SessionDidBecomeActive
+                | Event::SystemWillSleep
+                | Event::SessionDidResignActive
                 | Event::ActiveDisplayChanged { .. }
         ) {
             self.commit_presentations();
@@ -1637,7 +1649,16 @@ impl Reactor {
                 self.invalidate_native_topology(revision);
                 return Ok(());
             }
+            Event::SystemWillSleep => {
+                self.note_away_for_relaunch(relaunch::Away::Asleep, true);
+                return Ok(());
+            }
+            Event::SessionDidResignActive => {
+                self.note_away_for_relaunch(relaunch::Away::Locked, true);
+                return Ok(());
+            }
             Event::SystemWoke => {
+                self.note_away_for_relaunch(relaunch::Away::Asleep, false);
                 self.drag_manager.reset();
                 self.suppress_auto_workspace_switch_until_input = true;
                 changes.refresh_notifications = true;
@@ -1656,6 +1677,7 @@ impl Reactor {
                 return Ok(());
             }
             Event::SessionDidBecomeActive => {
+                self.note_away_for_relaunch(relaunch::Away::Locked, false);
                 self.suppress_auto_workspace_switch_until_input = true;
                 return Ok(());
             }
@@ -1707,6 +1729,9 @@ impl Reactor {
                 main_window,
             } => {
                 let _ = (is_frontmost, main_window);
+                // Before its windows are discovered: they may be the old
+                // process's, coming back.
+                self.note_launch_for_relaunch(pid, &info);
                 // An app launched since rift started brings windows the user
                 // has just opened; one that was already running only has its
                 // windows found.
@@ -1751,6 +1776,8 @@ impl Reactor {
                 return Ok(());
             }
             Event::ApplicationThreadTerminated(pid) => {
+                // Before its windows leave the model.
+                self.remember_app_for_relaunch(pid);
                 self.forget_window_inventory(pid);
                 self.clear_menu_state_for_pid(pid);
                 self.retire_app_windows(changes, pid);
@@ -1969,6 +1996,10 @@ impl Reactor {
             }
             Event::WindowInvalidated(wid, source) => {
                 trace!(?wid, ?source, "AX identity invalidated");
+                // An app on its way out destroys its windows' elements first.
+                if matches!(source, WindowInvalidationSource::AxDestroyedNotification) {
+                    self.remember_window_for_relaunch(wid);
+                }
                 self.invalidate_window_identity(changes, wid);
                 return Ok(());
             }
@@ -1996,6 +2027,9 @@ impl Reactor {
                         .is_some_and(|wid| self.retain_native_tab_slot_on_departure(wid))
                 {
                     return Ok(());
+                }
+                if let Some(wid) = tracked_window {
+                    self.remember_window_for_relaunch(wid);
                 }
                 let ordered_in = matches!(kind, SpaceEventKind::User)
                     .then(|| window_server::window_ordered_in(wsid))
@@ -4760,9 +4794,17 @@ impl Reactor {
             {
                 self.transient_focus.ax(id, wid.pid, &info, space);
             }
+            let sys_id = info.sys_id;
             let (new, returned) = self.observe_ax_window(changes, wid, info);
             if new {
                 new_window_ids.push(wid);
+                // A relaunched app's window sent home belongs to its own
+                // desktop, not the one read for it above (WL-15).
+                if let Some(home) = self.send_relaunched_window_home(wid)
+                    && let Some(wsid) = sys_id
+                {
+                    native_spaces.insert(wsid, Some(home));
+                }
             }
             if returned {
                 resumed.insert(wid);

@@ -359,6 +359,8 @@ impl SpacesActor {
                 self.state.sleeping = true;
                 self.state.release_lifecycle_on_next_forward = false;
                 self.invalidate_topology();
+                // After the invalidation, which the reactor must hear first.
+                self.reactor_tx.send(reactor::Event::SystemWillSleep);
                 self.state.recovering_membership = false;
                 if let Some(screen_cache) = self.state.screen_cache.as_mut() {
                     screen_cache.mark_sleeping(true);
@@ -384,6 +386,7 @@ impl SpacesActor {
                 self.state.session_inactive = true;
                 self.state.release_lifecycle_on_next_forward = false;
                 self.invalidate_topology();
+                self.reactor_tx.send(reactor::Event::SessionDidResignActive);
                 self.state.recovering_membership = false;
             }
             Event::SessionDidBecomeActive => {

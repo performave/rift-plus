@@ -268,11 +268,37 @@ fn duplicate_session_notifications_do_not_repeat_revocation_or_resume() {
     let mut rig = Rig::new();
     rig.event(Event::SessionDidBecomeActive);
     assert!(rig.notifications().is_empty());
-    for event in [Event::SessionDidResignActive, Event::SessionDidBecomeActive] {
+    // The lock revokes authority and tells the reactor's relaunch clock; the
+    // unlock resumes.
+    for (event, sent) in [
+        (Event::SessionDidResignActive, 2),
+        (Event::SessionDidBecomeActive, 1),
+    ] {
         rig.event(event.clone());
-        assert_eq!(rig.notifications().len(), 1);
+        assert_eq!(rig.notifications().len(), sent);
         rig.event(event);
         assert!(rig.notifications().is_empty());
+    }
+}
+
+/// The reactor's relaunch clock leaves out time the Mac was asleep or
+/// locked, so it hears both edges of each (WL-15).
+#[test]
+fn sleep_and_lock_reach_the_reactor_with_their_ends() {
+    let mut rig = Rig::new();
+    for (event, forwarded) in [
+        (Event::SystemWillSleep, "SystemWillSleep"),
+        (Event::SystemDidWake, "SystemWoke"),
+        (Event::SessionDidResignActive, "SessionDidResignActive"),
+        (Event::SessionDidBecomeActive, "SessionDidBecomeActive"),
+    ] {
+        rig.event(event);
+        let sent: Vec<String> =
+            rig.notifications().iter().map(|event| format!("{event:?}")).collect();
+        assert!(
+            sent.iter().any(|event| event == forwarded),
+            "{forwarded}: {sent:?}"
+        );
     }
 }
 

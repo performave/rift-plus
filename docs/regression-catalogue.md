@@ -1001,6 +1001,13 @@ tile", not as an error.
 - Coverage: unit:reactor::stale_cleanup_*, ::repeated_ordered_out_ax_replacement_does_not_accumulate_layout_ghosts (upstream tests).
 - Merge risk: reactor rewrite.
 
+<a id="wl-15"></a>
+**WL-15 · An app that relaunches (same bundle id, new process, within a minute of present time) gets each window it brings back with an old window's title sent to that window's desktop before it is tiled, keeping the user's float choice. Time asleep or locked does not count.**
+- Symptom: Claude updated itself behind the lock screen; at the unlock its window sat on the desktop being shown and its own desktop was empty, read as "the desktops did not come back from sleep".
+- Fixed: `relaunch.rs`, written on main against 0.5.10-plus.9 and ported to 0.8.6-plus.1 before it was ever committed. The port forwards `SystemWillSleep` and `SessionDidResignActive` from the spaces actor, which upstream's lifecycle keeps to itself, and the discovery path takes the desktop a window was sent to over the one it read before the move. Memory `app-relaunch-loses-window-desktop`.
+- Coverage: unit:relaunch::tests::* (the clock and matching), unit:relaunch::reactor_tests::* (send home, filed on home, closed on the way out, other title, overlap, other display, sleep and lock edges), unit:spaces::sleep_and_lock_reach_the_reactor_with_their_ends. Not run live or in the VM: a real relaunch through the scripting addition is unverified on 0.8.6.
+- Merge risk: reactor rewrite (the hooks sit in `retire_window`, `observe_created_window`, window discovery and the lifecycle arms).
+
 <a id="fs"></a>
 ### FS — Fullscreen and minimize slots
 

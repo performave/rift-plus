@@ -301,6 +301,21 @@ From this fork:
   belongs to, and treats focus on the bar as focus on the browser window. A
   newly opened window that belongs to no other window is left alone, as
   before.
+- **An app that relaunches itself gets its windows back on their own
+  desktops.** An update or a crash restarts an app as a new process, and
+  macOS opens its windows on whatever desktop is showing at that moment.
+  Claude updates itself that way while the screen is locked, so at the next
+  unlock its window sat on the first desktop and its own desktop was empty,
+  which looked like the desktops had not come back from sleep. Rift now
+  remembers where an app's windows were when its process ends. If the same
+  app launches again within a minute, each window it brings back with the
+  title of an old one goes to that window's desktop before it is tiled, and
+  keeps any float or tile choice you made for it. Time with the screen locked
+  or the Mac asleep does not count toward that minute. A window the app opens
+  later, or after a quit-and-start-again that took longer, opens where you
+  are. Sending a window to another desktop needs the scripting addition, and
+  rift only does it when the desktop is on the display the window came back
+  on.
 - **Desktops no longer reorder themselves at every wake after a display
   change.** If rift deleted an empty desktop just before a display left, it
   could still count that desktop as one macOS had destroyed. While that
