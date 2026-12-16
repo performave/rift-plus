@@ -21033,6 +21033,56 @@ mod child_window_focus {
         }
         crate::sys::window_server::set_window_parent_override(find_wsid, None);
     }
+
+    /// Cra keeps key focus on a bar attached to its browser window, a child
+    /// it never lists through AX, so rift has never seen it. The window
+    /// server still names the browser window as its parent, and that makes
+    /// the bar's focus the browser window's: the tile key tiles it. It used
+    /// to pass through unmapped and the command did nothing.
+    #[test]
+    fn focus_on_an_untracked_child_goes_to_its_server_parent() {
+        let mut reactor = test_reactor();
+        let screen = CGRect::new(CGPoint::new(0., 0.), CGSize::new(1440., 900.));
+        let space = SpaceId::new(1);
+        reactor.handle_event(space_state_event(vec![screen], vec![Some(space)]));
+        reactor.add_test_app(1);
+        let main = WindowId::new(1, 1);
+        let main_wsid = WindowServerId::new(101);
+        reactor.add_test_window(
+            main,
+            main_wsid,
+            Some(space),
+            CGRect::new(CGPoint::new(100., 100.), CGSize::new(1200., 700.)),
+        );
+        let workspace = reactor.test_workspace(space, 0);
+        assert!(reactor.assign_test_window_to_workspace(space, main, workspace));
+        reactor.handle_test_layout_event(LayoutEvent::WindowAdded(space, main));
+        // Floating, like everything under a float-by-default catch-all.
+        reactor.handle_test_layout_event(LayoutEvent::WindowFocused(space, main));
+        let _ = reactor.layout_manager.layout_engine.handle_command(
+            &mut reactor.state.windows,
+            Some(space),
+            &[space],
+            &crate::common::collections::HashMap::default(),
+            LayoutCommand::ToggleWindowFloating,
+        );
+        assert!(!has_window_in_layout(&mut reactor, space, screen, main));
+
+        // Never added: focus names the bar by its server id alone.
+        let bar_wsid = WindowServerId::new(109);
+        let bar = WindowId::new(1, bar_wsid.as_u32());
+        crate::sys::window_server::set_window_parent_override(bar_wsid, Some(main_wsid));
+        reactor.handle_event(Event::ApplicationGloballyActivated(1));
+        reactor.handle_event(Event::WindowServerFocusChanged(bar, space));
+        assert_eq!(reactor.main_window(), Some(main));
+        assert_eq!(reactor.layout_manager.layout_engine.focused_window(), Some(main));
+
+        reactor.handle_test_layout_command(LayoutCommand::ToggleWindowFloating);
+        crate::sys::window_server::set_window_parent_override(bar_wsid, None);
+
+        assert!(!reactor.layout_manager.layout_engine.is_window_floating(main));
+        assert!(has_window_in_layout(&mut reactor, space, screen, main));
+    }
 }
 
 mod admission {

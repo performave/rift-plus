@@ -291,6 +291,16 @@ From this fork:
   second and then lost to Finder. macOS then remembered Finder as that
   desktop's app and brought it back on every later switch. Rift now leaves
   focus alone when macOS has focused a window there that rift does not manage.
+- **The float toggle works in apps that keep focus on a small attached
+  window.** Some apps never give keyboard focus to their main window. Cra
+  keeps it on a bar attached along the bottom of its browser window, and that
+  bar is not one of the windows the app reports to rift. Rift only knew the
+  bar as "the window in front", did not recognise it, and dropped every
+  command aimed at the focused window, so the float toggle in Cra did
+  nothing. Rift now asks macOS which window a window it has never seen
+  belongs to, and treats focus on the bar as focus on the browser window. A
+  newly opened window that belongs to no other window is left alone, as
+  before.
 - **Desktops no longer reorder themselves at every wake after a display
   change.** If rift deleted an empty desktop just before a display left, it
   could still count that desktop as one macOS had destroyed. While that

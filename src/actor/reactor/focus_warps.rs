@@ -379,28 +379,38 @@ impl Reactor {
     }
 
     /// The window `wid` stands for: itself when it is an admitted top-level
-    /// window, otherwise the same app's admitted root window whose frame
-    /// contains it (or, failing that, the largest one) (FO-14).
+    /// window, otherwise the admitted window the window server names as its
+    /// parent. A tracked child with no such parent falls back to the same
+    /// app's admitted root window whose frame contains it (or, failing that,
+    /// the largest one) (FO-14).
     pub(super) fn admitted_root_for(&self, wid: WindowId) -> WindowId {
+        let Some(window) = self.state.windows.window(wid) else {
+            // A window rift has never seen gets the window server's answer
+            // and nothing more. Cra keeps key focus on a bar attached to its
+            // browser window, a child it never lists through AX: the server
+            // named the bar every time, the bar passed through unmapped, and
+            // every focused-window command found nothing managed in front.
+            // Focus only ever names such a window by its server id, which is
+            // its `idx`. A top-level window has no parent, so it still passes
+            // through and is judged once discovered (FO-15).
+            return self
+                .admitted_server_ancestor(wid, WindowServerId::new(wid.idx.get()))
+                .unwrap_or(wid);
+        };
         if self.state.windows.is_admitted(wid) {
             return wid;
         }
-        // The child->root remap is only for windows that can actually BE a
+        // The frame guesses are only for windows that can actually BE a
         // child: tracked, and not themselves a root standard window
-        // (Lightroom's filmstrip panel). Everything else passes through
-        // unmapped -- a window rift has never seen, and a top-level window
-        // that merely is not admitted yet (Preview's second document,
-        // rejected at birth on a transient layer). Remapping those glued
-        // focus, and every focused-window command, onto an arbitrary
-        // admitted sibling -- sa+T on the fresh document toggled the
-        // previous one -- and poisoned the readmission path's candidate, so
-        // the real window was never judged again either (FO-15).
-        let is_possible_child = self
-            .state
-            .windows
-            .window(wid)
-            .is_some_and(|window| !(window.info.is_root && window.info.is_standard));
-        if !is_possible_child {
+        // (Lightroom's filmstrip panel). A top-level window that merely is
+        // not admitted yet (Preview's second document, rejected at birth on a
+        // transient layer) passes through unmapped, and so does a window rift
+        // has never seen, above. Guessing for those glued focus, and every
+        // focused-window command, onto an arbitrary admitted sibling -- sa+T
+        // on the fresh document toggled the previous one -- and poisoned the
+        // readmission path's candidate, so the real window was never judged
+        // again either (FO-15).
+        if window.info.is_root && window.info.is_standard {
             return wid;
         }
         // The window server knows the parent outright; frames only guess. A
@@ -408,23 +418,10 @@ impl Reactor {
         // stack of one app's documents is exactly that: focus in one Excel
         // workbook's Find panel was credited to whichever sibling iterated
         // first, so returning to the display raised the wrong workbook.
-        let mut ancestor = wid;
-        for _ in 0..4 {
-            let Some(parent) = self
-                .state
-                .windows
-                .window(ancestor)
-                .and_then(|window| window.info.sys_id)
-                .and_then(window_server::window_parent)
-                .and_then(|parent| self.state.windows.tracked_window_id(parent))
-                .filter(|parent| parent.pid == wid.pid)
-            else {
-                break;
-            };
-            if self.state.windows.is_admitted(parent) {
-                return parent;
-            }
-            ancestor = parent;
+        if let Some(parent) =
+            window.info.sys_id.and_then(|wsid| self.admitted_server_ancestor(wid, wsid))
+        {
+            return parent;
         }
         let child = self.live_frame_for(wid);
         let mut candidates: Vec<(WindowId, CGRect)> = self
@@ -446,6 +443,25 @@ impl Reactor {
             (b.size.width * b.size.height).total_cmp(&(a.size.width * a.size.height))
         });
         candidates.first().map(|(parent, _)| *parent).unwrap_or(wid)
+    }
+
+    /// The first admitted window up the window server's parent chain from
+    /// `wsid`, through at most four ancestors rift tracks for `wid`'s app.
+    fn admitted_server_ancestor(&self, wid: WindowId, wsid: WindowServerId) -> Option<WindowId> {
+        let mut current = wsid;
+        for _ in 0..4 {
+            let parent_wsid = window_server::window_parent(current)?;
+            let parent = self
+                .state
+                .windows
+                .tracked_window_id(parent_wsid)
+                .filter(|parent| parent.pid == wid.pid)?;
+            if self.state.windows.is_admitted(parent) {
+                return Some(parent);
+            }
+            current = parent_wsid;
+        }
+        None
     }
 
     /// The space each display shows, keyed by display uuid.

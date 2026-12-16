@@ -1380,10 +1380,10 @@ the window in its tree and never reaches `fullscreen_slots.rs`; only
 - Merge risk: PR 702, reactor rewrite.
 
 <a id="fo-15"></a>
-**FO-15 · Focus on a window rift does not track, or on a top-level window not yet admitted, is never remapped onto a sibling. Focused-window commands do nothing until the window is admitted.**
-- Symptom: sa+T on a fresh Preview document toggled the previous document.
-- Fixed: `987ec7a`, `9c75741`; 0.5.3-plus.1.
-- Coverage: unit:admission::focus_on_an_untracked_window_never_remaps_to_a_sibling.
+**FO-15 · Focus on a window rift does not track, or on a top-level window not yet admitted, is never remapped onto a sibling by frame or size. Focused-window commands do nothing until the window is admitted. The one exception is a window rift does not track whose window-server parent is an admitted window of the same app: focus on it is the parent's, as in FO-14.**
+- Symptom: sa+T on a fresh Preview document toggled the previous document. The other way round, sa+T in Cra did nothing: Cra keeps key focus on a bar attached to its browser window that it never lists through AX.
+- Fixed: `987ec7a`, `9c75741`; 0.5.3-plus.1. The parent exception: 0.8.6-plus.1; memory `cra-key-window-is-untracked-child`.
+- Coverage: unit:admission::focus_on_an_untracked_window_never_remaps_to_a_sibling, unit:child_window_focus::focus_on_an_untracked_child_goes_to_its_server_parent.
 - Merge risk: PR 702.
 
 <a id="fo-16"></a>
