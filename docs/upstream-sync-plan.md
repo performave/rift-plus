@@ -2259,6 +2259,9 @@ users get and are his to overturn; the rest are engineering calls.
    checked by the screen-geometry-docks and fullscreen-slots harnesses.
 6. Identity: `com.performave.rift-plus` and the `MACOS_SIGNING` contract are
    kept; `c4551653` and `92e086d3` declined.
+   *Later (Eric, 2026-12-16): the app bundle is taken after all, under
+   `com.performave.rift-plus`; `c4551653` stays declined. See BR-10 in
+   docs/regression-catalogue.md.*
 7. Input tap at the head of the chain; `80d54f0d` declined, with the reason
    (a Hyper-key remapper user can ask for a setting) in the changelog.
 8. `[settings.mouse]` keeps loading as the fork's table and maps onto the

@@ -73,9 +73,14 @@ justfile's `identity`; a free account's Apple Development one is enough).
 ## Releases
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds universal,
-signs with the hardened runtime, and opens a **draft** release with notes taken
-from `CHANGELOG.md`. Publishing that draft fires `tap.yml`, which bumps the
-formula.
+wraps `rift` in `Rift.app` (`scripts/bundle-app.sh`, also what `just dev` and
+the formula's `--HEAD` build use), signs it whole with the hardened runtime,
+and opens a **draft** release with notes taken from `CHANGELOG.md`. Publishing
+that draft fires `tap.yml`, which bumps the formula. rift ships as an app
+because macOS keys an app's Accessibility grant on its bundle id and
+signature, not on the per-version keg path a bare binary's grant follows; keep
+the identifier `com.performave.rift-plus` (BR-10 in
+[docs/regression-catalogue.md](docs/regression-catalogue.md)).
 
 The `MACOS_SIGNING` repository variable picks the signature: `adhoc` (the
 default, unset), `signed` (any certificate, no notarization), or `notarized`

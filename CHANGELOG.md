@@ -11,6 +11,31 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
+### Changed
+
+- **rift-plus installs as an app, `Rift.app`.** Homebrew puts it in the keg,
+  `rift` on your PATH runs it, and the service runs it there. macOS keys an
+  app's Accessibility grant on the app, its bundle id and signature, where it
+  keys a bare program's on its file path too. Every Homebrew version lives at
+  a path of its own, which is why the service used to run a copy of rift at a
+  fixed path, `/opt/homebrew/var/rift-plus/rift`. That copy is no longer used.
+  The app is still `com.performave.rift-plus`, not upstream's identifier, so a
+  stock rift and rift-plus stay apart.
+
+  **This costs you the Accessibility grant once**, because until now macOS
+  knew rift by its path. After upgrading:
+  1. `brew services restart rift-plus`, so the service runs the app.
+  2. Approve `rift` under System Settings → Privacy & Security →
+     Accessibility. Until you do, it exits at start and launchd keeps
+     restarting it.
+  3. Remove the old entry for `/opt/homebrew/var/rift-plus/rift` there, and
+     the file: `rm /opt/homebrew/var/rift-plus/rift`.
+  4. `sudo rift sa install-sudoers`, as after every upgrade.
+
+  The release archive holds `Rift.app`, `rift-cli` and `rift.default.toml`. A
+  formula from before this release cannot install it; the tap's formula takes
+  either layout.
+
 ## [0.8.6-plus.1] - Unreleased
 
 rift-plus now sits on upstream rift v0.8.6. The merge brings in upstream's

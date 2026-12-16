@@ -1663,11 +1663,11 @@ destroying desktops do not.
 - Merge risk: low.
 
 <a id="br-02"></a>
-**BR-02 · `just dev` swaps the binaries in the keg and the fixed-path copy Homebrew's service runs (`/opt/homebrew/var/rift-plus/rift`), renaming the new binary into place rather than copying over the running one. It then re-signs and restarts whichever launchd job actually holds rift.**
+**BR-02 · `just dev` swaps the build into whatever the formula installed, renaming it into place rather than copying over the running file. With the app ([BR-10](#br-10)) that is a fresh `Rift.app`, signed whole and renamed over the keg's; before it, the binaries in the keg and the fixed-path copy Homebrew's service ran (`/opt/homebrew/var/rift-plus/rift`). It then restarts whichever launchd job actually holds rift.**
 - Symptom: the old rift went on serving after a "successful" deploy. Or the service pointed at a var copy that did not exist and never started (launchd status 78, empty logs).
 - Fixed: `764f8db`, `0ffac25`; memory `just-dev-restarts-the-wrong-service`, `fixes-not-live-until-installed`.
-- Observe: `pgrep -lf var/rift-plus/rift`, `rift --version`, and `ps -eo pid,lstart,comm | grep "[r]ift"` showing a start time after the swap.
-- Coverage: manual.
+- Observe: `pgrep -lf Rift.app/Contents/MacOS/rift` (before the app, `var/rift-plus/rift`), `rift --version`, and `ps -eo pid,lstart,comm | grep "[r]ift"` showing a start time after the swap.
+- Coverage: manual; harness:build-release signing (`signing.just-dev-bundle-swap`).
 - Merge risk: low.
 
 <a id="br-03"></a>
@@ -1716,6 +1716,13 @@ destroying desktops do not.
 - Fixed: 0.5.3-plus.1 (under Changed).
 - Coverage: none.
 - Merge risk: low, but watch for conflicts in the `Cargo.toml` profile.
+
+<a id="br-10"></a>
+**BR-10 · rift ships as `Rift.app` under the fork's own identifier, `com.performave.rift-plus`, never upstream's `git.acsandmann.rift`. macOS keys an app's Accessibility grant on its bundle id and designated requirement, where it keys a bare executable's on its path too, so the grant follows the app across Homebrew's per-version kegs and the formula's fixed-path copy is gone. The app is assembled by `scripts/bundle-app.sh` everywhere (release.yml, `just dev`, the formula's `--HEAD` build), which refuses a bundle whose `Info.plist` differs from the one any slice embeds, and is signed whole.**
+- Decided: Eric, 2026-12-16, overturning the sync's decision 6 for the bundle (upstream's `92e086d3`) and keeping it for the identifier (`c4551653`). Switching from the bare layout costs the grant once, since macOS knew rift by path until then.
+- Formula: installs either layout, so it can go out before the first release with the app; `tap.yml` moves only `version` and `sha256`.
+- Coverage: harness:build-release (`workflows.archive`, `workflows.archive-bundle`, `signing.release_bundle`, `signing.bundle-*`). Not yet seen: a grant carried across a real `brew upgrade` between two app releases.
+- Merge risk: release.yml and `src/sys/service.rs` are still the fork's own; upstream's service fixes from `92e086d3` (plist escaping, Nix symlinks, bootstrap/bootout) are not taken yet.
 
 <a id="tr"></a>
 ### TR — Flight recorder and tracing
@@ -2175,8 +2182,8 @@ cited, plus the memory notes and changelog entries.
    (`sa load` re-applying settings) and [SA-03](#sa-03) (ad-hoc signing only).
    That is about eight commits, and they are re-broken by every macOS point
    release.
-3. **Build, install and release.** [BR-01](#br-01)–[BR-06](#br-06) and
-   [BR-09](#br-09) cover about fifteen commits. This is the area that silently
+3. **Build, install and release.** [BR-01](#br-01)–[BR-06](#br-06),
+   [BR-09](#br-09) and [BR-10](#br-10) cover about fifteen commits. This is the area that silently
    ran the wrong binary, lost Accessibility, broke the release pipeline and
    auto-tagged.
 4. **The observability vocabulary.** [TR-02](#tr-02), [TR-04](#tr-04) and

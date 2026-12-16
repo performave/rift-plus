@@ -1415,6 +1415,33 @@ def sign_copy(ctx, source, label, identity, extra=()):
                   "verifies": vrc == 0}
 
 
+def sign_bundle(ctx, source, label, identity, extra=()):
+    """Rift.app assembled around `source` by scripts/bundle-app.sh, the way
+    release.yml and `just dev` assemble it, then signed whole."""
+    script = ctx.path("scripts", "bundle-app.sh")
+    if not os.path.exists(script):
+        return None, None
+    folder = os.path.join(ctx.tmp, label)
+    os.makedirs(folder, exist_ok=True)
+    app = os.path.join(folder, "Rift.app")
+    rc, out, err = run([script, source, app], timeout=60)
+    if rc != 0:
+        return app, {"ok": False, "error": scrub((head_lines(err, 3) or [f"exit {rc}"])[-1], ctx)}
+    rc, out, err = codesign_sign(app, identity, extra)
+    if rc != 0:
+        reason = "timed out: probably waiting at a keychain prompt" if rc == 124 else \
+            (head_lines(err, 3) or [f"exit {rc}"])[-1]
+        return app, {"ok": False, "error": scrub(reason, ctx)}
+    info = codesign_facts(app)
+    vrc, _, _ = run(["codesign", "--verify", "--strict", "--verbose=2", app], timeout=60)
+    executable = os.path.join(app, "Contents", "MacOS", "rift")
+    lrc, lout, lerr = run([executable, "--version"], env=help_env(), timeout=20)
+    return app, {"ok": True, "requirement": designated_requirement(app), "identifier": info.get("identifier"),
+                 "team": info.get("team"), "authority": info.get("authority"), "flags": info.get("flags"),
+                 "verifies": vrc == 0, "launches": lrc == 0,
+                 "_version_line": lout.strip() if lrc == 0 else scrub(lerr.strip(), ctx)}
+
+
 def collect_signing(ctx):
     facts = {}
     just = read(ctx.path("justfile")) or ""
@@ -1432,6 +1459,10 @@ def collect_signing(ctx):
         "renames_into_place": bool(re.search(r'mv -f "\$\(dirname "\$service"\)/\.rift\.new" "\$service"', just)),
         "stages_service_copy": "var/{{formula}}/rift" in just,
         "restarts_loaded_agent": "_agent-label" in just and "service restart" in just,
+        # The app layout: a fresh bundle signed whole and renamed in, never the
+        # executable replaced inside a signed bundle (that breaks its seal).
+        "assembles_bundle": "scripts/bundle-app.sh" in just,
+        "swaps_bundle_by_rename": bool(re.search(r'mv "\$stage" "\$keg/Rift\.app"', just)),
         "dev_profile": (re.search(r'^profile\s*:=\s*"([^"]+)"', just, re.M) or [None, None])[1],
     }
     raw = read_bytes(ctx.path("assets", "Info.plist"))
@@ -1469,6 +1500,11 @@ def collect_signing(ctx):
         facts["release_shape"]["_version_line"] = out.strip() if rc == 0 else scrub(err.strip(), ctx)
     if cli:
         _, facts["rift_cli"] = sign_copy(ctx, cli, "just-dev-cli", identity)
+    # The app as release.yml ships it: bundled, hardened, signed whole. Its
+    # requirement is what every user's Accessibility grant is keyed to.
+    _, bundle = sign_bundle(ctx, rift, "release-bundle", identity, ["--options", "runtime", "--timestamp=none"])
+    if bundle is not None:
+        facts["release_bundle"] = bundle
     return facts
 
 
@@ -2095,6 +2131,7 @@ def release_facts(ctx, name, text, doc, tag):
         "universal": "lipo -create" in code,
         "stripped": bool(re.search(r"(?:^|\s)strip\s", code)),
         "archive_members": tar.group(1).split() if tar else None,
+        "bundles_app": "scripts/bundle-app.sh" in code,
         "draft": any("action-gh-release" in gh_str(step.get("uses")) and
                      gh_str((step.get("with") or {}).get("draft")) == "true" for _, _, step in _steps(doc)),
         "notes_from_changelog": "CHANGELOG.md" in code,
@@ -2489,6 +2526,11 @@ def _signing_rules(cur, f, ctx):
         f.add("regression", "signing.info-plist-placeholder",
               f"assets/Info.plist carries placeholders ({', '.join(s['info_plist_placeholders'])}) "
               f"but src/bin/rift.rs embeds it unexpanded ({source})")
+    install = s.get("justfile_install") or {}
+    if install.get("assembles_bundle") and not install.get("swaps_bundle_by_rename"):
+        f.add("regression", "signing.just-dev-bundle-swap",
+              "`just dev` assembles Rift.app but no longer renames it into place: replacing the executable inside a "
+              "signed bundle breaks the seal, and macOS refuses the Accessibility grant")
     if ctx.static or "keychain" not in s:
         return
     if not (s.get("keychain") or {}).get("identity_present"):
@@ -2519,6 +2561,26 @@ def _signing_rules(cur, f, ctx):
         _requirement_rules(entry.get("requirement"), s.get("bundle_identifier"), f, label)
         if not entry.get("verifies"):
             f.add("regression", "signing.verify", f"codesign --verify --strict rejects a copy signed {label}")
+    bundle = s.get("release_bundle")
+    if bundle is not None:
+        if not bundle.get("ok"):
+            timed_out = "timed out" in (bundle.get("error") or "")
+            f.add("error" if timed_out else "regression", "signing.release_bundle",
+                  f"Rift.app could not be assembled and signed the way release.yml does: {bundle.get('error')}")
+        else:
+            _requirement_rules(bundle.get("requirement"), s.get("bundle_identifier"), f, "as Rift.app")
+            if not bundle.get("verifies"):
+                f.add("regression", "signing.bundle-verify", "codesign --verify --strict rejects Rift.app signed as release.yml signs it")
+            if "runtime" not in (bundle.get("flags") or []):
+                f.add("regression", "signing.bundle-hardened", "Rift.app signed with --options runtime has no runtime flag")
+            if not bundle.get("launches"):
+                f.add("regression", "signing.bundle-launch",
+                      f"rift inside Rift.app does not start: {bundle.get('_version_line')!r}")
+            bare = (s.get("just_dev") or {}).get("requirement")
+            if bare and bundle.get("requirement") != bare:
+                f.add("review", "signing.bundle-requirement",
+                      "Rift.app's designated requirement differs from a bare rift signed the same way",
+                      f"- {bare}\n+ {bundle.get('requirement')}")
     shape = s.get("release_shape") or {}
     if shape.get("ok"):
         if "runtime" not in (shape.get("flags") or []):
@@ -2641,9 +2703,15 @@ def _workflows_rules(cur, f, ctx):
         f.add("regression", "workflows.release-targets",
               f"{name} no longer builds a universal aarch64 + x86_64 binary ({sorted(targets)}, lipo: {r.get('universal')})")
     members = r.get("archive_members")
-    if members is not None and not {"rift", "rift-cli", "rift.default.toml"} <= set(members):
+    if members is not None and (not {"rift", "Rift.app"} & set(members)
+                                or not {"rift-cli", "rift.default.toml"} <= set(members)):
         f.add("regression", "workflows.archive",
-              f"the release archive holds {members}; the formula installs rift, rift-cli and rift.default.toml")
+              f"the release archive holds {members}; the formula installs Rift.app (a bare rift before the app), "
+              "rift-cli and rift.default.toml")
+    if members is not None and "Rift.app" in members and not r.get("bundles_app"):
+        f.add("regression", "workflows.archive-bundle",
+              f"{name} ships Rift.app but does not assemble it with scripts/bundle-app.sh, which checks the bundle's "
+              "Info.plist against the one each slice embeds")
     if not r.get("draft"):
         f.add("review", "workflows.draft", f"{name} no longer opens a draft; tap.yml bumps the formula on publish")
     if not r.get("notes_from_changelog"):
@@ -3443,6 +3511,19 @@ STATIC_CASES = [
     ("the release runner floats to macos-latest",
      lambda r: _edit(r, ".github/workflows/release.yml", "runs-on: macos-26", "runs-on: macos-latest"),
      [("regression", "workflows.hazard")]),
+    ("the release archive loses rift altogether",
+     lambda r: _edit(r, ".github/workflows/release.yml", "Rift.app rift-cli rift.default.toml",
+                     "rift-cli rift.default.toml"),
+     [("regression", "workflows.archive")]),
+    ("Rift.app ships without bundle-app.sh's Info.plist check",
+     lambda r: _edit(r, ".github/workflows/release.yml",
+                     'scripts/bundle-app.sh dist/rift dist/Rift.app "${{ steps.version.outputs.version }}"',
+                     "mkdir -p dist/Rift.app/Contents/MacOS && mv dist/rift dist/Rift.app/Contents/MacOS/"),
+     [("regression", "workflows.archive-bundle")]),
+    ("`just dev` replaces the executable inside the signed bundle",
+     lambda r: _edit(r, "justfile", '        mv "$stage" "$keg/Rift.app"\n',
+                     '        cp "$stage/Contents/MacOS/rift" "$keg/Rift.app/Contents/MacOS/rift"\n'),
+     [("regression", "signing.just-dev-bundle-swap")]),
     ("tap.yml and release.yml disagree on the asset name",
      lambda r: _edit(r, ".github/workflows/tap.yml", 'ASSET="rift-plus-universal-macos-', 'ASSET="rift-universal-macos-'),
      [("regression", "workflows.asset-name")]),

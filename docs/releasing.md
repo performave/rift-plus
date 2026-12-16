@@ -106,15 +106,30 @@ On a `v*` tag push, a `macos-26` runner:
    targets build side by side, `lipo`s them universal and checks that each
    binary holds both slices. Not stripped: the release profile keeps the
    symbol table, so crash reports name rift's own functions.
-5. **Codesigns** both binaries with the hardened runtime. Under `signed` or
+5. **Assembles `Rift.app`** around `rift` with
+   [`scripts/bundle-app.sh`](../scripts/bundle-app.sh), which also checks that
+   every slice embeds the same `Info.plist` the bundle carries. rift ships as
+   an app because macOS keys an app's Accessibility grant on its bundle id and
+   signature, where a bare executable's is keyed on its path too, and every
+   Homebrew version lives at a path of its own.
+6. **Codesigns** `Rift.app`, as a whole, and `rift-cli` with the hardened
+   runtime, and prints the app's designated requirement, which is what every
+   user's grant is keyed to. Under `signed` or
    `notarized` that uses the certificate and a secure timestamp. Under `adhoc`
    it is an ad-hoc signature with no timestamp.
-6. **Notarizes** with `xcrun notarytool submit --wait` and an App Store Connect
-   API key. Only when the mode is `notarized`.
-7. **Assembles** `rift-plus-universal-macos-<version>.tar.gz` (both binaries plus
-   `rift.default.toml`) and a `.sha256` beside it.
-8. **Extracts the release notes** from the matching `CHANGELOG.md` section.
-9. **Opens a draft release** with both files attached.
+7. **Notarizes** with `xcrun notarytool submit --wait` and an App Store Connect
+   API key, and staples the ticket to `Rift.app`. Only when the mode is
+   `notarized`.
+8. **Assembles** `rift-plus-universal-macos-<version>.tar.gz` (`Rift.app`,
+   `rift-cli` and `rift.default.toml`) and a `.sha256` beside it.
+9. **Extracts the release notes** from the matching `CHANGELOG.md` section.
+10. **Opens a draft release** with both files attached.
+
+The archive held bare `rift` and `rift-cli` before the app. A formula from
+then cannot install it, and `tap.yml` only moves `version` and `sha256`, so the
+tap's formula takes either layout. Push the tap's formula before publishing
+the first release with the app, or the bump points an old formula at an
+archive it cannot install.
 
 Publishing the draft fires [`tap.yml`](../.github/workflows/tap.yml), which
 verifies the checksum file against the tarball and bumps `Formula/rift-plus.rb`

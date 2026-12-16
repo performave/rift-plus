@@ -62,8 +62,9 @@ signatures carry a secure timestamp.
 
 Signing CI releases with the same certificate `just` uses has a side effect. A
 `brew upgrade` and a `just dev` build then share a designated requirement:
-both are identified as `com.performave.rift-plus`, from the embedded
-`assets/Info.plist`. So the Accessibility grant carries between them.
+both are identified as `com.performave.rift-plus`, from `assets/Info.plist`
+(embedded in the binary, and the bundle's own). So the Accessibility grant
+carries between them.
 
 For **`notarized`**, you need an **Apple Developer Program** membership. Use a
 **Developer ID Application** certificate instead, exported the same way. Its

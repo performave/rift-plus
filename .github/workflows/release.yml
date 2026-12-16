@@ -211,6 +211,20 @@ jobs:
           # Not stripped: the release profile keeps the symbol table, so crash
           # reports name rift's own functions.
 
+      # rift ships as an app. macOS keys a bare executable's Accessibility
+      # grant on its path as well as its signature, and every Homebrew version
+      # lives at a path of its own; an app's grant is keyed on the bundle id
+      # and signature, so it carries from one version to the next.
+      - name: Assemble Rift.app
+        run: |
+          set -euo pipefail
+          scripts/bundle-app.sh dist/rift dist/Rift.app "${{ steps.version.outputs.version }}"
+          # Only the bundle ships; the bare binary was its raw material.
+          rm dist/rift
+          for arch in arm64 x86_64; do
+            lipo dist/Rift.app/Contents/MacOS/rift -verify_arch "$arch"
+          done
+
       # Hardened runtime is safe here even though rift injects into Dock: the
       # loader and payload are written to /Library/ScriptingAdditions at
       # `rift sa load` time and ad-hoc signed separately. Never hardened-sign
@@ -234,11 +248,16 @@ jobs:
             echo "::error::MACOS_SIGNING=${MODE} needs the APPLE_SIGNING_IDENTITY secret (docs/ci-setup.md)"
             exit 1
           fi
-          for bin in rift rift-cli; do
-            codesign --force --options runtime "${sign[@]}" "dist/${bin}"
-            codesign --verify --strict --verbose=2 "dist/${bin}"
-            codesign -dvv "dist/${bin}"
+          # The bundle is signed whole: its executable, and a seal over the
+          # Info.plist that gives it its identifier.
+          for target in Rift.app rift-cli; do
+            codesign --force --options runtime "${sign[@]}" "dist/${target}"
+            codesign --verify --strict --verbose=2 "dist/${target}"
+            codesign -dvv "dist/${target}"
           done
+          # What every user's Accessibility grant is keyed to. A change here
+          # costs them all that grant on the next upgrade.
+          codesign -dr - dist/Rift.app
 
       - name: Prepare App Store Connect API key
         if: steps.signing.outputs.mode == 'notarized'
@@ -258,8 +277,8 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: |
           set -euo pipefail
-          # notarytool needs a zip/pkg/dmg; bare Mach-O files cannot be
-          # submitted directly. Both binaries go up in one submission.
+          # notarytool needs a zip/pkg/dmg; an app and a bare Mach-O cannot
+          # be submitted directly. Both go up in one submission.
           ditto -c -k --keepParent dist "$RUNNER_TEMP/rift-notarize.zip"
 
           xcrun notarytool submit "$RUNNER_TEMP/rift-notarize.zip" \
@@ -267,8 +286,10 @@ jobs:
             --key-id "$APPLE_API_KEY" \
             --issuer "$APPLE_API_ISSUER" \
             --wait
-          # A standalone CLI binary cannot be stapled; Gatekeeper checks the
-          # notarization ticket online on first run, which is sufficient.
+          # The app carries its ticket, so Gatekeeper need not go online for
+          # it. The bare rift-cli cannot be stapled; Gatekeeper checks its
+          # ticket online on first run, which is sufficient.
+          xcrun stapler staple dist/Rift.app
 
       - name: Assemble archive
         id: archive
@@ -280,7 +301,11 @@ jobs:
           # The formula installs this into pkgshare and its caveats point at it.
           cp rift.default.toml dist/
 
-          tar -C dist -czf "${ASSET}" rift rift-cli rift.default.toml
+          # Rift.app, not a bare rift: a formula from before the bundle cannot
+          # install this archive. The tap's formula takes either layout, and
+          # has to be pushed before this release is published
+          # (docs/releasing.md).
+          tar -C dist -czf "${ASSET}" Rift.app rift-cli rift.default.toml
           SHA256="$(shasum -a 256 "${ASSET}" | cut -d' ' -f1)"
           printf '%s  %s\n' "${SHA256}" "${ASSET}" > "${ASSET}.sha256"
 

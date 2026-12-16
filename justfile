@@ -35,15 +35,41 @@ install: (_build "release") (_install "release") restart _sa-pin-check
 _build profile:
     cargo build --profile {{profile}} --bins
 
-# Swap binaries into the Cellar the launchd service resolves through opt/.
+# Swap the build into the keg the launchd service resolves through opt/.
+#
+# Two layouts, because the formula installs whichever the release holds: an
+# app (`Rift.app` in the keg, `bin/rift` a link into it, the service running
+# it there) or, in the releases before the app, bare binaries with the service
+# running a fixed-path copy. Whichever is installed is the one swapped.
 _install profile:
     #!/usr/bin/env bash
     set -euo pipefail
-    prefix="$(brew --prefix {{formula}} 2>/dev/null)/bin"
+    keg="$(brew --prefix {{formula}} 2>/dev/null)"
+    prefix="$keg/bin"
     if [ ! -d "$prefix" ]; then
         echo "just: {{formula}} is not installed via brew; nothing to swap into" >&2
         echo "      install it first, or run with formula=<name>" >&2
         exit 1
+    fi
+    if [ -d "$keg/Rift.app" ]; then
+        # A fresh bundle beside the installed one, signed whole, then swapped
+        # in by rename: replacing the executable inside a signed bundle breaks
+        # the bundle's seal, macOS then refuses the grant, and overwriting the
+        # file the running rift started from gets it killed besides.
+        stage="$keg/.Rift.app.new"
+        old="$keg/.Rift.app.old"
+        rm -rf "$stage" "$old"
+        scripts/bundle-app.sh "target/{{profile}}/rift" "$stage"
+        codesign --force --sign "{{identity}}" "$stage"
+        mv "$keg/Rift.app" "$old"
+        mv "$stage" "$keg/Rift.app"
+        chmod -R u+w "$old"
+        rm -rf "$old"
+        chmod u+w "$prefix/rift-cli"
+        cp "target/{{profile}}/rift-cli" "$prefix/rift-cli"
+        codesign --force --sign "{{identity}}" "$prefix/rift-cli"
+        chmod 555 "$prefix/rift-cli"
+        exit 0
     fi
     for bin in rift rift-cli; do
         chmod u+w "$prefix/$bin"

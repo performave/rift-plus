@@ -7,8 +7,16 @@ just dev
 ```
 
 Builds with the `release-fast` profile (~20s, against ~2m for `release`), swaps
-the two binaries into the Cellar that Homebrew's launchd service resolves
-through `opt/`, re-signs them, and restarts the service.
+the build into the keg that Homebrew's launchd service resolves through `opt/`,
+signs it, and restarts the service.
+
+What it swaps depends on what the formula installed. From the first release
+with the app, that is `Rift.app`: `just dev` assembles a fresh bundle around
+the build with [`scripts/bundle-app.sh`](../scripts/bundle-app.sh), signs it
+whole, and renames it over the installed one. Replacing only the executable
+inside a signed bundle would break the bundle's seal, and macOS refuses the
+grant to a bundle whose seal is broken. Before the app, it swaps the two bare
+binaries and the fixed-path copy the service ran.
 
 That is the whole answer to "how do I test a change." Everything else here
 exists because one of its steps is easy to get wrong by hand.
@@ -115,7 +123,7 @@ answer is none — an empty run and a real one should never look alike.
 - **After a reboot or a Dock restart**, the scripting addition is gone from
   Dock's memory even though it is still installed. `just sa`, or let
   `run_on_start` do it. `just status` says which.
-- **`brew upgrade`** replaces the swapped binaries with the tap's build. Expect
+- **`brew upgrade`** replaces the swapped build with the tap's. Expect
   to grant Accessibility again, unless CI signs with the same certificate as
   your `identity` (`MACOS_SIGNING=signed` with the free Apple Development
   certificate). And the tap's build is not your working tree: re-run
