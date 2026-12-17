@@ -11,32 +11,7 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
-### Changed
-
-- **rift-plus installs as an app, `Rift.app`.** Homebrew puts it in the keg,
-  `rift` on your PATH runs it, and the service runs it there. macOS keys an
-  app's Accessibility grant on the app, its bundle id and signature, where it
-  keys a bare program's on its file path too. Every Homebrew version lives at
-  a path of its own, which is why the service used to run a copy of rift at a
-  fixed path, `/opt/homebrew/var/rift-plus/rift`. That copy is no longer used.
-  The app is still `com.performave.rift-plus`, not upstream's identifier, so a
-  stock rift and rift-plus stay apart.
-
-  **This costs you the Accessibility grant once**, because until now macOS
-  knew rift by its path. After upgrading:
-  1. `brew services restart rift-plus`, so the service runs the app.
-  2. Approve `rift` under System Settings → Privacy & Security →
-     Accessibility. Until you do, it exits at start and launchd keeps
-     restarting it.
-  3. Remove the old entry for `/opt/homebrew/var/rift-plus/rift` there, and
-     the file: `rm /opt/homebrew/var/rift-plus/rift`.
-  4. `sudo rift sa install-sudoers`, as after every upgrade.
-
-  The release archive holds `Rift.app`, `rift-cli` and `rift.default.toml`. A
-  formula from before this release cannot install it; the tap's formula takes
-  either layout.
-
-## [0.8.6-plus.1] - Unreleased
+## [0.8.6-plus.1] - 2026-12-16
 
 rift-plus now sits on upstream rift v0.8.6. The merge brings in upstream's
 0.6, 0.7 and 0.8 releases at once, 262 commits since v0.5.10, and moves this
@@ -176,7 +151,7 @@ From this fork:
   between spaces without yabai; the display record, which gives a display
   that comes back its desktops, windows and trees;
   per-display workspaces by default; the `com.performave.rift-plus` signing
-  identity, so the Accessibility grant survives this upgrade; rift's input
+  identity, so rift-plus and a stock rift stay apart; rift's input
   tap at the head of the chain; the `[settings.mouse]` modifier drags;
   `rift-cli` as a deprecated alias of `rift`; and unknown config keys dropped
   with a warning, where upstream refuses the whole file.
@@ -202,9 +177,30 @@ From this fork:
 - **Building from source needs Rust 1.100 or newer**, because `cgs`, the
   crate upstream draws its interface with, calls `AtomicUsize::try_update`.
   That includes `brew install --HEAD`, which builds with Homebrew's `rust`.
-  A release needs no Rust: it is a universal binary, signed in CI with the
-  same certificate and identity as 0.5.10-plus.9, so the Accessibility grant
-  carries over.
+  A release needs no Rust: it is universal, signed in CI with the same
+  certificate and identity as 0.5.10-plus.9.
+- **rift-plus installs as an app, `Rift.app`.** Homebrew puts it in the keg,
+  `rift` on your PATH runs it, and the service runs it there. macOS keys an
+  app's Accessibility grant on the app, its bundle id and signature, where it
+  keys a bare program's on its file path too. Every Homebrew version lives at
+  a path of its own, which is why the service used to run a copy of rift at a
+  fixed path, `/opt/homebrew/var/rift-plus/rift`. That copy is no longer used.
+  The app is still `com.performave.rift-plus`, not upstream's identifier, so a
+  stock rift and rift-plus stay apart.
+
+  **This costs you the Accessibility grant once**, because until now macOS
+  knew rift by its path. After upgrading:
+  1. `brew services restart rift-plus`, so the service runs the app.
+  2. Approve `rift` under System Settings → Privacy & Security →
+     Accessibility. Until you do, it exits at start and launchd keeps
+     restarting it.
+  3. Remove the old entry for `/opt/homebrew/var/rift-plus/rift` there, and
+     the file: `rm /opt/homebrew/var/rift-plus/rift`.
+  4. `sudo rift sa install-sudoers`, as after every upgrade.
+
+  The release archive holds `Rift.app`, `rift-cli` and `rift.default.toml`. A
+  formula from before this release cannot install it; the tap's formula takes
+  either layout.
 - **The saved layout carries over to this version, in a new format.** Every
   `layout.ron` this fork has written loads, and so do upstream rift's own
   layout files and files saved with `rift execute save-layout`. Rift now
@@ -447,11 +443,10 @@ Taken in by merging upstream v0.8.6, and left out inside the resolution:
   stays at the head of the chain, so no tap installed earlier can swallow its
   hotkeys. Whoever needs a Hyper-key remapper to see keys first can ask for a
   setting.
-- `c4551653` (sign as `git.acsandmann.rift`) and the `Rift.app` bundling of
-  `92e086d3`, in the release workflow and in `rift service`. Either changes
-  the designated requirement macOS keys the Accessibility grant to, and would
-  cost every user that grant on the next upgrade. The embedded Info.plist does
-  take `92e086d3`'s version stamp.
+- `c4551653` (sign as `git.acsandmann.rift`), which would make rift-plus and
+  a stock rift one program to macOS. `92e086d3`'s `Rift.app` is taken, under
+  this fork's identifier (see Changed), and so is its version stamp in the
+  embedded Info.plist; its `rift service` changes are not.
 - The default-on `fn` + drag window move of `dd4f3d99` (`[settings.drag_drop]
   action1 = "move"`). It is off unless asked for: this fork's modifier drags
   are `[settings.mouse]`.
@@ -2280,7 +2275,7 @@ First tagged release of the fork, against upstream `v0.5.3`.
   creation.
 - The release profile ships unstripped, so crash reports symbolicate.
 
-[Unreleased]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.9...HEAD
+[Unreleased]: https://github.com/performave/rift-plus/compare/v0.8.6-plus.1...HEAD
 [0.8.6-plus.1]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.9...v0.8.6-plus.1
 [0.5.10-plus.9]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.8...v0.5.10-plus.9
 [0.5.10-plus.8]: https://github.com/performave/rift-plus/compare/v0.5.10-plus.7...v0.5.10-plus.8
