@@ -233,8 +233,7 @@ fn effective(config: &Config) -> Value {
 }
 
 fn to_json(value: &impl serde::Serialize) -> Value {
-    serde_json::to_value(value)
-        .unwrap_or_else(|error| json!(format!("<unserializable: {error}>")))
+    serde_json::to_value(value).unwrap_or_else(|error| json!(format!("<unserializable: {error}>")))
 }
 
 /// One row per binding, in a stable order. `parsed` is the hotkey's own
@@ -523,8 +522,8 @@ fn read_dumps(dir: &Path) -> BTreeMap<String, Value> {
 }
 
 fn collect_json(dir: &Path, out: &mut Vec<PathBuf>) {
-    let entries = std::fs::read_dir(dir)
-        .unwrap_or_else(|error| panic!("{}: {error}", dir.display()));
+    let entries =
+        std::fs::read_dir(dir).unwrap_or_else(|error| panic!("{}: {error}", dir.display()));
     for entry in entries {
         let path = entry.unwrap().path();
         if path.is_dir() {

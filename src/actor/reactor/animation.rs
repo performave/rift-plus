@@ -2069,7 +2069,7 @@ mod tests {
             assert!(
                 system
                     .edit(layout, crate::layout_engine::systems::LayoutEdit::Move {
-                        direction: direction,
+                        direction,
                         has_display_neighbor: false
                     })
                     .changed()
