@@ -229,6 +229,9 @@ pub struct AuthorityState {
     refresh_pending: bool,
     display_churn_flags: DisplayReconfigFlags,
     display_topology_state: Option<DisplayTopologyState>,
+    /// The sample last refused as an ambiguous replacement, and how many times
+    /// running it has been.
+    ambiguous_sample: Option<(HashMap<String, Vec<SpaceId>>, u8)>,
     last_user_space_by_display: HashMap<String, SpaceId>,
     // Last trustworthy user-Space catalog per display, retained while absent.
     // Classify while IDs are live; querying a destroyed Space's type is unreliable.
@@ -277,6 +280,7 @@ impl Default for AuthorityState {
             display_topology_state: None,
             last_user_space_by_display: HashMap::default(),
             last_known_display_space_ids: HashMap::default(),
+            ambiguous_sample: None,
             space_names: HashMap::default(),
             active_display_uuid: None,
             awaiting_space_switch_confirmation: false,
@@ -905,6 +909,15 @@ impl SpacesActor {
         let history = &self.state.last_known_display_space_ids;
         // A replacement its name settles is no part of the guess.
         let named = self.named_replacements(inventory, names);
+        // Nor is anything the last accepted sample already showed. The history
+        // stops being updated while another display holds a desktop it lists,
+        // which can last for days, and a desktop closed meanwhile stays in it:
+        // compared with that alone, the second desktop made afterwards read as
+        // two replacing one, and no sample was ever accepted again.
+        let accepted = self.state.last_forwarded.as_ref().map(|last| &last.display_space_ids);
+        let already_listed = |space: &SpaceId| {
+            accepted.is_some_and(|displays| displays.values().any(|ids| ids.contains(space)))
+        };
         inventory.iter().any(|(display, current)| {
             let Some(previous) = history.get(display) else {
                 return false;
@@ -913,6 +926,12 @@ impl SpacesActor {
                 .iter()
                 .filter(|space| !inventory.values().any(|spaces| spaces.contains(space)))
                 .filter(|space| !named.iter().any(|(old, _)| old == *space))
+                // Only for a display that sample listed: one coming back still
+                // has its losses to account for.
+                .filter(|space| {
+                    already_listed(space)
+                        || !accepted.is_some_and(|displays| displays.contains_key(display))
+                })
                 .take(2)
                 .count();
             let added = current
@@ -922,10 +941,36 @@ impl SpacesActor {
                         && Self::is_user_space(**space)
                 })
                 .filter(|space| !named.iter().any(|(_, new)| new == *space))
+                .filter(|space| !already_listed(space))
                 .take(2)
                 .count();
             removed > 0 && added > 0 && (removed != 1 || added != 1)
         })
+    }
+
+    /// Whether to refuse a sample because its replacements are ambiguous.
+    ///
+    /// Waiting is for a transition to finish. A sample still the same after a
+    /// whole retry burst is how the desktops are, and refusing it for good
+    /// leaves every layout command dead until rift restarts; accepted, it
+    /// carries no remap for the desktops nothing can pair
+    /// (`compute_space_remaps`).
+    fn refuses_ambiguous_replacement(
+        &mut self,
+        inventory: &HashMap<String, Vec<SpaceId>>,
+        names: &HashMap<SpaceId, DesktopName>,
+    ) -> bool {
+        if !self.space_replacements_are_ambiguous(inventory, names) {
+            self.state.ambiguous_sample = None;
+            return false;
+        }
+        let refused = match self.state.ambiguous_sample.take() {
+            Some((sample, refused)) if sample == *inventory => refused,
+            _ => 0,
+        };
+        self.state.ambiguous_sample = Some((inventory.clone(), refused.saturating_add(1)));
+        // Attempts 0 to REFRESH_MAX_RETRIES make one burst.
+        refused <= REFRESH_MAX_RETRIES
     }
 
     /// Desktops macOS gave a new id without making them new: a desktop it
@@ -1337,7 +1382,7 @@ impl SpacesActor {
         }
         if !Self::screen_snapshot_is_valid_for_commit(&screens)
             || !Self::inventory_matches_screens(&screens, &inventory)
-            || self.space_replacements_are_ambiguous(&inventory, &names)
+            || self.refuses_ambiguous_replacement(&inventory, &names)
         {
             crate::sys::trace::act(
                 "screen_refresh",

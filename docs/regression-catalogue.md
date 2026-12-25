@@ -693,6 +693,14 @@ the space commands that go through the scripting addition.
 - Coverage: unit:reactor::menu_bar_space_falls_back_when_preferred_space_is_not_visible, unit:spaces::active_display_space_falls_back_to_active_space_then_screen_order (both upstream tests).
 - Merge risk: reactor rewrite.
 
+<a id="sp-16"></a>
+**SP-16 · A sample whose desktops cannot be paired never stops rift for good. Desktops the last accepted sample already showed are no part of the ambiguity, and a sample still ambiguous and unchanged after one retry burst is accepted with nothing paired.**
+- Symptom: every layout command answered "rift is waiting for macOS to finish changing the displays" until a restart, with `Display snapshot still unavailable` in the log every two seconds.
+- Cause: a display's desktop history is not updated while another display holds a desktop it lists. One of them was closed, two were made, and the stale history read that as two replacing one.
+- Observe: `screen_refresh ["not ready", ...]` in the flight recorder with a desktop shown on every display.
+- Coverage: unit:spaces::desktops_made_after_one_is_closed_are_not_read_as_replacing_it, ::an_ambiguous_replacement_that_lasts_is_accepted_unpaired.
+- Merge risk: display balancing.
+
 <a id="pe"></a>
 ### PE — Persistence, `layout.ron` and restart restore
 

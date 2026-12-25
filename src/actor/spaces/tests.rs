@@ -1565,3 +1565,56 @@ fn a_desktop_renumbered_twice_pairs_with_its_latest_id() {
         assert_eq!(after.space_remaps, expected, "{shown}");
     }
 }
+
+/// Recorded live. A display went home with desktops the other one's history
+/// listed, so that history stopped being updated; one of them was then closed,
+/// and two desktops made one after the other. The second read as two
+/// replacing one, and every sample after it was refused: no layout command
+/// worked again until rift was restarted.
+#[test]
+fn desktops_made_after_one_is_closed_are_not_read_as_replacing_it() {
+    let mut rig = Rig::new();
+    settle(
+        &mut rig,
+        listed(&[
+            (3, "external", 200, &[200, 282, 417]),
+            (1, "builtin", 602, &[602]),
+        ]),
+    );
+    // Desktops change displays only with a physical reconfiguration.
+    rig.event(Event::DisplayReconfigured {
+        display_id: 3,
+        flags: DisplayReconfigFlags::ADD,
+    });
+    for (external, builtin) in [
+        (&[200][..], &[602, 282, 417][..]),
+        (&[200], &[602, 417]),
+        (&[200, 605], &[602, 417]),
+        (&[200, 605, 608], &[602, 417]),
+        (&[200, 605, 608, 609, 610], &[602, 417]),
+    ] {
+        let after = settle(
+            &mut rig,
+            listed(&[(3, "external", 200, external), (1, "builtin", 602, builtin)]),
+        );
+        assert!(after.space_remaps.is_empty(), "{:?}", after.space_remaps);
+    }
+}
+
+/// Two desktops gone and one new, with no name to pair them by, may be a
+/// transition, so one burst of retries refuses it. Still there in the next, it
+/// is accepted with nothing paired, and what follows is judged against it.
+#[test]
+fn an_ambiguous_replacement_that_lasts_is_accepted_unpaired() {
+    let mut rig = Rig::new();
+    settle(&mut rig, listed(&[(1, "builtin", 1, &[1, 3])]));
+    let replaced = listed(&[(1, "builtin", 4, &[4])]);
+    for attempt in 0..=REFRESH_MAX_RETRIES {
+        assert!(rig.tick(attempt, Some(replaced.clone())).is_none());
+    }
+    let after = settle(&mut rig, replaced);
+    assert!(after.space_remaps.is_empty(), "{:?}", after.space_remaps);
+
+    let next = settle(&mut rig, listed(&[(1, "builtin", 5, &[5])]));
+    assert_eq!(next.space_remaps, vec![(SpaceId::new(4), SpaceId::new(5))]);
+}

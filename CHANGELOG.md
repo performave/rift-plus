@@ -11,6 +11,14 @@ Entries describe this fork's changes relative to
 
 ## [Unreleased]
 
+### Fixed
+
+- Closing a desktop and then making two more, after a display change had moved
+  desktops between displays, could stop rift until it was restarted: it took
+  the new desktops for an unfinished display change, so tiling and every other
+  layout command did nothing. A display state rift cannot fully explain is now
+  accepted once it has stayed the same for a couple of seconds.
+
 ## [0.8.6-plus.1] - 2026-12-16
 
 rift-plus now sits on upstream rift v0.8.6. The merge brings in upstream's
