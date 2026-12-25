@@ -853,7 +853,9 @@ impl WorkspaceStore {
         config: &VirtualWorkspaceSettings,
         restoring: bool,
     ) -> Result<WorkspaceSettingsPlan, String> {
-        self.validate_persisted_topology()?;
+        // A reload plans over the live store. Holding it to a file's rules refused every reload
+        // for the rest of the uptime once rift had forgotten one desktop.
+        self.validate_topology(!restoring)?;
         let issues = config.validate();
         if !issues.is_empty() {
             return Err(issues.join("; "));
@@ -1153,6 +1155,12 @@ impl WorkspaceStore {
     /// Persistence files are user-visible and may be old, truncated, or manually edited. Loading
     /// malformed topology must return a useful error instead of panicking later through indexing.
     pub(crate) fn validate_persisted_topology(&self) -> Result<(), String> {
+        self.validate_topology(false)
+    }
+
+    /// `detached_allowed` is for the live store, where a desktop the display record forgot leaves
+    /// workspaces in the slotmap that the catalog does not list (`take_workspaces_of`).
+    fn validate_topology(&self, detached_allowed: bool) -> Result<(), String> {
         let mut indexed = HashSet::default();
         for &workspace in &self.order {
             if !self.workspaces.contains_key(workspace) || !indexed.insert(workspace) {
@@ -1186,9 +1194,11 @@ impl WorkspaceStore {
         }
 
         for (workspace, entry) in &self.workspaces {
-            if !indexed.contains(&workspace)
-                || !self.active_workspace_per_space.contains_key(&entry.space)
-            {
+            let listed = indexed.contains(&workspace);
+            if !listed && detached_allowed {
+                continue;
+            }
+            if !listed || !self.active_workspace_per_space.contains_key(&entry.space) {
                 return Err(format!(
                     "workspace {workspace:?} for native space {} is not indexed",
                     entry.space.get()
@@ -2817,6 +2827,21 @@ mod tests {
         assert_eq!(restored.workspace_ids(space), reversed);
         assert_eq!(restored.catalog().collect::<Vec<_>>(), reversed);
         assert_eq!(restored[ids[0].0].name, ids[0].1);
+    }
+
+    #[test]
+    fn a_forgotten_desktop_does_not_stop_the_config_reloading() {
+        let mut store = WorkspaceStore::new();
+        let (kept, gone) = (SpaceId::new(200), SpaceId::new(279));
+        store.list_workspaces(kept);
+        store.list_workspaces(gone);
+        assert!(!store.take_workspaces_of(gone).is_empty());
+        assert!(
+            store.validate_persisted_topology().is_err(),
+            "a file may not hold one"
+        );
+
+        store.plan_settings(&store.settings.clone()).expect("a live store may");
     }
 
     #[test]

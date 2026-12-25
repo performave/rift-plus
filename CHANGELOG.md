@@ -18,6 +18,9 @@ Entries describe this fork's changes relative to
   the new desktops for an unfinished display change, so tiling and every other
   layout command did nothing. A display state rift cannot fully explain is now
   accepted once it has stayed the same for a couple of seconds.
+- Reloading the config no longer fails for the rest of the session once a
+  desktop has been removed. The reload was refused, so edited app rules had no
+  effect until rift was restarted.
 
 ## [0.8.6-plus.1] - 2026-12-16
 

@@ -1611,6 +1611,12 @@ destroying desktops do not.
 - Coverage: none.
 - Merge risk: reactor rewrite.
 
+<a id="ic-13"></a>
+**IC-13 · A config reload works after rift has forgotten a desktop. The workspaces such a desktop leaves detached break the rules for a saved file (PE-04), not those for the live store.**
+- Symptom: "configuration reload retained previous workspace graph: workspace ... is not indexed", and edited app rules did nothing until a restart.
+- Coverage: unit:virtual_workspace::a_forgotten_desktop_does_not_stop_the_config_reloading.
+- Merge risk: config.
+
 <a id="ui"></a>
 ### UI — Overlays and indicators
 
